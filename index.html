@@ -5501,8 +5501,9 @@ $('#prX').onclick=pgBack;
       grid.append(cell);
     }
     let leaving=false;
+    let shown=null;
     async function enter(tab){
-      if(leaving)return;
+      if(leaving)return;if(shown)shown();
       leaving=true;
       menu.classList.add('leaving');
       if(tab)tab.click();
@@ -5548,6 +5549,25 @@ $('#prX').onclick=pgBack;
     menu.onclose=()=>live.disconnect();
     links.firstElementChild.autofocus=true;
     menu.showModal();
+    /* opening the app (or a refresh): the exact reverse of going into the board */
+    if(menu.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const wrap=menu.querySelector('.landWrap');wrap.style.visibility='hidden';menu.style.opacity='0';
+      requestAnimationFrame(()=>{
+        const r=boardEl.getBoundingClientRect(),bounds=board.getBoundingClientRect();
+        if(!r.width||leaving){menu.style.opacity='';wrap.style.visibility='';return;}
+        const size=parseFloat(getComputedStyle(grid).width),blur=getComputedStyle(grid).filter;
+        const x=bounds.left+bounds.width/2-r.left-r.width/2,y=bounds.top+bounds.height/2-r.top-r.height/2,scale=size/r.width;
+        Object.assign(grid.style,{left:(r.left-bounds.left)+'px',top:(r.top-bounds.top)+'px',width:r.width+'px',height:r.height+'px',transform:'none',filter:'none'});
+        const from=`translate(${x}px,${y}px) rotate(-9deg) scale(${scale})`,to='translate(0px,0px) rotate(0deg) scale(1)';
+        const timing={duration:550,easing:'cubic-bezier(.76,0,.78,.28)',fill:'forwards'},motion=[{transform:to},{transform:from}];
+        const A=[boardEl.animate(motion,timing),grid.animate(motion,timing),
+          grid.animate([{filter:'blur(0px)'},{filter:'blur('+(parseFloat(blur.slice(5))/scale||0)+'px)'}],timing),
+          menu.animate([{opacity:0},{opacity:1}],{duration:550,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'})];
+        menu.style.opacity='';
+        shown=()=>{shown=null;A.forEach(a=>a.cancel());for(const k of ['left','top','width','height','transform','filter'])grid.style[k]='';if(!leaving)wrap.style.visibility='';};
+        A[1].finished.then(()=>shown&&shown(),()=>{});
+      });
+    }
   }
 }
 /* ---------- play the computer, on the main board, from any position: you play the side at the bottom (flip to swap).
