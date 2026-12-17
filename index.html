@@ -5508,8 +5508,9 @@ $('#prX').onclick=pgBack;
       if(tab)tab.click();
       else{$('#bReset').click();scrollTo({top:0,left:0,behavior:'instant'});}
       if(!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){menu.close();return;}
-      const zoom=!tab||tab.dataset.tab==='home',duration=zoom?300:230;
-      menu.querySelector('.landWrap').animate([{opacity:1},{opacity:0,transform:'translateY(-8px)'}],{duration:zoom?240:200,easing:'ease-out',fill:'forwards'});
+      const zoom=!tab||tab.dataset.tab==='home',duration=zoom?550:300;
+      /* title and buttons go at once, so no text shows during the fade */
+      menu.querySelector('.landWrap').style.visibility='hidden';
       if(zoom){
         // Give both grids the live board's layout box and animate the same transform to identity.
         const r=boardEl.getBoundingClientRect(),bounds=board.getBoundingClientRect();
