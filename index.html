@@ -5508,19 +5508,29 @@ $('#prX').onclick=pgBack;
       if(tab)tab.click();
       else{$('#bReset').click();scrollTo({top:0,left:0,behavior:'instant'});}
       if(!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){menu.close();return;}
-      const zoom=!tab||tab.dataset.tab==='home',duration=zoom?410:230;
-      menu.querySelector('.landWrap').animate([{opacity:1},{opacity:0,transform:'translateY(-8px)'}],{duration:150,fill:'forwards'});
+      const zoom=!tab||tab.dataset.tab==='home',duration=zoom?300:230;
+      menu.querySelector('.landWrap').animate([{opacity:1},{opacity:0,transform:'translateY(-8px)'}],{duration:zoom?105:150,fill:'forwards'});
       if(zoom){
-        const r=boardEl.getBoundingClientRect();
-        const bounds=board.getBoundingClientRect();
-        const x=r.left+r.width/2-bounds.left-bounds.width/2,y=r.top+r.height/2-bounds.top-bounds.height/2;
-        const end=`translate(-50%,-50%) translate(${x}px,${y}px) rotate(0deg) scale(${r.width/parseFloat(getComputedStyle(grid).width)})`;
-        const align=grid.animate([{transform:'translate(-50%,-50%) translate(0px,0px) rotate(-9deg) scale(1)'},{transform:end,filter:'blur(0px)'}],
-          {duration,easing:'cubic-bezier(.22,.72,.24,1)',fill:'forwards'});
-        await align.finished;
+        // Give both grids the live board's layout box and animate the same transform to identity.
+        const r=boardEl.getBoundingClientRect(),bounds=board.getBoundingClientRect();
+        const size=parseFloat(getComputedStyle(grid).width),blur=getComputedStyle(grid).filter;
+        const x=bounds.left+bounds.width/2-r.left-r.width/2;
+        const y=bounds.top+bounds.height/2-r.top-r.height/2;
+        Object.assign(grid.style,{left:(r.left-bounds.left)+'px',top:(r.top-bounds.top)+'px',
+          width:r.width+'px',height:r.height+'px',transform:'none',filter:'none'});
+        const scale=size/r.width;
+        const from=`translate(${x}px,${y}px) rotate(-9deg) scale(${scale})`;
+        const to='translate(0px,0px) rotate(0deg) scale(1)';
+        const timing={duration,easing:'cubic-bezier(.22,.72,.24,1)'};
+        const motion=[{transform:from},{transform:to}];
+        const live=boardEl.animate(motion,timing);
+        grid.animate(motion,timing);
+        grid.animate([{filter:'blur('+(parseFloat(blur.slice(5))/scale||0)+'px)'},{filter:'blur(0px)'}],timing);
+        const fade=menu.animate([{opacity:1},{opacity:0}],{delay:120,duration:180,easing:'ease-in-out',fill:'forwards'});
+        await Promise.all([live.finished,fade.finished]);
+      }else{
+        await menu.animate([{opacity:1},{opacity:0}],{duration,easing:'ease-in-out',fill:'forwards'}).finished;
       }
-      const fade=menu.animate([{opacity:1},{opacity:0}],{duration:zoom?155:duration,easing:'ease-in-out',fill:'forwards'});
-      await fade.finished;
       menu.close();
     }
     board.onclick=()=>enter();
@@ -6588,9 +6598,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       <form id="onAdd"><input id="onAddU" placeholder="${L('Lichess username','Usuario de Lichess')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="sm">${L('Add','Añadir')}</button></form></div><div id="onMsg">${esc(msgT)}</div>`;
     else side.innerHTML=tcBtn+(seekC?`<button id="onSeekX" class="onBig seeking">${L('Searching… Cancel','Buscando… Cancelar')}</button>`:`<button id="onSeek" class="onBig pri">${L('Start game','Empezar partida')}</button>`)+
       `<label class="chk"><input type="checkbox" id="onRated"${sc.rated?' checked':''}> ${L('Rated','Puntuada')}</label>`+chRows+
-      `<button id="onFrB" class="onList"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#6fb3e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.8"/><path d="M16.5 14.6c2.6.2 4.4 1.9 5 5"/></svg><b>${L('Lichess friend','Amigo de Lichess')}</b>${friends.some(f=>f.on)?`<i class="onDot on"></i>`:''}</button>`+p2Btn+`<div id="onMsg">${esc(msgT)}</div>`;
+      p2Btn+`<div id="onMsg">${esc(msgT)}</div>`;
     if(side.querySelector('.onBkB'))side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};
-    $('#onTcB').onclick=()=>{sc.back=view==='direct'?'direct':'lobby';view='tc';ui();};if($('#onFrB'))$('#onFrB').onclick=()=>{view='friends';ui();};if($('#p2Me'))$('#p2Me').onclick=()=>$('#bProf').click();if($('#p2B'))$('#p2B').onclick=()=>{view='direct';ui();};
+    $('#onTcB').onclick=()=>{sc.back=view==='direct'?'direct':'lobby';view='tc';ui();};if($('#p2Me'))$('#p2Me').onclick=()=>$('#bProf').click();if($('#p2B'))$('#p2B').onclick=()=>{view='direct';ui();};
     side.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{sc.col=b.dataset.col;ls.set('ot.onCol',sc.col);side.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));});
     $('#onRated').onchange=e=>{sc.rated=e.target.checked;ls.set('ot.onRated',sc.rated?'1':'0');};
     const c=()=>ct.days?{days:ct.days,rated:sc.rated,col:sc.col}:{t:ct[0],inc:ct[1],rated:sc.rated,x:ct.x||null,col:sc.col};
