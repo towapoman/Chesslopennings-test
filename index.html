@@ -5487,10 +5487,9 @@ function prShow(){const L=(e,x)=>LANG==='es'?x:e,o=prGet(),esc=x=>String(x??'').
 /* its own page: phone/browser Back closes it too, and you land on whatever screen you were on */
 /* full pages (Profile, Friends, a friend's profile) stack up; Back, the phone's back button or Esc closes the top one */
 const PG=[];
-function pgOpen(id){const e=$(id);if(PG.includes(id)){while(PG[PG.length-1]!==id)$(PG.pop()).hidden=true;return;}e.hidden=false;e.style.zIndex=300+PG.length;PG.push(id);const b=e.querySelector('.prBody');if(b)b.scrollTop=0;try{history.pushState({pg:PG.length},'');}catch(err){}}
-function pgBack(){if(!PG.length)return;if(history.state&&history.state.pg===PG.length)history.back();else $(PG.pop()).hidden=true;}
-function pgCloseAll(){const n=PG.length;if(!n)return;if(history.state&&history.state.pg===n){try{history.go(-n);}catch(e){}}while(PG.length)$(PG.pop()).hidden=true;}
-addEventListener('popstate',()=>{const d=(history.state&&history.state.pg)||0;while(PG.length>d)$(PG.pop()).hidden=true;});
+function pgOpen(id){const e=$(id);if(PG.includes(id)){while(PG[PG.length-1]!==id)$(PG.pop()).hidden=true;return;}e.hidden=false;e.style.zIndex=300+PG.length;PG.push(id);const b=e.querySelector('.prBody');if(b)b.scrollTop=0;}
+function pgBack(){if(PG.length)$(PG.pop()).hidden=true;}
+function pgCloseAll(){while(PG.length)$(PG.pop()).hidden=true;}
 function prClose(){pgCloseAll();}
 $('#bProf').onclick=()=>{prT='all';prShow();pgOpen('#prOv');};
 $('#prX').onclick=pgBack;
@@ -5537,6 +5536,7 @@ const unhide=()=>{};
       if(!(history.state&&history.state.lb))history.pushState(Object.assign({},history.state,{lb:1}),'');
       if(tab)tab.click();
       else $('#bReset').click();
+      window.navFrom=tab&&tab.dataset.tab!=='home'?'menu':'board';
       /* to the top while the menu still covers everything, so the board never jumps in view */
       scrollTo({top:0,left:0,behavior:'instant'});
       syncPieces();
@@ -5622,12 +5622,39 @@ const unhide=()=>{};
     }
     }
     if(reload){if(!(history.state&&history.state.lb))try{history.pushState({lb:1},'');}catch(e){}unhide();}else showMenu();
-    /* Back from the board (or any tab) to the menu */
+    /* the menu fades back in over a tab that was opened from it, then the board is put back underneath */
+    function fadeMenu(){
+      leaving=false;menu.classList.remove('leaving');wrap0.style.visibility='';
+      for(const a of [...menu.getAnimations(),...wrap0.getAnimations(),...grid.getAnimations(),...boardEl.getAnimations()])a.cancel();
+      for(const k of ['left','top','width','height','transform','filter'])grid.style[k]='';
+      syncPieces();menu.showModal();
+      const f=menu.animate([{opacity:0},{opacity:1}],{duration:300,easing:'ease-in-out'});
+      f.finished.then(()=>{if(!menu.open||leaving)return;const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();syncPieces();
+        live.observe($('#onOv'),{attributes:true,attributeFilter:['hidden']});},()=>{});
+    }
+    /* The phone's or browser's Back. In the app there is one history entry ({lb:1}) above the menu's; each Back
+       lands on the menu's entry and this decides: close what is open on top, or go back to where the tab was
+       opened from (board or menu), or from the board to the menu. Staying in the app puts the entry back. */
     addEventListener('popstate',()=>{if(history.state&&history.state.lb)return;
       /* Back while zooming in: play the same zoom backwards from where it is */
       if(menu.open){if(leaving&&!undo&&run.length){undo=true;run.forEach(a=>a.reverse());}return;}
-      if(PG.length)return;
-      const home=$('#appNav [data-tab=home]');if(home&&!home.classList.contains('on'))home.click();
+      const v=sel=>{const e=$(sel);return !!e&&!e.hidden;},stay=()=>{try{history.pushState({lb:1},'');}catch(e){}};
+      const tap=sel=>{const b=$(sel);if(b)b.click();return stay();};
+      if(v('#cropOv'))return tap('#cropNo');
+      if(v('#noteOv'))return tap('#noteX');
+      if(v('#pzHist'))return tap('#pzHistX');
+      if(v('#gmOv'))return tap('#gmX');
+      if(v('#viOv'))return tap('#viClose');
+      if(v('#pzOv'))return tap('#pzClose');
+      if(v('#treeOv'))return tap('#trClose');
+      if(window.learnSub&&window.learnSub())return tap('#learnBack');
+      if(PG.length>1){pgBack();return stay();}
+      if(v('#onOv')&&$('#onOv').classList.contains('inGame'))return stay();/* a game is running: Back does not leave it */
+      const t=window.navCur?window.navCur():'home';
+      if(t!=='home'||PG.length){
+        if(window.navFrom==='menu'){fadeMenu();return;}
+        const home=$('#appNav [data-tab=home]');if(home)home.click();return stay();
+      }
       setTimeout(showMenu,0);});
   }
 }
@@ -5688,7 +5715,10 @@ document.addEventListener('click',e=>{if(e.target.closest('#botB')){const c=$('#
     if(k!==was){was=k;dispatchEvent(new Event('resize'));}}
   function closeAll(){$('#learn').hidden=true;$('#pzHist').hidden=true;if(vis('#gmOv'))$('#gmOv').hidden=true;while(PG.length)$(PG.pop()).hidden=true;
     for(let i=0;i<3&&vis('#pzOv');i++)$('#pzClose').click();for(let i=0;i<2&&vis('#viOv');i++)$('#viClose').click();if(vis('#onOv'))$('#onClose').click();if(vis('#treeOv'))$('#trClose').click();}
+  window.navCur=cur;
   nav.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;if(t===cur()&&t!=='home'&&t!=='learn')return;
+    /* a tab opened from the board goes back to the board (menu tabs keep going back to the menu) */
+    if(t==='home'||cur()==='home')window.navFrom='board';
     closeAll();if(vis('#onOv'))return;/* a game still running: stay */
     if(t==='play')$('#bOnline').click();else if(t==='learn')$('#bPuzzles').click();else if(t==='tree')window.tpOpen&&window.tpOpen();else if(t==='profile')$('#bProf').click();else scrollTo({top:0,behavior:'smooth'});sync();});
   const mo=new MutationObserver(sync);for(const id of ovs){const e=$(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden','class']});}
@@ -6074,6 +6104,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   }
   function badgesLearn(path){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${path}"/></svg>`;}
   hub.addEventListener('puzzles',()=>showHub('puzzles'));
+  window.learnSub=()=>!hub.hidden&&page!=='learn';/* a page inside Learn (phone Back goes up to Learn) */
   $('#learnBack').onclick=()=>{if(page==='learn')hub.hidden=true;else showHub(page==='puzzles'?'learn':'puzzles');};
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!hub.hidden&&ov.hidden&&$('#viOv').hidden&&$('#pzHist').hidden)$('#learnBack').click();
