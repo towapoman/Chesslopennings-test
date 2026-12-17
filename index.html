@@ -5509,7 +5509,7 @@ $('#prX').onclick=pgBack;
       else{$('#bReset').click();scrollTo({top:0,left:0,behavior:'instant'});}
       if(!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){menu.close();return;}
       const zoom=!tab||tab.dataset.tab==='home',duration=zoom?300:230;
-      menu.querySelector('.landWrap').animate([{opacity:1},{opacity:0,transform:'translateY(-8px)'}],{duration:zoom?105:150,fill:'forwards'});
+      menu.querySelector('.landWrap').animate([{opacity:1},{opacity:0,transform:'translateY(-8px)'}],{duration:zoom?240:200,easing:'ease-out',fill:'forwards'});
       if(zoom){
         // Give both grids the live board's layout box and animate the same transform to identity.
         const r=boardEl.getBoundingClientRect(),bounds=board.getBoundingClientRect();
@@ -5526,7 +5526,8 @@ $('#prX').onclick=pgBack;
         const live=boardEl.animate(motion,timing);
         grid.animate(motion,timing);
         grid.animate([{filter:'blur('+(parseFloat(blur.slice(5))/scale||0)+'px)'},{filter:'blur(0px)'}],timing);
-        const fade=menu.animate([{opacity:1},{opacity:0}],{delay:120,duration:180,easing:'ease-in-out',fill:'forwards'});
+        /* the fade spans the whole zoom (same total time, softer change) */
+        const fade=menu.animate([{opacity:1},{opacity:0}],{duration,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
         await Promise.all([live.finished,fade.finished]);
       }else{
         await menu.animate([{opacity:1},{opacity:0}],{duration,easing:'ease-in-out',fill:'forwards'}).finished;
