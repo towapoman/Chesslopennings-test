@@ -4663,7 +4663,7 @@ let tpRet=false;
 function tpOpen(){const G=[...groupsOf().entries()].map(([g,ls])=>[g,prune(ls)]).filter(x=>x[1].length);
   const L2=(e,x)=>LANG==='es'?x:e;
   const full=document.createElement('button');
-  full.id='tpFull';full.className='pri';full.textContent=L2('View full tree','Ver árbol completo');
+  full.id='tpFull';full.className='pri';full.textContent=L2('Every single move tree','Árbol de todas las jugadas');
   full.onclick=()=>{pgCloseAll();tpRet=true;openTree(orient);};
   const body=$('#tpBody');$('#tpT').textContent=L2('Opening trees','Árboles de aperturas');
   if(!G.length){body.innerHTML=`<div class="tpE"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.6"/><path d="M12 7v4M4.5 11h15M4.5 11v5M12 11v5M19.5 11v5"/><circle cx="4.5" cy="19" r="2.6"/><circle cx="12" cy="19" r="2.6"/><circle cx="19.5" cy="19" r="2.6"/></svg><b style="color:var(--ink);font-size:16px">${L2('No saved lines yet','Aún no hay líneas')}</b><span>${L2('Play a line on the board and press Save line. Its tree shows up here.','Juega una línea en el tablero y pulsa Guardar línea. Su árbol aparece aquí.')}</span></div>`;body.prepend(full);pgOpen('#tpOv');return;}
