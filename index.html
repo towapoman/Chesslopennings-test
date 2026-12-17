@@ -5601,13 +5601,14 @@ const unhide=()=>{};
     links.firstElementChild.autofocus=true;
     const wrap0=menu.querySelector('.landWrap');
     /* show the menu: the exact reverse of going into the board */
-    function showMenu(){
+    /* still: opening the app shows the menu as it is; the zoom only plays on Back from the board */
+    function showMenu(still){
       leaving=false;menu.classList.remove('leaving');wrap0.style.visibility='';
       for(const a of [...menu.getAnimations(),...wrap0.getAnimations(),...grid.getAnimations(),...boardEl.getAnimations()])a.cancel();
       for(const k of ['left','top','width','height','transform','filter'])grid.style[k]='';
       live.observe($('#onOv'),{attributes:true,attributeFilter:['hidden']});
       menu.showModal();
-    if(!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)unhide();
+    if(still||!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)unhide();
     else{
       const wrap=menu.querySelector('.landWrap');menu.style.opacity='0';syncPieces();
       requestAnimationFrame(()=>{
@@ -5640,7 +5641,7 @@ const unhide=()=>{};
       /* nothing before this copy: try to close the app; if the phone does not allow it, show the menu (Back then quits) */
       try{window.close();}catch(e){}
       setTimeout(()=>{exiting=false;document.documentElement.style.visibility='';
-        if(!menu.open){const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu();}},250);
+        if(!menu.open){const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu(1);}},250);
     }
     function exitStart(){if(!APP)return;exiting=true;document.documentElement.style.visibility='hidden';exitStep();}
     /* Opening from the icon can add a new copy after older ones. The new copy moves the app to the first entry
@@ -5649,16 +5650,16 @@ const unhide=()=>{};
     function rootGo(){const first=navigation.entries()[0];if(!first||first.key===navigation.currentEntry.key)return false;
       try{sessionStorage.setItem(RK,'1');}catch(e){return false;}
       document.documentElement.style.visibility='hidden';
-      const t=navigation.traverseTo(first.key);(t&&t.finished||Promise.resolve()).catch(()=>{rootFlag();document.documentElement.style.visibility='';showMenu();});
+      const t=navigation.traverseTo(first.key);(t&&t.finished||Promise.resolve()).catch(()=>{rootFlag();document.documentElement.style.visibility='';showMenu(1);});
       return true;}
     function rootArrive(){document.documentElement.style.visibility='';exiting=false;
-      if(!menu.open){window.closeAllTabs&&window.closeAllTabs();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu();}}
+      if(!menu.open){window.closeAllTabs&&window.closeAllTabs();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu(1);}}
     addEventListener('pageshow',e=>{if(!e.persisted)return;if(rootFlag())rootArrive();else exitStart();});
     const navType=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
-    if(reload){if(!(history.state&&history.state.lb))try{history.pushState({lb:1},'');}catch(e){}unhide();}else if(navType==='back_forward'&&rootFlag()){unhide();showMenu();}
+    if(reload){if(!(history.state&&history.state.lb))try{history.pushState({lb:1},'');}catch(e){}unhide();}else if(navType==='back_forward'&&rootFlag()){unhide();showMenu(1);}
     else if(navType==='back_forward'&&APP){unhide();exitStart();}
     else if(APP&&navigation.currentEntry.index>0&&rootGo()){unhide();}
-    else showMenu();
+    else showMenu(1);
     /* the menu fades back in over a tab that was opened from it, then the board is put back underneath */
     function fadeMenu(){
       leaving=false;menu.classList.remove('leaving');wrap0.style.visibility='';
