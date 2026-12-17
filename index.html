@@ -5529,6 +5529,14 @@ const unhide=()=>{};
     /* Back must not let the browser jump the page; the menu animates from where the board is */
     try{history.scrollRestoration='manual';}catch(e){}
     let leaving=false,run=[],undo=false;
+    /* Chrome's Back skips history entries a page adds with no tap in between, so an entry added while handling Back
+       can make the next Back leave the app. So entries are added on taps (one per tap, up to 20 above the menu's),
+       and Back just walks down them. state {lb:1,n}: n = entries above the menu's (null) entry. */
+    let curN=history.state&&history.state.lb?(history.state.n||1):0,skipPop=0;
+    const lbPush=n=>{try{history.pushState({lb:1,n},'');curN=n;}catch(e){}};
+    document.addEventListener('click',e=>{if(e.isTrusted&&!menu.open&&!document.documentElement.style.visibility&&curN<20)lbPush(curN+1);},true);
+    /* back down to the menu's entry, so Back from the menu leaves the app */
+    const toMenuEntry=()=>{if(curN>0){skipPop++;history.go(-curN);}};
     /* the menu's board shows the pieces of the live board (same orientation) */
     const syncPieces=()=>{const sq=boardEl.querySelectorAll('.sq');if(sq.length!==64)return;
       [...grid.children].forEach((c,i)=>{const pc=sq[i].querySelector('.pc'),k=pc&&[...pc.classList].find(x=>/^[wb][KQRBNP]$/.test(x));c.className=((i+(i>>3))%2?'dark':'')+(k?' '+k:'')+(sq[i].classList.contains('last')?' mv':'');});};
@@ -5536,13 +5544,13 @@ const unhide=()=>{};
     async function enter(tab){
       if(leaving){
         /* tapped again while Back was playing the zoom backwards: go forward to the board again */
-        if(undo){undo=false;history.pushState(Object.assign({},history.state,{lb:1}),'');run.forEach(a=>a.reverse());}
+        if(undo){undo=false;lbPush(1);run.forEach(a=>a.reverse());}
         return;}
       if(shown)shown();
       leaving=true;undo=false;run=[];
       menu.classList.add('leaving');
       /* Back (phone or browser) from here brings the menu back; set now so Back mid-zoom never leaves the app */
-      if(!(history.state&&history.state.lb))history.pushState(Object.assign({},history.state,{lb:1}),'');
+      if(!(history.state&&history.state.lb))lbPush(1);
       if(tab)tab.click();
       else $('#bReset').click();
       window.navFrom=tab&&tab.dataset.tab!=='home'?'menu':'board';
@@ -5656,7 +5664,7 @@ const unhide=()=>{};
       if(!menu.open){window.closeAllTabs&&window.closeAllTabs();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu(1);}}
     addEventListener('pageshow',e=>{if(!e.persisted)return;if(rootFlag())rootArrive();else exitStart();});
     const navType=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
-    if(reload){if(!(history.state&&history.state.lb))try{history.pushState({lb:1},'');}catch(e){}unhide();}else if(navType==='back_forward'&&rootFlag()){unhide();showMenu(1);}
+    if(reload){if(!(history.state&&history.state.lb))lbPush(1);unhide();}else if(navType==='back_forward'&&rootFlag()){unhide();showMenu(1);}
     else if(navType==='back_forward'&&APP){unhide();exitStart();}
     else if(APP&&navigation.currentEntry.index>0&&rootGo()){unhide();}
     else showMenu(1);
@@ -5673,10 +5681,15 @@ const unhide=()=>{};
     /* The phone's or browser's Back. In the app there is one history entry ({lb:1}) above the menu's; each Back
        lands on the menu's entry and this decides: close what is open on top, or go back to where the tab was
        opened from (board or menu), or from the board to the menu. Staying in the app puts the entry back. */
-    addEventListener('popstate',()=>{if(exitOn()){exitStep();return;}if(history.state&&history.state.lb)return;
+    addEventListener('popstate',()=>{if(exitOn()){exitStep();return;}
+      const st=history.state,k=st&&st.lb?(st.n||1):0;
+      if(skipPop){skipPop--;curN=k;return;}
+      /* Forward: nothing to do */
+      if(k&&k>=curN){curN=k;return;}
+      curN=k;
       /* Back while zooming in: play the same zoom backwards from where it is */
       if(menu.open){if(leaving&&!undo&&run.length){undo=true;run.forEach(a=>a.reverse());}return;}
-      const v=sel=>{const e=$(sel);return !!e&&!e.hidden;},stay=()=>{try{history.pushState({lb:1},'');}catch(e){}};
+      const v=sel=>{const e=$(sel);return !!e&&!e.hidden;},stay=()=>{if(!curN)lbPush(1);};
       const tap=sel=>{const b=$(sel);if(b)b.click();return stay();};
       if(v('#cropOv'))return tap('#cropNo');
       if(v('#noteOv'))return tap('#noteX');
@@ -5692,10 +5705,10 @@ const unhide=()=>{};
       if(window.drillOn&&window.drillOn()&&(window.navCur?window.navCur():'home')==='home'&&!PG.length){window.drillExitAsk();return stay();}/* a game is running: Back does not leave it */
       const t=window.navCur?window.navCur():'home';
       if(t!=='home'||PG.length){
-        if(window.navFrom==='menu'){fadeMenu();return;}
+        if(window.navFrom==='menu'){fadeMenu();toMenuEntry();return;}
         const home=$('#appNav [data-tab=home]');if(home)home.click();return stay();
       }
-      setTimeout(showMenu,0);});
+      setTimeout(showMenu,0);toMenuEntry();});
   }
 }
 if(!$('#landing').open)unhide();
