@@ -340,8 +340,10 @@ html.zooming,html.zooming body{overflow:hidden!important}
 #landBoard>span:before{content:"";position:absolute;inset:-100%;z-index:-1;background:repeating-conic-gradient(var(--dk) 0 25%,var(--lt) 0 50%) 0 0/8.3333% 8.3333%}
 #landBoard>span{isolation:isolate}
 @media (orientation:landscape){#landBoard>span{width:122vmin;height:122vmin}}
-#landBoard i{background-color:var(--lt);background-size:100% 100%;background-repeat:no-repeat;background-position:center}
-#landBoard i.dark{background-color:var(--dk)}
+/* engine arrows can arrive at any moment: keep them out of the zoom, then fade them in */
+#arrows{transition:opacity .3s ease-out}html.zooming #arrows{opacity:0;transition:none}
+#landBoard i{background-color:var(--lt);background-size:88% 88%;background-repeat:no-repeat;background-position:center}
+#landBoard i.dark{background-color:var(--dk)}#landBoard i.mv{background-color:var(--lastl)}#landBoard i.dark.mv{background-color:var(--lastd)}
 #landBoard:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#1919148c,#19191460 63%,#17161098)}
 .landWrap{position:relative;pointer-events:none;min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;padding:36px 0;gap:22px}
 #landTitle{margin:0;display:flex;align-items:center;gap:10px;font:900 clamp(24px,6.7vw,42px)/1.1 system-ui;letter-spacing:-.04em;text-shadow:0 3px 0 #29251f,0 4px 14px #0009}
@@ -5507,22 +5509,24 @@ const unhide=()=>{};
   if(!resume&&!['p','f','state','code'].some(k=>q.has(k))){
     const es=LANG==='es',board=$('#landBoard'),links=$('#landLinks');
     $('#landTitle span').textContent=es?'Aperturas':'Opening Trainer';
-    board.setAttribute('aria-label',es?'Abrir posición inicial':'Open starting position');
+    board.setAttribute('aria-label',es?'Abrir tablero':'Open board');
     const grid=board.firstElementChild;
     for(let i=0;i<64;i++){
       const cell=document.createElement('i');
       if((i+(i>>3))%2)cell.classList.add('dark');
       grid.append(cell);
     }
-    let leaving=false;
+    let leaving=false,backSoon=false;
     /* the menu's board shows the pieces of the live board (same orientation) */
     const syncPieces=()=>{const sq=boardEl.querySelectorAll('.sq');if(sq.length!==64)return;
-      [...grid.children].forEach((c,i)=>{const pc=sq[i].querySelector('.pc'),k=pc&&[...pc.classList].find(x=>/^[wb][KQRBNP]$/.test(x));c.className=((i+(i>>3))%2?'dark':'')+(k?' '+k:'');});};
+      [...grid.children].forEach((c,i)=>{const pc=sq[i].querySelector('.pc'),k=pc&&[...pc.classList].find(x=>/^[wb][KQRBNP]$/.test(x));c.className=((i+(i>>3))%2?'dark':'')+(k?' '+k:'')+(sq[i].classList.contains('last')?' mv':'');});};
     let shown=null;
     async function enter(tab){
       if(leaving)return;if(shown)shown();
-      leaving=true;
+      leaving=true;backSoon=false;
       menu.classList.add('leaving');
+      /* Back (phone or browser) from here brings the menu back; set now so Back mid-zoom never leaves the app */
+      if(!(history.state&&history.state.lb))history.pushState(Object.assign({},history.state,{lb:1}),'');
       if(tab)tab.click();
       else{$('#bReset').click();scrollTo({top:0,left:0,behavior:'instant'});}
       syncPieces();
@@ -5555,10 +5559,10 @@ const unhide=()=>{};
         await menu.animate([{opacity:1},{opacity:0}],{duration,easing:'ease-in-out',fill:'forwards'}).finished;
       }
       menu.close();
-      /* Back (phone or browser) from here brings the menu back */
-      if(!(history.state&&history.state.lb))history.pushState(Object.assign({},history.state,{lb:1}),'');
+      if(backSoon){backSoon=false;showMenu();}
     }
-    board.onclick=()=>enter();
+    /* tapping the menu's board opens the board as it is (no reset, so nothing moves during the fade) */
+    board.onclick=()=>enter($('#appNav [data-tab=home]'));
     for(const tab of document.querySelectorAll('#appNav [data-tab]')){
       const button=document.createElement('button');
       button.append(tab.querySelector('svg').cloneNode(true),tab.querySelector('span').cloneNode(true));
@@ -5601,7 +5605,8 @@ const unhide=()=>{};
     }
     if(reload){if(!(history.state&&history.state.lb))try{history.pushState({lb:1},'');}catch(e){}unhide();}else showMenu();
     /* Back from the board (or any tab) to the menu */
-    addEventListener('popstate',()=>{if(menu.open||(history.state&&history.state.lb))return;
+    addEventListener('popstate',()=>{if(history.state&&history.state.lb)return;
+      if(menu.open){if(leaving)backSoon=true;return;}
       if(PG.length)return;
       const home=$('#appNav [data-tab=home]');if(home&&!home.classList.contains('on'))home.click();
       setTimeout(showMenu,0);});
