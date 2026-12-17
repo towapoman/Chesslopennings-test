@@ -324,7 +324,7 @@ body.drilling #eng{visibility:hidden}
 #bNote.has:hover:not(:disabled){background:#f0c52f}
 #noteTag{position:absolute;top:2px;right:2px;width:clamp(16px,6%,26px);aspect-ratio:1;z-index:7;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 #noteTag[hidden]{display:none}
-#gmOv,#noteOv{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
+#gmOv,#dxOv{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#dxOv[hidden]{display:none}.dxCard{width:min(100%,340px)}.dxCard b{font-size:17px}.dxCard p{margin:0;color:var(--mut);font-size:14px;line-height:1.4}.dxCard .noteBt{display:flex;gap:8px;justify-content:flex-end}#noteOv{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}
 
 #landing{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;box-sizing:border-box;margin:0;padding:0;border:0;background:#292923;overflow:auto;color:#fff}
 #landing::backdrop{background:transparent}
@@ -582,7 +582,7 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
     <div id="landTitle"><i class="wN" aria-hidden="true"></i><span></span></div>
     <div id="landLinks"></div>
   </div>
-</dialog><div id="noteOv" hidden role="dialog" aria-modal="true"><div class="noteCard"><div class="noteHd"><b>Note</b><button id="noteX" aria-label="Close">✕</button></div><textarea id="noteTx" rows="6" placeholder="Write a note for this position…"></textarea><div class="noteBt"><button id="noteDel" class="sm">Delete</button><button id="noteOk" class="pri sm">Save</button></div></div></div>
+</dialog><div id="dxOv" hidden role="dialog" aria-modal="true"><div class="noteCard dxCard"><b id="dxT"></b><p id="dxP"></p><div class="noteBt"><button id="dxNo" class="sm"></button><button id="dxYes" class="pri sm"></button></div></div></div><div id="noteOv" hidden role="dialog" aria-modal="true"><div class="noteCard"><div class="noteHd"><b>Note</b><button id="noteX" aria-label="Close">✕</button></div><textarea id="noteTx" rows="6" placeholder="Write a note for this position…"></textarea><div class="noteBt"><button id="noteDel" class="sm">Delete</button><button id="noteOk" class="pri sm">Save</button></div></div></div>
 <div id="onOv" hidden role="dialog" aria-modal="true"><div class="tbar"><button id="onClose" class="pzBack" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b>Play online</b><span id="onUser"></span></div><div class="pzb"><div class="pzbw"><div id="onBoard"></div></div><div class="pzside" id="onSide"></div></div></div>
 <div id="pzHist" hidden role="dialog" aria-modal="true"><div class="noteCard phCard"><div class="noteHd"><b>History</b><button id="pzHistX" aria-label="Close">✕</button></div><div id="pzHistL"></div></div></div>
 <section id="learn" hidden>
@@ -4973,7 +4973,7 @@ function noteSave(v){const k=$('#noteOv').dataset.k;if(v&&v.trim())NOTES[k]=v;el
 $('#bNote').onclick=noteOpen;$('#noteOk').onclick=()=>noteSave($('#noteTx').value);$('#noteDel').onclick=()=>noteSave('');$('#noteX').onclick=noteClose;
 $('#noteOv').addEventListener('pointerdown',e=>{if(e.target.id==='noteOv')noteClose();});
 document.addEventListener('keydown',e=>{if($('#noteOv').hidden)return;if(e.key==='Escape')noteClose();else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))noteSave($('#noteTx').value);});
-$('#bFind').onclick=()=>{const path=line.slice(0,ply);if(!path.length){
+$('#bFind').onclick=()=>{window.treeFromBoard=true;const path=line.slice(0,ply);if(!path.length){
     if(lines.some(l=>l.side===orient)){openTree(orient);trSrc={line:line.slice(),side:orient};}
     else boardNote(trColor(orient)+(LANG==='es'?': sin líneas guardadas.':' has no saved lines.'));
     return;
@@ -5178,6 +5178,15 @@ $('#dHint').onclick=()=>{if(!drill||drill.done)return;const c=cands().filter(l=>
 $('#dAgain').onclick=()=>{if(round)startRound(round.ids,round.mode==='missed'?'all':round.mode,round.from);};
 $('#dNext').onclick=()=>nextRun();
 $('#dStop').onclick=()=>stopDrill();
+/* Back while drilling asks first; Yes keeps the mistakes of the line in progress (as missed) and stops drilling */
+function drillExitAsk(){const es=LANG==='es';$('#dxT').textContent=es?'¿Salir del modo drill?':'Exit drill mode?';
+  $('#dxP').textContent=es?'Lo que hayas hecho se guarda.':'What you did is saved.';$('#dxYes').textContent=es?'Sí':'Yes';$('#dxNo').textContent='No';$('#dxOv').hidden=false;}
+$('#dxNo').onclick=()=>{$('#dxOv').hidden=true;};
+$('#dxYes').onclick=()=>{$('#dxOv').hidden=true;
+  try{const d=drill;if(d&&round&&!d.done){const errs=[...new Set([...(d.mistakes||[]),...(d.peek||[])])];
+    if(errs.length)for(const l of cands())errs.forEach(q=>{if(q<l.moves.length)addMiss(l,q);});}}catch(e){}
+  stopDrill();};
+window.drillExitAsk=drillExitAsk;window.drillOn=()=>!!drill;
 function drillTarget(){const d=drill;if(!d||!round)return null;if(d.done)return d.completed&&lines.find(x=>x.id===d.completed.id)||null;const c=cands();return c.length===1?c[0]:null;}
 $('#dDel').onclick=()=>{const b=$('#dDel'),l=drillTarget();if(!l)return;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';clearTimeout(b.t);b.t=setTimeout(()=>{b.classList.remove('sure');b.textContent='Delete line';},3000);return;}
@@ -5634,9 +5643,22 @@ const unhide=()=>{};
         if(!menu.open){const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu();}},250);
     }
     function exitStart(){if(!APP)return;exiting=true;document.documentElement.style.visibility='hidden';exitStep();}
-    addEventListener('pageshow',e=>{if(e.persisted)exitStart();});
+    /* Opening from the icon can add a new copy after older ones. The new copy moves the app to the first entry
+       (the older ones are left ahead and dropped on the next step), so Back from the menu quits the app at once. */
+    const RK='ot.root',rootFlag=()=>{try{const f=sessionStorage.getItem(RK);sessionStorage.removeItem(RK);return !!f;}catch(e){return false;}};
+    function rootGo(){const first=navigation.entries()[0];if(!first||first.key===navigation.currentEntry.key)return false;
+      try{sessionStorage.setItem(RK,'1');}catch(e){return false;}
+      document.documentElement.style.visibility='hidden';
+      const t=navigation.traverseTo(first.key);(t&&t.finished||Promise.resolve()).catch(()=>{rootFlag();document.documentElement.style.visibility='';showMenu();});
+      return true;}
+    function rootArrive(){document.documentElement.style.visibility='';exiting=false;
+      if(!menu.open){window.closeAllTabs&&window.closeAllTabs();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu();}}
+    addEventListener('pageshow',e=>{if(!e.persisted)return;if(rootFlag())rootArrive();else exitStart();});
     const navType=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
-    if(reload){if(!(history.state&&history.state.lb))try{history.pushState({lb:1},'');}catch(e){}unhide();}else if(navType==='back_forward'&&APP){unhide();exitStart();}else showMenu();
+    if(reload){if(!(history.state&&history.state.lb))try{history.pushState({lb:1},'');}catch(e){}unhide();}else if(navType==='back_forward'&&rootFlag()){unhide();showMenu();}
+    else if(navType==='back_forward'&&APP){unhide();exitStart();}
+    else if(APP&&navigation.currentEntry.index>0&&rootGo()){unhide();}
+    else showMenu();
     /* the menu fades back in over a tab that was opened from it, then the board is put back underneath */
     function fadeMenu(){
       leaving=false;menu.classList.remove('leaving');wrap0.style.visibility='';
@@ -5661,10 +5683,12 @@ const unhide=()=>{};
       if(v('#gmOv'))return tap('#gmX');
       if(v('#viOv'))return tap('#viClose');
       if(v('#pzOv'))return tap('#pzClose');
-      if(v('#treeOv'))return tap('#trClose');
+      if(v('#dxOv'))return tap('#dxNo');
+      if(v('#treeOv')){if(window.treeFromBoard){window.treeFromBoard=false;$('#trClose').click();pgCloseAll();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();return stay();}return tap('#trClose');}
       if(window.learnSub&&window.learnSub())return tap('#learnBack');
       if(PG.length>1){pgBack();return stay();}
-      if(v('#onOv')&&$('#onOv').classList.contains('inGame'))return stay();/* a game is running: Back does not leave it */
+      if(v('#onOv')&&$('#onOv').classList.contains('inGame'))return stay();
+      if(window.drillOn&&window.drillOn()&&(window.navCur?window.navCur():'home')==='home'&&!PG.length){window.drillExitAsk();return stay();}/* a game is running: Back does not leave it */
       const t=window.navCur?window.navCur():'home';
       if(t!=='home'||PG.length){
         if(window.navFrom==='menu'){fadeMenu();return;}
@@ -5730,7 +5754,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#botB')){const c=$('#
     if(k!==was){was=k;dispatchEvent(new Event('resize'));}}
   function closeAll(){$('#learn').hidden=true;$('#pzHist').hidden=true;if(vis('#gmOv'))$('#gmOv').hidden=true;while(PG.length)$(PG.pop()).hidden=true;
     for(let i=0;i<3&&vis('#pzOv');i++)$('#pzClose').click();for(let i=0;i<2&&vis('#viOv');i++)$('#viClose').click();if(vis('#onOv'))$('#onClose').click();if(vis('#treeOv'))$('#trClose').click();}
-  window.navCur=cur;
+  window.navCur=cur;window.closeAllTabs=closeAll;
   nav.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;if(t===cur()&&t!=='home'&&t!=='learn')return;
     /* a tab opened from the board goes back to the board (menu tabs keep going back to the menu) */
     if(t==='home'||cur()==='home')window.navFrom='board';else window.navFrom='menu';/* hopping between tabs: Back goes to the menu */
