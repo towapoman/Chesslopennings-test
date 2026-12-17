@@ -1,6 +1,6 @@
 // Network first (skipping the browser's HTTP cache) so updates show on a normal refresh.
 // The cache is only used when offline.
-const C='ot-v210';
+const C='ot-v220';
 const FILES=['./','index.html','manifest.webmanifest','icon-192-k.png','icon-512-k.png','icon-maskable-192-k.png','icon-maskable-512-k.png','favicon-32-k.png','apple-touch-icon-k.png','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
