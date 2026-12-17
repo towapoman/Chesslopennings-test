@@ -5621,7 +5621,22 @@ const unhide=()=>{};
       });
     }
     }
-    if(reload){if(!(history.state&&history.state.lb))try{history.pushState({lb:1},'');}catch(e){}unhide();}else showMenu();
+    /* Android can open the installed app as a new copy on top of an older one in the same window. Back from the
+       menu would then land on the old copy (its board). An old copy shown by Back hides itself and keeps going back
+       until the app closes; if there is nothing before it, it shows its menu. Installed app only, never in a browser tab. */
+    const APP=['standalone','fullscreen','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches)&&!!window.navigation;
+    let exiting=false;const exitOn=()=>exiting;
+    function exitStep(){
+      if(navigation.canGoBack){history.back();return;}
+      /* nothing before this copy: try to close the app; if the phone does not allow it, show the menu (Back then quits) */
+      try{window.close();}catch(e){}
+      setTimeout(()=>{exiting=false;document.documentElement.style.visibility='';
+        if(!menu.open){const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu();}},250);
+    }
+    function exitStart(){if(!APP)return;exiting=true;document.documentElement.style.visibility='hidden';exitStep();}
+    addEventListener('pageshow',e=>{if(e.persisted)exitStart();});
+    const navType=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
+    if(reload){if(!(history.state&&history.state.lb))try{history.pushState({lb:1},'');}catch(e){}unhide();}else if(navType==='back_forward'&&APP){unhide();exitStart();}else showMenu();
     /* the menu fades back in over a tab that was opened from it, then the board is put back underneath */
     function fadeMenu(){
       leaving=false;menu.classList.remove('leaving');wrap0.style.visibility='';
@@ -5635,7 +5650,7 @@ const unhide=()=>{};
     /* The phone's or browser's Back. In the app there is one history entry ({lb:1}) above the menu's; each Back
        lands on the menu's entry and this decides: close what is open on top, or go back to where the tab was
        opened from (board or menu), or from the board to the menu. Staying in the app puts the entry back. */
-    addEventListener('popstate',()=>{if(history.state&&history.state.lb)return;
+    addEventListener('popstate',()=>{if(exitOn()){exitStep();return;}if(history.state&&history.state.lb)return;
       /* Back while zooming in: play the same zoom backwards from where it is */
       if(menu.open){if(leaving&&!undo&&run.length){undo=true;run.forEach(a=>a.reverse());}return;}
       const v=sel=>{const e=$(sel);return !!e&&!e.hidden;},stay=()=>{try{history.pushState({lb:1},'');}catch(e){}};
@@ -5718,7 +5733,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#botB')){const c=$('#
   window.navCur=cur;
   nav.addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;const t=b.dataset.tab;if(t===cur()&&t!=='home'&&t!=='learn')return;
     /* a tab opened from the board goes back to the board (menu tabs keep going back to the menu) */
-    if(t==='home'||cur()==='home')window.navFrom='board';
+    if(t==='home'||cur()==='home')window.navFrom='board';else window.navFrom='menu';/* hopping between tabs: Back goes to the menu */
     closeAll();if(vis('#onOv'))return;/* a game still running: stay */
     if(t==='play')$('#bOnline').click();else if(t==='learn')$('#bPuzzles').click();else if(t==='tree')window.tpOpen&&window.tpOpen();else if(t==='profile')$('#bProf').click();else scrollTo({top:0,behavior:'smooth'});sync();});
   const mo=new MutationObserver(sync);for(const id of ovs){const e=$(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden','class']});}
