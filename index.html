@@ -335,6 +335,8 @@ body:has(#landing[open]:not(.leaving)){overflow:hidden}
 /* a checker behind the squares, so seams between them never show as lines while zooming */
 /* while the board zooms, its scaled copy must not widen the page (on phones that shifts the whole menu) */
 html.zooming,html.zooming body{overflow:hidden!important}
+/* no pull-to-refresh or rubber-band bounce: dragging down at the top does nothing (phone Back opens the menu) */
+html,body{overscroll-behavior-y:none}
 #board,#landBoard>span{background:repeating-conic-gradient(var(--dk) 0 25%,var(--lt) 0 50%) 0 0/25% 25%}
 /* the checker carries on past the board's edge, so a smaller (landscape) board still fills the screen */
 #landBoard>span:before{content:"";position:absolute;inset:-100%;z-index:-1;background:repeating-conic-gradient(var(--dk) 0 25%,var(--lt) 0 50%) 0 0/8.3333% 8.3333%}
@@ -5516,6 +5518,8 @@ const unhide=()=>{};
       if((i+(i>>3))%2)cell.classList.add('dark');
       grid.append(cell);
     }
+    /* Back must not let the browser jump the page; the menu animates from where the board is */
+    try{history.scrollRestoration='manual';}catch(e){}
     let leaving=false,run=[],undo=false;
     /* the menu's board shows the pieces of the live board (same orientation) */
     const syncPieces=()=>{const sq=boardEl.querySelectorAll('.sq');if(sq.length!==64)return;
@@ -5532,7 +5536,9 @@ const unhide=()=>{};
       /* Back (phone or browser) from here brings the menu back; set now so Back mid-zoom never leaves the app */
       if(!(history.state&&history.state.lb))history.pushState(Object.assign({},history.state,{lb:1}),'');
       if(tab)tab.click();
-      else{$('#bReset').click();scrollTo({top:0,left:0,behavior:'instant'});}
+      else $('#bReset').click();
+      /* to the top while the menu still covers everything, so the board never jumps in view */
+      scrollTo({top:0,left:0,behavior:'instant'});
       syncPieces();
       if(!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches){menu.close();return;}
       const zoom=!tab||tab.dataset.tab==='home',duration=zoom?550:300;
