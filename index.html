@@ -5516,14 +5516,18 @@ const unhide=()=>{};
       if((i+(i>>3))%2)cell.classList.add('dark');
       grid.append(cell);
     }
-    let leaving=false,backSoon=false;
+    let leaving=false,run=[],undo=false;
     /* the menu's board shows the pieces of the live board (same orientation) */
     const syncPieces=()=>{const sq=boardEl.querySelectorAll('.sq');if(sq.length!==64)return;
       [...grid.children].forEach((c,i)=>{const pc=sq[i].querySelector('.pc'),k=pc&&[...pc.classList].find(x=>/^[wb][KQRBNP]$/.test(x));c.className=((i+(i>>3))%2?'dark':'')+(k?' '+k:'')+(sq[i].classList.contains('last')?' mv':'');});};
     let shown=null;
     async function enter(tab){
-      if(leaving)return;if(shown)shown();
-      leaving=true;backSoon=false;
+      if(leaving){
+        /* tapped again while Back was playing the zoom backwards: go forward to the board again */
+        if(undo){undo=false;history.pushState(Object.assign({},history.state,{lb:1}),'');run.forEach(a=>a.reverse());}
+        return;}
+      if(shown)shown();
+      leaving=true;undo=false;run=[];
       menu.classList.add('leaving');
       /* Back (phone or browser) from here brings the menu back; set now so Back mid-zoom never leaves the app */
       if(!(history.state&&history.state.lb))history.pushState(Object.assign({},history.state,{lb:1}),'');
@@ -5549,17 +5553,24 @@ const unhide=()=>{};
         const motion=[{transform:from},{transform:to}];
         document.documentElement.classList.add('zooming');
         const live=boardEl.animate(motion,timing);
-        grid.animate(motion,timing);
-        grid.animate([{filter:'blur('+(parseFloat(blur.slice(5))/scale||0)+'px)'},{filter:'blur(0px)'}],timing);
         /* the fade spans the whole zoom (same total time, softer change) */
         const fade=menu.animate([{opacity:1},{opacity:0}],{duration,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
-        await Promise.all([live.finished,fade.finished]);
+        run=[live,grid.animate(motion,timing),grid.animate([{filter:'blur('+(parseFloat(blur.slice(5))/scale||0)+'px)'},{filter:'blur(0px)'}],timing),fade];
+      }else run=[menu.animate([{opacity:1},{opacity:0}],{duration,easing:'ease-in-out',fill:'forwards'})];
+      try{await Promise.all(run.map(a=>a.finished));}catch(e){}
+      if(undo){
+        /* Back during the zoom: it has played back to the menu; the menu is usable again */
+        run.forEach(a=>a.cancel());run=[];undo=false;leaving=false;menu.classList.remove('leaving');
         document.documentElement.classList.remove('zooming');
-      }else{
-        await menu.animate([{opacity:1},{opacity:0}],{duration,easing:'ease-in-out',fill:'forwards'}).finished;
+        for(const k of ['left','top','width','height','transform','filter'])grid.style[k]='';
+        const w=menu.querySelector('.landWrap');w.style.visibility='';w.animate([{opacity:0},{opacity:1}],{duration:250,easing:'ease-out'});
+        const home=$('#appNav [data-tab=home]');if(home&&!home.classList.contains('on'))home.click();
+        return;
       }
+      document.documentElement.classList.remove('zooming');
       menu.close();
-      if(backSoon){backSoon=false;showMenu();}
+      /* drop the finished fade, or it would hide the menu the next time it opens */
+      run.forEach(a=>a.cancel());run=[];
     }
     /* tapping the menu's board opens the board as it is (no reset, so nothing moves during the fade) */
     board.onclick=()=>enter($('#appNav [data-tab=home]'));
@@ -5577,6 +5588,7 @@ const unhide=()=>{};
     /* show the menu: the exact reverse of going into the board */
     function showMenu(){
       leaving=false;menu.classList.remove('leaving');wrap0.style.visibility='';
+      for(const a of [...menu.getAnimations(),...wrap0.getAnimations(),...grid.getAnimations(),...boardEl.getAnimations()])a.cancel();
       for(const k of ['left','top','width','height','transform','filter'])grid.style[k]='';
       live.observe($('#onOv'),{attributes:true,attributeFilter:['hidden']});
       menu.showModal();
@@ -5606,7 +5618,8 @@ const unhide=()=>{};
     if(reload){if(!(history.state&&history.state.lb))try{history.pushState({lb:1},'');}catch(e){}unhide();}else showMenu();
     /* Back from the board (or any tab) to the menu */
     addEventListener('popstate',()=>{if(history.state&&history.state.lb)return;
-      if(menu.open){if(leaving)backSoon=true;return;}
+      /* Back while zooming in: play the same zoom backwards from where it is */
+      if(menu.open){if(leaving&&!undo&&run.length){undo=true;run.forEach(a=>a.reverse());}return;}
       if(PG.length)return;
       const home=$('#appNav [data-tab=home]');if(home&&!home.classList.contains('on'))home.click();
       setTimeout(showMenu,0);});
