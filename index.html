@@ -4534,10 +4534,23 @@ function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify(lines));}catc
 /* opening family per saved line, kept in ot.fam so it is worked out once per line (it replays every move) */
 const famCache=new Map((()=>{try{const o=JSON.parse(localStorage.getItem('ot.fam')||'{}');return o&&typeof o==='object'?Object.entries(o):[];}catch(e){return [];}})());
 let famT=0;const famSave=()=>{clearTimeout(famT);famT=setTimeout(()=>{try{const o={};for(const l of lines){const k=l.side+'|'+l.moves.join(' ');if(famCache.has(k))o[k]=famCache.get(k);}localStorage.setItem('ot.fam',JSON.stringify(o));}catch(e){}},1500);};
+/* '' in the cache = no named position on the line (its own name is used); only stored once the names have loaded */
+const famK=l=>l.side+'|'+l.moves.join(' '),namesOk=()=>{for(const k in names)return true;return false;};
 function family(l){
-  const k=l.side+'|'+l.moves.join(' ');if(famCache.has(k))return famCache.get(k);
+  const k=famK(l),c=famCache.get(k);if(c!==undefined)return c||l.name.split(':')[0].trim();
   let nm=null;try{const g=new Chess();for(const m of l.moves){g.move(m);const n=names[key(g.fen())];if(n)nm=n[1];}}catch(e){}
-  const f=(nm||l.name).split(':')[0].trim();if(nm){famCache.set(k,f);famSave();}return f;
+  const f=(nm||l.name).split(':')[0].trim();if(nm||namesOk()){famCache.set(k,nm?f:'');famSave();}return f;
+}
+/* works out the family of every line not in the cache at once: the lines are walked as a tree of moves,
+   so moves shared by many lines are played once (one board, move and undo), not once per line */
+function famFill(ls){
+  if(!namesOk())return;const todo=ls.filter(l=>!famCache.has(famK(l)));if(!todo.length)return;
+  const root={c:new Map()};
+  for(const l of todo){let n=root;for(const m of l.moves){let x=n.c.get(m);if(!x){x={c:new Map()};n.c.set(m,x);}n=x;}(n.ls||(n.ls=[])).push(l);}
+  const g=new Chess(),put=(n,nm)=>{for(const l of n.ls||[])famCache.set(famK(l),nm?nm.split(':')[0].trim():'');},
+    rest=(n,nm)=>{put(n,nm);for(const x of n.c.values())rest(x,nm);},
+    walk=(n,nm)=>{put(n,nm);for(const [m,x] of n.c){try{g.move(m);}catch(e){rest(x,nm);continue;}const h=names[key(g.fen())];walk(x,h?h[1]:nm);g.undo();}};
+  walk(root,null);famSave();
 }
 let openGroups=new Set();try{openGroups=new Set(JSON.parse(localStorage.getItem('ot.groups')||'[]'));}catch(e){}
 let linesOpen=(()=>{try{return localStorage.getItem('ot.linesOpen')==='1'}catch(e){return false}})();
@@ -4552,7 +4565,7 @@ $('#movesOne').onclick=e=>{e.stopPropagation();setMovesOne(!$('#moves').classLis
 setLinesOpen(linesOpen);
 function saveGroups(){try{localStorage.setItem('ot.groups',JSON.stringify([...openGroups]));}catch(e){}}
 function groupsOf(){
-  const m=new Map();
+  famFill(lines);const m=new Map();
   for(const l of lines){const g=l.side+'|'+family(l);if(!m.has(g))m.set(g,[]);m.get(g).push(l);}
   return m;
 }
@@ -5149,7 +5162,9 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 let round=null;
 /* Drops lines that are a prefix of a longer one, and exact duplicates (keeps the first). */
-function prune(set){return set.filter((l,i)=>!set.some((o,j)=>o!==l&&o.side===l.side&&(o.moves.length>l.moves.length||(o.moves.length===l.moves.length&&j<i))&&l.moves.every((m,k)=>o.moves[k]===m)));}
+/* (the lines go into a tree of moves: a line whose last move has a branch after it is a prefix; one per end node) */
+function prune(set){const root=new Map(),end=l=>{let n=root.get(l.side);if(!n)root.set(l.side,n={c:new Map()});for(const m of l.moves){let x=n.c.get(m);if(!x)n.c.set(m,x={c:new Map()});n=x;}return n;};
+  const E=set.map(end);return set.filter((l,i)=>{const n=E[i];if(n.c.size)return false;if(n.first!==undefined&&n.first!==i)return false;n.first=i;return true;});}
 /* Branch-aware order: a randomized depth-first walk of the saved-lines tree, so each next
    line splits off at the deepest point of the previous one that still has untried branches.
    Sibling branches come in random order. */
@@ -5888,7 +5903,9 @@ $('#gmImp').onclick=()=>{const L=(e,x)=>LANG==='es'?x:e,p=gmParse($('#gmTx').val
  if(ios&&!inApp&&ls.get('ot.iosHint')!=='1'){const h=$('#iosHint');h.hidden=false;const bye=()=>{h.hidden=true;ls.set('ot.iosHint','1');};$('#iosX').onclick=bye;setTimeout(bye,9000);}}
 
 (window.NAMES?Promise.resolve(window.NAMES):fetch('openings.json').then(r=>r.json())
-  ).then(n=>{names=n;render();prefetchBook();})
+  ).then(n=>{names=n;render();prefetchBook();
+    /* families of new lines worked out while the app is idle, so the trees menu opens at once */
+    {const idle=window.requestIdleCallback||(f=>setTimeout(f,300));let i=0;const step=()=>{famFill(lines.slice(i,i+150));i+=150;if(i<lines.length)idle(step,{timeout:4000});};idle(step,{timeout:4000});}})
   .catch(()=>{$('#exSrc').textContent='Could not load the move database. Reload to try again.';});
 
 /* ---------- account sync ---------- */
