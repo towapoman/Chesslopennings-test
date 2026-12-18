@@ -6,7 +6,7 @@ Everything third-party in this app, and its license. All sounds are synthesized 
 |---|---|---|---|
 | Chess rules | [chess.js](https://github.com/jhlywa/chess.js) 1.4.0, (c) Jeff Hlywa | BSD-2-Clause | `LICENSES/BSD-2-chess.js.txt`, also kept inline in `index.html` |
 | Chess pieces | cburnett set by [Colin M.L. Burnett](https://en.wikipedia.org/wiki/User:Cburnett), as used by Lichess | GPLv2 or later | `LICENSES/GPL-2.0-cburnett-pieces.txt`. The SVGs are embedded unmodified in `index.html`, so the source is in that file. |
-| Piece sets cubist, minimal, bauhaus, deco, cathedral, zombie, xmas, meat, words | Drawn for this app | Same as the app | `pieces/` |
+| Piece sets cubist, minimal, bauhaus, deco, cathedral, crystal (Glass), zombie, xmas, meat, words | Drawn for this app | Same as the app | `pieces/` |
 | Engine | [Stockfish.js](https://github.com/nmrugg/stockfish.js) 19.0.2 lite single-threaded (npm `stockfish@19.0.2`), based on [Stockfish](https://github.com/official-stockfish/Stockfish) | GPLv3 | `engine/COPYING-stockfish.txt`. Unmodified. Corresponding source: https://github.com/nmrugg/stockfish.js and the npm package `stockfish@19.0.2`. |
 | Flash font | Bangers, (c) The Bangers Project Authors (subset to the letters used) | SIL OFL 1.1 | `LICENSES/OFL-1.1-Bangers.txt` |
 | Opening names | [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) | CC0 (public domain) | none needed |
