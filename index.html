@@ -4867,7 +4867,10 @@ $('#trDel').onclick=()=>{const b=$('#trDel'),ids=trPicked();if(!ids.size)return;
   const keep=TR.cur&&TR.cur.mv;TR.on=new Set();trRebuild();TR.cur=null;$('#trPrev').hidden=true;trDraw();};
 $('#trClr').onclick=()=>{if(TR.del){TR.del=null;trDraw();return;}TR.on.clear();trDraw();};
 $('#trGo').onclick=()=>{const ids=[...trPicked()];if(!ids.length)return;closeTree();startRound(ids,'all');};
-const trZoom=(f,cx,cy)=>{const ns=Math.max(.2,Math.min(3,TR.s*f));f=ns/TR.s;TR.x=cx-(cx-TR.x)*f;TR.y=cy-(cy-TR.y)*f;TR.s=ns;trXf();};
+/* zoom out at least as far as Fit goes (a big tree fits only well under .2) */
+const trFitS=()=>{if(!TR.all||!TR.all.length)return .2;const v=$('#trView'),minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),h=Math.max(...TR.all.map(n=>n.y+n.h));
+  return Math.max(.02,Math.min((v.clientWidth-24)/(maxx-minx),(v.clientHeight-28)/h));};
+const trZoom=(f,cx,cy)=>{const ns=Math.max(Math.min(.2,trFitS()*.8),Math.min(3,TR.s*f));f=ns/TR.s;TR.x=cx-(cx-TR.x)*f;TR.y=cy-(cy-TR.y)*f;TR.s=ns;trXf();};
 const trMid=()=>{const r=$('#trView').getBoundingClientRect();return [r.width/2,r.height/2];};
 $('#trIn').onclick=()=>trZoom(1.3,...trMid());$('#trOut').onclick=()=>trZoom(1/1.3,...trMid());$('#trFit').onclick=trFit;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#treeOv').hidden)$('#trClose').click();});
