@@ -224,6 +224,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #trView{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}#trSvg{position:absolute;left:0;top:0;display:block;transform-origin:0 0;overflow:visible}
 #trView .tzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#trView .tzoom button{min-width:44px;min-height:40px;font-size:18px;font-weight:800;opacity:.92}#trView .tzoom #trFit{font-size:12px}
 #treeOv .tfoot{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}#trTip{font-size:13px;color:var(--mut)}#treeOv .tfoot .row{display:flex;gap:8px}#trGo{flex:1;min-height:44px}#trGo:disabled{opacity:.45}#trClr,#trDel{min-height:44px}#trDel.sure{background:var(--bad);color:#fff}#trDel:disabled{opacity:.45}
+.treg{pointer-events:none}.treg rect{fill:var(--fc);fill-opacity:.06;stroke:var(--fc);stroke-opacity:.32;stroke-width:1.5}.treg text{fill:var(--fc);fill-opacity:.85;font-size:11px;font-weight:800;letter-spacing:.02em}
 .tn rect{fill:#3c3a37;stroke:#8f8b86;stroke-width:2}.tn text{fill:var(--ink);font:600 13px system-ui,sans-serif}.tn{cursor:pointer}
 .tn .fm{fill:#f2c94c;font-weight:800}.tn.on .fm{fill:#fff;text-decoration:underline}
 .tn.inc rect{fill:#34402a;stroke:var(--acc)}.tn.on rect{fill:var(--acc);stroke:var(--acc)}.tn.on text{fill:#fff}
@@ -4618,7 +4619,11 @@ const TR={g:null,root:null,on:new Set(),s:1,x:0,y:0};
 /* The tree's lines plus, when you are trying moves on the preview board, a provisional "ghost" line. */
 const GH='__ghost';
 // A bare side selects the whole repertoire. Family keys use side|name.
-function trSaved(g){return prune(g.length===1?lines.filter(l=>l.side===g):groupsOf().get(g)||[]);}
+/* combined trees: side|name1\nname2… (several openings of one colour in one tree) */
+const trFams=g=>g.length===1?null:g.slice(2).split('\n');
+function trSaved(g){if(g.length===1)return prune(lines.filter(l=>l.side===g));const fs=trFams(g);if(fs.length===1)return prune(groupsOf().get(g)||[]);
+  const G=groupsOf();return prune(fs.flatMap(f=>G.get(g[0]+'|'+f)||[]));}
+const trHas=(side,fam)=>!!TR.g&&TR.g[0]===side&&(TR.g.length===1||trFams(TR.g).includes(fam));
 function trColor(side){return LANG==='es'?(side==='w'?'Blancas':'Negras'):(side==='w'?'White':'Black');}
 function trLines(){const ls=trSaved(TR.g);return TR.ghost?ls.concat([{id:GH,moves:TR.ghost,side:TR.g[0]}]):ls;}
 function trRebuild(){const ls=trLines();if(!ls.length){closeTree();return false;}TR.root=trBuild(ls);TR.all=trLayout(TR.root);return true;}
@@ -4641,14 +4646,38 @@ function trLayout(root){
   size(root);
   const lvl=[];const dep=(n,k)=>{n.k=k;lvl[k]=Math.max(lvl[k]||0,n.h);n.kids.forEach(c=>dep(c,k+1));};dep(root,0);
   const ys=[0];for(let i=1;i<lvl.length;i++)ys[i]=ys[i-1]+lvl[i-1]+GY;
-  const place=(n,x0)=>{n.y=ys[n.k];all.push(n);if(!n.kids.length){n.x=x0+n.tw/2;return;}
+  const place=(n,x0)=>{n.y=ys[n.k];n.x0=x0;all.push(n);if(!n.kids.length){n.x=x0+n.tw/2;return;}
     const kw=n.kids.reduce((a,c)=>a+c.tw,0)+GX*(n.kids.length-1);let x=x0+(n.tw-kw)/2;for(const c of n.kids){place(c,x);x+=c.tw+GX;}
     n.x=(n.kids[0].x+n.kids[n.kids.length-1].x)/2;};
-  place(root,0);return all;
+  place(root,0);
+  const bot=n=>(n.bot=Math.max(n.y+n.h,...n.kids.map(bot)));bot(root);return all;
 }
 function trPicked(){const on=[...TR.on].map(id=>TR.all.find(n=>n.id===id)).filter(Boolean),ids=new Set();
   const below=n=>n.kids.some(c=>TR.on.has(c.id)||below(c));
   for(const n of on)if(!below(n))n.ids.forEach(i=>ids.add(i));ids.delete(GH);return ids;}
+/* Where each opening starts: a soft box around the part of the tree that belongs to one opening only (the shared
+   trunk stays outside). Neighbouring branches of the same opening share one box. Only when the tree holds 2+ openings. */
+const FAMC=['#7fb3e0','#e0a96f','#9fd07a','#c99be6','#e6d36f','#6fd1c4','#e68f9c'];
+function trRegions(){const fo=new Map(lines.map(l=>[l.id,family(l)])),fs=new Map(),reg=[];
+  for(const n of TR.all){const s=new Set();for(const i of n.ids)if(i!==GH&&fo.has(i))s.add(fo.get(i));fs.set(n,s);}
+  if(!TR.root||fs.get(TR.root).size<2)return reg;
+  const one=n=>fs.get(n).size===1?[...fs.get(n)][0]:null;
+  const walk=n=>{let run=null;const flush=()=>{if(run)reg.push(run);run=null;};
+    for(const c of n.kids){const f=one(c);
+      if(f){if(run&&run.f===f){run.ks.push(c);}else{flush();run={f,ks:[c]};}}else{flush();walk(c);}}
+    flush();};
+  walk(TR.root);
+  return reg.map(({f,ks})=>{const a=ks[0],z=ks[ks.length-1],P=7;return {f,x0:a.x0-P,x1:z.x0+z.tw+P,y0:a.y-22,y1:Math.max(...ks.map(k=>k.bot))+8,ks};});}
+function trRegSvg(){let h='';TR.regs=[];
+  /* colours in order from left to right, so neighbours always differ; the same opening keeps one colour */
+  const RG=trRegions().sort((a,b)=>a.x0-b.x0),FC=new Map();for(const r of RG)if(!FC.has(r.f))FC.set(r.f,FAMC[FC.size%FAMC.length]);
+  for(const r of RG){const c=FC.get(r.f),n=Math.max(4,Math.floor((r.x1-r.x0-16)/6.4));
+    /* the name sits along the bottom of the box (no lines there), on up to two lines */
+    const rows=[];let cur='';for(const w of r.f.split(' ')){if(cur&&(cur+' '+w).length>n){rows.push(cur);cur=w;}else cur=cur?cur+' '+w:w;}if(cur)rows.push(cur);
+    let t=rows.slice(0,2).map(x=>x.length>n?x.slice(0,n-1)+'…':x);if(rows.length>2)t[1]=(t[1].length>=n?t[1].slice(0,n-1):t[1])+'…';
+    r.y1+=4+t.length*13;TR.regs.push(r);
+    h+=`<g class="treg" style="--fc:${c}"><rect x="${r.x0}" y="${r.y0}" width="${r.x1-r.x0}" height="${r.y1-r.y0}" rx="14"/>${t.map((x,i)=>`<text x="${r.x0+10}" y="${r.y1-8-(t.length-1-i)*13}">${esc(x)}</text>`).join('')}</g>`;}
+  return h;}
 /* notes in the tree: position key per move list (memoised), so nodes can show which positions carry a note */
 const trFenMemo=new Map();
 /* each position comes from the one before it (one move), not by replaying the whole line: big trees open fast */
@@ -4661,7 +4690,7 @@ function noteAtMv(mv){if(!anyNote())return '';const f=trFen(mv),t=f&&NOTES[f.spl
 function trDraw(){TR.drawing=true;try{trDraw0();}finally{TR.drawing=false;}TR.drawn=TR.cur&&[TR.cur.id,TR.k].join();}
 function trDraw0(){
   const sel=trPicked();
-  let h='';
+  let h=trRegSvg();
   const C=TR.cut,under=new Set();if(C){const w=x=>x.kids.forEach(c=>{under.add(c.id);w(c);});w(C.n);}
   const D=TR.del&&[...sel].sort().join()===TR.del.sig?TR.del:null;if(TR.del&&!D)TR.del=null;if(D)for(const n of TR.all)if(n.ids.every(i=>D.ids.has(i)))under.add(n.id);
   const pth=new Set();for(let x=TR.cur;x;x=x.up)pth.add(x.id);
@@ -4676,7 +4705,7 @@ function trDraw0(){
       return `<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${t}</text>`;}).join('')}${nn?`<g class="tnote" transform="translate(${n.x+n.w/2-7} ${n.y-7})"><rect width="15" height="15" rx="4"/><path d="M4 5h7M4 8h7M4 11h4"/></g>`:''}</g>`;}
   $('#trG').innerHTML=h;
   /* the svg is drawn once at its own size; moving and zooming only transform it (no redraw, so big trees stay smooth) */
-  if(TR.all.length){const x0=Math.min(...TR.all.map(n=>n.x-n.w/2))-24,x1=Math.max(...TR.all.map(n=>n.x+n.w/2))+24,y0=Math.min(...TR.all.map(n=>n.y))-24,y1=Math.max(...TR.all.map(n=>n.y+n.h))+24,sv=$('#trSvg');
+  if(TR.all.length){const R=TR.regs||[],x0=Math.min(...TR.all.map(n=>n.x-n.w/2),...R.map(r=>r.x0))-24,x1=Math.max(...TR.all.map(n=>n.x+n.w/2),...R.map(r=>r.x1))+24,y0=Math.min(...TR.all.map(n=>n.y))-24,y1=Math.max(...TR.all.map(n=>n.y+n.h),...R.map(r=>r.y1))+24,sv=$('#trSvg');
     TR.b={x0,y0};sv.setAttribute('width',x1-x0);sv.setAttribute('height',y1-y0);sv.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);}
   $('#trGo').textContent=`Drill selected (${sel.size})`;$('#trGo').disabled=!sel.size;$('#trDel').disabled=!sel.size;
   {const b=$('#trDel');if(!D&&b.classList.contains('sure')){clearTimeout(b.t);b.classList.remove('sure');b.textContent='Delete';}}$('#trClr').disabled=!TR.on.size&&!D;$('#trClr').textContent=D?'Cancel':'Deselect';
@@ -4763,7 +4792,7 @@ function openTree(g,ghost){trSrc=null;
     $('#trEmpty').textContent=trColor(g)+(LANG==='es'?': sin líneas guardadas.':': no saved lines yet.');
     $('#trPrev').hidden=true;$('#treeOv').hidden=false;document.body.style.overflow='hidden';return;
   }
-  trCutOff();$('#trClose').lastChild.textContent=LANG==='es'?'Volver':'Back';TR.g=g;TR.ghost=ghost||null;TR.sel=null;TR.on=new Set();trRebuild();$('#trTitle').textContent=g.length===1?trColor(g):g.slice(2);
+  trCutOff();$('#trClose').lastChild.textContent=LANG==='es'?'Volver':'Back';TR.g=g;TR.ghost=ghost||null;TR.sel=null;TR.on=new Set();trRebuild();$('#trTitle').textContent=g.length===1?trColor(g):trFams(g).join(' + ');
   TR.cur=null;$('#trPrev').hidden=true;$('#treeOv').hidden=false;document.body.style.overflow='hidden';
   trDraw();{const v=$('#trView'),minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),w=maxx-minx;
     TR.s=Math.max(.55,Math.min(1.2,(v.clientWidth-24)/w));TR.x=TR.s*w<=v.clientWidth-24?(v.clientWidth-(maxx+minx)*TR.s)/2:v.clientWidth/2-TR.root.x*TR.s;TR.y=14;trXf();}}
@@ -4839,7 +4868,7 @@ $('#trSave').onclick=e=>{e.stopPropagation();if(pvArm!=='trSave'||!TR.ghost)retu
   const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:name.slice(0,80),side,moves,created:Date.now()};
   if(store){store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}else l.unsynced=true;
   lines.push(l);saveCache();renderLines();TR.ghost=null;
-  const fam=family(l),inTree=TR.g===side||side+'|'+fam===TR.g;
+  const fam=family(l),inTree=trHas(side,fam);
   boardNote(inTree?`Saved ✓<br><small>${esc(l.name)}</small>`:`Saved ✓<br><small>under ${esc(fam)}</small>`);
   if(inTree){trRebuild();const nn=trFind(moves);TR.cur=null;trDraw();if(nn)trPrev(nn,moves.length);}
   else{/* saved under another opening: keep this board open where it is */TR.ghost=moves;trRebuild();const nn=trFind(moves);TR.cur=null;trDraw();if(nn)trPrev(nn,moves.length);else $('#trPrev').hidden=true;}};
