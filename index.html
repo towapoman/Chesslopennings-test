@@ -221,7 +221,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 @media (min-width:760px){#trBoard{width:240px}}
 #trG .tn.cur rect{stroke:#fff;stroke-width:3}
 #treeOv{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-#trView{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}#trSvg{width:100%;height:100%;display:block}
+#trView{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}#trSvg{position:absolute;left:0;top:0;display:block;transform-origin:0 0;overflow:visible}
 #trView .tzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#trView .tzoom button{min-width:44px;min-height:40px;font-size:18px;font-weight:800;opacity:.92}#trView .tzoom #trFit{font-size:12px}
 #treeOv .tfoot{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}#trTip{font-size:13px;color:var(--mut)}#treeOv .tfoot .row{display:flex;gap:8px}#trGo{flex:1;min-height:44px}#trGo:disabled{opacity:.45}#trClr,#trDel{min-height:44px}#trDel.sure{background:var(--bad);color:#fff}#trDel:disabled{opacity:.45}
 .tn rect{fill:#3c3a37;stroke:#8f8b86;stroke-width:2}.tn text{fill:var(--ink);font:600 13px system-ui,sans-serif}.tn{cursor:pointer}
@@ -4637,6 +4637,9 @@ function trDraw0(){
       const t=r.split(' ').map((w,wi)=>{const red=under.has(n.id)||(C&&C.n===n&&j>=C.k);const fm=r!=='Start'&&(TR.cur&&TR.cur.id===n.id&&TR.k!=null?j===TR.k-1:!i&&!wi&&n.up);j++;const c=[fm?'fm':'',red?'cx':'',r!=='Start'&&fk(j-1)?'fl':'',r!=='Start'&&nk(j-1)?'nt':''].filter(Boolean).join(' ');return c?`<tspan class="${c}">${esc(w)}</tspan>`:esc(w);}).join(' ');
       return `<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${t}</text>`;}).join('')}${nn?`<g class="tnote" transform="translate(${n.x+n.w/2-7} ${n.y-7})"><rect width="15" height="15" rx="4"/><path d="M4 5h7M4 8h7M4 11h4"/></g>`:''}</g>`;}
   $('#trG').innerHTML=h;
+  /* the svg is drawn once at its own size; moving and zooming only transform it (no redraw, so big trees stay smooth) */
+  if(TR.all.length){const x0=Math.min(...TR.all.map(n=>n.x-n.w/2))-24,x1=Math.max(...TR.all.map(n=>n.x+n.w/2))+24,y0=Math.min(...TR.all.map(n=>n.y))-24,y1=Math.max(...TR.all.map(n=>n.y+n.h))+24,sv=$('#trSvg');
+    TR.b={x0,y0};sv.setAttribute('width',x1-x0);sv.setAttribute('height',y1-y0);sv.setAttribute('viewBox',`${x0} ${y0} ${x1-x0} ${y1-y0}`);}
   $('#trGo').textContent=`Drill selected (${sel.size})`;$('#trGo').disabled=!sel.size;$('#trDel').disabled=!sel.size;
   {const b=$('#trDel');if(!D&&b.classList.contains('sure')){clearTimeout(b.t);b.classList.remove('sure');b.textContent='Delete';}}$('#trClr').disabled=!TR.on.size&&!D;$('#trClr').textContent=D?'Cancel':'Deselect';
   const tc=matchMedia('(pointer:coarse)').matches;
@@ -4651,7 +4654,11 @@ function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:(n.up?n.d+1:n.p);i
     h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}${TR.sel===sq?' sel':''}" data-s="${sq}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}${p.color===g.turn()?' mv':''}"></div>`:''}</div>`;}
   $('#trBoard').innerHTML=h;trMk();{const t=noteAtMv(n.mv.slice(0,k)),e=$('#trNote');e.hidden=!t;e.textContent=t;}$('#trSave').hidden=!TR.ghost||lines.some(l=>l.side===TR.g[0]&&l.moves.join(' ')===TR.ghost.join(' '));$('#trCut').hidden=!!TR.ghost;if(window.trKeep&&!$('#trPrev').hidden)trKeep();
   document.querySelectorAll('#trG .tn').forEach(e=>e.classList.toggle('cur',+e.dataset.n===n.id));}
-function trXf(){$('#trG').setAttribute('transform',`translate(${TR.x} ${TR.y}) scale(${TR.s})`);}
+/* pan/zoom: a GPU transform, at most once per frame; while moving it stays a layer, then is redrawn sharp */
+let trXfQ=0,trXfT=0;
+function trXf(){if(trXfQ)return;trXfQ=requestAnimationFrame(()=>{trXfQ=0;const sv=$('#trSvg'),b=TR.b||{x0:0,y0:0};
+  sv.style.willChange='transform';sv.style.transform=`translate(${TR.x+b.x0*TR.s}px,${TR.y+b.y0*TR.s}px) scale(${TR.s})`;
+  clearTimeout(trXfT);trXfT=setTimeout(()=>{sv.style.willChange='';},250);});}
 function trFitIn(x0,y0,W,H,mid){const minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),w=maxx-minx,h=Math.max(...TR.all.map(n=>n.y+n.h));
   TR.s=Math.max(.05,Math.min(1.2,(W-24)/w,(H-28)/h));
   TR.x=x0+(W-(maxx+minx)*TR.s)/2;TR.y=y0+(mid?Math.max(14,(H-h*TR.s)/2):14);trXf();}
