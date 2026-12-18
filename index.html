@@ -248,6 +248,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #drill .s{min-height:24px}
 #drill .s.bad{color:var(--bad);font-weight:700}
 #drill .s.good{color:var(--good);font-weight:700}
+#dNote{margin-top:6px;padding:4px 8px;border-left:3px solid #ffd54a;background:rgba(255,213,74,.1);border-radius:4px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:6.5em;overflow:auto}#dNote[hidden]{display:none}
 #drill .row{margin-top:10px;flex-wrap:wrap}
 #drill{position:relative}#drill .t{padding-right:96px}#dDel{position:absolute;top:6px;right:6px;min-height:26px!important;background:transparent;color:var(--mut);border:1px solid #4a4845;font-size:12px;padding:0 8px}#dDel.sure{color:#fff;background:var(--bad);border-color:var(--bad)}
 body.drilling #exSec{display:none}
@@ -538,7 +539,7 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
     <div id="op2" class="op2"></div>
     <section id="drill" aria-live="polite">
       <button id="dDel" title="Delete this saved line">Delete line</button><div class="t" id="dTitle"></div>
-      <div class="s" id="dStatus"></div>
+      <div class="s" id="dStatus"></div><div id="dNote" hidden translate="no" class="notranslate"></div>
       <div class="row">
         <button id="dPiece" title="Counts as a miss">Hint</button>
         <button id="dHint" title="Counts as a miss">Show move</button>
@@ -4093,13 +4094,13 @@ function renderBoard(){renderCaps();const _pm=pcMap(boardEl);
 /* ---------- drawings (PC, like chess.com): right-click a square to highlight it, right-drag to draw an arrow
    (knight moves draw an L). No key: red square / orange arrow; Shift green; Ctrl yellow square / red arrow; Alt blue.
    The same mark again removes it; a left click on the board (not a move) clears them. Saved per position (the moves
-   that lead to it), so they come back when you return to that position; during a drill they are temporary. */
+   that lead to it), so they come back when you return to that position; during a drill they are temporary and the saved ones stay hidden until the line is finished. */
 let MK={};try{const o=JSON.parse(localStorage.getItem('ot.marks')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))MK=o;}catch(e){}
 let MKT={},mkDrag=null;
 const mkKey=()=>line.slice(0,ply).join(' ')||'-';
-const mkStore=()=>drill?MKT:MK;
+const mkStore=()=>drill&&!drill.done?MKT:MK;
 function mkGet(){const v=mkStore()[mkKey()];return v&&Array.isArray(v.a)&&Array.isArray(v.s)?v:{a:[],s:[]};}
-function mkSet(v){const st=mkStore(),k=mkKey();if(!v.a.length&&!v.s.length)delete st[k];else st[k]=v;if(!drill)try{localStorage.setItem('ot.marks',JSON.stringify(MK));}catch(e){}}
+function mkSet(v){const st=mkStore(),k=mkKey();if(!v.a.length&&!v.s.length)delete st[k];else st[k]=v;if(st===MK)try{localStorage.setItem('ot.marks',JSON.stringify(MK));}catch(e){}}
 const MKC={sq:{r:'rgba(235,97,80,.8)',g:'rgba(172,206,89,.8)',y:'rgba(255,170,0,.8)',b:'rgba(82,176,220,.8)'},ar:{o:'rgba(255,170,0,.8)',r:'rgba(248,85,63,.8)',g:'rgba(159,207,63,.8)',b:'rgba(72,193,249,.8)'}};
 const mkCol=(e,arrow)=>e.shiftKey?'g':e.altKey?'b':(e.ctrlKey||e.metaKey)?(arrow?'r':'y'):(arrow?'o':'r');
 function mkArrowSvg(f,t,c,o){const O=o||orient,xy=s=>{const fi='abcdefgh'.indexOf(s[0]),r=+s[1];return O==='w'?[fi+.5,8-r+.5]:[7-fi+.5,r-1+.5];};
@@ -4967,7 +4968,8 @@ function flagUI(){const b=$('#bFlag');if(!b)return;b.classList.toggle('on',ply>0
 $('#bFlag').onclick=()=>{if(!ply)return;const k=flKey(orient,line.slice(0,ply));if(FLAGS[k])delete FLAGS[k];else FLAGS[k]=Date.now();try{localStorage.setItem('ot.flags',JSON.stringify(FLAGS));}catch(e){}flagUI();renderMoves();renderLines();};
 let NOTES={};try{const o=JSON.parse(localStorage.getItem('ot.notes')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))NOTES=o;}catch(e){}
 const noteKey=()=>cur().fen().split(' ').slice(0,4).join(' ');
-function noteUI(){const t=NOTES[noteKey()],has=!!(t&&t.trim());$('#bNote').classList.toggle('has',has);$('#noteTag').hidden=!has;
+function noteUI(){const t=NOTES[noteKey()],has=!(drill&&!drill.done)&&!!(t&&t.trim());$('#bNote').classList.toggle('has',has);$('#noteTag').hidden=!has;
+  {const n=$('#dNote');if(n){const on=!!(drill&&drill.done&&has);n.hidden=!on;n.textContent=on?t.trim():'';}}
 }
 function noteOpen(){const k=noteKey();$('#noteOv').dataset.k=k;$('#noteTx').value=NOTES[k]||'';$('#noteDel').disabled=!NOTES[k];$('#noteOv').hidden=false;setTimeout(()=>$('#noteTx').focus(),30);}
 function noteClose(){$('#noteOv').hidden=true;}
