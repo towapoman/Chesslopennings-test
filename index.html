@@ -5353,7 +5353,8 @@ function engMsg(t){
   if(!sc||!pv)return;
   const k=m?+m[1]-1:0,turn=ENG.fen.split(' ')[1],sgn=turn==='w'?1:-1;
   ENG.lines[k]={mate:sc[1]==='mate',v:+sc[2]*sgn,pv:pv.trim().split(' ').slice(0,10),d:dp?+dp[1]:0};
-  if(!ENG.raf)ENG.raf=requestAnimationFrame(()=>{ENG.raf=0;engDraw();if(arrEff()==='eng')drawArrows(lastRows);});
+  /* the engine sends many updates a second: redraw its lines and arrows at most 5 times a second, so moves stay smooth */
+  if(!ENG.raf)ENG.raf=setTimeout(()=>requestAnimationFrame(()=>{ENG.raf=0;ENG.drawn=performance.now();engDraw();if(arrEff()==='eng')drawArrows(lastRows);}),Math.max(0,(ENG.drawn||0)+200-performance.now()));
 }
 function engGo(fen){ENG.fen=fen;ENG.lines=[];ENG.busy=true;if(arrEff()==='eng')drawArrows(lastRows);ENG.w.postMessage('position fen '+fen);ENG.w.postMessage('go depth 18 movetime 4000');engDraw();}
 function engPos(){
