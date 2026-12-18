@@ -5937,7 +5937,8 @@ document.addEventListener('click',e=>{if(e.target.closest('#botB')){const c=$('#
     /* a tab opened from the board goes back to the board (menu tabs keep going back to the menu) */
     if(t==='home'||cur()==='home')window.navFrom='board';else window.navFrom='menu';/* hopping between tabs: Back goes to the menu */
     closeAll();if(vis('#onOv'))return;/* a game still running: stay */
-    if(t==='play')$('#bOnline').click();else if(t==='learn')$('#bPuzzles').click();else if(t==='tree')window.tpOpen&&window.tpOpen();else if(t==='profile')$('#bProf').click();else scrollTo({top:0,behavior:'smooth'});sync();});
+    if(t==='play')$('#bOnline').click();else if(t==='learn')$('#bPuzzles').click();else if(t==='tree'){/* from the board: the tree of what is on it (the every-move tree at the start); from the menu: the trees menu */
+      if(!document.querySelector('#landing[open]')&&!drill&&(ply>0||lines.some(l=>l.side===orient)))$('#bFind').click();else window.tpOpen&&window.tpOpen();}else if(t==='profile')$('#bProf').click();else scrollTo({top:0,behavior:'smooth'});sync();});
   const mo=new MutationObserver(sync);for(const id of ovs){const e=$(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden','class']});}
   addEventListener('resize',()=>{const a=B.className;mode();if(a!==B.className)sync();});mode();sync();}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.length){e.stopPropagation();pgBack();}},true);
