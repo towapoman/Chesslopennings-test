@@ -4644,7 +4644,13 @@ function trPicked(){const on=[...TR.on].map(id=>TR.all.find(n=>n.id===id)).filte
   for(const n of on)if(!below(n))n.ids.forEach(i=>ids.add(i));ids.delete(GH);return ids;}
 /* notes in the tree: position key per move list (memoised), so nodes can show which positions carry a note */
 const trFenMemo=new Map();
-function noteAtMv(mv){const k=mv.join(' ');let f=trFenMemo.get(k);if(f==null){try{const g=new Chess();for(const m of mv)g.move(m);f=g.fen().split(' ').slice(0,4).join(' ');}catch(e){f='';}trFenMemo.set(k,f);}const t=f&&NOTES[f];return t&&t.trim()?t:'';}
+/* each position comes from the one before it (one move), not by replaying the whole line: big trees open fast */
+const trG=new Chess();
+function trFen(mv){const k=mv.join(' ');let f=trFenMemo.get(k);if(f!=null)return f;
+  if(!mv.length)f=new Chess().fen();else{const p=trFen(mv.slice(0,-1));f='';if(p)try{trG.load(p);trG.move(mv[mv.length-1]);f=trG.fen();}catch(e){f='';}}
+  trFenMemo.set(k,f);return f;}
+const anyNote=()=>{for(const k in NOTES)if(NOTES[k]&&String(NOTES[k]).trim())return true;return false;};
+function noteAtMv(mv){if(!anyNote())return '';const f=trFen(mv),t=f&&NOTES[f.split(' ').slice(0,4).join(' ')];return t&&t.trim()?t:'';}
 function trDraw(){TR.drawing=true;try{trDraw0();}finally{TR.drawing=false;}TR.drawn=TR.cur&&[TR.cur.id,TR.k].join();}
 function trDraw0(){
   const sel=trPicked();
