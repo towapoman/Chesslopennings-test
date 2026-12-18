@@ -5645,7 +5645,7 @@ const unhide=()=>{};
         const live=boardEl.animate(motion,timing);
         /* the fade spans the whole zoom (same total time, softer change) */
         const fade=menu.animate([{opacity:1},{opacity:0}],{duration,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'});
-        run=[live,grid.animate(motion,timing),grid.animate([{filter:'blur('+(parseFloat(blur.slice(5))/scale||0)+'px)'},{filter:'blur(0px)'}],timing),fade];
+        run=[live,grid.animate(motion,timing),grid.animate([{filter:'blur('+(parseFloat(blur.slice(5))/scale||0)+'px)'},{filter:'none',offset:.35},{filter:'none'}],timing),fade];
       }else run=[menu.animate([{opacity:1},{opacity:0}],{duration,easing:'ease-in-out',fill:'forwards'})];
       try{await Promise.all(run.map(a=>a.finished));}catch(e){}
       if(undo){
@@ -5696,7 +5696,7 @@ const unhide=()=>{};
         const timing={duration:550,easing:'cubic-bezier(.45,0,.25,1)',fill:'forwards'},motion=[{transform:to},{transform:from}];
         document.documentElement.classList.add('zooming');
         const A=[boardEl.animate(motion,timing),grid.animate(motion,timing),
-          grid.animate([{filter:'blur(0px)'},{filter:'blur('+(parseFloat(blur.slice(5))/scale||0)+'px)'}],timing),
+          grid.animate([{filter:'none'},{filter:'none',offset:.65},{filter:'blur('+(parseFloat(blur.slice(5))/scale||0)+'px)'}],timing),
           menu.animate([{opacity:0},{opacity:1}],{duration:550,easing:'cubic-bezier(.45,0,.55,1)',fill:'forwards'}),
           /* title and buttons fade in over the end of the zoom */
           wrap.animate([{opacity:0},{opacity:1}],{delay:300,duration:350,easing:'ease-out',fill:'both'})];
