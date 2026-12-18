@@ -4521,11 +4521,13 @@ function valid(l){
 function dedupe(arr){const seen=new Set(),keep=[],drop=[];for(const l of arr.slice().sort((a,b)=>(a.created||0)-(b.created||0))){const k=l.side+'|'+l.moves.join(' ');if(seen.has(k))drop.push(l.id);else{seen.add(k);keep.push(l);}}return [keep,drop];}
 function loadCache(){try{const a=JSON.parse(localStorage.getItem(CACHE)||'[]');return Array.isArray(a)?a.filter(valid):[];}catch(e){return [];}}
 function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify(lines));}catch(e){}}
-const famCache=new Map();
+/* opening family per saved line, kept in ot.fam so it is worked out once per line (it replays every move) */
+const famCache=new Map((()=>{try{const o=JSON.parse(localStorage.getItem('ot.fam')||'{}');return o&&typeof o==='object'?Object.entries(o):[];}catch(e){return [];}})());
+let famT=0;const famSave=()=>{clearTimeout(famT);famT=setTimeout(()=>{try{const o={};for(const l of lines){const k=l.side+'|'+l.moves.join(' ');if(famCache.has(k))o[k]=famCache.get(k);}localStorage.setItem('ot.fam',JSON.stringify(o));}catch(e){}},1500);};
 function family(l){
   const k=l.side+'|'+l.moves.join(' ');if(famCache.has(k))return famCache.get(k);
   let nm=null;try{const g=new Chess();for(const m of l.moves){g.move(m);const n=names[key(g.fen())];if(n)nm=n[1];}}catch(e){}
-  const f=(nm||l.name).split(':')[0].trim();if(nm)famCache.set(k,f);return f;
+  const f=(nm||l.name).split(':')[0].trim();if(nm){famCache.set(k,f);famSave();}return f;
 }
 let openGroups=new Set();try{openGroups=new Set(JSON.parse(localStorage.getItem('ot.groups')||'[]'));}catch(e){}
 let linesOpen=(()=>{try{return localStorage.getItem('ot.linesOpen')==='1'}catch(e){return false}})();
@@ -5001,7 +5003,7 @@ function addMiss(l,p){const k=mkey(l),a=Array.isArray(miss[k])?miss[k]:[];if(!a.
 function clearMiss(l){if(miss[mkey(l)]){delete miss[mkey(l)];saveMiss();}}
 const isMissed=l=>Array.isArray(miss[mkey(l)])&&miss[mkey(l)].length>0;
 const pop=$('#drillPop');
-function updDrillBtn(){const n=prune(lines).length;$('#bDrill').disabled=(!n&&!ply)||!!(drill&&!drill.done);}
+function updDrillBtn(){const n=lines.length;/* same answer as prune(lines).length>0, without the n² work on every move */$('#bDrill').disabled=(!n&&!ply)||!!(drill&&!drill.done);}
 /* Drill menu: one opening (the one you saved to last comes first), the line on the board, or every line from this position */
 let dGrp=null;
 function drillPopUI(){const es=LANG==='es',T=(e,x)=>es?x:e,G=groupsOf(),keys=[...G.keys()];
