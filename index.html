@@ -76,7 +76,7 @@ h1 svg{flex:none}
 .board{container-type:inline-size}.co{display:block;position:absolute;font-size:10px;font-size:clamp(10px,2.3cqw,14px);font-weight:600;line-height:1;pointer-events:none;color:var(--dk);z-index:2;opacity:.95}.sq.d .co{color:var(--lt)}.co.r{left:3%;top:3%}.co.f{right:4%;bottom:2%}
 .pc{position:absolute;inset:0;background-size:88% 88%;background-position:center;background-repeat:no-repeat;z-index:1;cursor:grab}
 .pc.drag{opacity:.3}
-#ghost{position:fixed;pointer-events:none;z-index:50;background-size:88% 88%;background-position:center;background-repeat:no-repeat;display:none;transform:translate(-50%,-50%)}
+#ghost{position:fixed;pointer-events:none;z-index:50;will-change:transform;background-size:88% 88%;background-position:center;background-repeat:no-repeat;display:none;transform:translate(-50%,-50%)}
 #promo,.pPick{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:20}
 #promo div,.pPick>div{display:flex;gap:8px;background:var(--panel);padding:10px;border-radius:10px}
 #promo button,.pPick button{width:72px;height:72px;padding:0;background-color:var(--lt);background-size:84%;background-repeat:no-repeat;background-position:center}
@@ -4062,8 +4062,9 @@ function animBoard(el,before){const skip=ANIM.skip;ANIM.skip=false;if(!ANIM.on||
   for(const t of came){const k=after[t];let best=null,bd=99;
     for(const pass of [k,k[0]+'P'])if(!best)for(const f of gone){if(used.has(f)||before[f]!==pass)continue;const d=dist(f,t);if(d<bd){bd=d;best=f;}}
     if(!best)continue;used.add(best);const fe=el.querySelector(`:scope>[data-s="${best}"]`),te=el.querySelector(`:scope>[data-s="${t}"]`),pc=te&&te.querySelector('.pc');if(!fe||!pc)continue;
-    const a=fe.getBoundingClientRect(),b=te.getBoundingClientRect();te.style.zIndex=5;
-    const an=pc.animate([{transform:`translate(${a.left-b.left}px,${a.top-b.top}px)`},{transform:'none'}],{duration:170,easing:'ease-out'});an.onfinish=an.oncancel=()=>{te.style.zIndex='';};}}
+    /* the offset in squares (a piece is as big as its square), so no layout is forced right after the redraw */
+    const sg=orient==='w'?1:-1,ox=(best.charCodeAt(0)-t.charCodeAt(0))*sg*100,oy=(t[1]-best[1])*sg*100;te.style.zIndex=5;
+    const an=pc.animate([{transform:`translate(${ox}%,${oy}%)`},{transform:'none'}],{duration:170,easing:'ease-out'});an.onfinish=an.oncancel=()=>{te.style.zIndex='';};}}
 function renderBoard(){renderCaps();const _pm=pcMap(boardEl);
   const g=cur(),b=g.board(),last=ply?games().hist[ply-1]:null;
   const targets=new Map();
@@ -4160,7 +4161,7 @@ boardEl.addEventListener('pointerdown',e=>{
     dragging={from:s,was,x:e.clientX,y:e.clientY,moved:false,id:e.pointerId};
     const gh=$('#ghost'),w=boardEl.getBoundingClientRect().width/8;
     gh.className='pc '+p.color+p.type.toUpperCase();gh.id='ghost';
-    Object.assign(gh.style,{width:w+'px',height:w+'px',left:e.clientX+'px',top:e.clientY+'px',display:'none'});
+    Object.assign(gh.style,{width:w+'px',height:w+'px',left:'0',top:'0',transform:`translate(${e.clientX}px,${e.clientY}px) translate(-50%,-50%)`,display:'none'});
     boardEl.setPointerCapture(e.pointerId);
     renderBoard();
   }else{sel=null;premoves=[];renderBoard();}
@@ -4172,7 +4173,7 @@ boardEl.addEventListener('pointermove',e=>{
   if(!dragging||e.pointerId!==dragging.id)return;
   const gh=$('#ghost');
   if(!dragging.moved&&Math.hypot(e.clientX-dragging.x,e.clientY-dragging.y)>4){dragging.moved=true;gh.style.display='block';renderBoard();}
-  if(dragging.moved){gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';}
+  if(dragging.moved)gh.style.transform=`translate(${e.clientX}px,${e.clientY}px) translate(-50%,-50%)`;
 });
 function endDrag(e){
   if(!dragging||e.pointerId!==dragging.id)return;
@@ -4292,8 +4293,10 @@ function renderMoves(){
     h+=`<span class="n" style="padding-left:8px">${r}</span>`;
   }
   el.innerHTML=h;
+  /* scroll on the next frame: reading positions now would force a layout in the middle of the redraw */
+  cancelAnimationFrame(renderMoves.f);renderMoves.f=requestAnimationFrame(()=>{
   const on=el.querySelector('.on');el.scrollTop=on?Math.max(0,on.offsetTop-el.offsetTop-el.clientHeight+on.offsetHeight+2):0;
-  if(el.classList.contains('one'))el.scrollLeft=on?Math.max(0,on.offsetLeft-el.offsetLeft-el.clientWidth/2+on.offsetWidth/2):0;
+  if(el.classList.contains('one'))el.scrollLeft=on?Math.max(0,on.offsetLeft-el.offsetLeft-el.clientWidth/2+on.offsetWidth/2):0;});
 }
 function openingName(){
   const gs=games().games;
