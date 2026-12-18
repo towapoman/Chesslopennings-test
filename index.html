@@ -5007,7 +5007,7 @@ function drillPopUI(){const es=LANG==='es',T=(e,x)=>es?x:e,G=groupsOf(),keys=[..
   let h=lineB?(exact?`<button id="dLine" class="pri">${T('Drill this line','Entrenar esta línea')}</button>`:`<button id="dLine" class="pri" data-save="1">${T('Save & drill this line','Guardar y entrenar esta línea')}</button>`):'';
   if(here)h+=`<button id="dHere"${lineB?'':' class="pri"'}>${T('Drill from here','Entrenar desde aquí')} (${thru.length})</button>`;
   if(keys.length){h+=`<div class="dOp"><small>${T('Opening','Apertura')}</small>`+(keys.length>1?`<select id="dSel">${keys.sort((a,b)=>name(a).localeCompare(name(b))).map(k=>`<option value="${esc(k)}"${k===dGrp?' selected':''}>${esc(name(k))} (${prune(G.get(k)).length})</option>`).join('')}</select>`:`<div class="dOne">${esc(name(keys[0]))} (${gl.length})</div>`)+
-    `<div class="dRow"><button id="dAll">${T('Drill all','Entrenar todas')} (${gl.length})</button><button id="dMiss" class="pri"${gm.length?'':' disabled'}>${T('Drill missed','Entrenar fallos')} (${gm.length})</button></div></div>`;}
+    `<div class="dRow"><button id="dAll" class="pri">${T('Drill all','Entrenar todas')} (${gl.length})</button><button id="dMiss" class="pri"${gm.length?'':' disabled'}>${T('Drill missed','Entrenar fallos')} (${gm.length})</button></div></div>`;}
   pop.innerHTML=h;
   if($('#dSel'))$('#dSel').onchange=e=>{dGrp=e.target.value;drillPopUI();};
   if($('#dAll'))$('#dAll').onclick=()=>{closePop();startRound(gl.map(l=>l.id),'all');};
