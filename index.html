@@ -4804,7 +4804,8 @@ function tpBarUI(){const bar=$('#tpBar');if(!bar)return;const L2=(e,x)=>LANG==='
   if(tpNaming){const def=tpNaming.rename?mgOf(tpNaming.rename).name:[...fams].join(' + ').slice(0,40);
     bar.innerHTML=`<input id="tpNm" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${L2('Name','Nombre')}" value="${esc(def)}"><button id="tpSave" class="pri sm">${L2('Save','Guardar')}</button>${tpNaming.rename?'':`<button id="tpView" class="sm">${L2('Just view','Solo ver')}</button>`}<button id="tpClr" class="sm" aria-label="${L2('Cancel','Cancelar')}">✕</button>`;
     const inp=$('#tpNm');setTimeout(()=>{inp.focus();inp.select();},30);inp.onkeydown=e=>{if(e.key==='Enter')$('#tpSave').click();else if(e.key==='Escape'){e.stopPropagation();tpNaming=null;tpBarUI();}};return;}
-  bar.innerHTML=`<span class="tpN2">${mixed?L2('One colour only to merge','Solo un color para fusionar'):n+' '+L2(n===1?'selected':'selected',n===1?'elegida':'elegidas')}</span>${oneM?`<button id="tpRen" class="sm">${L2('Rename','Renombrar')}</button>`:`<button id="tpComb" class="pri sm"${fams.size<2||mixed?' disabled':''}>${L2('Combine','Combinar')}</button>`}<button id="tpDelS" class="sm">${L2('Delete','Borrar')}</button><button id="tpClr" class="sm" aria-label="${L2('Cancel','Cancelar')}">✕</button>`;}
+  const allM=ks.every(k=>mgOf(k));
+  bar.innerHTML=`<span class="tpN2">${mixed?L2('One colour only to merge','Solo un color para fusionar'):n+' '+L2(n===1?'selected':'selected',n===1?'elegida':'elegidas')}</span>${oneM?`<button id="tpRen" class="sm">${L2('Rename','Renombrar')}</button>`:`<button id="tpComb" class="pri sm"${fams.size<2||mixed?' disabled':''}>${L2('Combine','Combinar')}</button>`}${allM?`<button id="tpUnm" class="sm">${L2('Unmerge','Desfusionar')}</button>`:`<button id="tpDelS" class="sm">${L2('Delete','Borrar')}</button>`}<button id="tpClr" class="sm" aria-label="${L2('Cancel','Cancelar')}">✕</button>`;}
 function tpToggle(g){if(tpNaming)return;if(tpSel.has(g))tpSel.delete(g);else tpSel.add(g);tpBarUI();}
 {let lp=null,done=false;
   document.addEventListener('pointerdown',e=>{const c=e.target.closest('#tpOv .tpC');if(!c||e.button>0)return;done=false;clearTimeout(lp&&lp.t);
@@ -4829,6 +4830,8 @@ function tpToggle(g){if(tpNaming)return;if(tpSel.has(g))tpSel.delete(g);else tpS
         /* merging merges: the new one takes their openings and replaces them */
         MG=MG.filter(m=>!gone.has(m.id));MG.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:nm,side,fams:fs});}
       mgSave();tpSel.clear();tpNaming=null;const sc=$('#tpBody'),y=sc.scrollTop;tpOpen(true);sc.scrollTop=y;return;}
+    /* unmerge: only the merges go; their openings and lines stay (nothing is lost, so no second tap) */
+    if(b.id==='tpUnm'){const dm=new Set(ks.map(k=>k.slice(2)));MG=MG.filter(m=>!dm.has(m.id));mgSave();tpSel.clear();const sc=$('#tpBody'),y=sc.scrollTop;tpOpen(true);sc.scrollTop=y;return;}
     if(b.id==='tpDelS'){const nm=ks.filter(k=>mgOf(k)).length,k=ks.length;
       if(!b.classList.contains('sure')){b.classList.add('sure');
         b.textContent=nm===k?(es?(k===1?'¿Borrar fusión?':`¿Borrar ${k} fusiones?`):(k===1?'Delete merge?':`Delete ${k} merges?`)):(es?'¿Borrar ':'Delete ')+k+(es?(k===1?' apertura?':' aperturas?'):(k===1?' opening?':' openings?'));
