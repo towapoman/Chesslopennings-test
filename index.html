@@ -5381,8 +5381,8 @@ function engInit(){
 }
 function engMsg(t){
   if(t==='readyok'&&!ENG.ok){ENG.ok=true;engPos();return;}
-  if(t.startsWith('bestmove')){ENG.busy=false;if(ENG.next){const f=ENG.next;ENG.next=null;engGo(f);}return;}
-  if(!t.startsWith('info')||ENG.next||t.indexOf(' pv ')<0)return;
+  if(t.startsWith('bestmove')){ENG.busy=false;ENG.drop=false;if(ENG.next){const f=ENG.next;ENG.next=null;engLater(f);}return;}
+  if(!t.startsWith('info')||ENG.next||ENG.drop||!ENG.fen||t.indexOf(' pv ')<0)return;
   const m=t.match(/ multipv (\d+)/),sc=t.match(/ score (cp|mate) (-?\d+)/),pv=t.split(' pv ')[1],dp=t.match(/ depth (\d+)/);
   if(!sc||!pv)return;
   const k=m?+m[1]-1:0,turn=ENG.fen.split(' ')[1],sgn=turn==='w'?1:-1;
@@ -5390,15 +5390,22 @@ function engMsg(t){
   /* the engine sends many updates a second: redraw its lines and arrows at most 5 times a second, so moves stay smooth */
   if(!ENG.raf)ENG.raf=setTimeout(()=>requestAnimationFrame(()=>{ENG.raf=0;ENG.drawn=performance.now();engDraw();if(arrEff()==='eng')drawArrows(lastRows);}),Math.max(0,(ENG.drawn||0)+200-performance.now()));
 }
-function engGo(fen){ENG.fen=fen;ENG.lines=[];ENG.busy=true;if(arrEff()==='eng')drawArrows(lastRows);ENG.w.postMessage('position fen '+fen);ENG.w.postMessage('go depth 18 movetime 4000');engDraw();}
+function engGo(fen){ENG.fen=fen;ENG.lines=[];ENG.busy=true;if(arrEff()==='eng')drawArrows(lastRows);ENG.w.postMessage('position fen '+fen);ENG.w.postMessage('go depth 18 movetime 2500');engDraw();}
+/* start the search a moment after the move, so the piece's slide and the redraw get the CPU first */
+function engLater(fen){clearTimeout(ENG.t);ENG.pend=fen;ENG.t=setTimeout(()=>{ENG.pend=null;if(ENG.fen===fen&&!ENG.busy&&!engQuiet())engGo(fen);},Math.max(0,(ENG.at||0)-performance.now()));}
+/* no searching while the menu covers the board or the app is in the background */
+const engQuiet=()=>document.hidden||!!document.querySelector('#landing[open]');
+function engStop(){clearTimeout(ENG.t);ENG.pend=null;if(ENG.busy){ENG.next=null;ENG.drop=true;ENG.w.postMessage('stop');}}
 function engPos(){
   if(!ENG.w||ENG.dead)return;
-  if(drill){if(ENG.busy){ENG.next=null;ENG.w.postMessage('stop');}return;}
+  if(drill){engStop();return;}
   const g=cur(),fen=g.fen();
   if(!ENG.ok)return;
-  if(fen===ENG.fen&&(ENG.busy||ENG.lines.length))return;
-  if(g.isGameOver()){if(ENG.busy){ENG.next=null;ENG.w.postMessage('stop');}ENG.fen=fen;ENG.lines=[];engDraw();return;}
-  if(ENG.busy){ENG.next=fen;ENG.w.postMessage('stop');ENG.fen=fen;ENG.lines=[];engDraw();}else engGo(fen);
+  if(fen===ENG.fen&&(ENG.busy||ENG.lines.length||ENG.pend===fen))return;
+  if(g.isGameOver()){engStop();ENG.fen=fen;ENG.lines=[];engDraw();return;}
+  if(engQuiet()){engStop();ENG.fen=null;return;}
+  ENG.at=performance.now()+250;
+  if(ENG.busy){ENG.next=fen;ENG.w.postMessage('stop');ENG.fen=fen;ENG.lines=[];engDraw();}else{ENG.fen=fen;ENG.lines=[];engDraw();engLater(fen);}
 }
 function evTxt(l){if(l.mate)return (l.v>0?'+':'-')+'M'+Math.abs(l.v);const v=l.v/100;return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);}
 function pvSan(fen,uci){
@@ -5487,6 +5494,9 @@ placeBlocks();
 try{const p=JSON.parse(localStorage.getItem('ot.pos.v1')||'null');if(p&&Array.isArray(p.line)){const g=new Chess();for(const m of p.line)g.move(m);line=p.line.slice();ply=Math.max(0,Math.min(line.length,p.ply|0));if(p.orient==='b')orient='b';}}catch(e){line=[];ply=0;}
 render();renderLines();setMovesOne(ls.get('ot.movesOne')==='1');
 engInit();
+/* the engine waits while the menu is open or the app is hidden, and picks up again after */
+document.addEventListener('visibilitychange',()=>{if(document.hidden)engStop();else engPos();});
+$('#landing').addEventListener('close',()=>setTimeout(engPos,0));
 /* ---------- Games: history of games played in the app (online and direct), and importing games from pasted moves or PGN.
    Opening one puts it on the main board at its last move, to go through and analyse. Stored in ot.games (newest first, 300 max). ---------- */
 function gmAll(){try{const a=JSON.parse(localStorage.getItem('ot.games')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
@@ -5672,7 +5682,7 @@ const unhide=()=>{};
       for(const a of [...menu.getAnimations(),...wrap0.getAnimations(),...grid.getAnimations(),...boardEl.getAnimations()])a.cancel();
       for(const k of ['left','top','width','height','transform','filter'])grid.style[k]='';
       live.observe($('#onOv'),{attributes:true,attributeFilter:['hidden']});
-      menu.showModal();
+      menu.showModal();engStop();
     if(still||!menu.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)unhide();
     else{
       const wrap=menu.querySelector('.landWrap');menu.style.opacity='0';syncPieces();
