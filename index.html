@@ -83,7 +83,7 @@ h1 svg{flex:none}
 .pPick{display:flex}
 .nav{display:flex;gap:6px;margin:10px 0 0;flex-wrap:nowrap}
 .nav button{display:flex;align-items:center;justify-content:center;flex:1;min-width:44px;padding:0 8px}
-.nav .sp{flex:0 0 8px;min-width:0}#bSave.saved .ai path{fill:#81b64c}#acts #bSave.delL{background:#d9483e!important;color:#fff}#bSave.delL .ai{stroke:#fff}#acts #bSave.delL.sure{background:#a8281f!important}#nav #bFlag.on{color:#f0883e}#nav #bFlag.on path:last-child{fill:#f0883e}#moves button.fl{color:#f0883e}.lnFl{display:inline-flex;vertical-align:-2px;margin-left:5px}.tn.flg rect{stroke:#f0883e;stroke-width:2.5}.tn .fl{fill:#f0883e;font-weight:800}.dgone{display:none!important}#acts .dm:has(>.dgone){display:none!important}#nav.drilling>button{flex:0 1 64px}#nav.empty{display:none!important}
+.nav .sp{flex:0 0 8px;min-width:0}#bSave.saved .ai path{fill:#81b64c}#acts #bSave.delL{background:#d9483e!important;color:#fff}#bSave.delL .ai{stroke:#fff}#acts #bSave.delL.sure{background:#a8281f!important}#nav #bFlag.on{color:#f0883e}#nav #bFlag.on path:last-child{fill:#f0883e}#moves button.fl{color:#f0883e}.lnFl{display:inline-flex;vertical-align:-2px;margin-left:5px}.tn.fam rect{stroke:var(--fc)}.tn.flg rect{stroke:#f0883e;stroke-width:2.5}.tn .fl{fill:#f0883e;font-weight:800}.dgone{display:none!important}#acts .dm:has(>.dgone){display:none!important}#nav.drilling>button{flex:0 1 64px}#nav.empty{display:none!important}
 #acts>button,#acts .dm>button,#acts>button.pri,#acts .dm>button.pri{background:#3c3a37!important;color:#e8e6e3!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center;gap:6px}
 #acts>button:hover:not(:disabled),#acts .dm>button:hover:not(:disabled){background:#4a4845!important}
 #acts button .ai{flex:none}#acts button:disabled{opacity:.45}
@@ -224,7 +224,8 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #trView{flex:1;position:relative;overflow:hidden;touch-action:none;cursor:grab}#trSvg{position:absolute;left:0;top:0;display:block;transform-origin:0 0;overflow:visible}
 #trView .tzoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}#trView .tzoom button{min-width:44px;min-height:40px;font-size:18px;font-weight:800;opacity:.92}#trView .tzoom #trFit{font-size:12px}
 #treeOv .tfoot{padding:8px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}#trTip{font-size:13px;color:var(--mut)}#treeOv .tfoot .row{display:flex;gap:8px}#trGo{flex:1;min-height:44px}#trGo:disabled{opacity:.45}#trClr,#trDel{min-height:44px}#trDel.sure{background:var(--bad);color:#fff}#trDel:disabled{opacity:.45}
-.treg{pointer-events:none}.treg rect{fill:var(--fc);fill-opacity:.06;stroke:var(--fc);stroke-opacity:.32;stroke-width:1.5}.treg text{fill:var(--fc);fill-opacity:.85;font-size:11px;font-weight:800;letter-spacing:.02em}
+.treg{pointer-events:none}.treg path{fill:none;stroke:var(--fc);stroke-opacity:.75;stroke-width:1.5;stroke-linejoin:round}.treg text{fill:var(--fc);font-size:11px;font-weight:800;letter-spacing:.02em}
+.te.fam{stroke:var(--fc)}.tdot.fam{fill:var(--fc)}
 .tn rect{fill:#3c3a37;stroke:#8f8b86;stroke-width:2}.tn text{fill:var(--ink);font:600 13px system-ui,sans-serif}.tn{cursor:pointer}
 .tn .fm{fill:#f2c94c;font-weight:800}.tn.on .fm{fill:#fff;text-decoration:underline}
 .tn.inc rect{fill:#34402a;stroke:var(--acc)}.tn.on rect{fill:var(--acc);stroke:var(--acc)}.tn.on text{fill:#fff}
@@ -4660,7 +4661,8 @@ function trLayout(root){
 }
 /* Where each opening starts: a soft box around the part of the tree that belongs to one opening only (the shared
    trunk stays outside). Neighbouring branches of the same opening share one box. Only when the tree holds 2+ openings. */
-const FAMC=['#7fb3e0','#e0a96f','#9fd07a','#c99be6','#e6d36f','#6fd1c4','#e68f9c'];
+/* none of these is the yellow of the path, the green of picked boxes, the orange of flags or the red of cuts */
+const FAMC=['#6fa8dc','#b59ae8','#5fc4b8','#e58aa8','#9aa7ff','#7fd0e8'];
 function trRegions(){const fo=new Map(lines.map(l=>[l.id,family(l)])),fs=new Map(),reg=[];
   for(const n of TR.all){const s=new Set();for(const i of n.ids)if(i!==GH&&fo.has(i))s.add(fo.get(i));fs.set(n,s);}
   if(!TR.root||fs.get(TR.root).size<2)return reg;
@@ -4671,15 +4673,18 @@ function trRegions(){const fo=new Map(lines.map(l=>[l.id,family(l)])),fs=new Map
     flush();};
   walk(TR.root);
   return reg.map(({f,ks})=>{const a=ks[0],z=ks[ks.length-1],P=7;return {f,x0:a.x0-P,x1:z.x0+z.tw+P,y0:a.y-22,y1:Math.max(...ks.map(k=>k.bot))+8,ks};});}
-function trRegSvg(){let h='';TR.regs=[];
-  /* colours in order from left to right, so neighbours always differ; the same opening keeps one colour */
+function trRegSvg(){let h='';TR.regs=[];TR.fcol=new Map();
+  /* each opening gets a colour, left to right so neighbours differ; the same opening keeps one colour */
   const RG=trRegions().sort((a,b)=>a.x0-b.x0),FC=new Map();for(const r of RG)if(!FC.has(r.f))FC.set(r.f,FAMC[FC.size%FAMC.length]);
-  for(const r of RG){const c=FC.get(r.f),n=Math.max(4,Math.floor((r.x1-r.x0-16)/6.4));
-    /* the name sits along the bottom of the box (no lines there), on up to two lines */
+  for(const r of RG){const c=FC.get(r.f);
+    /* its lines and boxes take the colour (like lines on a metro map); the shared trunk stays grey */
+    const paint=n=>{TR.fcol.set(n.id,c);n.kids.forEach(paint);};r.ks.forEach(paint);
+    /* under it, a thin bracket as wide as the opening, with its name (up to two lines) */
+    const x0=r.x0+5,x1=r.x1-5,by=r.y1-8+12,n=Math.max(4,Math.floor((x1-x0)/6.2));
     const rows=[];let cur='';for(const w of r.f.split(' ')){if(cur&&(cur+' '+w).length>n){rows.push(cur);cur=w;}else cur=cur?cur+' '+w:w;}if(cur)rows.push(cur);
-    let t=rows.slice(0,2).map(x=>x.length>n?x.slice(0,n-1)+'…':x);if(rows.length>2)t[1]=(t[1].length>=n?t[1].slice(0,n-1):t[1])+'…';
-    r.y1+=4+t.length*13;TR.regs.push(r);
-    h+=`<g class="treg" style="--fc:${c}"><rect x="${r.x0}" y="${r.y0}" width="${r.x1-r.x0}" height="${r.y1-r.y0}" rx="14"/>${t.map((x,i)=>`<text x="${r.x0+10}" y="${r.y1-8-(t.length-1-i)*13}">${esc(x)}</text>`).join('')}</g>`;}
+    const t=rows.slice(0,2).map(x=>x.length>n?x.slice(0,n-1)+'…':x);if(rows.length>2)t[1]=(t[1].length>=n?t[1].slice(0,n-1):t[1])+'…';
+    r.y1=by+6+t.length*13;TR.regs.push(r);
+    h+=`<g class="treg" style="--fc:${c}"><path d="M${x0} ${by-6}V${by}H${x1}V${by-6}"/>${t.map((x,i)=>`<text x="${(x0+x1)/2}" y="${by+14+i*13}" text-anchor="middle">${esc(x)}</text>`).join('')}</g>`;}
   return h;}
 function trPicked(){const on=[...TR.on].map(id=>TR.all.find(n=>n.id===id)).filter(Boolean),ids=new Set();
   const below=n=>n.kids.some(c=>TR.on.has(c.id)||below(c));
@@ -4700,13 +4705,17 @@ function trDraw0(){
   const C=TR.cut,under=new Set();if(C){const w=x=>x.kids.forEach(c=>{under.add(c.id);w(c);});w(C.n);}
   const D=TR.del&&[...sel].sort().join()===TR.del.sig?TR.del:null;if(TR.del&&!D)TR.del=null;if(D)for(const n of TR.all)if(n.ids.every(i=>D.ids.has(i)))under.add(n.id);
   const pth=new Set();for(let x=TR.cur;x;x=x.up)pth.add(x.id);
+  /* siblings' elbows share their first stretch: the longest are drawn first, so each branch's own colour (and the
+     highlighted path or picked lines, drawn last) shows from where it leaves the others */
+  const E=[];
   for(const n of TR.all)for(const c of n.kids){const on=c.ids.some(i=>sel.has(i));const y1=n.y+n.h,y2=c.y,my=y2-28,dx=c.x-n.x,r=Math.min(10,Math.abs(dx)/2),sg=Math.sign(dx);
     /* elbow: down from the parent, across, down into the child (rounded corners) */
-    h+=`<path class="te${under.has(c.id)?' cut':on?' inc':''}${isGhost(c)?' gh':''}${pth.has(c.id)?' pth':''}" d="${r<1?`M${n.x} ${y1}V${my}H${c.x}V${y2}`:`M${n.x} ${y1}V${my-r}Q${n.x} ${my} ${n.x+sg*r} ${my}H${c.x-sg*r}Q${c.x} ${my} ${c.x} ${my+r}V${y2}`}"/>`;}
+    const fc=TR.fcol.get(c.id);E.push({o:(pth.has(c.id)?2:on||under.has(c.id)?1:0),len:Math.abs(dx),h:`<path class="te${fc?' fam':''}${under.has(c.id)?' cut':on?' inc':''}${isGhost(c)?' gh':''}${pth.has(c.id)?' pth':''}"${fc?` style="--fc:${fc}"`:''} d="${r<1?`M${n.x} ${y1}V${my}H${c.x}V${y2}`:`M${n.x} ${y1}V${my-r}Q${n.x} ${my} ${n.x+sg*r} ${my}H${c.x-sg*r}Q${c.x} ${my} ${c.x} ${my+r}V${y2}`}"/>`});}
+  E.sort((a,b)=>a.o-b.o||b.len-a.len);for(const e of E)h+=e.h;
   /* a dot where a line splits into branches */
-  for(const n of TR.all)if(n.kids.length>1){const my=n.kids[0].y-28;h+=`<circle class="tdot${n.kids.some(c=>pth.has(c.id))?' pth':''}" cx="${n.x}" cy="${my}" r="6"/>`;}
+  for(const n of TR.all)if(n.kids.length>1){const my=n.kids[0].y-28;h+=`<circle class="tdot${n.kids.some(c=>pth.has(c.id))?' pth':''}${TR.fcol.get(n.id)?' fam':''}"${TR.fcol.get(n.id)?` style="--fc:${TR.fcol.get(n.id)}"`:''} cx="${n.x}" cy="${my}" r="6"/>`;}
   for(const n of TR.all){const cls=(under.has(n.id)?' cut':TR.on.has(n.id)?' on':n.ids.some(i=>sel.has(i))?' inc':'')+(isGhost(n)?' gh':'')+(pth.has(n.id)?' pth':'');let j=n.d;const fk=i=>!!FLAGS[flKey(TR.g[0],n.mv.slice(0,i+1))];let nf=false;for(let i=n.d;i<n.p;i++)if(fk(i))nf=true;const nk=i=>!!noteAtMv(n.mv.slice(0,i+1));let nn=false;for(let i=n.d;i<n.p;i++)if(nk(i))nn=true;if(!n.up&&noteAtMv([]))nn=true;
-    h+=`<g class="tn${cls}${nf?' flg':''}" data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>{
+    const nfc=TR.fcol.get(n.id);h+=`<g class="tn${cls}${nf?' flg':''}${nfc?' fam':''}"${nfc?` style="--fc:${nfc}"`:''} data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>{
       const t=r.split(' ').map((w,wi)=>{const red=under.has(n.id)||(C&&C.n===n&&j>=C.k);const fm=r!=='Start'&&(TR.cur&&TR.cur.id===n.id&&TR.k!=null?j===TR.k-1:!i&&!wi&&n.up);j++;const c=[fm?'fm':'',red?'cx':'',r!=='Start'&&fk(j-1)?'fl':'',r!=='Start'&&nk(j-1)?'nt':''].filter(Boolean).join(' ');return c?`<tspan class="${c}">${esc(w)}</tspan>`:esc(w);}).join(' ');
       return `<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${t}</text>`;}).join('')}${nn?`<g class="tnote" transform="translate(${n.x+n.w/2-7} ${n.y-7})"><rect width="15" height="15" rx="4"/><path d="M4 5h7M4 8h7M4 11h4"/></g>`:''}</g>`;}
   $('#trG').innerHTML=h;
