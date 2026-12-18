@@ -394,6 +394,8 @@ html,body{overscroll-behavior-y:none}
 #tpOv .tpC.on,#tpOv .tpC.on:hover{background:#253219;border-color:var(--acc);box-shadow:0 0 0 2px var(--acc),0 8px 22px #000a}#tpOv .tpC.on .tpN{color:#c6e7a2}
 .tpC.on:after{content:"✓";position:absolute;top:6px;right:6px;width:28px;height:28px;box-sizing:border-box;border-radius:50%;background:#3f6a20;color:#e4f6cf;font-weight:900;font-size:15px;border:2px solid var(--acc);display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px #0008}
 #tpBar{position:sticky;bottom:8px;z-index:3;margin-top:12px;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#262421f2;border:1px solid #3a3733;border-radius:12px;box-shadow:0 8px 24px #0008}#tpBar[hidden]{display:none}
+#tpBar input{flex:1;min-width:0;height:34px;padding:0 10px;border-radius:8px;border:1px solid #4a4640;background:#1d1b18;color:var(--ink);font-size:16px}
+.tpMg{vertical-align:-2px;margin-right:6px;color:var(--acc)}.tpC.mg .tpMv{color:#a9c98a}
 #tpBar .tpN2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:13px;color:var(--ink)}#tpBar button{white-space:nowrap;flex:none}#tpBar #tpDelS.sure{background:#d9483e;color:#fff;border-color:#d9483e}
 .tpC{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;background:#2b2926;border:1px solid #3a3733;border-radius:14px;overflow:hidden;text-align:left;color:var(--ink);transition:transform .12s,border-color .12s,box-shadow .12s}.tpC:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 8px 22px #0006}.tpC:active{transform:scale(.98)}.tpB{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%}.tpB i{display:block;background-color:var(--lt);background-position:center;background-size:100%;background-repeat:no-repeat}.tpB i.d{background-color:var(--dk)}.tpI{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}.tpN{font-weight:800;font-size:15px;line-height:1.2}.tpM{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut);font-weight:700}.tpS{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 5px;border-radius:99px;background:#3a3733;color:#ddd}.tpS:before{content:"";width:10px;height:10px;border-radius:50%;background:#f4f1ea;box-shadow:0 0 0 1px #0008}.tpS.b:before{background:#1b1a18;box-shadow:0 0 0 1px #aaa8}.tpMv{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tpE{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--mut);padding:40px 16px}.tpE svg{color:#5a5752}#trG .tnote rect{fill:#ffd54a;stroke:#1f1d1a;stroke-width:1.5}#trG .tnote path{stroke:#3a2a00;stroke-width:1.6;stroke-linecap:round;fill:none}#trG tspan.nt{fill:#ffd54a}#trBoard .trTag{position:absolute;top:2px;right:2px;width:clamp(14px,9%,24px);aspect-ratio:1;z-index:7;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 #trNote{margin-top:6px;padding:6px 9px;border-left:3px solid #ffd54a;background:#2b2926;border-radius:6px;font-size:13px;line-height:1.35;white-space:pre-wrap;max-height:7.5em;overflow:auto;color:var(--ink)}.thmB{gap:12px}.thmB #thm{flex:1;justify-content:space-between}.thmB #thm button{flex:1 1 0;min-width:28px;width:auto;height:26px}.p2Me{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;padding:6px 10px;margin:0 0 8px;background:#2b2926;border:1px solid #3a3733;border-radius:10px;text-align:left;color:var(--ink);font-weight:600}.p2Me .pAv{width:32px;height:32px;border-radius:50%;font-size:15px}.p2Me span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.p2Me small{color:var(--acc);font-weight:700}
@@ -4747,15 +4749,26 @@ let tpRet=false;
 function grpDel(g){const ls=groupsOf().get(g)||[],ids=new Set(ls.map(l=>l.id));lines=lines.filter(x=>!ids.has(x.id));saveCache();openGroups.delete(g);saveGroups();renderLines();
   if(store)for(const id of ids)store.col.doc(id).delete().catch(()=>{});
   for(const id of ids)dropFromRound(id);return ids.size;}
-function tpOpen(again){const G=[...groupsOf().entries()].map(([g,ls])=>[g,prune(ls)]).filter(x=>x[1].length);
+/* merged openings (saved, named): ot.merges = [{id,name,side,fams}]. A merge only groups openings in the trees menu:
+   deleting it never deletes lines; its openings show on their own again. */
+let MG=(()=>{try{const a=JSON.parse(localStorage.getItem('ot.merges')||'[]');return Array.isArray(a)?a.filter(m=>m&&m.id&&typeof m.name==='string'&&(m.side==='w'||m.side==='b')&&Array.isArray(m.fams)):[];}catch(e){return [];}})();
+const mgSave=()=>{try{localStorage.setItem('ot.merges',JSON.stringify(MG));}catch(e){}};
+const mgOf=k=>k.startsWith('m|')?MG.find(m=>m.id===k.slice(2)):null;
+const keySide=k=>{const m=mgOf(k);return m?m.side:k[0];};
+const keyFams=k=>{const m=mgOf(k);return m?m.fams.filter(f=>groupsOf().has(m.side+'|'+f)):[k.slice(2)];};
+function tpOpen(again){const G0=new Map([...groupsOf().entries()].map(([g,ls])=>[g,prune(ls)]).filter(x=>x[1].length));
   const L2=(e,x)=>LANG==='es'?x:e;
   const full=document.createElement('button');
   full.id='tpFull';full.className='pri';full.textContent=L2('Every single move tree','Árbol de todas las jugadas');
   full.onclick=()=>{pgCloseAll();tpRet=true;openTree(orient);};
   const body=$('#tpBody');$('#tpT').textContent=L2('Opening trees','Árboles de aperturas');
-  if(!G.length){body.innerHTML=`<div class="tpE"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.6"/><path d="M12 7v4M4.5 11h15M4.5 11v5M12 11v5M19.5 11v5"/><circle cx="4.5" cy="19" r="2.6"/><circle cx="12" cy="19" r="2.6"/><circle cx="19.5" cy="19" r="2.6"/></svg><b style="color:var(--ink);font-size:16px">${L2('No saved lines yet','Aún no hay líneas')}</b><span>${L2('Play a line on the board and press Save line. Its tree shows up here.','Juega una línea en el tablero y pulsa Guardar línea. Su árbol aparece aquí.')}</span></div>`;body.prepend(full);if(!again)pgOpen('#tpOv');return;}
-  G.sort((a,b)=>b[1].length-a[1].length);
-  const card=([g,ls])=>{const side=g.split('|')[0],name=g.slice(2);
+  if(!G0.size){body.innerHTML=`<div class="tpE"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.6"/><path d="M12 7v4M4.5 11h15M4.5 11v5M12 11v5M19.5 11v5"/><circle cx="4.5" cy="19" r="2.6"/><circle cx="12" cy="19" r="2.6"/><circle cx="19.5" cy="19" r="2.6"/></svg><b style="color:var(--ink);font-size:16px">${L2('No saved lines yet','Aún no hay líneas')}</b><span>${L2('Play a line on the board and press Save line. Its tree shows up here.','Juega una línea en el tablero y pulsa Guardar línea. Su árbol aparece aquí.')}</span></div>`;body.prepend(full);if(!again)pgOpen('#tpOv');return;}
+  /* merges first (their openings are shown inside them, not on their own), then the other openings, biggest first */
+  const inM=new Set(),Ms=[];
+  for(const m of MG){const fs=m.fams.filter(f=>G0.has(m.side+'|'+f));if(!fs.length)continue;fs.forEach(f=>inM.add(m.side+'|'+f));Ms.push({k:'m|'+m.id,ls:prune(fs.flatMap(f=>G0.get(m.side+'|'+f))),name:m.name,side:m.side,sub:fs});}
+  const Gs=[...G0.entries()].filter(([g])=>!inM.has(g)).map(([g,ls])=>({k:g,ls,name:g.slice(2),side:g[0]}));
+  Ms.sort((a,b)=>b.ls.length-a.ls.length);Gs.sort((a,b)=>b.ls.length-a.ls.length);
+  const card=({k,ls,name,side,sub})=>{
     let pre=ls[0].moves.slice();for(const l of ls){let i=0;while(i<pre.length&&l.moves[i]===pre[i])i++;pre.length=i;}
     if(ls.length===1)pre=pre.slice(0,Math.min(pre.length,8));pre=pre.slice(0,14);
     const c=new Chess();for(const m of pre)try{c.move(m)}catch(e){break;}
@@ -4763,20 +4776,27 @@ function tpOpen(again){const G=[...groupsOf().entries()].map(([g,ls])=>[g,prune(
     for(let r=0;r<8;r++)for(let f=0;f<8;f++){const R=fl?7-r:r,F=fl?7-f:f,p=bd[R][F];sq+=`<i class="${(R+F)%2?'d ':''}${p?p.color+p.type.toUpperCase():''}"></i>`;}
     const deep=Math.max(...ls.map(l=>l.moves.length)),mv=Math.ceil(deep/2);
     let san='';pre.forEach((m,i)=>{san+=(i%2?'':(i/2+1)+'.')+m+' ';});
-    return `<button class="tpC${tpSel.has(g)?' on':''}" data-g="${esc(g)}" aria-pressed="${tpSel.has(g)}"><div class="tpB">${sq}</div><div class="tpI"><span class="tpN">${esc(name)}</span><span class="tpM"><span class="tpS ${side}">${side==='w'?L2('White','Blancas'):L2('Black','Negras')}</span>${ls.length} ${ls.length===1?L2('line','línea'):L2('lines','líneas')} · ${mv} ${L2('moves deep','jugadas')}</span><span class="tpMv">${esc(san.trim()||L2('Start position','Posición inicial'))}</span></div></button>`;};
-  for(const g of [...tpSel])if(!G.some(x=>x[0]===g))tpSel.delete(g);
+    const ic=sub?'<svg class="tpMg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2"/><path d="M10 21h9a2 2 0 0 0 2-2v-9"/><path d="M7 17h7a3 3 0 0 0 3-3V7"/></svg>':'';
+    return `<button class="tpC${sub?' mg':''}${tpSel.has(k)?' on':''}" data-g="${esc(k)}" aria-pressed="${tpSel.has(k)}"><div class="tpB">${sq}</div><div class="tpI"><span class="tpN">${ic}${esc(name)}</span><span class="tpM"><span class="tpS ${side}">${side==='w'?L2('White','Blancas'):L2('Black','Negras')}</span>${ls.length} ${ls.length===1?L2('line','línea'):L2('lines','líneas')} · ${mv} ${L2('moves deep','jugadas')}</span><span class="tpMv">${sub?esc(sub.join(' · ')):esc(san.trim()||L2('Start position','Posición inicial'))}</span></div></button>`;};
+  const all=[...Ms,...Gs];for(const k of [...tpSel])if(!all.some(x=>x.k===k))tpSel.delete(k);
   const tc=matchMedia('(pointer:coarse)').matches;
-  body.innerHTML=`<p class="tpSub">${tc?L2('Tap: open its tree · Hold: select (to combine or delete)','Toca: abrir su árbol · Mantén: seleccionar (para combinar o borrar)'):L2('Click: open its tree · Right-click or Ctrl+click: select (to combine or delete)','Clic: abrir su árbol · Clic derecho o Ctrl+clic: seleccionar (para combinar o borrar)')}</p><div class="tpG">${G.map(card).join('')}</div><div id="tpBar" hidden></div>`;
-  body.prepend(full);if(!again)pgOpen('#tpOv');tpBarUI();}
+  body.innerHTML=`<p class="tpSub">${tc?L2('Tap: open its tree · Hold: select (to merge or delete)','Toca: abrir su árbol · Mantén: seleccionar (para fusionar o borrar)'):L2('Click: open its tree · Right-click or Ctrl+click: select (to merge or delete)','Clic: abrir su árbol · Clic derecho o Ctrl+clic: seleccionar (para fusionar o borrar)')}</p><div class="tpG">${all.map(card).join('')}</div><div id="tpBar" hidden></div>`;
+  body.prepend(full);if(!again)pgOpen('#tpOv');tpNaming=null;tpBarUI();}
 /* picking openings in the trees menu: hold (phone) or right-click / Ctrl+click (PC) picks a card; while some are picked a
-   tap picks more. The bar at the bottom combines them into one tree (same colour) or deletes all their lines. */
-let tpSel=new Set();
+   tap picks more. The bar: Combine (name it and save as a merged opening, or just view the combined tree), Rename a
+   merge, Delete (an opening: its lines; a merge: only the merge). */
+let tpSel=new Set(),tpNaming=null;
+function tpOpenKey(k){const m=mgOf(k);pgCloseAll();tpRet=true;
+  if(m){const fs=keyFams(k);openTree(m.side+'|'+fs.join('\n'),null,m.name);}else openTree(k);}
 function tpBarUI(){const bar=$('#tpBar');if(!bar)return;const L2=(e,x)=>LANG==='es'?x:e,n=tpSel.size;
   document.querySelectorAll('#tpOv .tpC').forEach(c=>{const on=tpSel.has(c.dataset.g);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);});
-  $('#tpOv').classList.toggle('picking',!!n);bar.hidden=!n;if(!n){bar.innerHTML='';return;}
-  const sides=new Set([...tpSel].map(g=>g[0])),mixed=sides.size>1,cnt=[...tpSel].reduce((a,g)=>a+(groupsOf().get(g)||[]).length,0);
-  bar.innerHTML=`<span class="tpN2">${mixed?L2('One colour only to combine','Solo un color para combinar'):n+' '+L2(n===1?'opening':'openings',n===1?'apertura':'aperturas')}</span><button id="tpComb" class="pri sm"${n<2||mixed?' disabled':''}>${L2('Combine trees','Combinar árboles')}</button><button id="tpDelS" class="sm" data-n="${cnt}">${L2('Delete','Borrar')}</button><button id="tpClr" class="sm" aria-label="${L2('Cancel','Cancelar')}">✕</button>`;}
-function tpToggle(g){if(tpSel.has(g))tpSel.delete(g);else tpSel.add(g);tpBarUI();}
+  $('#tpOv').classList.toggle('picking',!!n);bar.hidden=!n;if(!n){tpNaming=null;bar.innerHTML='';return;}
+  const ks=[...tpSel],sides=new Set(ks.map(keySide)),mixed=sides.size>1,fams=new Set(ks.flatMap(keyFams)),oneM=n===1&&mgOf(ks[0]);
+  if(tpNaming){const def=tpNaming.rename?mgOf(tpNaming.rename).name:[...fams].join(' + ').slice(0,40);
+    bar.innerHTML=`<input id="tpNm" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${L2('Name','Nombre')}" value="${esc(def)}"><button id="tpSave" class="pri sm">${L2('Save','Guardar')}</button>${tpNaming.rename?'':`<button id="tpView" class="sm">${L2('Just view','Solo ver')}</button>`}<button id="tpClr" class="sm" aria-label="${L2('Cancel','Cancelar')}">✕</button>`;
+    const inp=$('#tpNm');setTimeout(()=>{inp.focus();inp.select();},30);inp.onkeydown=e=>{if(e.key==='Enter')$('#tpSave').click();else if(e.key==='Escape'){e.stopPropagation();tpNaming=null;tpBarUI();}};return;}
+  bar.innerHTML=`<span class="tpN2">${mixed?L2('One colour only to merge','Solo un color para fusionar'):n+' '+L2(n===1?'selected':'selected',n===1?'elegida':'elegidas')}</span>${oneM?`<button id="tpRen" class="sm">${L2('Rename','Renombrar')}</button>`:`<button id="tpComb" class="pri sm"${fams.size<2||mixed?' disabled':''}>${L2('Combine','Combinar')}</button>`}<button id="tpDelS" class="sm">${L2('Delete','Borrar')}</button><button id="tpClr" class="sm" aria-label="${L2('Cancel','Cancelar')}">✕</button>`;}
+function tpToggle(g){if(tpNaming)return;if(tpSel.has(g))tpSel.delete(g);else tpSel.add(g);tpBarUI();}
 {let lp=null,done=false;
   document.addEventListener('pointerdown',e=>{const c=e.target.closest('#tpOv .tpC');if(!c||e.button>0)return;done=false;clearTimeout(lp&&lp.t);
     lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{done=true;lp=null;tpToggle(c.dataset.g);if(navigator.vibrate)try{navigator.vibrate(15)}catch(err){}},450)};});
@@ -4786,14 +4806,28 @@ function tpToggle(g){if(tpSel.has(g))tpSel.delete(g);else tpSel.add(g);tpBarUI()
   document.addEventListener('click',e=>{
     const c=e.target.closest('#tpOv .tpC');
     if(c){e.stopImmediatePropagation();if(done){done=false;return;}
+      if(tpNaming)return;
       if(tpSel.size||e.ctrlKey||e.metaKey||e.shiftKey){tpToggle(c.dataset.g);return;}
-      pgCloseAll();tpRet=true;openTree(c.dataset.g);return;}
-    const b=e.target.closest('#tpBar button');if(!b)return;const es=LANG==='es';
-    if(b.id==='tpClr'){tpSel.clear();tpBarUI();return;}
-    if(b.id==='tpComb'){const gs=[...tpSel];if(gs.length<2||new Set(gs.map(g=>g[0])).size>1)return;tpSel.clear();
-      const side=gs[0][0];pgCloseAll();tpRet=true;openTree(side+'|'+gs.map(g=>g.slice(2)).join('\n'));return;}
-    if(b.id==='tpDelS'){if(!b.classList.contains('sure')){b.classList.add('sure');const k=tpSel.size;b.textContent=(es?'¿Borrar ':'Delete ')+k+(es?(k===1?' apertura?':' aperturas?'):(k===1?' opening?':' openings?'));clearTimeout(b.t);b.t=setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent=es?'Borrar':'Delete';}},3000);return;}
-      const sc=$('#tpBody'),y=sc.scrollTop;for(const g of [...tpSel])grpDel(g);tpSel.clear();tpOpen(true);sc.scrollTop=y;}
+      tpOpenKey(c.dataset.g);return;}
+    const b=e.target.closest('#tpBar button');if(!b)return;const es=LANG==='es',ks=[...tpSel];
+    if(b.id==='tpClr'){if(tpNaming){tpNaming=null;tpBarUI();return;}tpSel.clear();tpBarUI();return;}
+    if(b.id==='tpComb'){if(new Set(ks.map(keySide)).size>1||new Set(ks.flatMap(keyFams)).size<2)return;tpNaming={};tpBarUI();return;}
+    if(b.id==='tpRen'){tpNaming={rename:ks[0]};tpBarUI();return;}
+    if(b.id==='tpView'){const side=keySide(ks[0]),fs=[...new Set(ks.flatMap(keyFams))];tpSel.clear();tpNaming=null;pgCloseAll();tpRet=true;openTree(side+'|'+fs.join('\n'));return;}
+    if(b.id==='tpSave'){const nm=($('#tpNm').value||'').trim().slice(0,40)||(es?'Mi apertura':'My opening');
+      if(tpNaming.rename){const m=mgOf(tpNaming.rename);if(m)m.name=nm;}
+      else{const side=keySide(ks[0]),fs=[...new Set(ks.flatMap(k=>{const m=mgOf(k);return m?m.fams:[k.slice(2)];}))],gone=new Set(ks.filter(k=>mgOf(k)).map(k=>k.slice(2)));
+        /* merging merges: the new one takes their openings and replaces them */
+        MG=MG.filter(m=>!gone.has(m.id));MG.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:nm,side,fams:fs});}
+      mgSave();tpSel.clear();tpNaming=null;const sc=$('#tpBody'),y=sc.scrollTop;tpOpen(true);sc.scrollTop=y;return;}
+    if(b.id==='tpDelS'){const nm=ks.filter(k=>mgOf(k)).length,k=ks.length;
+      if(!b.classList.contains('sure')){b.classList.add('sure');
+        b.textContent=nm===k?(es?(k===1?'¿Borrar fusión?':`¿Borrar ${k} fusiones?`):(k===1?'Delete merge?':`Delete ${k} merges?`)):(es?'¿Borrar ':'Delete ')+k+(es?(k===1?' apertura?':' aperturas?'):(k===1?' opening?':' openings?'));
+        clearTimeout(b.t);b.t=setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent=es?'Borrar':'Delete';}},3000);return;}
+      const sc=$('#tpBody'),y=sc.scrollTop;
+      /* a merge: only the merge goes (its openings and lines stay); an opening: all its lines */
+      const dm=new Set(ks.filter(k=>mgOf(k)).map(k=>k.slice(2)));if(dm.size){MG=MG.filter(m=>!dm.has(m.id));mgSave();}
+      for(const g of ks)if(!g.startsWith('m|'))grpDel(g);tpSel.clear();tpOpen(true);sc.scrollTop=y;}
   },true);}
 window.tpOpen=tpOpen;
 /* the board's own moves when the tree was opened from it, so going back keeps the rest of the game/analysis */
@@ -4802,7 +4836,7 @@ $('#trSides').onclick=e=>{
   const side=e.target.dataset.side;
   if(side&&side!==TR.g)openTree(side);
 };
-function openTree(g,ghost){trSrc=null;
+function openTree(g,ghost,title){trSrc=null;
   const full=g.length===1,empty=!ghost&&!trSaved(g).length;
   if(empty&&!full)return;
   $('#treeOv').classList.toggle('full',full);
@@ -4819,7 +4853,7 @@ function openTree(g,ghost){trSrc=null;
     $('#trEmpty').textContent=trColor(g)+(LANG==='es'?': sin líneas guardadas.':': no saved lines yet.');
     $('#trPrev').hidden=true;$('#treeOv').hidden=false;document.body.style.overflow='hidden';return;
   }
-  trCutOff();$('#trClose').lastChild.textContent=LANG==='es'?'Volver':'Back';TR.g=g;TR.ghost=ghost||null;TR.sel=null;TR.on=new Set();trRebuild();$('#trTitle').textContent=g.length===1?trColor(g):trFams(g).join(' + ');
+  trCutOff();$('#trClose').lastChild.textContent=LANG==='es'?'Volver':'Back';TR.g=g;TR.ghost=ghost||null;TR.sel=null;TR.on=new Set();trRebuild();$('#trTitle').textContent=title||(g.length===1?trColor(g):trFams(g).join(' + '));
   TR.cur=null;$('#trPrev').hidden=true;$('#treeOv').hidden=false;document.body.style.overflow='hidden';
   trDraw();{const v=$('#trView'),minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),w=maxx-minx;
     TR.s=Math.max(.55,Math.min(1.2,(v.clientWidth-24)/w));TR.x=TR.s*w<=v.clientWidth-24?(v.clientWidth-(maxx+minx)*TR.s)/2:v.clientWidth/2-TR.root.x*TR.s;TR.y=14;trXf();}}
@@ -5164,7 +5198,7 @@ $('#impNo').onclick=()=>{$('#impBox').hidden=true;};
 /* Backup: one file with the saved lines, marked squares and arrows, notes, flags and missed moves.
    Restoring only adds: lines you already have, and notes/marks you already have for a position, are kept. */
 $('#bBackup').onclick=()=>{gearClose();const es=LANG==='es';
-  const data={app:'chesslopennings',v:1,t:Date.now(),lines:lines.map(l=>({name:l.name,side:l.side,moves:l.moves,created:l.created})),marks:MK,notes:NOTES,flags:FLAGS,miss};
+  const data={app:'chesslopennings',v:1,t:Date.now(),lines:lines.map(l=>({name:l.name,side:l.side,moves:l.moves,created:l.created})),marks:MK,notes:NOTES,flags:FLAGS,miss,merges:MG};
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a'),d=new Date();
   a.href=URL.createObjectURL(blob);a.download=`openings-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
   document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
@@ -5182,6 +5216,8 @@ $('#restoreF').onchange=async e=>{const file=e.target.files&&e.target.files[0];i
   for(const [k,v] of Object.entries(obj(d.flags)))if(!FLAGS[k]){FLAGS[k]=Number(v)||Date.now();nf++;}
   for(const [k,v] of Object.entries(obj(d.marks)))if(v&&Array.isArray(v.a)&&Array.isArray(v.s)&&!MK[k]){MK[k]=v;nm++;}
   for(const [k,v] of Object.entries(obj(d.miss)))if(Array.isArray(v)){const a=new Set([...(Array.isArray(miss[k])?miss[k]:[]),...v.map(Number).filter(n=>Number.isInteger(n)&&n>=0)]);if(a.size)miss[k]=[...a].sort((x,y)=>x-y);}
+  if(Array.isArray(d.merges))for(const m of d.merges){if(!m||typeof m.name!=='string'||!(m.side==='w'||m.side==='b')||!Array.isArray(m.fams))continue;const sig=x=>x.side+'|'+x.name+'|'+[...x.fams].sort().join('\n');if(MG.some(x=>sig(x)===sig(m)))continue;MG.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:m.name.slice(0,40),side:m.side,fams:m.fams.filter(f=>typeof f==='string')});}
+  mgSave();
   saveCache();saveMiss();try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));localStorage.setItem('ot.flags',JSON.stringify(FLAGS));localStorage.setItem('ot.marks',JSON.stringify(MK));}catch(err){}
   renderLines();render();
   boardNote(es?`Copia restaurada ✓<br><small>Añadido: ${nl} líneas · ${nn} notas · ${nf} banderas · ${nm} posiciones marcadas</small>`:`Backup restored ✓<br><small>Added: ${nl} lines · ${nn} notes · ${nf} flags · ${nm} marked positions</small>`,2800);};
