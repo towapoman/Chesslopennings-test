@@ -4302,7 +4302,7 @@ function play(san){
   sel=null;
   if(drill){drillUser(san);return;}
   if(line[ply]===san)ply++;
-  else if(window.BOT_ON){setLine(line.slice(0,ply).concat(san));}
+  else if(window.BOT_ON){line.splice(ply,line.length-ply,san);ply++;}
   else if(ply===line.length){line.push(san);ply++;}
   else{
     const next=line.slice(0,ply).concat(san);
@@ -4332,7 +4332,7 @@ function holdRepeat(btn,dir){let t=null,skip=false;
   btn.onclick=()=>{if(skip){skip=false;return;}step();};}
 holdRepeat($('#bBack'),-1);holdRepeat($('#bFwd'),1);
 $('#bEnd').onclick=()=>go(line.length);
-$('#bReset').onclick=()=>{stopDrill(false);gmRevSet(null);setLine([]);sel=null;msg('');render();};
+$('#bReset').onclick=()=>{if(window.BOT_ON){msg('');botStart(orient);return;}stopDrill(false);gmRevSet(null);setLine([]);sel=null;msg('');render();};
 function setOrient(o){if(drill&&!drill.done)return;orient=o;sel=null;render();}
 $('#bFlip').onclick=()=>setOrient(orient==='w'?'b':'w');
 /* full screen + install */
@@ -5787,6 +5787,17 @@ $('#landing').addEventListener('close',()=>setTimeout(engPos,0));
 /* ---------- Games: history of games played in the app (online and direct), and importing games from pasted moves or PGN.
    Opening one puts it on the main board at its last move, to go through and analyse. Stored in ot.games (newest first, 300 max). ---------- */
 function gmAll(){try{const a=JSON.parse(localStorage.getItem('ot.games')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+/* Old versions could copy a reviewed online checkmate into computer history.
+   Keep the stored records and hide only matching copies saved shortly afterwards. */
+function gmHistory(games=gmAll()){
+  const online=games.filter(r=>r?.src==='direct'||r?.src==='lichess');
+  return games.filter(r=>{
+    if(r?.src!=='bot'||r.botPlayed||!Array.isArray(r.san)||!String(r.san.at(-1)).endsWith('#'))return true;
+    const player=r.col==='w'?'w':'b';
+    return !online.some(g=>g.col===r.col&&g[player]===r[player]&&g.res===r.res&&
+      g.t<=r.t&&r.t-g.t<=30*60*1000&&g.san?.length===r.san.length&&r.san.every((m,i)=>m===g.san[i]));
+  });
+}
 function gmPut(a){try{localStorage.setItem('ot.games',JSON.stringify(a.slice(0,300)));}catch(e){}}
 function gmSave(r){const a=gmAll().filter(x=>x.id!==r.id);a.unshift(r);gmPut(a);}
 function gmPatch(id,o){const a=gmAll(),x=a.find(y=>y.id===id);if(x){Object.assign(x,o);gmPut(a);}}
@@ -5911,7 +5922,7 @@ function gmParse(t){t=String(t||'').trim();if(!t)return null;const g=new Chess()
     let m=null;try{m=c.move(w);}catch(e){}if(!m&&/^[a-h][1-8][a-h][1-8][qrbn]?$/i.test(w))try{m=c.move({from:w.slice(0,2),to:w.slice(2,4),promotion:(w[4]||'q').toLowerCase()});}catch(e){}
     if(!m)return out.length?{san:out,bad:w,...(gmClkFromPgn(t,out.length,{})||{})}:null;out.push(m.san);}
   return out.length?{san:out,...(gmClkFromPgn(t,out.length,{})||{})}:null;}
-let gmT='p';function gmList(){const a=gmAll().filter(r=>(r.src==='import')===(gmT==='i')),L=(e,x)=>LANG==='es'?x:e,esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+let gmT='p';function gmList(){const a=gmHistory().filter(r=>(r.src==='import')===(gmT==='i')),L=(e,x)=>LANG==='es'?x:e,esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const src={direct:L('Direct','Directa'),lichess:'Lichess',import:L('Imported','Importada'),bot:L('Computer','Computadora')};
   /* won / lost / draw badge, from your side */
   const wl=r=>{if(gmT==='i')return '';if(r.src==='import'||!r.res||r.res==='*')return '<i class="gmW n"></i>';const w=r.res==='1-0'?'w':r.res==='0-1'?'b':null;return w?(w===r.col?'<i class="gmW win">+</i>':'<i class="gmW loss">−</i>'):'<i class="gmW draw">=</i>';};
@@ -5938,7 +5949,7 @@ function prShow(){prVisit=null;const L=prText,o=prGet();
   if(!o.t){const g=gmAll().map(r=>r.t).filter(Boolean);o.t=Math.min(Date.now(),...g);prPut(o);}
   const pic=$('#prPic');pic.style.backgroundImage=o.pic?`url("${o.pic}")`:'';pic.innerHTML=o.pic?'':'<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>';
   $('#prNm').value=o.name||'';$('#prNm').placeholder=L('Username','Usuario');$('#prNm').maxLength=window.ACC?.signedIn()?20:30;
-  $('#prFr').innerHTML=`<b>${L('Friends','Amigos')}</b><span>${(()=>{try{const n=(JSON.parse(localStorage.getItem('ot.friends')||'[]')||[]).length,p=(JSON.parse(localStorage.getItem('ot.frIn')||'[]')||[]).length;return p?n+' · '+p:n;}catch(e){return 0;}})()}</span>`;$('#prFr').onclick=()=>window.frOpen&&window.frOpen();$('#prGm').innerHTML=`<b>${L('Games','Partidas')}</b><span>${(()=>{try{return (JSON.parse(localStorage.getItem('ot.games')||'[]')||[]).length;}catch(e){return 0;}})()}</span>`;
+  $('#prFr').innerHTML=`<b>${L('Friends','Amigos')}</b><span>${(()=>{try{const n=(JSON.parse(localStorage.getItem('ot.friends')||'[]')||[]).length,p=(JSON.parse(localStorage.getItem('ot.frIn')||'[]')||[]).length;return p?n+' · '+p:n;}catch(e){return 0;}})()}</span>`;$('#prFr').onclick=()=>window.frOpen&&window.frOpen();$('#prGm').innerHTML=`<b>${L('Games','Partidas')}</b><span>${gmHistory().length}</span>`;
   const icon=(path,color='currentColor')=>`<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
   $('#prFr').insertAdjacentHTML('afterbegin',icon('M15 20a6 6 0 0 0-12 0M13 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M17 5q6 3 0 6M18 15q3 1 3 5'));
 
@@ -5969,12 +5980,12 @@ addEventListener('ot-handle',prShare);
 function prDetails(ratings,list,data){
   const icon=(path,color)=>`<svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`;
   const badges=[icon('M4 20l-1-6L14 3q7-2 7 6L10 20zM11 6l7 7M3 14l7 6','#ff9970'),icon('M14 2L4 14h7l-1 8 10-13h-7z','#ffcf54'),icon('M21 13a9 9 0 1 1-18 0 9 9 0 1 1 18 0M12 8v5l4 2M9 2h6','#a5d474'),icon('M3 4h6a3 3 0 1 1 6 0h5v6a3 3 0 1 0 0 6v5H3v-6a3 3 0 1 0 0-6z','#87bdec')];
-  const {games,puzzles}=data;
+  const games=gmHistory(data.games),{puzzles}=data;
   ratings.innerHTML=prModes.map((k,i)=>{
     const entries=k==='puzzles'?puzzles:games.filter(r=>gmCat(r)===k);
     return `<button data-mode="${k}">${badges[i]}<b>${prRating(k,data.ratings)}</b>${prModeName(k)}${prChart(prPoints(k,entries),true)}</button>`;
   }).join('');
-  ratings.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>prOpenMode(b.dataset.mode,data));
+  ratings.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>prOpenMode(b.dataset.mode,{...data,games}));
   prGameRows(list,games,undefined,!!data.ratings);
 }
 function prRating(k,ratings){
@@ -6315,32 +6326,40 @@ if(!$('#landing').open)unhide();
 /* ---------- play the computer, on the main board, from any position: you play the side at the bottom (flip to swap).
    Takebacks are free (go back and play another move). Stockfish on this device, 8 levels; engine hints are hidden meanwhile.
    Level stored in ot.botLv. ---------- */
-const BOT={on:false,w:null,fen:'',busy:false,lv:(()=>{const v=+ls.get('ot.botLv');return v>=1&&v<=8?v:3;})()};
+const BOT={on:false,moves:null,w:null,fen:'',busy:false,lv:(()=>{const v=+ls.get('ot.botLv');return v>=1&&v<=8?v:3;})()};
 const BLV=[[0,1,60],[2,2,120],[5,4,200],[8,6,300],[11,9,450],[14,12,700],[17,15,1000],[20,22,1500]];
 function botInit(){if(BOT.w||typeof Worker==='undefined')return;try{BOT.w=new Worker('engine/stockfish-19-lite-single.js');}catch(e){BOT.w=null;return;}
-  BOT.w.onmessage=e=>{const t=String(e.data);if(!t.startsWith('bestmove'))return;BOT.busy=false;const u=t.split(' ')[1];const g=cur();
-    if(!BOT.on||drill||!u||u==='(none)'||g.fen()!==BOT.fen||ply!==line.length)return botTick();
+  const worker=BOT.w;worker.onmessage=e=>{if(worker!==BOT.w)return;const t=String(e.data);if(!t.startsWith('bestmove'))return;BOT.busy=false;const u=t.split(' ')[1];const g=cur();
+    if(!BOT.on||line!==BOT.moves||drill||!u||u==='(none)'||g.fen()!==BOT.fen||ply!==line.length)return botTick();
     let m=null;try{m=new Chess(g.fen()).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'});}catch(err){}if(m)play(m.san);};
   BOT.w.postMessage('uci');BOT.w.postMessage('isready');}
 function botUI(){window.BOT_ON=BOT.on;$('#botBar').hidden=!BOT.on;document.body.classList.toggle('botOn',BOT.on);$('#botL').textContent=BOT.lv;$('#botT').textContent=(LANG==='es'?'Nivel':'Level');$('#botX').textContent=LANG==='es'?'Parar':'Stop';}
-function botTick(){if(!BOT.on)return;if(drill){botStop();return;}const g=cur(),side=orient==='w'?'b':'w';
+function botTick(){if(!BOT.on||line!==BOT.moves)return;if(drill){botStop();render();return;}const g=cur(),side=orient==='w'?'b':'w';
   if(ply===line.length&&line.length&&endAt(ply))botSave(g);
   if(ply!==line.length||g.isGameOver()||endAt(ply)||g.turn()!==side)return;if(BOT.busy&&BOT.fen===g.fen())return;
   botInit();if(!BOT.w)return;const [sk,dp,mt]=BLV[BOT.lv-1];if(BOT.busy)BOT.w.postMessage('stop');
   BOT.fen=g.fen();BOT.busy=true;BOT.w.postMessage('setoption name Skill Level value '+sk);BOT.w.postMessage('position fen '+BOT.fen);
-  const t0=Date.now(),fen=BOT.fen;setTimeout(()=>{if(BOT.on&&BOT.fen===fen&&cur().fen()===fen)BOT.w.postMessage('go depth '+dp+' movetime '+mt);},Math.max(0,350-(Date.now()-t0)));}
+  const worker=BOT.w,fen=BOT.fen;setTimeout(()=>{if(worker===BOT.w&&line===BOT.moves&&BOT.fen===fen&&cur().fen()===fen)worker.postMessage('go depth '+dp+' movetime '+mt);},350);}
 /* a finished game against the computer goes to Games (once per game) */
 function botSave(g){const k=line.join(' ');if(BOT.saved===k)return;BOT.saved=k;const me=orient,why=endAt(ply).replace(/\.$/,'');
   const res=g.isCheckmate()?(g.turn()==='w'?'0-1':'1-0'):'½-½',you=prGet().name||(LANG==='es'?'Tú':'You'),bot=(LANG==='es'?'Computadora':'Computer')+' '+BOT.lv;
-  gmSave({id:'b:'+Date.now(),t:Date.now(),src:'bot',w:me==='w'?you:bot,b:me==='w'?bot:you,wPic:me==='w'?(prGet().pic||''):'',bPic:me==='b'?(prGet().pic||''):'',res,why,san:line.slice(),col:me,tc:(LANG==='es'?'Nivel ':'Level ')+BOT.lv});}
-function botStart(fresh){if(drill)stopDrill(false);if(fresh){gmRevSet(null);setLine([]);sel=null;orient='w';}BOT.on=true;botUI();render();}
-function botStop(){BOT.on=false;if(BOT.w&&BOT.busy)BOT.w.postMessage('stop');BOT.busy=false;botUI();render();}
-{const r0=render;render=function(){r0.apply(this,arguments);if(BOT.on)setTimeout(botTick,0);};}
-$('#botX').onclick=()=>botStop();
+  gmSave({id:'b:'+Date.now(),t:Date.now(),src:'bot',botPlayed:true,w:me==='w'?you:bot,b:me==='w'?bot:you,wPic:me==='w'?(prGet().pic||''):'',bPic:me==='b'?(prGet().pic||''):'',res,why,san:line.slice(),col:me,tc:(LANG==='es'?'Nivel ':'Level ')+BOT.lv});}
+function botStart(side='w'){
+  if(drill)stopDrill(false);if(BOT.on)botStop();
+  gmRevSet(null);setLine([]);sel=null;orient=side;
+  BOT.on=true;BOT.moves=line;BOT.saved=null;botUI();render();
+}
+function botStop(){BOT.on=false;BOT.moves=null;BOT.w?.terminate();BOT.w=null;BOT.busy=false;botUI();}
+{const r0=render;render=function(){
+  // A loaded game, opening or analysis position belongs to a different board session.
+  if(BOT.on&&line!==BOT.moves)botStop();
+  r0.apply(this,arguments);if(BOT.on)setTimeout(botTick,0);
+};}
+$('#botX').onclick=()=>{botStop();render();};
 $('#botM').onclick=()=>{BOT.lv=Math.max(1,BOT.lv-1);ls.set('ot.botLv',String(BOT.lv));botUI();};
 $('#botP').onclick=()=>{BOT.lv=Math.min(8,BOT.lv+1);ls.set('ot.botLv',String(BOT.lv));botUI();};
 
-document.addEventListener('click',e=>{if(e.target.closest('#botB')){const c=$('#onClose');if(c)c.click();botStart(true);}});
+document.addEventListener('click',e=>{if(e.target.closest('#botB')){const c=$('#onClose');if(c)c.click();botStart();}});
 /* board colours: a few calm sets, picked in Settings; stored in ot.theme */
 {const T={green:['#eeeed2','#769656','#baca44','#baca44'],brown:['#f0d9b5','#b58863','#cdd26a','#aaa23a'],blue:['#dee3e6','#8ca2ad','#c3d887','#92b166'],gray:['#e3e3e3','#9b9b9b','#cfd480','#a9ae5c'],purple:['#efeaf6','#8c7ab5','#d6c9f0','#a790d6']};
   const set=k=>{const t=T[k]||T.green,r=document.documentElement.style;r.setProperty('--lt',t[0]);r.setProperty('--dk',t[1]);r.setProperty('--lastl',t[2]);r.setProperty('--lastd',t[3]);
