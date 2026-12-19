@@ -13,5 +13,41 @@ service cloud.firestore {
         && request.resource.data.v.size() < 900000
         && request.resource.data.t is number;
     }
+    function appOk(app) {
+      return app in ['main', 'test'];
+    }
+    function nameOk(name) {
+      return name.matches('^[a-z0-9_]{3,20}$');
+    }
+    function handleOk() {
+      return request.resource.data.keys().hasOnly(['uid', 'user', 'fid', 't'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.user is string
+        && request.resource.data.user.matches('^[A-Za-z0-9_]{3,20}$')
+        && request.resource.data.fid is string
+        && request.resource.data.fid.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.t is number;
+    }
+    match /handles/{app}/u/{name} {
+      allow get: if appOk(app) && nameOk(name);
+      allow list: if false;
+      allow create: if request.auth != null && appOk(app) && nameOk(name) && handleOk()
+        && request.resource.data.user.lower() == name;
+      allow update: if request.auth != null && appOk(app) && nameOk(name)
+        && resource.data.uid == request.auth.uid && handleOk()
+        && request.resource.data.user.lower() == name;
+      allow delete: if request.auth != null && appOk(app) && resource.data.uid == request.auth.uid;
+    }
+    match /handles/{app}/byUid/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid && appOk(app);
+      allow create, update: if request.auth != null && request.auth.uid == uid && appOk(app)
+        && request.resource.data.keys().hasOnly(['user', 'fid', 't'])
+        && request.resource.data.user is string
+        && request.resource.data.user.matches('^[A-Za-z0-9_]{3,20}$')
+        && request.resource.data.fid is string
+        && request.resource.data.fid.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.t is number;
+      allow delete: if request.auth != null && request.auth.uid == uid && appOk(app);
+    }
   }
 }

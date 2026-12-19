@@ -146,7 +146,7 @@ async function syncNow(uid){
     if(user?.uid!==uid)return;
     const profile=parse(localStorage.getItem('ot.prof'))||{};
     if(user.displayName&&!profile.name){
-      profile.name=String(user.displayName).slice(0,30);
+      profile.name=suggestName(user.displayName);
       if(!profile.t)profile.t=Date.now();
       localStorage.setItem('ot.prof',JSON.stringify(profile));
       stamp('ot.prof',Date.now());
@@ -158,6 +158,8 @@ async function syncNow(uid){
       const tag='acc:'+uid;
       if(sessionStorage.getItem('ot.accBoot')!==tag){sessionStorage.setItem('ot.accBoot',tag);location.reload();return;}
     }
+    await ensureHandle();
+    if(user?.uid!==uid)return;
     listen(uid);
   }catch(e){
     if(user?.uid===uid)cloudError(e);
@@ -224,6 +226,104 @@ async function signOut(){
     ui();
   }
 }
+
+function handleKey(s){return String(s||'').trim().toLowerCase();}
+function validName(s){return /^[A-Za-z0-9_]{3,20}$/.test(String(s||'').trim());}
+function suggestName(s){
+  s=String(s||'').normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
+  s=s.replace(/[^A-Za-z0-9_]+/g,'_').replace(/^_+|_+$/g,'');
+  if(s.length<3)s=(s+'player').replace(/[^A-Za-z0-9_]/g,'');
+  if(s.length<3)s='player';
+  return s.slice(0,20);
+}
+function myFid(){try{const f=localStorage.getItem('ot.fid')||'';return /^[A-Z0-9]{6}$/.test(f)?f:'';}catch(e){return '';}}
+function savedHandle(){try{return localStorage.getItem('ot.handle')||'';}catch(e){return '';}}
+function saveHandle(name){
+  try{localStorage.setItem('ot.handle',name);}catch(e){}
+  const profile=parse(localStorage.getItem('ot.prof'))||{};
+  if(profile.name!==name){profile.name=name;if(!profile.t)profile.t=Date.now();try{localStorage.setItem('ot.prof',JSON.stringify(profile));}catch(e){}}
+  stamp('ot.handle',Date.now());stamp('ot.prof',Date.now());
+  window.dispatchEvent(new Event('ot-handle'));
+}
+function nameRef(name){return fb.doc(db,'handles',APP,'u',handleKey(name));}
+function uidRef(uid){return fb.doc(db,'handles',APP,'byUid',uid);}
+async function waitDb(){
+  for(let i=0;i<80&&!db;i++)await new Promise(r=>setTimeout(r,100));
+  return db;
+}
+async function lookupName(name){
+  const key=handleKey(name);
+  if(!validName(key)||!await waitDb())return null;
+  const snap=await fb.getDoc(nameRef(key));
+  if(!snap.exists())return null;
+  const d=snap.data()||{};
+  if(typeof d.fid!=='string'||!/^[A-Z0-9]{6}$/.test(d.fid)||typeof d.user!=='string')return null;
+  return {user:d.user,fid:d.fid,uid:d.uid||''};
+}
+async function claimName(name,auto){
+  name=String(name||'').trim();
+  if(!validName(name))return {ok:false,error:'invalid'};
+  if(!user||!await waitDb())return {ok:false,error:'signin'};
+  const fid=myFid();
+  if(!fid)return {ok:false,error:'offline'};
+  const uid=user.uid,key=handleKey(name),prev=handleKey(savedHandle());
+  try{
+    const next=nameRef(key),taken=await fb.getDoc(next);
+    if(taken.exists()&&taken.data()?.uid!==uid)return {ok:false,error:'taken'};
+    const t=Date.now();
+    await fb.setDoc(next,{uid,user:name,fid,t});
+    await fb.setDoc(uidRef(uid),{user:name,fid,t});
+    if(prev&&prev!==key){
+      const old=await fb.getDoc(nameRef(prev));
+      if(old.exists()&&old.data()?.uid===uid)await fb.deleteDoc(nameRef(prev));
+    }
+    if(user?.uid!==uid)return {ok:false,error:'signin'};
+    saveHandle(name);
+    return {ok:true,user:name};
+  }catch(e){
+    if(e?.code==='taken'||e?.message==='taken')return {ok:false,error:'taken'};
+    try{const hit=await lookupName(name);if(hit&&hit.uid&&hit.uid!==user?.uid)return {ok:false,error:'taken'};}catch(err){}
+    return {ok:false,error:'fail'};
+  }
+}
+async function ensureHandle(){
+  if(!user||!db)return;
+  const uid=user.uid,fid=myFid();
+  if(!fid)return;
+  try{
+    const mine=await fb.getDoc(uidRef(uid));
+    if(user?.uid!==uid)return;
+    if(mine.exists()){
+      const cur=mine.data()||{};
+      if(validName(cur.user)){
+        const live=await fb.getDoc(nameRef(cur.user));
+        if(live.exists()&&live.data()?.uid===uid){
+          if(live.data()?.fid!==fid||savedHandle()!==live.data()?.user){
+            await fb.setDoc(nameRef(cur.user),{uid,user:live.data().user,fid,t:Date.now()});
+            await fb.setDoc(uidRef(uid),{user:live.data().user,fid,t:Date.now()});
+          }
+          saveHandle(live.data().user);
+          return;
+        }
+      }
+    }
+  }catch(e){}
+  const profile=parse(localStorage.getItem('ot.prof'))||{};
+  const base=validName(savedHandle())?savedHandle():suggestName(profile.name||user.displayName||'player');
+  for(let i=0;i<40;i++){
+    const suffix=i?String(i+1):'';
+    const trial=(base.slice(0,20-suffix.length)+suffix);
+    const r=await claimName(trial,true);
+    if(r.ok||r.error!=='taken')return;
+  }
+}
+window.ACC={
+  signedIn:()=>!!user,
+  handle:savedHandle,
+  validName,
+  lookup:lookupName,
+  claim:claimName
+};
 
 function bind(){
   $('#bAcc').onclick=()=>{
