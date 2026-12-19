@@ -492,8 +492,9 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #learn .hero small{display:none}
 #learn .hero[data-action=puzzles] small,#learn .eye.hasScore small{display:block;margin:0 0 0 auto}
 #learn .hero span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#learn .runrow{display:flex;align-items:center;gap:4px;background:var(--panel);border-radius:var(--surface-radius);box-shadow:var(--lift)}
-#learn .runrow .lc{flex:1;box-shadow:none}
+#learn .runrow{display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--panel),#a6d875 12%);border-inline-start:3px solid var(--acc);border-radius:var(--surface-radius);box-shadow:var(--lift)}
+#learn .runrow .lc{flex:1;background:transparent;box-shadow:none}
+#learn .runrow .lc:hover{background:#a6d87514}
 #learn .runrow b{color:#a6d875;font-size:16px}
 #learn .runrow [data-action=edit]{background:none;padding:0 12px;color:var(--secondary-text);min-height:48px}
 #learn .runrow [data-action=edit]:hover{color:white}
@@ -501,9 +502,11 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #learn .manage small{width:100%;margin:0 0 4px}
 #learn .manage button{flex:auto;font-size:14px}
 #learn [data-action=delete]{color:#ff9187}
-#learn .lc[data-action=new]{background:var(--acc);box-shadow:0 3px var(--acc2)}
-#learn .lc[data-action=new]:hover{background:#90c45a}
-#learn [data-action=new] :is(i,small){color:white}
+#learn .trainingHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
+#learnContent .trainingHead h3{margin:0}
+#learn .trainingHead button{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:14px;font-weight:700}
+#learn .trainingHead button:hover{background:var(--surface-hover)}
+#learn .trainingHead button span{font-size:18px;line-height:1}
 
 #learnOptions,.learnStats{padding:18px}
 .learnStats{font-weight:800;color:#fff;font-size:17px}
@@ -6583,8 +6586,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       const total=hist.filter(h=>h.res!=='sk').length,won=hist.filter(h=>h.res==='ok').length;
       content.innerHTML=`<div class="learnStats">${L('Puzzle rating','Puntuación de puzles')} <b>${Math.round(pzR)}</b>
         <small>${L('Recent attempts','Intentos recientes')} · ${won}/${total} ${L('solved','resueltos')} ${total?' · '+Math.round(won/total*100)+'%':''}</small></div>
-        <h3>${L('My training','Mis entrenamientos')}</h3>`+runs.map(r=>training(r,true)).join('')+
-        (runs.length<9?card('new','+',L('New training','Nuevo entrenamiento'),L('Adaptive difficulty','Dificultad adaptativa')):'')+
+        <div class="trainingHead"><h3>${L('My training','Mis entrenamientos')}</h3>
+        ${runs.length<9?`<button type="button" data-action="new"><span aria-hidden="true">+</span>${L('New training','Nuevo entrenamiento')}</button>`:''}</div>`+
+        runs.map(r=>training(r,true)).join('')+
         '<h3>'+L('More ways to train','Más formas de entrenar')+'</h3>'+
         card('free','∞',L('Free practice','Práctica libre'),L('Rated · Choose difficulty, theme and opening','Con puntuación · Elige nivel, tema y apertura'))+
         card('review','↻',L('Mistake review','Repasar errores'),mistakes().length+L(' to review · Unrated',' para repasar · Sin puntuación'))+
