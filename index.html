@@ -6842,8 +6842,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const p2Url=()=>location.origin+location.pathname+'?p='+P2.code;
   /* direct/friend games use the app profile only, never the Lichess account */
   const myName=()=>prGet().name||(L('Player','Jugador')+' '+((()=>{try{return localStorage.getItem('ot.fid')||''}catch(e){return ''}})()).slice(0,4)).trim();
-  function p2Stop(){try{localStorage.removeItem('ot.p2g')}catch(e){}try{if(P2.conn)P2.conn.close();}catch(e){}try{if(P2.peer)P2.peer.destroy();}catch(e){}Object.assign(P2,{peer:null,conn:null,host:false,code:null,set:null,S:null,guest:null,retry:0,opPic:null});}
-  function p2Send(o){try{if(P2.conn&&P2.conn.open){P2.conn.send(o);return true;}}catch(e){}return false;}
+  function p2Stop(){try{localStorage.removeItem('ot.p2g')}catch(e){}const conn=P2.conn;P2.conn=null;try{conn?.close();}catch(e){}try{if(P2.peer)P2.peer.destroy();}catch(e){}Object.assign(P2,{peer:null,conn:null,host:false,code:null,set:null,S:null,guest:null,retry:0,opPic:null,rematchReady:false,rematchRank:null,rd:null});}
+  function p2Send(o){try{if(P2.conn&&P2.conn.open){P2.conn.send(o.t==='st'?{...o,id:P2.set?.id}:o);return true;}}catch(e){}return false;}
   const p2Err=e=>{const t=e&&e.type;say(t==='peer-unavailable'?L('No game with that code.','No hay partida con ese código.'):t==='network'||t==='server-error'||t==='socket-error'?L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'):L('Connection problem','Problema de conexión')+(t?' ('+t+')':''));};
   async function p2Host(ct){p2Stop();try{await loadPeer();}catch(e){say(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'));return;}
     const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',code=Array.from({length:6},()=>A[Math.floor(Math.random()*A.length)]).join('');
@@ -6862,9 +6862,32 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     pe.on('disconnected',()=>{try{if(P2.peer===pe&&!pe.destroyed)pe.reconnect();}catch(e){}});}
   function p2Connect(){if(!P2.peer||P2.host||(P2.conn&&P2.conn.open)||P2.peer.disconnected)return;try{p2Attach(P2.peer.connect('chesslop-'+P2.code,{reliable:true}));}catch(e){}}
   function p2Attach(c){c.on('open',()=>{if(P2.host&&P2.conn&&P2.conn.open&&P2.conn!==c){/* a second phone: only the same friend may rejoin */}
-      P2.seen=Date.now();if(!P2.host){P2.conn=c;p2Send({t:'hello',name:myName(),gid:P2.gid,S:P2.S,rt:rAll()});}try{c.send({t:'pf',pic:prGet().pic||''});}catch(e){}});
+      P2.seen=Date.now();if(!P2.host){P2.conn=c;p2Send({t:'hello',name:myName(),gid:P2.gid,id:P2.set?.id,S:P2.S,rt:rAll(),rematch:true});}try{c.send({t:'pf',pic:prGet().pic||''});}catch(e){}});
     c.on('data',d=>p2On(c,d));
-    c.on('close',()=>{if(P2.conn!==c)return;P2.conn=null;if(G&&G.p2p&&!G.over){say(L('Friend disconnected. Waiting…','Tu amigo se desconectó. Esperando…'));if(!P2.host)setTimeout(p2Connect,2000);}});}
+    c.on('close',()=>{if(P2.conn!==c)return;P2.conn=null;p2LinkLost();});}
+  function p2LinkLost(){
+    if(!G?.p2p||ov.hidden)return;
+    if(G.over){P2.rematchReady=false;P2.rematchRank=null;ui();}
+    else say(L('Friend disconnected. Waiting…','Tu amigo se desconectó. Esperando…'));
+    if(!P2.host)setTimeout(()=>{if(G?.p2p&&!ov.hidden)p2Connect();},2000);
+  }
+  function p2Rematch(){
+    if(!G?.p2p||!G.over||!P2.set?.rematch||P2.rematchReady)return;
+    if(!p2Send({t:'rm',id:G.id,rank:rAll()[P2.set.cat]}))return;
+    P2.rematchReady=true;
+    p2StartRematch();
+  }
+  function p2StartRematch(){
+    if(!P2.host||!P2.rematchReady||!P2.rematchRank){ui();return;}
+    const old=P2.set,hc=old.hc==='w'?'b':'w';
+    const set={...old,id:'p2'+P2.code+'-'+crypto.randomUUID(),previous:old.id,hc,t0:Date.now(),
+      names:{w:old.names.b,b:old.names.w},clk:{w:old.clk.b,b:old.clk.w},
+      rat:{[hc]:rAll()[old.cat],[old.hc]:P2.rematchRank}};
+    const S={moves:[],wtime:set.clk.w.t,btime:set.clk.b.t,status:'started',winner:null,wdraw:false,bdraw:false};
+    if(p2Send({t:'sync',set,S})){
+      P2.set=set;P2.S=S;P2.hc=hc;say('');p2Begin();
+    }
+  }
   const p2Sec=v=>Math.round(v*60000);
   /* ---- our own rating (Elo), kept on each device, one per speed like chess.com: bullet under 3 min, blitz under 10, rapid.
      Speed = average of both clocks (minutes + 40 moves of bonus). After each finished game:
@@ -6880,7 +6903,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     G.rd=P2.rd=nr+' ('+(dif>=0?'+':'')+dif+')';gmPatch('d:'+G.id+':'+P2.set.t0,{rd:G.rd});}
   /* heartbeat: both phones ping every 2 s; a link silent for 6 s is dead (the other app was closed), so drop it and reconnect */
   setInterval(()=>{if(!P2.conn||!P2.conn.open)return;p2Send({t:'pg'});if(Date.now()-(P2.seen||0)>6000){const c=P2.conn;P2.conn=null;try{c.close();}catch(e){}
-    if(G&&G.p2p&&!G.over){say(L('Friend disconnected. Waiting…','Tu amigo se desconectó. Esperando…'));if(!P2.host)p2Connect();}}},2000);
+    p2LinkLost();}},2000);
   function p2On(c,d){if(!d||typeof d!=='object')return;if(c===P2.conn)P2.seen=Date.now();if(d.t==='pg')return;
     if(d.t==='pf'){const v=typeof d.pic==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.pic)&&d.pic.length<300000?d.pic:'';if(v!==(P2.opPic||'')){P2.opPic=v;if(G&&G.p2p)ui();}return;}
     if(d.t==='hello'&&P2.host){if(P2.guest&&P2.guest!==d.gid){try{c.close();}catch(e){}return;}P2.guest=d.gid;if(P2.conn&&P2.conn!==c)try{P2.conn.close();}catch(e){}P2.conn=c;P2.seen=Date.now();
@@ -6889,12 +6912,31 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         const cat=rCat(P2.set.clk),gr=(d.rt&&d.rt[cat]&&typeof d.rt[cat].r==='number')?{r:Math.round(d.rt[cat].r),n:+d.rt[cat].n||0}:{r:RT0,n:0};
         Object.assign(P2.set,{cat,t0:Date.now(),rat:{[P2.hc]:rAll()[cat],[gc]:gr}});
         P2.S={moves:[],wtime:P2.set.clk.w.t,btime:P2.set.clk.b.t,status:'started',winner:null,wdraw:false,bdraw:false};}
-      else if(d.S&&d.S.moves&&(d.S.moves.length>P2.S.moves.length||(d.S.status!=='started'&&P2.S.status==='started')))P2.S=d.S;
-      p2Send({t:'sync',set:P2.set,S:P2.S});say('');p2Begin();return;}
-    if(d.t==='sync'&&!P2.host){if(!P2.set||!G||!G.p2p){P2.set=d.set;P2.S=d.S;}else if(d.S.moves.length>=P2.S.moves.length||d.S.status!=='started')P2.S=d.S;else p2Send({t:'st',S:P2.S});say('');p2Begin();return;}
-    if(d.t==='st'&&d.S&&P2.S){if(d.S.moves.length>=P2.S.moves.length||d.S.status!=='started'){P2.S=d.S;p2Apply();}}}
+      else if((d.id===P2.set.id||!d.id&&!P2.set.previous)&&d.S?.moves&&(d.S.moves.length>P2.S.moves.length||(d.S.status!=='started'&&P2.S.status==='started')))P2.S=d.S;
+      P2.set.rematch=d.rematch===true;p2Send({t:'sync',set:P2.set,S:P2.S});say('');p2Begin();return;}
+    if(c!==P2.conn)return;
+    if(d.t==='rm'&&G?.p2p&&G.over&&P2.set?.rematch&&d.id===G.id){
+      const rank=d.rank;
+      if(!Number.isFinite(rank?.r)||!Number.isFinite(rank?.n))return;
+      P2.rematchRank={r:Math.round(rank.r),n:Math.round(rank.n)};
+      p2StartRematch();return;
+    }
+    if(d.t==='sync'&&!P2.host&&d.set&&d.S){
+      const next=P2.set&&d.set.id!==P2.set.id;
+      if(next&&(!G?.over||d.set.previous!==P2.set.id))return;
+      if(!P2.set||!G?.p2p||next){P2.set=d.set;P2.S=d.S;}
+      else if(d.S.moves.length>=P2.S.moves.length||d.S.status!=='started')P2.S=d.S;
+      else p2Send({t:'st',S:P2.S});
+      P2.set.rematch=d.set.rematch===true;say('');p2Begin();return;
+    }
+    if(d.t==='st'&&d.S&&P2.S&&(d.id===P2.set.id||!d.id&&!P2.set.previous)){
+      if(d.S.moves.length>=P2.S.moves.length||d.S.status!=='started'){P2.S=d.S;p2Apply();}
+    }
+  }
   function p2Begin(){frInv=null;const col=P2.host?P2.set.hc:(P2.set.hc==='w'?'b':'w');
     if(!(G&&G.p2p&&G.id===P2.set.id)){stopGame(true);PM=[];sl=null;vp=null;OMK={a:[],s:[]};
+      P2.rematchReady=false;P2.rematchRank=null;P2.rd=null;
+      document.querySelectorAll('.epic').forEach(e=>e.remove());
       const nm=c=>P2.set.names[c]||(c===col?L('You','Tú'):L('Friend','Amigo'));P2.n=-1;
       G={id:P2.set.id,p2p:true,col,g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,w:{name:nm('w'),rating:P2.set.rat&&P2.set.rat.w.r},b:{name:nm('b'),rating:P2.set.rat&&P2.set.rat.b.r},clock:P2.set.clk};
       clearInterval(tick);tick=setInterval(()=>{clockUI();p2Flag();},250);view='lobby';}
@@ -6927,9 +6969,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* opening the app during a game (closed, reloaded, killed by the phone): go straight back into it */
   function p2Resume(r){P2.code=r.code;P2.host=!!r.host;P2.set=r.set;P2.S=r.S;P2.guest=r.guest||null;P2.hc=r.set.hc;p2Begin();if(r.at)G.at=r.at;clockUI();
     loadPeer().then(()=>{if(P2.code!==r.code)return;if(P2.host)p2HostPeer();else p2GuestPeer();}).catch(()=>say(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.')));}
-  document.addEventListener('visibilitychange',()=>{if(document.hidden||!G||G.over)return;
+  document.addEventListener('visibilitychange',()=>{if(document.hidden||!G||ov.hidden)return;
     if(G.p2p){try{if(P2.peer&&P2.peer.disconnected&&!P2.peer.destroyed)P2.peer.reconnect();}catch(e){}if(!P2.host)setTimeout(p2Connect,500);}
-    else if(!ov.hidden&&G.beat&&Date.now()-G.beat>10000&&gCtl){G.beat=0;gCtl.abort();}});
+    else if(!G.over&&G.beat&&Date.now()-G.beat>10000&&gCtl){G.beat=0;gCtl.abort();}});
   /* ---- friends: each phone has a fixed friend code and, while the app is open, waits under it (same PeerJS service as direct play).
      Adding: send a request to their code, they accept. Friends see each other's name, picture and Elo, see who is online,
      and can send a game invite (the friend taps Accept and joins). No server keeps a list of players, so friends are added
@@ -7123,8 +7165,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const T={win:L('VICTORY','¡VICTORIA!'),loss:L('DEFEAT','DERROTA'),draw:L('DRAW','TABLAS')}[k],why=RES[g.status]||'',rd=/\(([+-]\d+)\)/.exec(g.rd||'');
     const ico={win:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5z"/>',loss:'<path d="M6 6l12 12M18 6L6 18"/>',draw:'<path d="M5 9h14M5 15h14"/>'}[k];
     const e=document.createElement('div');e.className='epic '+k;
-    e.innerHTML=`<canvas></canvas><div class="epB"><svg viewBox="0 0 24 24" class="epI" fill="${k==='win'?'currentColor':'none'}" stroke="currentColor" stroke-width="${k==='win'?1:3}" stroke-linecap="round" stroke-linejoin="round">${ico}</svg><div class="epT">${T}</div><div class="epS">${esc(why)}</div>${rd?`<div class="epR">${rd[1]} Elo</div>`:''}<small>${L('Tap to continue','Toca para seguir')}</small></div>`;
+    e.innerHTML=`<canvas></canvas><div class="epB"><svg viewBox="0 0 24 24" class="epI" fill="${k==='win'?'currentColor':'none'}" stroke="currentColor" stroke-width="${k==='win'?1:3}" stroke-linecap="round" stroke-linejoin="round">${ico}</svg><div class="epT">${T}</div><div class="epS">${esc(why)}</div>${rd?`<div class="epR">${rd[1]} Elo</div>`:''}${g.p2p&&P2.set?.rematch&&P2.conn?.open?`<button id="epRematch" class="pri">${L('Rematch','Revancha')}</button>`:''}<small>${L('Tap to continue','Toca para seguir')}</small></div>`;
     document.body.appendChild(e);const close=()=>{e.classList.add('out');setTimeout(()=>e.remove(),300);};e.onclick=close;setTimeout(close,6000);
+    const rematch=e.querySelector('#epRematch');
+    if(rematch)rematch.onclick=event=>{event.stopPropagation();close();p2Rematch();};
     /* Elo arrives a moment later in direct games */
     if(!rd)setTimeout(()=>{const m=/\(([+-]\d+)\)/.exec(g.rd||'');if(m&&e.isConnected&&!e.querySelector('.epR'))e.querySelector('.epS').insertAdjacentHTML('afterend',`<div class="epR">${m[1]} Elo</div>`);},700);
     try{if(SND.on){const c=actx();if(c){const t=c.currentTime+.02;
@@ -7151,10 +7195,13 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if(on!==was)setTimeout(lay,0);}
     if(G){const res=G.over?(G.winner?(G.winner===(G.col==='w'?'white':'black')?L('You won','Has ganado'):L('You lost','Has perdido')):L('Draw','Tablas'))+' · '+(RES[G.status]||G.status)+(G.rd?' · '+G.rd:''):'';
       const offer=!G.over&&(G.col==='w'?G.bdraw:G.wdraw);
+      const rematch=G.p2p&&G.over&&P2.set?.rematch&&P2.conn?.open
+        ?`<button id="onRematch" class="pri"${P2.rematchReady?' disabled':''}>${P2.rematchReady?L('Waiting for opponent…','Esperando al rival…'):P2.rematchRank?L('Accept rematch','Aceptar revancha'):L('Rematch','Revancha')}</button>`:'';
+
       side.innerHTML=(G.p2p?'':`<div class="onPl" id="onTop"><div class="onNm"><span>${esc(pl(G.col==='w'?'b':'w'))}</span><div class="capr onCap"></div></div><b class="onCk"></b></div>`)+
         `<div id="onRes" class="${G.over?'':'hid'}">${esc(res)}</div>`+(offer?`<div class="onOffer">${L('Draw offered','Te ofrecen tablas')} <button id="onDy" class="pri sm">${L('Accept','Aceptar')}</button><button id="onDn" class="sm">${L('Decline','Rechazar')}</button></div>`:'')+
         (G.p2p?'':`<div class="onPl" id="onBot"><div class="onNm"><span>${esc(pl(G.col))}</span><div class="capr onCap"></div></div><b class="onCk"></b></div>`)+
-        `<div class="nav onNav" id="onNav"><button data-nv="s" aria-label="Start"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button><button data-nv="-1" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button data-nv="1" aria-label="Forward"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button data-nv="e" aria-label="Now"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6-6 6M16 6v12"/></svg></button></div><div class="onBt">${G.over?`<button id="onLobby" class="pri">${L('Back to lobby','Volver al lobby')}</button><button id="onAna">${L('Analyse','Analizar')}</button>`:
+        `<div class="nav onNav" id="onNav"><button data-nv="s" aria-label="Start"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button><button data-nv="-1" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button data-nv="1" aria-label="Forward"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button data-nv="e" aria-label="Now"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6-6 6M16 6v12"/></svg></button></div><div class="onBt">${G.over?`${rematch}<button id="onLobby"${rematch?'':' class="pri"'}>${L('Back to lobby','Volver al lobby')}</button><button id="onAna">${L('Analyse','Analizar')}</button>`:
           (G.moves.length<2?`<button id="onAbort">${L('Abort','Anular')}</button>`:`<button id="onDraw">${L('Offer draw','Ofrecer tablas')}</button><button id="onRes2" class="bad">${L('Resign','Rendirse')}</button>`)}</div><div id="onMsg">${esc(msgT)}</div>`;
       onCaps();
       side.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>step(/^-?\d+$/.test(b.dataset.nv)?+b.dataset.nv:b.dataset.nv));navUI();
@@ -7162,6 +7209,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       on('onDy',()=>GN().draw(G.id,true).catch(e=>say(e.message)));on('onDn',()=>GN().draw(G.id,false).catch(e=>say(e.message)));
       on('onAbort',()=>GN().abort(G.id).catch(e=>say(e.message)));on('onDraw',()=>{GN().draw(G.id,true).then(()=>say(L('Draw offered','Tablas ofrecidas'))).catch(e=>say(e.message));});
       on('onRes2',e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=L('Sure?','¿Seguro?');setTimeout(()=>{b.classList.remove('sure');b.textContent=L('Resign','Rendirse');},3000);return;}GN().resign(G.id).catch(err=>say(err.message));});
+      on('onRematch',p2Rematch);
       on('onLobby',()=>{const d=G&&G.p2p;if(d)p2Stop();G=null;msgT='';if(d)view='direct';draw();ui();lay();});
       on('onAna',()=>{const g=new Chess(G.fen0),sans=[];for(const u of G.moves){try{sans.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}const col=G.col;close();
         stopDrill(false);setLine(sans);orient=col;render();});
@@ -7287,10 +7335,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(!hasScope()){try{const r=await fetch(API+'/api/token/test',{method:'POST',body:tok()}),j=await r.json(),t=j[tok()];
         if(t===null){liSet(null);}else if(t&&/board:play/.test(t.scopes||'')&&/challenge:write/.test(t.scopes||''))ls.set('ot.liScope','play');}catch(e){}ui();if(!tok()||!hasScope())return;}
     try{me=await NET.me();}catch(e){if(e===401){liSet(null);}ui();return;}ui();listen();loadFriends();}
-  function close(){ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}stopGame(false);view='lobby';
+  function close(){if(G?.p2p&&G.over){p2Stop();G=null;}ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}stopGame(false);view='lobby';
     scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);}
   window.onPlayBack=()=>{if(ov.hidden||(G&&!G.over))return false;if(view==='tc'){view=sc.back||'lobby';ui();return true;}if(view==='direct'){p2Stop();frInv=null;view='lobby';ui();return true;}if(view==='li'||view==='friends'){if(seekCtl)seekCtl.abort();seekC=null;seekCtl=null;view='lobby';ui();return true;}return false;};
-  $('#bOnline').onclick=open;$('#onClose').onclick=()=>{if(G&&!G.over){say(L('Game in progress: resign or finish it first.','Partida en curso: ríndete o termínala primero.'));return;}G=null;close();};
+  $('#bOnline').onclick=open;$('#onClose').onclick=()=>{if(G&&!G.over){say(L('Game in progress: resign or finish it first.','Partida en curso: ríndete o termínala primero.'));return;}close();G=null;};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&!(G&&!G.over))close();});
   if(ls.get('ot.liAfter')==='online'&&hasScope()&&tok()){try{localStorage.removeItem('ot.liAfter')}catch(e){}setTimeout(()=>{view='li';open();},300);}
   window.__ON={NET,get G(){return G;}};}
