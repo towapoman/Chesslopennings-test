@@ -211,7 +211,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 /* chess.com's pre-move mark: rgb(244,42,50) at 50% over the square */.pzb .sq.pm,#onBoard .sq.pm{background-image:linear-gradient(rgba(244,42,50,.5),rgba(244,42,50,.5))!important}
 .onDot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}.onDot.on{background:#81b64c}#onFr .e{color:var(--mut);font-size:14px}
 #onAdd{display:flex;gap:6px}#onAdd input{flex:1;min-width:0;background:#1b1a18;color:var(--ink,#eee);border:1px solid var(--line);border-radius:6px;padding:0 10px;min-height:38px;font:inherit}#onAdd button{min-height:38px}
-#onMsg{color:var(--mut);font-size:13px;min-height:1em}
+#onMsg{color:var(--mut);font-size:13px;min-height:1em}#onChat{display:flex;flex-direction:column;gap:6px;background:#262421;border-radius:10px;padding:8px}#onChat[hidden]{display:none!important}#onChatL{max-height:108px;overflow:auto;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.35;-webkit-user-select:text;user-select:text}#onOv.pzPc #onChatL{max-height:160px}#onOv.pzLand #onChatL{max-height:52px}#onOv.inGame #onChat{flex:none}#onChatL .e{color:var(--mut);font-size:12px}#onChatL .m{word-break:break-word}#onChatL .m b{color:var(--mut);font-weight:700;margin-right:6px}#onChatL .m.me b{color:#81b64c}#onChatF{display:flex;gap:6px}#onChatI{flex:1;min-width:0;background:#1b1a18;color:var(--ink,#eee);border:1px solid var(--line);border-radius:6px;padding:0 10px;min-height:38px;font:inherit;-webkit-user-select:text;user-select:text}#onChatS{min-height:38px;padding:0 12px;flex:none}#onOv.inGame:not(.pzPc) .pzbw{width:min(100%,640px,calc(100dvh - 430px))}#onOv.p2bars:not(.pzPc) .pzbw{width:min(100%,640px,calc(100dvh - 500px))}
 .onPl{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;padding:6px 2px}.onPl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .onNm{min-width:0;display:flex;flex-direction:column;gap:2px}.onNm span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.capr.onCap{display:flex!important;margin:0}.onNav{margin:6px 0}.onNav button{flex:1;min-width:0}.p2Code{font:800 40px/1.1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:6px;text-align:center;margin:10px 0;color:var(--ink);user-select:text;-webkit-user-select:text}.p2Rt{display:flex;flex-direction:column;font-size:12px;color:var(--mut);line-height:1.35}.p2Rt b{color:var(--ink)}.onDl{margin-left:auto;margin-right:8px;min-width:34px;text-align:center;font-variant-numeric:tabular-nums;font-size:16px;background:#5a8f2e;color:#fff;border-radius:6px;padding:4px 8px}.p2Row{display:flex;gap:8px;margin-top:8px}.p2Wa{flex:1;display:flex;align-items:center;justify-content:center;min-height:40px;border-radius:6px;background:#25d366;color:#fff;font-weight:800;text-decoration:none}.p2Row button{flex:1}.p2Wait .e{text-align:center;margin-top:10px;color:var(--mut)}.p2Join{display:flex;gap:8px;margin-top:10px}.p2Join input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:2px}.onOpt{display:flex;align-items:center;justify-content:space-between;gap:8px}.colPk{display:flex;gap:6px}.colPk button{position:relative;width:40px;height:40px;min-height:40px;padding:0;border:2px solid transparent;background:#3c3a37}.colPk button.on{border-color:var(--acc);background:#4a4845}.colPk i{position:absolute;inset:4px;background-size:contain;background-repeat:no-repeat;background-position:center}.colPk i.h1{clip-path:inset(0 50% 0 0)}.colPk i.h2{clip-path:inset(0 0 0 50%)}.onPl .onCk{font-variant-numeric:tabular-nums;font-size:22px;background:#262421;border-radius:6px;padding:4px 10px;min-width:84px;text-align:right;color:var(--mut)}.onPl .onCk.on{background:#e8e6e3;color:#222}.onPl .onCk.low.on{background:#e05a4f;color:#fff}.pBar{height:44px;box-sizing:border-box;padding:4px 0;gap:8px;justify-content:flex-start}.pBar .onNm{flex:1}.pBar .onNm span{font-size:15px}.pBar .pRt{color:var(--mut);font-weight:600}.pBar .onCk{font-size:20px;padding:3px 10px}.pAv{flex:none;width:36px;height:36px;border-radius:6px;background:#5d5a56 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font:800 18px/1 system-ui,sans-serif;font-style:normal;color:#fff}#onOv.pzLand .pBar .onCk{min-width:0;font-size:16px;padding:3px 6px}#onOv.pzLand .pBar .onNm span{font-size:13px}#onOv.pzLand .pAv{width:30px;height:30px;font-size:15px}#onOv.p2bars:not(.pzPc) .pzbw{width:min(100%,640px,calc(100dvh - 340px))}
 #onRes{font-weight:800;font-size:18px;text-align:center;padding:4px}#onRes.hid{display:none}.onOffer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -648,7 +648,7 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
     <section class="prPanel"><h2 id="prModeHistory"></h2><div id="prModeSides" hidden><button data-side="all"></button><button data-side="w"><i class="side w" aria-hidden="true"></i><span></span></button><button data-side="b"><i class="side b" aria-hidden="true"></i><span></span></button></div><div id="prModeRows" class="prRows"></div><button id="prPuzzlePlay" class="pri sm" hidden></button></section>
   </div>
 </div>
-<div id="onOv" hidden role="dialog" aria-modal="true"><div class="tbar"><button id="onClose" class="pzBack" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b>Play</b><span id="onUser"></span></div><div class="pzb"><div class="pzbw"><div id="onBoard"></div></div><div class="pzside" id="onSide"></div></div></div>
+<div id="onOv" hidden role="dialog" aria-modal="true"><div class="tbar"><button id="onClose" class="pzBack" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b>Play</b><span id="onUser"></span></div><div class="pzb"><div class="pzbw"><div id="onBoard"></div></div><div class="pzside" id="onSide"></div></div><div id="onChat" hidden><div id="onChatL"></div><form id="onChatF"><input id="onChatI" maxlength="140" autocomplete="off" enterkeyhint="send"><button id="onChatS" type="submit" class="pri sm">Send</button></form></div></div>
 <div id="pzHist" hidden role="dialog" aria-modal="true"><div class="noteCard phCard"><div class="noteHd"><b>History</b><button id="pzHistX" aria-label="Close">✕</button></div><div id="pzHistL"></div></div></div>
 <section id="learn" hidden>
   <div class="tbar"><button id="learnBack" class="pzBack" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b id="learnTitle"></b></div>
@@ -6743,7 +6743,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     status:async ids=>{if(!ids.length)return [];const r=await fetch(API+'/api/users/status?ids='+ids.slice(0,100).join(','));return r.ok?r.json():[];},
     follow:u=>post('/api/rel/follow/'+encodeURIComponent(u)),unfollow:u=>post('/api/rel/unfollow/'+encodeURIComponent(u)),
     challenge:(u,c)=>post('/api/challenge/'+encodeURIComponent(u),c.days?{days:String(c.days),rated:String(!!c.rated),color:c.col||'random'}:{'clock.limit':String(c.t*60),'clock.increment':String(c.inc),rated:String(!!c.rated),color:c.col||'random'}),
-    chat:(id,text)=>post(`/api/board/game/${id}/chat`,{room:'player',text}),addTime:(id,sec)=>post(`/api/round/${id}/add-time/${sec}`),accept:id=>post(`/api/challenge/${id}/accept`),decline:id=>post(`/api/challenge/${id}/decline`),cancel:id=>post(`/api/challenge/${id}/cancel`)};
+    chat:(id,text)=>post(`/api/board/game/${id}/chat`,{room:'player',text}),chatGet:async id=>{const r=await fetch(API+'/api/board/game/'+id+'/chat',{headers:H()});if(!r.ok)return [];try{return await r.json();}catch(e){return [];}},addTime:(id,sec)=>post(`/api/round/${id}/add-time/${sec}`),accept:id=>post(`/api/challenge/${id}/accept`),decline:id=>post(`/api/challenge/${id}/decline`),cancel:id=>post(`/api/challenge/${id}/cancel`)};
   const ov=$('#onOv'),bd=$('#onBoard'),side=$('#onSide');
   /* time controls, grouped like a chess site's picker; [minutes, increment] or {days} */
   const IC={bullet:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e3b341" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4c3 0 6 3 6 6l-7 7-6-6z" fill="#e3b34144"/><path d="M7 11l-3 3M9 15l-4 4M11 17l-3 3"/></svg>',
@@ -6920,6 +6920,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   setInterval(()=>{if(!P2.conn||!P2.conn.open)return;p2Send({t:'pg'});if(Date.now()-(P2.seen||0)>6000){const c=P2.conn;P2.conn=null;try{c.close();}catch(e){}
     p2LinkLost();}},2000);
   function p2On(c,d){if(!d||typeof d!=='object')return;if(c===P2.conn)P2.seen=Date.now();if(d.t==='pg')return;
+    if(d.t==='ch'&&c===P2.conn&&G&&G.p2p){chatP2(d);return;}
     if(d.t==='pf'){const v=typeof d.pic==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.pic)&&d.pic.length<300000?d.pic:'';if(v!==(P2.opPic||'')){P2.opPic=v;if(G&&G.p2p)ui();}return;}
     if(d.t==='hello'&&P2.host){if(P2.guest&&P2.guest!==d.gid){try{c.close();}catch(e){}return;}P2.guest=d.gid;if(P2.conn&&P2.conn!==c)try{P2.conn.close();}catch(e){}P2.conn=c;P2.seen=Date.now();
       if(!P2.S){const x=P2.x,gc=P2.hc==='w'?'b':'w',T={[P2.hc]:x.me,[gc]:x.op};
@@ -6961,7 +6962,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(at&&same)G.at=at;
     if(G.over){clearInterval(tick);if(!ov)p2Send({t:'st',S});p2Rate();if(!ov)ui();try{localStorage.removeItem('ot.p2g')}catch(e){}}else p2Save();}
   /* the game is kept on the device, so closing the app (or the phone killing it) does not lose it */
-  function p2Save(){if(!P2.set||!P2.S||!G||!G.p2p)return;try{localStorage.setItem('ot.p2g',JSON.stringify({code:P2.code,host:P2.host,set:P2.set,S:P2.S,at:G.at,guest:P2.guest,t:Date.now()}));}catch(e){}}
+  function p2Save(){if(!P2.set||!P2.S||!G||!G.p2p)return;try{localStorage.setItem('ot.p2g',JSON.stringify({code:P2.code,host:P2.host,set:P2.set,S:P2.S,at:G.at,guest:P2.guest,t:Date.now(),chat:G.chat||[]}));}catch(e){}}
   /* who ran out of time: the side to move, once its clock is empty (the other phone waits 2 s more, in case of delay) */
   /* delay: the first d seconds of each turn are free (a countdown shows), then the main clock runs */
   const p2Used=(c,el)=>Math.max(0,el-((P2.set&&P2.set.clk[c].d)||0)*1000);
@@ -6982,7 +6983,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* a link with ?p=CODE opens the app straight into that game */
   /* (or a reload during a game you joined: join it again) */
   /* opening the app during a game (closed, reloaded, killed by the phone): go straight back into it */
-  function p2Resume(r){P2.code=r.code;P2.host=!!r.host;P2.set=r.set;P2.S=r.S;P2.guest=r.guest||null;P2.hc=r.set.hc;p2Begin();if(r.at)G.at=r.at;clockUI();
+  function p2Resume(r){P2.code=r.code;P2.host=!!r.host;P2.set=r.set;P2.S=r.S;P2.guest=r.guest||null;P2.hc=r.set.hc;p2Begin();if(G&&Array.isArray(r.chat)){G.chat=r.chat;ui();}if(r.at)G.at=r.at;clockUI();
     loadPeer().then(()=>{if(P2.code!==r.code)return;if(P2.host)p2HostPeer();else p2GuestPeer();}).catch(()=>say(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.')));}
   document.addEventListener('visibilitychange',()=>{if(document.hidden||!G||ov.hidden)return;
     if(G.p2p){try{if(P2.peer&&P2.peer.disconnected&&!P2.peer.destroyed)P2.peer.reconnect();}catch(e){}if(!P2.host)setTimeout(p2Connect,500);}
@@ -7334,13 +7335,13 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function startGame(id,keep,col){if(G&&G.id===id)return;stopGame(true);if(!keep){PM=[];sl=null;vp=null;OMK={a:[],s:[]};}seekC=null;if(seekCtl){seekCtl.abort();seekCtl=null;}
     /* a reconnect keeps the board as it was (side, position, clocks) until Lichess sends the game again */
     ls.set('ot.onLive',id);
-    G=keep&&keep.id===id?Object.assign(keep,{over:false,giving:false}):{id,col:col||'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id)};gCtl=new AbortController();G.beat=Date.now();draw();ui();lay();
+    G=keep&&keep.id===id?Object.assign(keep,{over:false,giving:false}):{id,col:col||'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id),chat:[]};gCtl=new AbortController();G.beat=Date.now();draw();ui();lay();chatLoad(id);
     NET.game(id,o=>{if(!G||G.id!==id)return;
       if(o.type==='gameFull'){const myId=(me&&me.id||'').toLowerCase();G.col=(o.black&&o.black.id||'').toLowerCase()===myId?'b':'w';G.w=o.white;G.b=o.black;G.clock=o.clock;G.speed=o.speed;G.rated=o.rated;
         G.fen0=o.initialFen&&o.initialFen!=='startpos'?o.initialFen:new Chess().fen();applyState(o.state);}
       else if(o.type==='gameState')applyState(o);
       else if(o.type==='opponentGone'){G.gone=o.gone;ui();}
-      else if(o.type==='chatLine')xChat(o);},gCtl.signal,()=>{if(G&&G.id===id)G.beat=Date.now();}).catch(e=>{if(e===429)say(L('This game is open somewhere else. Close the other tab or app.','Esta partida está abierta en otro sitio. Cierra la otra pestaña o app.'));}).finally(()=>{if(G&&G.id===id&&!G.over){/* stream dropped: reconnect. Lichess closes the older connection when the same game is opened again from the same browser,
+      else if(o.type==='chatLine'){xChat(o);chatTake(o);}},gCtl.signal,()=>{if(G&&G.id===id)G.beat=Date.now();}).catch(e=>{if(e===429)say(L('This game is open somewhere else. Close the other tab or app.','Esta partida está abierta en otro sitio. Cierra la otra pestaña o app.'));}).finally(()=>{if(G&&G.id===id&&!G.over){/* stream dropped: reconnect. Lichess closes the older connection when the same game is opened again from the same browser,
         so many drops in a row mean another tab or app has this game open: say so and wait longer, so the two stop knocking each other off */
         const now=Date.now(),g=G;g.dropT=(g.dropT||[]).filter(t=>now-t<20000);g.dropT.push(now);const many=g.dropT.length>=3;
         if(many)say(L('This game is open in another tab or app. Close it.','Esta partida está abierta en otra pestaña o app. Ciérrala.'));
@@ -7389,7 +7390,40 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       for(const p of P){p.vy+=.45*D;p.vx*=.985;p.vy*=.985;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;p.f+=.15;
         x.save();x.translate(p.x,p.y);x.rotate(p.r);x.scale(1,Math.cos(p.f));x.globalAlpha=Math.max(0,Math.min(1,5-age));x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();}
       if(age<5.5)requestAnimationFrame(fr);})(t0);}
-  function ui(){$('#onUser').textContent=me?me.username:'';
+
+  /* ---- in-game chat: Lichess player room, or PeerJS for a direct/friend game ---- */
+  let chatF=0,chatD='';
+  const chatSkip=t=>{t=String(t||'');return !t.trim()||t.includes('[ot-ok]')||/\[ot:\{/.test(t);};
+  const chatMine=u=>{const n=(me&&(me.username||me.id)||'').toLowerCase();return !!u&&String(u).toLowerCase()===n;};
+  function chatHold(){const i=$('#onChatI');chatF=!!(i&&document.activeElement===i);chatD=i?i.value:'';}
+  function chatPaint(){const box=$('#onChatL');if(!box||!G)return;const a=G.chat||[];
+    box.innerHTML=a.length?a.map(m=>`<div class="m${m.me?' me':''}"><b>${esc(m.u)}</b>${esc(m.t)}</div>`).join(''):`<div class="e">${L('No messages yet.','Aún no hay mensajes.')}</div>`;
+    box.scrollTop=box.scrollHeight;}
+  function chatMount(){const box=$('#onChat');if(!box)return;
+    if(!G){box.hidden=true;if(box.parentNode!==ov)ov.appendChild(box);return;}
+    box.hidden=false;if(box.parentNode!==side)side.appendChild(box);
+    const i=$('#onChatI'),b=$('#onChatS');
+    if(i){i.placeholder=L('Message','Mensaje');if(chatD)i.value=chatD;if(chatF)try{i.focus();}catch(e){}}
+    if(b)b.textContent=L('Send','Enviar');chatPaint();chatSee();}
+  function chatSee(){if(!G||!side)return;const f=$('#onChatF');if(!f||f.hidden)return;const r=f.getBoundingClientRect();
+    if(r.bottom>innerHeight-2||r.top<0){side.scrollTop=side.scrollHeight;}}
+  function chatTake(o,quiet){if(!G||G.p2p||!o)return;if(o.room&&o.room!=='player')return;
+    const text=String(o.text||'').replace(/[\r\n]+/g,' ').trim().slice(0,140);if(chatSkip(text))return;
+    const u=String(o.username||'?').slice(0,30),mine=chatMine(u);G.chat=G.chat||[];
+    if(mine&&G.chatWait===text){G.chatWait='';if(!quiet)chatPaint();return;}
+    G.chat.push({u,t:text,me:mine});if(G.chat.length>80)G.chat=G.chat.slice(-80);if(!quiet)chatPaint();}
+  function chatP2(d){if(!G||!G.p2p)return;const text=String(d.text||'').replace(/[\r\n]+/g,' ').trim().slice(0,140);if(!text)return;
+    const u=String(d.name||L('Friend','Amigo')).slice(0,30);G.chat=G.chat||[];G.chat.push({u,t:text,me:false});
+    if(G.chat.length>80)G.chat=G.chat.slice(-80);chatPaint();p2Save();}
+  async function chatLoad(id){if(!G||G.p2p||G.id!==id)return;try{const a=await NET.chatGet(id);if(!G||G.id!==id||!Array.isArray(a))return;
+    const had=G.chat||[];G.chat=[];for(const o of a)chatTake(o,1);
+    for(const m of had)if(!G.chat.some(x=>x.u===m.u&&x.t===m.t))G.chat.push(m);
+    chatPaint();}catch(e){}}
+  async function chatSend(){const i=$('#onChatI');if(!i||!G)return;const text=i.value.replace(/[\r\n]+/g,' ').trim().slice(0,140);if(!text)return;i.value='';chatD='';
+    const u=G.p2p?myName():(me&&(me.username||me.id)||L('You','Tú'));G.chat=G.chat||[];G.chat.push({u,t:text,me:true});G.chatWait=text;chatPaint();
+    try{if(G.p2p){if(!p2Send({t:'ch',text,name:u}))throw new Error(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'));p2Save();}
+      else await NET.chat(G.id,text);}catch(e){say((e&&e.message)||L('Could not send','No se pudo enviar'));}}
+  function ui(){chatHold();const chatBox=$('#onChat');if(chatBox&&chatBox.parentNode===side)ov.appendChild(chatBox);$('#onUser').textContent=me?me.username:'';
     const p2Btn=`<button id="botB" class="onList"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg><b>${L('Play the computer','Jugar contra la computadora')}</b></button><button id="p2B" class="onList"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="7" height="12" rx="1.5"/><rect x="15" y="6" width="7" height="12" rx="1.5"/><path d="M9 10h6M9 14h6"/></svg><b>${L('Play a friend directly','Jugar con un amigo directo')}</b></button>`;
     const liBtn=`<button id="liB" class="onList"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h8M9 20c0-3 1.2-4.2 1.2-6.2C8.4 12.6 8 10.8 9.2 9.2 10 8.1 10 6.6 9.2 5.4 11.4 5 13 6.2 13.4 8.2c1.8.3 3.2 1.8 3.2 3.8 0 1.4-.6 2.4-1.6 3.2.8 1.4 1.2 2.8 1.2 4.8"/></svg><b>${L('Play through Lichess','Jugar a través de Lichess')}</b></button>`;
     ov.classList.toggle('inGame',!!G);
@@ -7419,7 +7453,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       on('onLobby',()=>{const d=G&&G.p2p;if(d)p2Stop();G=null;msgT='';if(d)view='direct';draw();ui();lay();});
       on('onAna',()=>{const g=new Chess(G.fen0),sans=[];for(const u of G.moves){try{sans.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}const col=G.col;close();
         stopDrill(false);setLine(sans);orient=col;render();});
-      clockUI();return;}
+      clockUI();chatMount();return;}
     const back=t=>`<div class="onBk"><button class="onBkB" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b></div>`;
     const [cg,ct]=tcFind(sc.tc);
     if(view==='tc'){const cx=ct.days?{me:{t:10,i:0,d:0},op:{t:10,i:0,d:0}}:ct.x||{me:{t:ct[0],i:ct[1],d:0},op:{t:ct[0],i:ct[1],d:0}};side.innerHTML=back(L('Time','Tiempo'))+TCG.map(([g,n,a,b])=>`<div class="tcG"><div class="tcH">${IC[g]}<b>${n}</b>${g==='daily'?`<small>${L('(max time per move)','(tiempo máx. por jugada)')}</small>`:''}</div><div class="tcs">${(sc.more?a.concat(b):a).map(t=>`<button class="tc${tcKey(t)===sc.tc?' on':''}" data-k="${tcKey(t)}">${tcName(t)}</button>`).join('')}</div></div>`).join('')+
@@ -7511,7 +7545,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     side.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=L('Remove?','¿Quitar?');return;}NET.unfollow(b.dataset.un).then(loadFriends).catch(e=>say(e.message));});
     if($('#onChX'))$('#onChX').onclick=()=>{const k=chOut;chOut=null;ui();if(k&&k.id)NET.cancel(k.id).catch(()=>{});};
     if($('#onAdd'))$('#onAdd').onsubmit=e=>{e.preventDefault();const u=$('#onAddU').value.trim();if(!/^[\w-]{2,30}$/.test(u)){say(L('Enter a Lichess username','Escribe un usuario de Lichess'));return;}
-      NET.follow(u).then(()=>{say(L('Added','Añadido')+' '+u);loadFriends();}).catch(e=>say(L('Could not add','No se pudo añadir')+' '+u+(e.message?': '+e.message:'')));};}
+      NET.follow(u).then(()=>{say(L('Added','Añadido')+' '+u);loadFriends();}).catch(e=>say(L('Could not add','No se pudo añadir')+' '+u+(e.message?': '+e.message:'')));};
+    chatMount();}
   async function loadFriends(){try{const a=await NET.following();const st=await NET.status(a.map(u=>u.id));const m=new Map(st.map(s=>[s.id,s]));
     friends=a.map(u=>({name:u.username||u.id,on:!!(m.get(u.id)||{}).online,playing:!!(m.get(u.id)||{}).playing})).sort((x,y)=>(y.on-x.on)||x.name.localeCompare(y.name));}catch(e){friends=[];}if(!G)ui();}
   /* a game began: show it (from the event stream or from checking the challenge) */
@@ -7530,7 +7565,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       else if(o.type==='challenge'&&o.challenge){const c=o.challenge;if(c.challenger&&me&&c.challenger.id===me.id)return;if(!chIn.some(x=>x.id===c.id))chIn.push(c);if(!G)ui();}
       else if((o.type==='challengeCanceled'||o.type==='challengeDeclined')&&o.challenge){chIn=chIn.filter(x=>x.id!==o.challenge.id);if(chOut&&chOut.id===o.challenge.id){chOut=null;say(L('Challenge declined','Desafío rechazado'));}if(!G)ui();}},s,()=>{evBeat=Date.now();})
       .catch(e=>{if(e===401){liSet(null);ui();}}).finally(()=>{if(evCtl&&evCtl.signal===s){evCtl=null;if(!ov.hidden)setTimeout(()=>{if(!ov.hidden)listen();},3000);}});}
-  function lay(){if(G)ovLay(ov);else{ov.classList.remove('pzPc','pzLand');for(const e of [ov.querySelector('.tbar'),ov.querySelector('.pzbw'),ov.querySelector('.pzside')])e.removeAttribute('style');}}
+  function lay(){if(G)ovLay(ov);else{ov.classList.remove('pzPc','pzLand');for(const e of [ov.querySelector('.tbar'),ov.querySelector('.pzbw'),ov.querySelector('.pzside')])e.removeAttribute('style');}if(G)chatSee();}
   window.addEventListener('resize',()=>{if(!ov.hidden){lay();setTimeout(()=>{if(!ov.hidden)lay();},350);}});
   async function open(){ov.hidden=false;document.body.style.overflow='hidden';
     /* back to a game left running: restart its clock (and its Lichess connection) */
@@ -7546,6 +7581,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   $('#bOnline').onclick=open;$('#onClose').onclick=()=>{if(G&&!G.over){say(L('Game in progress: resign or finish it first.','Partida en curso: ríndete o termínala primero.'));return;}close();G=null;};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&!(G&&!G.over))close();});
   if(ls.get('ot.liAfter')==='online'&&hasScope()&&tok()){try{localStorage.removeItem('ot.liAfter')}catch(e){}setTimeout(()=>{view='li';open();},300);}
+  {const f=$('#onChatF');if(f)f.onsubmit=e=>{e.preventDefault();chatSend();};}
   window.__ON={NET,get G(){return G;}};}
 
 
