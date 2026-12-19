@@ -14,7 +14,7 @@ const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch
 const $=s=>document.querySelector(s);
 
 let auth=null,db=null,user=null,fb=null,applying=false,pushT=0,unsub=null,ready=false;
-let checking=true,signing=false,accountError='',syncError='';
+let checking=true,signing=false,accountError='',syncError='',linking=false,keepLocalFriends=false;
 
 function norm(k){k=String(k||'');return k.startsWith('tst.')?k.slice(4):k;}
 function syncable(k){k=norm(k);return k.startsWith('ot.')&&!SKIP.has(k)&&k.length<80&&!k.includes('/');}
@@ -130,6 +130,8 @@ async function applyRemote(remote,first){
       if(first)next=mergeVal(k,loc,rem&&rem.v);
       else if(rem&&(!st[k]||rem.t>(st[k]||0)))next=rem.v;
       else if(loc==null&&rem)next=rem.v;
+      if(first&&k==='ot.fid'&&/^[A-Z0-9]{6}$/.test(loc||''))next=loc;
+      if(first&&(k==='ot.friends'||k==='ot.frPend'))next=mergeVal(k,loc,rem&&rem.v);
       if(next!=null&&next!==loc){localStorage.setItem(k,next);changed=true;}
       if(next!=null)stamp(k,next===rem?.v?rem.t:Math.max(st[k]||0,rem?.t||0,Date.now()));
     }
@@ -142,7 +144,14 @@ async function syncNow(uid){
   try{
     const remote=await pull(uid);
     if(user?.uid!==uid)return;
-    const changed=await applyRemote(remote,localStorage.getItem('ot.accUid')!==uid);
+    let keep=linking||keepLocalFriends||localStorage.getItem('ot.accUid')!==uid;
+    try{if(sessionStorage.getItem('ot.accKeepFr')==='1')keep=true;}catch(e){}
+    linking=false;
+    if(keep){
+      keepLocalFriends=true;
+      try{sessionStorage.setItem('ot.accKeepFr','1');}catch(e){}
+    }
+    const changed=await applyRemote(remote,keep);
     if(user?.uid!==uid)return;
     const profile=parse(localStorage.getItem('ot.prof'))||{};
     if(user.displayName&&!profile.name){
@@ -156,7 +165,10 @@ async function syncNow(uid){
     if(user?.uid!==uid)return;
     if(changed){
       const tag='acc:'+uid;
-      if(sessionStorage.getItem('ot.accBoot')!==tag){sessionStorage.setItem('ot.accBoot',tag);location.reload();return;}
+      if(sessionStorage.getItem('ot.accBoot')!==tag){
+        if(keep)try{sessionStorage.setItem('ot.accKeepFr','1');}catch(e){}
+        sessionStorage.setItem('ot.accBoot',tag);location.reload();return;
+      }
     }
     await ensureHandle();
     if(user?.uid!==uid)return;
@@ -175,10 +187,25 @@ function listen(uid){
         if(ch.type==='removed')return;
         const k=ch.doc.id,x=ch.doc.data()||{};
         if(!syncable(k)||typeof x.v!=='string')return;
-        if((st[k]||0)>=(+x.t||0)&&localStorage.getItem(k)===x.v)return;
-        if((+x.t||0)>(st[k]||0)||localStorage.getItem(k)==null){localStorage.setItem(k,x.v);stamp(k,+x.t||Date.now());changed=true;}
+        const loc=localStorage.getItem(k);
+        if(keepLocalFriends&&(k==='ot.friends'||k==='ot.frPend'||k==='ot.fid')){
+          let next=x.v;
+          if(k==='ot.fid'&&/^[A-Z0-9]{6}$/.test(loc||''))next=loc;
+          else next=mergeVal(k,loc,x.v);
+          if(next!=null&&next!==loc){localStorage.setItem(k,next);changed=true;}
+          if(next!=null)stamp(k,next===x.v?(+x.t||Date.now()):Math.max(st[k]||0,+x.t||0,Date.now()));
+          return;
+        }
+        if((st[k]||0)>=(+x.t||0)&&loc===x.v)return;
+        if((+x.t||0)>(st[k]||0)||loc==null){localStorage.setItem(k,x.v);stamp(k,+x.t||Date.now());changed=true;}
       });
     }finally{applying=false;}
+    if(keepLocalFriends){
+      keepLocalFriends=false;
+      try{sessionStorage.removeItem('ot.accKeepFr');}catch(e){}
+      void pushDirty().then(()=>{if(changed)location.reload();});
+      return;
+    }
     if(changed)location.reload();
   },e=>{if(user?.uid===uid)cloudError(e);});
 }
@@ -208,6 +235,9 @@ async function signIn(){
   prov.setCustomParameters({prompt:'select_account'});
   try{
     const result=await fb.signInWithPopup(auth,prov);
+    linking=true;
+    keepLocalFriends=true;
+    try{sessionStorage.setItem('ot.accKeepFr','1');}catch(e){}
     updateUser(result.user);
   }catch(e){
     if(e?.code==='auth/popup-blocked'){
@@ -223,6 +253,9 @@ async function signIn(){
 async function signOut(){
   try{
     accountError='';
+    linking=false;
+    keepLocalFriends=false;
+    try{localStorage.removeItem('ot.accUid');sessionStorage.removeItem('ot.accKeepFr');}catch(e){}
     await fb.signOut(auth);
   }catch(e){
     accountError=L('Could not sign out.','No se pudo cerrar sesión.');
