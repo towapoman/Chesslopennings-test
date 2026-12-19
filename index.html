@@ -321,7 +321,7 @@ button.sm,.hd .tog{min-height:clamp(34px,11dvh,40px)}
 #eng[hidden]{display:none}
 body.drilling #eng{visibility:hidden}
 .ebar{position:relative;height:18px;border-radius:4px;background:#403d39;overflow:hidden;margin-bottom:4px}
-#ebarW{position:absolute;left:0;top:0;bottom:0;width:50%;background:#f0f0f0;transition:width .3s}
+#ebarW{position:absolute;left:0;top:0;bottom:0;width:50%;background:#f0f0f0;transition:width .3s}body.gmOn #ebarW{transition:none}
 #ebarT{position:absolute;left:6px;top:0;line-height:18px;font-size:12px;font-weight:800;color:#262421;font-variant-numeric:tabular-nums}
 #ebarT.blk{left:auto;right:6px;color:#f0f0f0}
 .elines{display:flex;flex-direction:column;gap:3px}
@@ -5677,7 +5677,8 @@ function engPos(){
   if(fen===ENG.fen&&(ENG.busy||ENG.lines.length||ENG.pend===fen))return;
   if(g.isGameOver()){engStop();ENG.fen=fen;ENG.lines=[];engDraw();return;}
   if(engQuiet()){engStop();ENG.fen=null;return;}
-  ENG.at=performance.now()+250;
+  if(window.gmDrag&&gmEvalBar()){engStop();ENG.fen=fen;ENG.lines=[];engDraw();return;}
+  ENG.at=performance.now()+(gmOnMain()?0:250);
   if(ENG.busy){ENG.next=fen;ENG.w.postMessage('stop');ENG.fen=fen;ENG.lines=[];engDraw();}else{ENG.fen=fen;ENG.lines=[];engDraw();engLater(fen);}
 }
 function evTxt(l){if(l.mate)return (l.v>0?'+':'-')+'M'+Math.abs(l.v);const v=l.v/100;return (v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2);}
@@ -5694,13 +5695,19 @@ function engDraw(){
   if(!ENG.ok||fen!==ENG.fen){el.innerHTML='<div class="wait">Engine thinking…</div><div class="wait"></div>';return;}
   if(g.isGameOver()){const t=g.isCheckmate()?(g.turn()==='w'?'0-1, checkmate':'1-0, checkmate'):'½-½, draw';el.innerHTML=`<div class="wait">${t}</div><div class="wait"></div>`;engBar(g.isCheckmate()?{mate:true,v:g.turn()==='w'?-1:1}:{mate:false,v:0},g.isCheckmate()?(g.turn()==='w'?'0-1':'1-0'):'½');return;}
   const ls=ENG.lines.filter(Boolean);
-  if(!ls.length){el.innerHTML='<div class="wait">Engine thinking…</div><div class="wait"></div>';return;}
+  if(!ls.length){el.innerHTML='<div class="wait">Engine thinking…</div><div class="wait"></div>';gmEvalBar();return;}
   el.innerHTML=ls.slice(0,2).map((l,i)=>`<button class="eln" data-u="${esc(l.pv[0])}" title="Play ${esc(l.pv[0])}"><span class="ev${(l.mate?l.v<0:l.v<0)?' b':''}">${evTxt(l)}</span><span class="pv">${pvSan(fen,l.pv)}</span></button>`).join('')+(ls.length<2?'<div class="wait"></div>':'');
   engBar(ls[0],evTxt(ls[0]));
 }
 function engBar(l,txt){
   const p=l.mate?(l.v>0?100:0):50+50*(2/(1+Math.exp(-0.00368*l.v))-1);
   $('#ebarW').style.width=Math.max(2,Math.min(98,p))+'%';const t=$('#ebarT');t.textContent=txt.replace('−','-');t.classList.toggle('blk',p<50);
+}
+function gmEvalBar(){
+  if(!gmOnMain()||!Array.isArray(gmEval?.scores))return false;
+  const v=gmEval.scores[ply];if(!Number.isFinite(v))return false;
+  const mate=Math.abs(v)>=3000,l={mate,v:mate?Math.sign(v):v};
+  engBar(l,mate?(v>0?'+':'-')+'M':evTxt(l));return true;
 }
 $('#elines').addEventListener('click',e=>{const b=e.target.closest('.eln');if(!b||drill)return;const u=b.dataset.u;try{const m=new Chess(cur().fen()).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(m)play(m.san);}catch(err){}});
 /* layout: phone portrait stacks blocks above/below the board; wide layouts keep them in the side panel */
@@ -5834,8 +5841,8 @@ function gmClkPlace(){const box=$('#gmClk'),eng=$('#eng'),acts=$('#acts');if(!bo
   if(!PORTRAIT.matches&&!LAND.matches)$('#movesSec').append(box);else eng.after(box);}
 function gmClkSeek(svg,e){if(!gmRev)return;const r=svg.getBoundingClientRect();if(!r.width)return;const n=gmRev.san.length,x=Math.max(0,Math.min(1,((e.clientX-r.left)/r.width*320-4)/312)),v=Math.round(x*n);if(v!==ply)go(v);}
 function gmClkBind(svg){if(svg.dataset.drag)return;svg.dataset.drag='1';let pid=null;
-  const stop=()=>{pid=null;};
-  svg.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(e.pointerId)}catch(_){}gmClkSeek(svg,e);});
+  const stop=()=>{if(pid==null)return;pid=null;window.gmDrag=0;engPos();};
+  svg.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pid=e.pointerId;window.gmDrag=1;try{svg.setPointerCapture(e.pointerId)}catch(_){}gmClkSeek(svg,e);});
   svg.addEventListener('pointermove',e=>{if(pid==null||e.pointerId!==pid)return;e.preventDefault();gmClkSeek(svg,e);});
   svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);}
 function gmEvalDraw(){
@@ -5902,8 +5909,9 @@ document.addEventListener('visibilitychange',gmEvalRun);
 $('#landing').addEventListener('close',gmEvalRun);
 function gmClkUI(){
   const L=(en,es)=>LANG==='es'?es:en;
-  const box=$('#gmClk');if(!box)return;gmClkPlace();box.hidden=!gmOnMain();
+  const box=$('#gmClk');if(!box)return;gmClkPlace();box.hidden=!gmOnMain();document.body.classList.toggle('gmOn',!box.hidden);
   if(box.hidden)return;
+  gmEvalBar();
   box.querySelector('.gmWhite').textContent=L('White advantage','Ventaja de blancas');
   box.querySelector('.gmBlack').textContent=L('Black advantage','Ventaja de negras');
   const times=box.querySelector('.gmClkN'),cur=gmRev.clk&&(ply?gmRev.clk[ply-1]:gmRev.t0);
