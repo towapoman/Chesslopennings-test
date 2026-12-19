@@ -9,7 +9,7 @@ const CFG={
   appId:'1:282436514220:web:89629e28c0096ebd9cca09'
 };
 const APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
-const SKIP=new Set(['ot.bsnap','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT']);
+const SKIP=new Set(['ot.bsnap','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut']);
 const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch(e){return en;}};
 const $=s=>document.querySelector(s);
 
@@ -161,6 +161,7 @@ async function syncNow(uid){
     await ensureHandle();
     if(user?.uid!==uid)return;
     listen(uid);
+    window.dispatchEvent(new Event('ot-acc'));
   }catch(e){
     if(user?.uid===uid)cloudError(e);
   }
@@ -188,6 +189,8 @@ function updateUser(next){
     clearTimeout(pushT);
     unsub?.();
     unsub=null;
+    reqUnsub?.();
+    reqUnsub=null;
     ready=false;
     syncError='';
   }
@@ -251,14 +254,19 @@ async function waitDb(){
   for(let i=0;i<80&&!db;i++)await new Promise(r=>setTimeout(r,100));
   return db;
 }
-async function lookupName(name){
-  const key=handleKey(name);
-  if(!validName(key)||!await waitDb())return null;
-  const snap=await fb.getDoc(nameRef(key));
+function readHit(snap){
   if(!snap.exists())return null;
   const d=snap.data()||{};
   if(typeof d.fid!=='string'||!/^[A-Z0-9]{6}$/.test(d.fid)||typeof d.user!=='string')return null;
   return {user:d.user,fid:d.fid,uid:d.uid||''};
+}
+async function lookupName(name){
+  const key=handleKey(name);
+  if(!validName(key)||!await waitDb())return null;
+  const first=readHit(await fb.getDoc(nameRef(key)));
+  if(first)return first;
+  const other=APP==='main'?'test':'main';
+  return readHit(await fb.getDoc(fb.doc(db,'handles',other,'u',key)));
 }
 async function claimName(name,auto){
   name=String(name||'').trim();
@@ -317,12 +325,89 @@ async function ensureHandle(){
     if(r.ok||r.error!=='taken')return;
   }
 }
+function reqRef(toUid,fromUid){return fb.doc(db,'freq',toUid,'in',fromUid);}
+function reqCol(uid){return fb.collection(db,'freq',uid,'in');}
+function reqData(d){
+  if(!d||typeof d!=='object')return null;
+  if(typeof d.fromUid!=='string'||typeof d.toUid!=='string')return null;
+  if(!/^[A-Z0-9]{6}$/.test(d.fromFid||'')||!/^[A-Z0-9]{6}$/.test(d.toFid||''))return null;
+  if(!validName(d.fromUser)||!validName(d.toUser))return null;
+  if(!['pending','accepted','declined'].includes(d.status))return null;
+  return {fromUid:d.fromUid,fromFid:d.fromFid,fromUser:d.fromUser,toUid:d.toUid,toFid:d.toFid,toUser:d.toUser,status:d.status,t:+d.t||0};
+}
+async function sendReq(hit){
+  if(!user||!await waitDb())return {ok:false,error:'signin'};
+  if(!hit||!hit.uid||!hit.fid||!validName(hit.user))return {ok:false,error:'fail'};
+  if(hit.uid===user.uid)return {ok:false,error:'self'};
+  const fromUser=savedHandle();
+  if(!validName(fromUser)||!myFid())return {ok:false,error:'fail'};
+  const payload={fromUid:user.uid,fromFid:myFid(),fromUser,toUid:hit.uid,toFid:hit.fid,toUser:hit.user,status:'pending',t:Date.now()};
+  try{
+    const ref=reqRef(hit.uid,user.uid),cur=await fb.getDoc(ref);
+    if(cur.exists()&&cur.data()?.status==='accepted')return {ok:true,status:'accepted'};
+    await fb.setDoc(ref,payload);
+    return {ok:true,status:'pending'};
+  }catch(e){return {ok:false,error:'fail'};}
+}
+async function listInbox(){
+  if(!user||!await waitDb())return [];
+  const snap=await fb.getDocs(reqCol(user.uid)),out=[];
+  snap.forEach(d=>{const x=reqData(d.data());if(x&&x.status==='pending')out.push(x);});
+  return out;
+}
+async function listOutbox(rows){
+  if(!user||!await waitDb()||!Array.isArray(rows))return [];
+  const out=[];
+  for(const row of rows){
+    if(!row||!row.uid)continue;
+    try{
+      const snap=await fb.getDoc(reqRef(row.uid,user.uid));
+      const x=snap.exists()?reqData(snap.data()):null;
+      out.push({uid:row.uid,fid:row.fid,user:row.user,status:x?x.status:'gone'});
+    }catch(e){out.push({uid:row.uid,fid:row.fid,user:row.user,status:'pending'});}
+  }
+  return out;
+}
+async function setReqStatus(fromUid,status){
+  if(!user||!await waitDb())return false;
+  try{
+    const ref=reqRef(user.uid,fromUid),snap=await fb.getDoc(ref);
+    if(!snap.exists())return false;
+    const d=reqData(snap.data());if(!d)return false;
+    await fb.setDoc(ref,{...d,status,t:Date.now()});
+    return true;
+  }catch(e){return false;}
+}
+async function cancelReq(toUid){
+  if(!user||!await waitDb())return false;
+  try{await fb.deleteDoc(reqRef(toUid,user.uid));return true;}catch(e){return false;}
+}
+let reqUnsub=null;
+function watchInbox(cb){
+  reqUnsub?.();reqUnsub=null;
+  if(!user||!db||typeof cb!=='function')return;
+  const uid=user.uid;
+  reqUnsub=fb.onSnapshot(reqCol(uid),snap=>{
+    if(user?.uid!==uid)return;
+    const rows=[];
+    snap.forEach(d=>{const x=reqData(d.data());if(x&&x.status==='pending')rows.push(x);});
+    cb(rows);
+  },()=>{});
+}
 window.ACC={
   signedIn:()=>!!user,
+  uid:()=>user&&user.uid||'',
   handle:savedHandle,
   validName,
   lookup:lookupName,
-  claim:claimName
+  claim:claimName,
+  sendReq,
+  listInbox,
+  listOutbox,
+  acceptReq:fromUid=>setReqStatus(fromUid,'accepted'),
+  declineReq:fromUid=>setReqStatus(fromUid,'declined'),
+  cancelReq,
+  watchInbox
 };
 
 function bind(){

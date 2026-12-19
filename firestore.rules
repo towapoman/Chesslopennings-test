@@ -49,5 +49,34 @@ service cloud.firestore {
         && request.resource.data.t is number;
       allow delete: if request.auth != null && request.auth.uid == uid && appOk(app);
     }
+    function reqOk() {
+      return request.resource.data.keys().hasOnly(['fromUid', 'fromFid', 'fromUser', 'toUid', 'toFid', 'toUser', 'status', 't'])
+        && request.resource.data.fromUid is string
+        && request.resource.data.toUid is string
+        && request.resource.data.fromFid is string
+        && request.resource.data.fromFid.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.toFid is string
+        && request.resource.data.toFid.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.fromUser is string
+        && request.resource.data.fromUser.matches('^[A-Za-z0-9_]{3,20}$')
+        && request.resource.data.toUser is string
+        && request.resource.data.toUser.matches('^[A-Za-z0-9_]{3,20}$')
+        && request.resource.data.status in ['pending', 'accepted', 'declined']
+        && request.resource.data.t is number;
+    }
+    match /freq/{toUid}/in/{fromUid} {
+      allow get: if request.auth != null && (request.auth.uid == toUid || request.auth.uid == fromUid);
+      allow list: if request.auth != null && request.auth.uid == toUid;
+      allow create: if request.auth != null && request.auth.uid == fromUid && toUid != fromUid
+        && request.resource.data.toUid == toUid && request.resource.data.fromUid == fromUid
+        && request.resource.data.status == 'pending' && reqOk();
+      allow update: if request.auth != null && reqOk()
+        && request.resource.data.toUid == toUid && request.resource.data.fromUid == fromUid
+        && (
+          (request.auth.uid == fromUid && resource.data.status == 'pending' && request.resource.data.status == 'pending')
+          || (request.auth.uid == toUid && resource.data.status == 'pending' && request.resource.data.status in ['accepted', 'declined'])
+        );
+      allow delete: if request.auth != null && (request.auth.uid == toUid || request.auth.uid == fromUid);
+    }
   }
 }
