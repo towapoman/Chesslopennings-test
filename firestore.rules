@@ -2,7 +2,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid}/apps/{app}/kv/{key} {
-      allow read, delete: if request.auth != null && request.auth.uid == uid
+      allow list: if request.auth != null && request.auth.uid == uid && appOk(app);
+      allow get, delete: if request.auth != null && request.auth.uid == uid
         && app in ['main', 'test']
         && key.size() < 80;
       allow create, update: if request.auth != null && request.auth.uid == uid
