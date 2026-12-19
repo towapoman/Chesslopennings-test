@@ -394,7 +394,7 @@ async function listOutbox(rows){
   for(const row of rows){
     if(!row||!row.uid)continue;
     try{
-      const snap=await fb.getDoc(reqRef(row.uid,user.uid));
+      const snap=await fb.getDocFromServer(reqRef(row.uid,user.uid));
       const x=snap.exists()?reqData(snap.data()):null;
       out.push({uid:row.uid,fid:row.fid,user:row.user,status:x?x.status:'gone'});
     }catch(e){out.push({uid:row.uid,fid:row.fid,user:row.user,status:'pending'});}
@@ -407,6 +407,8 @@ async function setReqStatus(fromUid,status){
     const ref=reqRef(user.uid,fromUid),snap=await fb.getDoc(ref);
     if(!snap.exists())return false;
     const d=reqData(snap.data());if(!d)return false;
+    if(d.status===status)return true;
+    if(d.status!=='pending')return false;
     await fb.setDoc(ref,{...d,status,t:Date.now()});
     return true;
   }catch(e){return false;}

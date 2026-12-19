@@ -5964,7 +5964,7 @@ const unhide=()=>{};
   }catch{}
   /* a refresh keeps you where you were; the menu comes back with the phone's or browser's Back (see popstate below) */
   const reload=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type==='reload';
-  if(!resume&&!['p','f','state','code'].some(k=>q.has(k))){
+  if(!resume&&!['p','f','state','code'].some(k=>q.has(k))&&!/^[A-Za-z0-9_]{3,20}$/.test(q.get('u')||'')){
     const es=LANG==='es',board=$('#landBoard'),links=$('#landLinks');
     $('#landTitle span').textContent=es?'Aperturas':'Opening Trainer';
     board.setAttribute('aria-label',es?'Abrir tablero':'Open board');
@@ -7068,10 +7068,13 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const reply=(c,o)=>{try{c.send(o);}catch(e){}};
   function frOnMsg(c,d){if(!d||typeof d!=='object'||typeof d.id!=='string'||!/^[A-Z0-9]{6}$/.test(d.id)||d.id===frId)return;
     if(d.t==='hi'){const isF=frUpd(d,false);frOn.add(d.id);
+      if(!isF&&d.add===true){
+        frGotReq({fromFid:d.id,fromUser:String(d.name||'').slice(0,30),pic:d.pic});
+        reply(c,Object.assign({t:'freqseen'},frMe()));return;
+      }
       reply(c,Object.assign({t:isF?'ok':'hi'},frMe()));frRefresh();return;}
     if(d.t==='freq'){frGotReq({fromFid:d.id,fromUser:String(d.user||d.name||'').slice(0,20),fromUid:String(d.uid||''),pic:d.pic});reply(c,{t:'freqseen',id:frId});return;}
-    if(d.t==='freqok'){frUpd(d,true);frReqOutDel(d.uid||'');frPendDel(d.id);frOn.add(d.id);frRefresh();return;}
-    if(d.t==='freqno'){frReqOutDel(d.uid||'');frRefresh();return;}
+    if(d.t==='freqok'||d.t==='freqno'){if(frReqOut().some(x=>x.uid===d.uid&&x.fid===d.id))void frSyncReq();return;}
     if(d.t==='invCancel'&&frIncoming?.conn===c){frIncoming.close();frIncoming=null;return;}
     if(d.t!=='inv'||typeof d.code!=='string'||!/^[A-Z0-9]{6}$/.test(d.code))return;
     const answer=t=>reply(c,{t,id:frId});
@@ -7164,12 +7167,13 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   async function frTry(code){if(frBusy.has(code))return false;frBusy.add(code);
     try{const c=await frTalk(code);if(!c)return false;
       return await new Promise(done=>{const t=setTimeout(()=>{try{c.close();}catch(e){}done(false);},8000);
-        c.on('data',d=>{if(!d||d.id!==code)return;clearTimeout(t);if(d.t==='ok'||d.t==='hi'){frUpd(d,true);frPendDel(code);frOn.add(code);frRefresh();done(true);}else done(false);try{c.close();}catch(e){}});
+        c.on('data',d=>{if(!d||d.id!==code)return;clearTimeout(t);if(d.t==='ok'||d.t==='freqseen'){frUpd(d,true);frPendDel(code);frOn.add(code);frRefresh();done(true);}else done(false);try{c.close();}catch(e){}});
         reply(c,Object.assign({t:'hi',add:true},frMe()));});}
     finally{frBusy.delete(code);}}
   async function frAdd(code,label){const m=$('#frMsg');const say2=t=>{if(m)m.textContent=t;};
-    if(code===frId){say2(L('That is you.','Ese eres tú.'));return;}if(frGet(code)){say2(L('Already your friend.','Ya es tu amigo.'));return;}
-    frUpd({id:code,name:label||code},true);if(!frPend().includes(code))frPendPut(frPend().concat(code));say2(L('Friend added.','Amigo añadido.'));setTimeout(()=>{if(m&&m.textContent===L('Friend added.','Amigo añadido.'))m.textContent='';},2500);frRefresh();
+    if(code===frId){say2(L('That is you.','Ese eres tú.'));return;}
+    if(!frGet(code))frUpd({id:code,name:label||code},true);
+    if(!frPend().includes(code))frPendPut(frPend().concat(code));say2(L('Friend added.','Amigo añadido.'));setTimeout(()=>{if(m&&m.textContent===L('Friend added.','Amigo añadido.'))m.textContent='';},2500);frRefresh();
     if(!await frTry(code)&&frPend().includes(code))frRefresh();}
   const frReqIn=()=>{try{const a=JSON.parse(localStorage.getItem('ot.frIn')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
   const frReqInPut=a=>{try{localStorage.setItem('ot.frIn',JSON.stringify(a));}catch(e){}};
@@ -7178,15 +7182,24 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const frReqOutDel=uid=>frReqOutPut(frReqOut().filter(x=>x.uid!==uid));
   function frGotReq(row){
     if(!row||!row.fromFid||row.fromFid===frId||frGet(row.fromFid))return;
-    const a=frReqIn().filter(x=>x.fromFid!==row.fromFid);
-    a.unshift({fromFid:row.fromFid,fromUid:row.fromUid||'',fromUser:row.fromUser||row.fromFid,pic:row.pic||'',t:Date.now()});
+    const a=frReqIn();if(a.some(x=>x.fromFid===row.fromFid))return;
+    a.unshift({fromFid:row.fromFid,fromUid:row.fromUid||'',fromUser:row.fromUser||row.fromFid,pic:okPic(row.pic),t:Date.now()});
     frReqInPut(a);frRefresh();
-    if(!frIncoming)toast(`<div class="t">${esc(String(row.fromUser||'?').slice(0,30))}<small>${L('wants to be your friend','quiere ser tu amigo')}</small></div>`,
+    if(!frIncoming&&$('#frOv').hidden)frAsk(row);
+  }
+  let frRequestNotice=null;
+  function frAsk(row,message=L('wants to be your friend','quiere ser tu amigo')){
+    frRequestNotice=toast(`<div class="t">${esc(String(row.fromUser||'?').slice(0,30))}<small>${esc(message)}</small></div>`,
       L('Accept','Aceptar'),L('Decline','Rechazar'),()=>frAccept(row.fromFid),()=>frDecline(row.fromFid),20000);
   }
   async function frAccept(fid){
     const row=frReqIn().find(x=>x.fromFid===fid);if(!row)return;
-    if(row.fromUid&&window.ACC?.acceptReq)await window.ACC.acceptReq(row.fromUid);
+    if(row.fromUid&&!await window.ACC?.acceptReq?.(row.fromUid)){
+      const message=L('Could not accept the request. Try again.','No se pudo aceptar la solicitud. Inténtalo otra vez.');
+      if(frLanding.open||$('#frOv').hidden){if(!frIncoming)frAsk(row,message);}
+      else $('#frMsg').textContent=message;
+      return;
+    }
     frReqInPut(frReqIn().filter(x=>x.fromFid!==fid));
     frUpd({id:fid,name:row.fromUser,pic:row.pic},true);frRefresh();
     const c=await frTalk(fid).catch(()=>null);if(c){reply(c,Object.assign({t:'freqok',uid:window.ACC?.uid?.()||''},frMe()));try{c.close();}catch(e){}}
@@ -7202,32 +7215,49 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(window.ACC?.cancelReq)await window.ACC.cancelReq(uid);
     frReqOutDel(uid);frRefresh();
   }
+  function frSetInbox(rows){
+    const cloud=rows.filter(x=>!frGet(x.fromFid));
+    const local=frReqIn().filter(x=>!x.fromUid&&!frGet(x.fromFid)&&!cloud.some(r=>r.fromFid===x.fromFid));
+    frReqInPut(cloud.concat(local));
+    return cloud;
+  }
+  let frSyncing=false;
   async function frSyncReq(){
-    if(!window.ACC?.signedIn?.())return;
+    const uid=window.ACC?.uid?.();
+    if(!uid||frSyncing)return;
+    frSyncing=true;
     try{
-      const inn=await window.ACC.listInbox();
-      frReqInPut(inn.map(x=>({fromFid:x.fromFid,fromUid:x.fromUid,fromUser:x.fromUser,pic:'',t:x.t})));
-    }catch(e){}
-    try{
-      const out=await window.ACC.listOutbox(frReqOut());
-      const keep=[];
-      for(const row of out){
-        if(row.status==='accepted'){frUpd({id:row.fid,name:row.user},true);if(window.ACC.cancelReq)await window.ACC.cancelReq(row.uid);}
-        else if(row.status==='declined'||row.status==='gone'){if(row.status==='declined'&&window.ACC.cancelReq)await window.ACC.cancelReq(row.uid);}
-        else keep.push({uid:row.uid,fid:row.fid,user:row.user,t:Date.now()});
+      const [inbox,outbox]=await Promise.allSettled([window.ACC.listInbox(),window.ACC.listOutbox(frReqOut())]);
+      if(window.ACC.uid()!==uid)return;
+      if(inbox.status==='fulfilled'){
+        frSetInbox(inbox.value);
+        // Older versions could save a friend locally after the cloud acceptance failed.
+        for(const row of inbox.value){
+          if(window.ACC.uid()!==uid)return;
+          if(frGet(row.fromFid))await window.ACC.acceptReq(row.fromUid);
+        }
       }
-      frReqOutPut(keep);
-    }catch(e){}
-    frRefresh();
+      if(outbox.status==='fulfilled'){
+        for(const row of outbox.value){
+          if(window.ACC.uid()!==uid)return;
+          if(row.status==='pending'||!frReqOut().some(x=>x.uid===row.uid&&x.fid===row.fid))continue;
+          if(row.status==='accepted'&&!frGet(row.fid)){
+            frUpd({id:row.fid,name:row.user},true);
+            if(!frGet(row.fid))continue;
+          }
+          if(row.status!=='gone'&&!await window.ACC.cancelReq(row.uid))continue;
+          if(window.ACC.uid()!==uid)return;
+          frReqOutDel(row.uid);
+        }
+      }
+    }finally{frSyncing=false;frRefresh();}
   }
   function frWatch(){
     if(!window.ACC?.watchInbox)return;
     window.ACC.watchInbox(rows=>{
-      frReqInPut(rows.map(x=>({fromFid:x.fromFid,fromUid:x.fromUid,fromUser:x.fromUser,pic:'',t:x.t})));
+      const first=frSetInbox(rows)[0];
       frRefresh();
-      const first=rows[0];
-      if(first&&!frIncoming)toast(`<div class="t">${esc(String(first.fromUser||'?').slice(0,30))}<small>${L('wants to be your friend','quiere ser tu amigo')}</small></div>`,
-        L('Accept','Aceptar'),L('Decline','Rechazar'),()=>frAccept(first.fromFid),()=>frDecline(first.fromFid),20000);
+      if(first&&!frIncoming&&$('#frOv').hidden)frAsk(first);
     });
     void frSyncReq();
   }
@@ -7247,7 +7277,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
           if(frGet(hit.fid)){say2(L('Already your friend.','Ya es tu amigo.'));return;}
           const sent=await window.ACC.sendReq(hit);
           if(!sent.ok){say2(sent.error==='signin'?L('Sign in with Google to add by username.','Entra con Google para añadir por usuario.'):L('Could not send the request.','No se pudo enviar la solicitud.'));return;}
-          if(sent.status==='accepted'){await frAdd(hit.fid,hit.user);return;}
+          if(sent.status==='accepted'){frUpd({id:hit.fid,name:hit.user},true);say2(L('Friend added.','Amigo añadido.'));frRefresh();return;}
           const out=frReqOut().filter(x=>x.uid!==hit.uid);out.unshift({uid:hit.uid,fid:hit.fid,user:hit.user,t:Date.now()});frReqOutPut(out);
           say2(L('Request sent.','Solicitud enviada.'));frRefresh();
           const c=await frTalk(hit.fid).catch(()=>null);
@@ -7301,12 +7331,29 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     };
     $('#fpDel').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=L('Tap again to remove','Toca otra vez para quitar');return;}frPut(frAll().filter(x=>x.id!==id));frPendDel(id);frOn.delete(id);pgBack();frRefresh();};
     if(!stay)pgOpen('#fpOv');}
-  window.frOpen=()=>{frList();if($('#frOv').hidden)pgOpen('#frOv');frPing();};
+  window.frOpen=()=>{frRequestNotice?.();frList();if($('#frOv').hidden)pgOpen('#frOv');frPing();void frSyncReq();};
 
   document.querySelectorAll('.pgOv .pgX').forEach(b=>b.onclick=()=>pgBack());
   /* wait under your code whenever the app is open (so friends can find you); a ?f=CODE link opens Friends and sends the request */
   {const q=new URLSearchParams(location.search),u=q.get('u'),f=q.get('f');
-    if(u&&/^[A-Za-z0-9_]{3,20}$/.test(u)){history.replaceState(null,'',location.pathname);setTimeout(()=>{window.frOpen();frAddTyped(u);},500);}
+    if(u&&/^[A-Za-z0-9_]{3,20}$/.test(u)){
+      const send=()=>{
+        if(!window.ACC?.signedIn?.()||!window.ACC.handle())return;
+        removeEventListener('ot-acc',send);
+        history.replaceState(null,'',location.pathname);
+        window.frOpen();
+        $('#frIn').value='';
+        void frAddTyped('?u='+u);
+      };
+      addEventListener('ot-acc',send);
+      setTimeout(()=>{
+        window.frOpen();
+        if(new URLSearchParams(location.search).has('u')){
+          $('#frIn').value='@'+u;
+          send();
+        }
+      },500);
+    }
     else if(f&&/^[A-Z0-9]{6}$/i.test(f)){history.replaceState(null,'',location.pathname);setTimeout(()=>{window.frOpen();frAdd(f.toUpperCase());},500);}
     else setTimeout(()=>{frStart().then(()=>{if(frAll().length)frPing();});frWatch();},1500);}
   {const q=new URLSearchParams(location.search).get('p');let r=null;try{r=JSON.parse(localStorage.getItem('ot.p2g')||'null');}catch(e){}
