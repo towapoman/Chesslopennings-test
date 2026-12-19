@@ -103,6 +103,14 @@ h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
 #moves button{min-height:30px;padding:0 6px;background:transparent;border-radius:4px;font-weight:700}
 #moves button:hover{background:#3c3a37}
 #moves button.on{background:#4a4845;box-shadow:inset 0 -2px 0 var(--acc)}
+#moves.branched:not(.one){display:block;max-height:180px;overflow-y:auto}
+#moves .moveTurn,#moves .variation{display:flex;align-items:center;gap:2px 4px;flex-wrap:wrap}
+#moves:not(.one) .moveTurn{display:grid;grid-template-columns:3em repeat(2,minmax(0,1fr));background:var(--panel2);border-radius:4px;margin-bottom:2px}
+#moves:not(.one) .moveTurn button{justify-self:start}
+#moves .blackMove{grid-column:3}
+#moves .variation{margin:2px 0 2px calc(10px * var(--depth));padding-left:6px;border-left:2px solid var(--line);background:var(--panel2);border-radius:0 4px 4px 0}
+#moves.one .moveTurn,#moves.one .variation{flex-wrap:nowrap}
+#moves.one .variation{margin:0 2px;padding-right:4px}
 .empty{color:var(--mut)}
 table{width:100%;border-collapse:collapse}
 #ex tr{cursor:pointer}#ex tr.exMore td{padding:4px 0;border-bottom:0;text-align:center;background:none!important}#ex tr.exMore button{min-height:30px;padding:0 14px;font-size:13px}
@@ -284,6 +292,7 @@ body.drilling #drill+section{padding-top:clamp(5px,1.8dvh,8px);margin-top:clamp(
 .hd{margin-bottom:clamp(2px,1dvh,6px)}.hd h2{font-size:clamp(12px,3.6dvh,14px)}
 button.sm,.hd .tog{min-height:clamp(34px,11dvh,40px)}
 #moves{max-height:calc(2 * clamp(30px,9dvh,34px) + 4px);overflow:hidden;min-height:0;font-size:clamp(12px,3.8dvh,15px)}
+#moves.branched:not(.one){max-height:calc(2 * clamp(30px,9dvh,34px) + 4px)}
 #moves button,#moves .n{min-height:clamp(30px,9dvh,34px);padding-top:0;padding-bottom:0;display:inline-flex;align-items:center}
 #msg{margin-top:2px}#msg:empty{display:none}
 #ex td{padding:clamp(2px,1dvh,5px) 6px}
@@ -4263,11 +4272,24 @@ $('#promo').addEventListener('click',e=>{
 });
 
 /* ---------- moves & navigation ---------- */
+// The first path is the main line. `line` is the path selected on the board.
+let variations=[];
+const follows=(path,moves,n)=>path.length>=n&&moves.slice(0,n).every((m,i)=>path[i]===m);
+function setLine(moves,n=moves.length){line=moves;ply=n;variations=[];}
 function play(san){
   sel=null;
   if(drill){drillUser(san);return;}
   if(line[ply]===san)ply++;
-  else{line=line.slice(0,ply);line.push(san);ply++;}
+  else if(window.BOT_ON){setLine(line.slice(0,ply).concat(san));}
+  else if(ply===line.length){line.push(san);ply++;}
+  else{
+    const next=line.slice(0,ply).concat(san);
+    if(!variations.length)variations.push(line);
+    const existing=variations.find(path=>follows(path,next,next.length));
+    if(!existing)variations.push(next);
+    line=existing||next;
+    ply++;
+  }
   render();
 }
 function go(n){if(drill&&!drill.done)return;navMove=true;ply=Math.max(0,Math.min(line.length,n));sel=null;render();}
@@ -4281,7 +4303,7 @@ function holdRepeat(btn,dir){let t=null,skip=false;
   btn.onclick=()=>{if(skip){skip=false;return;}step();};}
 holdRepeat($('#bBack'),-1);holdRepeat($('#bFwd'),1);
 $('#bEnd').onclick=()=>go(line.length);
-$('#bReset').onclick=()=>{stopDrill(false);line=[];ply=0;sel=null;msg('');render();};
+$('#bReset').onclick=()=>{stopDrill(false);setLine([]);sel=null;msg('');render();};
 function setOrient(o){if(drill&&!drill.done)return;orient=o;sel=null;render();}
 $('#bFlip').onclick=()=>setOrient(orient==='w'?'b':'w');
 /* full screen + install */
@@ -4313,26 +4335,76 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='End'){go(line.length);e.preventDefault();}
   else if(e.key==='f'){setOrient(orient==='w'?'b':'w');}
 });
-$('#moves').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.p);});
+$('#moves').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||(drill&&!drill.done))return;
+  const n=+b.dataset.p,path=variations[b.dataset.branch];
+  if(path&&!follows(line,path,n))line=path;
+  go(n);
+});
+
+function moveButton(path,n,active,branch){
+  const classes=[active&&n===ply?'on':'',FLAGS[flKey(orient,path.slice(0,n))]?'fl':'',n%2===0?'blackMove':''].filter(Boolean).join(' ');
+  return `<button data-p="${n}" data-branch="${branch}" class="${classes}"${active&&n===ply?' aria-current="true"':''}>${esc(path[n-1])}</button>`;
+}
+
+function renderVariations(){
+  // Share the moves before each fork and keep continuations in the order they were played.
+  const root=new Map();
+  variations.forEach((path,branch)=>{
+    let children=root;
+    path.forEach((san,i)=>{
+      if(!children.has(san))children.set(san,{branch,n:i+1,children:new Map()});
+      const move=children.get(san);
+      if(path===line)move.active=true;
+      children=move.children;
+    });
+  });
+  function renderPath(move,siblings,depth){
+    let html='',run='';
+    const wrap=()=>{html+=depth
+      ?`<div class="variation" style="--depth:${Math.min(depth,4)}">${run}</div>`
+      :`<div class="moveTurn">${run}</div>`;run='';};
+    while(move){
+      const {branch,n,active,children}=move;
+      if(n%2){
+        if(!depth&&run)wrap();
+        run+=`<span class="n">${(n+1)/2}.</span>`;
+      }else if(!run)run+=`<span class="n">${n/2}…</span>`;
+      run+=moveButton(variations[branch],n,active,branch);
+      if(siblings.length){
+        wrap();
+        for(const sibling of siblings)html+=renderPath(sibling,[],depth+1);
+      }
+      [move,...siblings]=children.values();
+    }
+    if(run)wrap();
+    return html;
+  }
+  const [main,...sides]=root.values();
+  return renderPath(main,sides,0);
+}
 
 function renderMoves(){
   const el=$('#moves');
+  el.classList.toggle('branched',variations.length>1);
   if(!line.length){el.innerHTML='<span class="empty">Make a move on the board.</span>';return;}
-  let h='';
-  line.forEach((m,i)=>{
+  let h=variations.length>1?renderVariations():'';
+  if(!variations.length)line.forEach((m,i)=>{
     if(i%2===0)h+=`<span class="n">${i/2+1}.</span>`;
-    h+=`<button data-p="${i+1}" class="${i+1===ply?'on':''}${FLAGS[flKey(orient,line.slice(0,i+1))]?' fl':''}">${esc(m)}</button>`;
+    h+=moveButton(line,i+1,true,'');
   });
-  const g=cur();
-  if(ply===line.length&&endAt(ply)){
-    const r=endAt(ply);
-    h+=`<span class="n" style="padding-left:8px">${r}</span>`;
-  }
+  const result=ply===line.length&&endAt(ply);
+  if(result)h+=`<span class="n" style="padding-left:8px">${result}</span>`;
   el.innerHTML=h;
   /* scroll on the next frame: reading positions now would force a layout in the middle of the redraw */
   cancelAnimationFrame(renderMoves.f);renderMoves.f=requestAnimationFrame(()=>{
-  const on=el.querySelector('.on');el.scrollTop=on?Math.max(0,on.offsetTop-el.offsetTop-el.clientHeight+on.offsetHeight+2):0;
-  if(el.classList.contains('one'))el.scrollLeft=on?Math.max(0,on.offsetLeft-el.offsetLeft-el.clientWidth/2+on.offsetWidth/2):0;});
+    const on=el.querySelector('.on');
+    if(!on){el.scrollTop=el.scrollLeft=0;return;}
+    const box=el.getBoundingClientRect(),move=on.getBoundingClientRect();
+    if(el.classList.contains('one'))el.scrollLeft+=move.left-box.left+(move.width-el.clientWidth)/2;
+    else if(move.bottom>box.bottom)el.scrollTop+=move.bottom-box.bottom;
+    else if(move.top<box.top)el.scrollTop+=move.top-box.top;
+  });
 }
 function openingName(){
   const gs=games().games;
@@ -4901,7 +4973,11 @@ let pvArm=null;
 $('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=null;if(TR.cut){trCutOff(true);return;}const n=TR.cur;if(!n)return;const l=lines.find(x=>(n.ids||[]).includes(x.id));
   /* an unsaved branch (moves played on this board) has no saved line yet: open its own moves */
   const mv=l?l.moves:(TR.ghost&&TR.ghost.length>=(n.mv||[]).length?TR.ghost:n.mv);if(!mv||!mv.length)return;
-  const k=Math.min(mv.length,TR.k??(n.up?n.d+1:n.p)),sd=l?l.side:TR.g[0],src=trSrc,keep=src&&src.side===sd&&src.line.length>=k&&mv.slice(0,k).every((m,i)=>src.line[i]===m);closeTree();stopDrill(false);line=keep?src.line.slice():mv.slice();ply=k;orient=sd;sel=null;msg('');render();
+  const k=Math.min(mv.length,TR.k??(n.up?n.d+1:n.p)),sd=l?l.side:TR.g[0],src=trSrc;
+  closeTree();stopDrill(false);
+  if(src&&src.side===sd&&src.line===line&&follows(line,mv,k))ply=k;
+  else setLine(mv.slice(),k);
+  orient=sd;sel=null;msg('');render();
   try{$('#board').scrollIntoView({block:'nearest'});}catch(err){}};
 function trMin(n){return n.up?n.d+1:Math.min(1,n.p);}
 function trStepUI(){const n=TR.cur;if(!n)return;const k=TR.k,m=n.mv[k-1];$('#trMv').textContent=k?((k%2?`${(k+1)/2}.`:`${k/2}...`)+m):'Start';
@@ -5114,7 +5190,7 @@ $('#lines').addEventListener('click',e=>{
     return;}
   const id=b.closest('li').dataset.id,l=lines.find(x=>x.id===id);if(!l)return;
   if(selMode&&b.dataset.a==='load'){selToggle([id]);return;}
-  if(b.dataset.a==='load'){stopDrill(false);line=l.moves.slice();ply=line.length;orient=l.side;sel=null;msg('');render();}
+  if(b.dataset.a==='load'){stopDrill(false);setLine(l.moves.slice());orient=l.side;sel=null;msg('');render();}
   else if(b.dataset.a==='drill'){startDrill([l]);}
   else if(b.dataset.a==='del'){
     if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Delete?';setTimeout(()=>{if(b.isConnected){b.classList.remove('sure');b.textContent='✕';}},3000);return;}
@@ -5159,14 +5235,14 @@ $('#bNote').onclick=noteOpen;$('#noteOk').onclick=()=>noteSave($('#noteTx').valu
 $('#noteOv').addEventListener('pointerdown',e=>{if(e.target.id==='noteOv')noteClose();});
 document.addEventListener('keydown',e=>{if($('#noteOv').hidden)return;if(e.key==='Escape')noteClose();else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))noteSave($('#noteTx').value);});
 $('#bFind').onclick=()=>{window.treeFromBoard=true;const path=line.slice(0,ply);if(!path.length){
-    if(lines.some(l=>l.side===orient)){openTree(orient);trSrc={line:line.slice(),side:orient};}
+    if(lines.some(l=>l.side===orient)){openTree(orient);trSrc={line,side:orient};}
     else boardNote(trColor(orient)+(LANG==='es'?': sin líneas guardadas.':' has no saved lines.'));
     return;
   }
   const G=groupsOf(),has=(g,n)=>prune(G.get(g)||[]).some(l=>n.every((m,i)=>l.moves[i]===m));
   let g=[...G.keys()].find(k=>k[0]===orient&&has(k,path));
   if(!g){g=orient+'|'+family({side:orient,moves:path,name:'Custom line'});}
-  openTree(g,has(g,path)?null:path);trSrc={line:line.slice(),side:orient};const n=trFind(path);if(!n)return;
+  openTree(g,has(g,path)?null:path);trSrc={line,side:orient};const n=trFind(path);if(!n)return;
   TR.home=n;$('#trPrev').hidden=false;if(window.trBoardMini)trBoardMini();trPrev(n,path.length);trSee(n,true);};
 /* mistakes: key = side + moves, value = list of plies missed */
 const mkey=l=>l.side+':'+l.moves.join(' ');
@@ -5340,7 +5416,7 @@ function nextRun(){
   if(!rem.length){if(drill){drill.roundOver=true;render();}else stopDrill();return;}
   const ord=round.order.map(id=>rem.find(l=>l.id===id)).filter(Boolean),target=ord[0]||pick(rem),side=target.side;
   MKT={};drill={target,side,mistakes:[],peek:[],status:'',done:false,busy:false,hint:null,badSq:null,completed:null,roundOver:false,k:round.done.size+1,n:round.total};
-  line=round.from?round.from.slice():[];ply=line.length;orient=side;sel=null;premoves=[];
+  setLine(round.from?round.from.slice():[]);orient=side;sel=null;premoves=[];
   document.body.classList.add('drilling');
   render();drillStep();
 }
@@ -5350,7 +5426,7 @@ function endPause(){paused=null;$('#anaBar').hidden=true;}
 $('#dAna').onclick=()=>{if(!drill||!round)return;paused={d:drill,line:line.slice(),ply,orient};premoves=[];drill=null;sel=null;
   document.body.classList.remove('drilling');$('#anaBar').hidden=false;render();};
 $('#anaGo').onclick=()=>{const p=paused;if(!p)return;endPause();if(!round){render();return;}
-  line=p.line;ply=p.ply;orient=p.orient;sel=null;premoves=[];drill=p.d;drill.busy=false;drill.hint=null;drill.badSq=null;drill.pieceSq=null;
+  setLine(p.line,p.ply);orient=p.orient;sel=null;premoves=[];drill=p.d;drill.busy=false;drill.hint=null;drill.badSq=null;drill.pieceSq=null;
   document.body.classList.add('drilling');
   if(!drill.done&&!cands().length){nextRun();return;}
   render();if(!drill.done)drillStep();};
@@ -5466,7 +5542,7 @@ function render(){
   /* while drilling, buttons that can't be used are gone, not greyed out */
   for(const id of ['bStart','bBack','bFwd','bEnd','bFlip','bSave','bFind','bDrill'])$('#'+id).classList.toggle('dgone',!!locked&&(id==='bSave'||$('#'+id).disabled));
   $('#nav').classList.toggle('empty',![...$('#nav').children].some(b=>b.tagName==='BUTTON'&&!b.hidden&&!b.classList.contains('dgone')));
-  if(!drill){try{localStorage.setItem('ot.pos.v1',JSON.stringify({line,ply,orient}));}catch(e){}}
+  if(!drill){try{localStorage.setItem('ot.pos.v1',JSON.stringify({line,ply,orient,variations:variations.length?variations:undefined}));}catch(e){}}
 }
 
 
@@ -5658,7 +5734,20 @@ for(const q of [PORTRAIT,LAND])q.addEventListener?q.addEventListener('change',pl
 placeBlocks();
 
 {const [k,d]=dedupe(loadCache());lines=k;if(d.length)saveCache();}
-try{const p=JSON.parse(localStorage.getItem('ot.pos.v1')||'null');if(p&&Array.isArray(p.line)){const g=new Chess();for(const m of p.line)g.move(m);line=p.line.slice();ply=Math.max(0,Math.min(line.length,p.ply|0));if(p.orient==='b')orient='b';}}catch(e){line=[];ply=0;}
+try{
+  const p=JSON.parse(localStorage.getItem('ot.pos.v1')||'null');
+  if(p&&Array.isArray(p.line)){
+    const validate=moves=>{const g=new Chess();for(const m of moves)g.move(m);};
+    validate(p.line);
+    setLine(p.line,Math.max(0,Math.min(p.line.length,p.ply|0)));
+    if(p.orient==='b')orient='b';
+    if(Array.isArray(p.variations)&&p.variations.length>1){
+      for(const path of p.variations){if(!Array.isArray(path)||!path.length)throw Error('Invalid variation');validate(path);}
+      const active=p.variations.find(path=>path.length===line.length&&follows(path,line,line.length));
+      if(active){variations=p.variations;line=active;}
+    }
+  }
+}catch(e){}
 render();renderLines();setMovesOne(ls.get('ot.movesOne')==='1');
 engInit();
 /* the engine waits while the menu is open or the app is hidden, and picks up again after */
@@ -5671,7 +5760,7 @@ function gmPut(a){try{localStorage.setItem('ot.games',JSON.stringify(a.slice(0,3
 function gmSave(r){const a=gmAll().filter(x=>x.id!==r.id);a.unshift(r);gmPut(a);}
 function gmPatch(id,o){const a=gmAll(),x=a.find(y=>y.id===id);if(x){Object.assign(x,o);gmPut(a);}}
 function gmOpen(r){prClose();$('#gmOv').hidden=true;try{for(const o of ['#onOv','#pzOv','#viOv'])if(!$(o).hidden)$(o).querySelector('[id$=Close]')?.click();}catch(e){}
-  stopDrill(false);line=r.san.slice();ply=line.length;orient=r.col||'w';sel=null;msg('');render();}
+  stopDrill(false);setLine(r.san.slice());orient=r.col||'w';sel=null;msg('');render();}
 /* pasted text -> SAN moves: PGN first; else any list of moves (numbers, results, comments and side lines are skipped; e2e4 style works too) */
 function gmParse(t){t=String(t||'').trim();if(!t)return null;const g=new Chess();
   try{g.loadPgn(t);const h=g.history();if(h.length){const tags={};for(const m of t.matchAll(/\[(\w+)\s+"([^"]*)"\]/g))tags[m[1]]=m[2];if(tags.FEN||(tags.SetUp==='1'))return null;return {san:h,w:tags.White,b:tags.Black,res:tags.Result};}}catch(e){}
@@ -6071,7 +6160,7 @@ function botTick(){if(!BOT.on)return;if(drill){botStop();return;}const g=cur(),s
 function botSave(g){const k=line.join(' ');if(BOT.saved===k)return;BOT.saved=k;const me=orient,why=endAt(ply).replace(/\.$/,'');
   const res=g.isCheckmate()?(g.turn()==='w'?'0-1':'1-0'):'½-½',you=prGet().name||(LANG==='es'?'Tú':'You'),bot=(LANG==='es'?'Computadora':'Computer')+' '+BOT.lv;
   gmSave({id:'b:'+Date.now(),t:Date.now(),src:'bot',w:me==='w'?you:bot,b:me==='w'?bot:you,res,why,san:line.slice(),col:me,tc:(LANG==='es'?'Nivel ':'Level ')+BOT.lv});}
-function botStart(fresh){if(drill)stopDrill(false);if(fresh){line=[];ply=0;sel=null;orient='w';}BOT.on=true;botUI();render();}
+function botStart(fresh){if(drill)stopDrill(false);if(fresh){setLine([]);sel=null;orient='w';}BOT.on=true;botUI();render();}
 function botStop(){BOT.on=false;if(BOT.w&&BOT.busy)BOT.w.postMessage('stop');BOT.busy=false;botUI();render();}
 {const r0=render;render=function(){r0.apply(this,arguments);if(BOT.on)setTimeout(botTick,0);};}
 $('#botX').onclick=()=>botStop();
@@ -7059,7 +7148,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       on('onRes2',e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=L('Sure?','¿Seguro?');setTimeout(()=>{b.classList.remove('sure');b.textContent=L('Resign','Rendirse');},3000);return;}GN().resign(G.id).catch(err=>say(err.message));});
       on('onLobby',()=>{const d=G&&G.p2p;if(d)p2Stop();G=null;msgT='';if(d)view='direct';draw();ui();lay();});
       on('onAna',()=>{const g=new Chess(G.fen0),sans=[];for(const u of G.moves){try{sans.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}const col=G.col;close();
-        stopDrill(false);line=sans;ply=sans.length;orient=col;render();});
+        stopDrill(false);setLine(sans);orient=col;render();});
       clockUI();return;}
     const back=t=>`<div class="onBk"><button class="onBkB" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b></div>`;
     const [cg,ct]=tcFind(sc.tc);
