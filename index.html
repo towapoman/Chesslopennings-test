@@ -504,8 +504,6 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #learn .manage small{margin:0;padding:6px 10px 4px;font-size:11px;font-weight:600;color:var(--secondary-text)}
 #learn .manage button{display:block;width:100%;min-height:36px;padding:0 10px;background:transparent;border-radius:6px;text-align:left;font-size:14px;font-weight:700}
 #learn .manage button:hover:not(:disabled){background:#4a4845}
-#learn .manage .mv{display:flex;gap:4px;padding:2px 4px 4px}
-#learn .manage .mv button{flex:1;text-align:center;min-height:32px;background:#2f2d2a}
 #learn [data-action=delete]{color:#ff9187}
 #learn .trainingHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
 #learnContent .trainingHead h3{margin:0}
@@ -6577,7 +6575,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     return `<div class="runrow" data-i="${i}"><button class="lc" data-action="run" data-i="${i}"><span><span class="runTitle">${esc(title(r))}</span><small>${stats}</small></span><b>${r.elo}</b></button>
       <button data-action="edit" aria-label="${L('Options','Opciones')}" aria-haspopup="true" aria-expanded="false">•••</button>
       <div class="manage" hidden role="menu"><small>${L('Best level','Mejor nivel')} ${r.best} · ${L('Best streak','Mejor racha')} ${r.bestStreak}</small>
-      <button data-action="rename" role="menuitem">${L('Rename','Renombrar')}</button><div class="mv"><button data-action="up" ${i?'':'disabled'} aria-label="${L('Up','Subir')}">↑</button><button data-action="down" ${i===runs.length-1?'disabled':''} aria-label="${L('Down','Bajar')}">↓</button></div><button data-action="delete" role="menuitem">${L('Delete','Borrar')}</button></div></div>`;
+      <button data-action="rename" role="menuitem">${L('Rename','Renombrar')}</button><button data-action="delete" role="menuitem">${L('Delete','Borrar')}</button></div></div>`;
   }
   async function showHub(which){
     page=which;const token=++ticket;
@@ -6665,7 +6663,6 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if(r.id===runId){runId='';PZ.p=null;}
       runs.splice(i,1);
     }
-    if(a==='up'||a==='down'){const j=i+(a==='up'?-1:1);[runs[i],runs[j]]=[runs[j],runs[i]];}
     saveRuns();showHub(page);
   };
   freeGo.onclick=()=>playRun('');
