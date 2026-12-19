@@ -111,6 +111,11 @@ h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
 #moves .variation{margin:2px 0 2px calc(10px * var(--depth));padding-left:6px;border-left:2px solid var(--line);background:var(--panel2);border-radius:0 4px 4px 0}
 #moves.one .moveTurn,#moves.one .variation{flex-wrap:nowrap}
 #moves.one .variation{margin:0 2px;padding-right:4px}
+#gmClk{margin:0 0 8px}#gmClk[hidden]{display:none!important}
+#gmClk svg{display:block;width:100%;height:56px;background:var(--panel2);border-radius:6px;touch-action:none;cursor:pointer}
+#gmClk .gmClkN{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut)}
+#gmClk .gmClkN b{font-weight:800;color:var(--ink)}#gmClk .gmClkN .u{color:var(--acc)}
+@media(max-height:500px) and (orientation:landscape){#gmClk{margin:0 0 4px}#gmClk svg{height:28px}#gmClk .gmClkN{font-size:11px;margin-top:2px}body:has(#gmClk:not([hidden])) .left .board{width:min(100%,calc(100dvh - 52px));margin:0 auto}}
 .empty{color:var(--mut)}
 table{width:100%;border-collapse:collapse}
 #ex tr{cursor:pointer}#ex tr.exMore td{padding:4px 0;border-bottom:0;text-align:center;background:none!important}#ex tr.exMore button{min-height:30px;padding:0 14px;font-size:13px}
@@ -580,6 +585,7 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
     <div class="top"><div id="opening"><span class="nm">Starting position</span></div></div>
     <div id="topCol"></div>
     <div id="eng" hidden><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><div class="elines" id="elines"></div></div>
+    <div id="gmClk" hidden><svg viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"></svg><div class="gmClkN"></div></div>
     <div class="capr" id="capT" aria-label="Captured pieces"></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><script>/* first frame after opening/refresh: draw the last board (saved in ot.bsnap) so it never shows empty before the app loads */try{var h=localStorage.getItem('ot.bsnap');if(h&&h.length<40000&&/^<div class="sq/.test(h))document.currentScript.insertAdjacentHTML('afterend',h);}catch(e){}</script><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g><g id="mkG"></g></svg><div id="bnote" aria-live="polite"></div><div id="noteTag" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3h10l4 4v14H5z" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h8M8 17h5" stroke="#7a5a00" stroke-width="1.6" stroke-linecap="round"/></svg></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"></div>
   </div>
     <div class="nav" id="nav">
@@ -4047,7 +4053,7 @@ let book=null,names={};
 const LI={tok:(()=>{try{return localStorage.getItem('ot.liTok')}catch(e){return null}})(),cache:new Map(),t:0,until:0,ctl:null};
 let legalOn=(()=>{try{return localStorage.getItem('ot.legal')!=='0'}catch(e){return true}})(),coordOn=(()=>{try{return localStorage.getItem('ot.coords')!=='0'}catch(e){return true}})();
 document.body.classList.toggle('nocoord',!coordOn);
-let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null;
+let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null,gmRev=null;
 let memo={k:null,games:null};
 
 /* ---------- position helpers ---------- */
@@ -4325,7 +4331,7 @@ function holdRepeat(btn,dir){let t=null,skip=false;
   btn.onclick=()=>{if(skip){skip=false;return;}step();};}
 holdRepeat($('#bBack'),-1);holdRepeat($('#bFwd'),1);
 $('#bEnd').onclick=()=>go(line.length);
-$('#bReset').onclick=()=>{stopDrill(false);setLine([]);sel=null;msg('');render();};
+$('#bReset').onclick=()=>{stopDrill(false);gmRevSet(null);setLine([]);sel=null;msg('');render();};
 function setOrient(o){if(drill&&!drill.done)return;orient=o;sel=null;render();}
 $('#bFlip').onclick=()=>setOrient(orient==='w'?'b':'w');
 /* full screen + install */
@@ -5554,7 +5560,7 @@ function renderDrill(){
 
 /* ---------- render ---------- */
 function render(){
-  renderBoard();renderMoves();renderOpening();renderExplorer();renderDrill();engPos();engDraw();soundStep();
+  renderBoard();renderMoves();renderOpening();renderExplorer();renderDrill();engPos();engDraw();soundStep();gmClkUI();
   {const k=line.join(' ');if(!drill&&ply===line.length&&ply&&k!==render.endK&&endAt(ply)){const r=endAt(ply);boardNote(LANG==='es'&&D[r]||r,1800);}render.endK=k;}
   const locked=drill&&!drill.done;
   $('#bFlip').disabled=!!locked;
@@ -5770,6 +5776,7 @@ try{
     }
   }
 }catch(e){}
+try{const r=JSON.parse(localStorage.getItem('ot.gmRev')||'null');if(r)gmRevSet(r);}catch(e){}
 render();renderLines();setMovesOne(ls.get('ot.movesOne')==='1');
 engInit();
 /* the engine waits while the menu is open or the app is hidden, and picks up again after */
@@ -5781,11 +5788,33 @@ function gmAll(){try{const a=JSON.parse(localStorage.getItem('ot.games')||'[]');
 function gmPut(a){try{localStorage.setItem('ot.games',JSON.stringify(a.slice(0,300)));}catch(e){}}
 function gmSave(r){const a=gmAll().filter(x=>x.id!==r.id);a.unshift(r);gmPut(a);}
 function gmPatch(id,o){const a=gmAll(),x=a.find(y=>y.id===id);if(x){Object.assign(x,o);gmPut(a);}}
+/* clocks saved with a game: clk[i] = [white ms, black ms] left after ply i+1 */
+function gmRevPut(){try{if(gmRev)localStorage.setItem('ot.gmRev',JSON.stringify(gmRev));else localStorage.removeItem('ot.gmRev');}catch(e){}}
+function gmRevSet(r){gmRev=null;if(r&&Array.isArray(r.san)&&Array.isArray(r.clk)&&r.clk.length===r.san.length&&r.clk.every(x=>Array.isArray(x)&&x.length>=2&&Number.isFinite(+x[0])&&Number.isFinite(+x[1]))){
+  const t0=Array.isArray(r.t0)&&r.t0.length>=2&&r.t0.every(n=>Number.isFinite(+n))?r.t0.map(Number):[+r.clk[0][0],+r.clk[0][1]];
+  const inc=Array.isArray(r.inc)&&r.inc.length>=2?r.inc.map(n=>+n||0):[0,0];
+  gmRev={san:r.san.slice(),clk:r.clk.map(x=>[+x[0],+x[1]]),t0,inc};}gmRevPut();}
+function gmClkMs(s){const p=String(s||'').trim().split(':');if(p.length<2||p.length>3)return null;const n=p.map(Number);if(n.some(x=>!Number.isFinite(x)||x<0))return null;return Math.round((p.length===3?n[0]*3600+n[1]*60+n[2]:n[0]*60+n[1])*1000);}
+function gmClkFromPgn(t,n,tags){const left=[];for(const m of String(t).matchAll(/\[%clk\s+([0-9:.]+)\]/g)){const v=gmClkMs(m[1]);if(v==null)return null;left.push(v);}
+  if(left.length!==n)return null;let t0=[left[0],left[Math.min(1,left.length-1)]],inc=[0,0];
+  const tc=/^(\d+)(?:\+(\d+))?$/.exec(String(tags&&tags.TimeControl||''));if(tc){t0=[+tc[1]*1000,+tc[1]*1000];inc=[(+tc[2]||0)*1000,(+tc[2]||0)*1000];}
+  const clk=[];let w=t0[0],b=t0[1];for(let i=0;i<left.length;i++){if(i%2===0)w=left[i];else b=left[i];clk.push([w,b]);}return {clk,t0,inc};}
+function gmFmt(ms){if(ms==null||!Number.isFinite(ms))return '–';ms=Math.max(0,ms);if(ms<10000)return (ms/1000).toFixed(1)+'s';const s=Math.round(ms/1000);return s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function gmUsed(i){if(!gmRev||i<0||i>=gmRev.clk.length)return null;const side=i%2,prev=i>=2?gmRev.clk[i-2][side]:gmRev.t0[side];return Math.max(0,prev-gmRev.clk[i][side]+(gmRev.inc[side]||0));}
+function gmOnMain(){if(!gmRev||drill||(window.BOT_ON))return false;if(ply>gmRev.san.length)return false;for(let i=0;i<ply;i++)if(line[i]!==gmRev.san[i])return false;if(!ply&&line.length&&line[0]!==gmRev.san[0])return false;return true;}
+function gmClkUI(){const box=$('#gmClk');if(!box)return;if(!gmOnMain()){box.hidden=true;return;}box.hidden=false;
+  const n=gmRev.clk.length,pts=[gmRev.t0].concat(gmRev.clk),W=320,H=56,pad=4,max=Math.max(1,...pts.flat());
+  const X=i=>pad+(W-2*pad)*(pts.length<2?0:i/(pts.length-1)),Y=v=>H-pad-(H-2*pad)*(Math.max(0,v)/max);
+  const path=s=>pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[s]).toFixed(1)).join('');
+  const at=Math.min(ply,n),cur=at?gmRev.clk[at-1]:gmRev.t0,used=at?gmUsed(at-1):null;
+  const svg=box.querySelector('svg');svg.innerHTML=`<path d="${path(0)}" fill="none" stroke="#f0f0f0" stroke-width="2"/><path d="${path(1)}" fill="none" stroke="#8a8683" stroke-width="2"/><line x1="${X(at).toFixed(1)}" x2="${X(at).toFixed(1)}" y1="2" y2="${H-2}" stroke="#81b64c" stroke-width="1.5"/>`;
+  const L=(e,x)=>LANG==='es'?x:e;box.querySelector('.gmClkN').innerHTML=`<span>${L('White','Blancas')} <b>${gmFmt(cur[0])}</b></span><span class="u">${at?L('This move','Esta jugada')+' <b>'+gmFmt(used)+'</b>':L('Start','Inicio')}</span><span>${L('Black','Negras')} <b>${gmFmt(cur[1])}</b></span>`;
+  svg.onpointerdown=e=>{const r=svg.getBoundingClientRect();if(!r.width)return;go(Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n))));};}
 function gmOpen(r){prClose();$('#gmOv').hidden=true;try{for(const o of ['#onOv','#pzOv','#viOv'])if(!$(o).hidden)$(o).querySelector('[id$=Close]')?.click();}catch(e){}
-  stopDrill(false);setLine(r.san.slice());orient=r.col||'w';sel=null;msg('');render();}
+  stopDrill(false);gmRevSet(r);setLine(r.san.slice());orient=r.col||'w';sel=null;msg('');render();}
 /* pasted text -> SAN moves: PGN first; else any list of moves (numbers, results, comments and side lines are skipped; e2e4 style works too) */
 function gmParse(t){t=String(t||'').trim();if(!t)return null;const g=new Chess();
-  try{g.loadPgn(t);const h=g.history();if(h.length){const tags={};for(const m of t.matchAll(/\[(\w+)\s+"([^"]*)"\]/g))tags[m[1]]=m[2];if(tags.FEN||(tags.SetUp==='1'))return null;return {san:h,w:tags.White,b:tags.Black,res:tags.Result};}}catch(e){}
+  try{g.loadPgn(t);const h=g.history();if(h.length){const tags={};for(const m of t.matchAll(/\[(\w+)\s+"([^"]*)"\]/g))tags[m[1]]=m[2];if(tags.FEN||(tags.SetUp==='1'))return null;const c=gmClkFromPgn(t,h.length,tags);return {san:h,w:tags.White,b:tags.Black,res:tags.Result,...(c||{})};}}catch(e){}
   const c=new Chess(),out=[];let s=t.replace(/\[[^\]]*\]/g,' ').replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ');
   for(let k=0;k<5&&/\([^()]*\)/.test(s);k++)s=s.replace(/\([^()]*\)/g,' ');
   for(let w of s.split(/\s+/)){w=w.replace(/^\d+\.+/,'').replace(/[!?]+$/,'').replace(/^\$\d+$/,'');if(!w||/^(1-0|0-1|1\/2-1\/2|½-½|\*)$/.test(w)||/^\d+\.*$/.test(w))continue;
@@ -6211,7 +6240,7 @@ function botTick(){if(!BOT.on)return;if(drill){botStop();return;}const g=cur(),s
 function botSave(g){const k=line.join(' ');if(BOT.saved===k)return;BOT.saved=k;const me=orient,why=endAt(ply).replace(/\.$/,'');
   const res=g.isCheckmate()?(g.turn()==='w'?'0-1':'1-0'):'½-½',you=prGet().name||(LANG==='es'?'Tú':'You'),bot=(LANG==='es'?'Computadora':'Computer')+' '+BOT.lv;
   gmSave({id:'b:'+Date.now(),t:Date.now(),src:'bot',w:me==='w'?you:bot,b:me==='w'?bot:you,res,why,san:line.slice(),col:me,tc:(LANG==='es'?'Nivel ':'Level ')+BOT.lv});}
-function botStart(fresh){if(drill)stopDrill(false);if(fresh){setLine([]);sel=null;orient='w';}BOT.on=true;botUI();render();}
+function botStart(fresh){if(drill)stopDrill(false);if(fresh){gmRevSet(null);setLine([]);sel=null;orient='w';}BOT.on=true;botUI();render();}
 function botStop(){BOT.on=false;if(BOT.w&&BOT.busy)BOT.w.postMessage('stop');BOT.busy=false;botUI();render();}
 {const r0=render;render=function(){r0.apply(this,arguments);if(BOT.on)setTimeout(botTick,0);};}
 $('#botX').onclick=()=>botStop();
@@ -6294,7 +6323,7 @@ $('#gmOv').addEventListener('pointerdown',e=>{if(e.target.id==='gmOv')$('#gmOv')
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gmOv').hidden)$('#gmOv').hidden=true;});
 $('#gmImp').onclick=()=>{const L=(e,x)=>LANG==='es'?x:e,p=gmParse($('#gmTx').value);
   if(!p){$('#gmMsg').textContent=L('No moves found.','No se encontraron jugadas.');return;}
-  const r={id:'imp'+Date.now(),t:Date.now(),src:'import',w:p.w||'',b:p.b||'',res:p.res||'*',san:p.san,col:'w'};gmSave(r);$('#gmTx').value='';
+  const r={id:'imp'+Date.now(),t:Date.now(),src:'import',w:p.w||'',b:p.b||'',res:p.res||'*',san:p.san,col:'w',clk:p.clk,t0:p.t0,inc:p.inc};gmSave(r);$('#gmTx').value='';
   if(p.bad){gmList();$('#gmMsg').textContent=L('Stopped at ','Se detuvo en ')+p.bad+' ('+p.san.length+' '+L('moves','jugadas')+')';setTimeout(()=>gmOpen(r),1200);}else gmOpen(r);};
 
 {const gm=$('#gearMenu'),gb=$('#gear'),put=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
@@ -7009,7 +7038,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       P2.rematchReady=false;P2.rematchRank=null;P2.rd=null;
       document.querySelectorAll('.epic').forEach(e=>e.remove());
       const nm=c=>P2.set.names[c]||(c===col?L('You','Tú'):L('Friend','Amigo'));P2.n=-1;
-      G={id:P2.set.id,p2p:true,col,g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,w:{name:nm('w'),rating:P2.set.rat&&P2.set.rat.w.r},b:{name:nm('b'),rating:P2.set.rat&&P2.set.rat.b.r},clock:P2.set.clk};
+      G={id:P2.set.id,p2p:true,col,g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,w:{name:nm('w'),rating:P2.set.rat&&P2.set.rat.w.r},b:{name:nm('b'),rating:P2.set.rat&&P2.set.rat.b.r},clock:P2.set.clk};try{const h=JSON.parse(localStorage.getItem('ot.clkH')||'null');if(h&&h.id===G.id&&Array.isArray(h.h))G.clkH=h.h;}catch(e){}
       clearInterval(tick);tick=setInterval(()=>{clockUI();p2Flag();},250);view='lobby';}
     p2Apply();ui();lay();}
   function p2Apply(){if(!G||!G.p2p)return;const S=P2.S,same=S.moves.length===P2.n,ov=G.over,at=G.at;P2.n=S.moves.length;applyState({moves:S.moves.join(' '),wtime:S.wtime,btime:S.btime,status:S.status,winner:S.winner,wdraw:S.wdraw,bdraw:S.bdraw});
@@ -7017,7 +7046,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(at&&same)G.at=at;
     if(G.over){clearInterval(tick);if(!ov)p2Send({t:'st',S});p2Rate();if(!ov)ui();try{localStorage.removeItem('ot.p2g')}catch(e){}}else p2Save();}
   /* the game is kept on the device, so closing the app (or the phone killing it) does not lose it */
-  function p2Save(){if(!P2.set||!P2.S||!G||!G.p2p)return;try{localStorage.setItem('ot.p2g',JSON.stringify({code:P2.code,host:P2.host,set:P2.set,S:P2.S,at:G.at,guest:P2.guest,t:Date.now(),chat:G.chat||[]}));}catch(e){}}
+  function p2Save(){if(!P2.set||!P2.S||!G||!G.p2p)return;try{localStorage.setItem('ot.p2g',JSON.stringify({code:P2.code,host:P2.host,set:P2.set,S:P2.S,at:G.at,guest:P2.guest,t:Date.now(),chat:G.chat||[],clkH:G.clkH||[]}));}catch(e){}}
   /* who ran out of time: the side to move, once its clock is empty (the other phone waits 2 s more, in case of delay) */
   /* delay: the first d seconds of each turn are free (a countdown shows), then the main clock runs */
   const p2Used=(c,el)=>Math.max(0,el-((P2.set&&P2.set.clk[c].d)||0)*1000);
@@ -7038,7 +7067,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* a link with ?p=CODE opens the app straight into that game */
   /* (or a reload during a game you joined: join it again) */
   /* opening the app during a game (closed, reloaded, killed by the phone): go straight back into it */
-  function p2Resume(r){P2.code=r.code;P2.host=!!r.host;P2.set=r.set;P2.S=r.S;P2.guest=r.guest||null;P2.hc=r.set.hc;p2Begin();if(G&&Array.isArray(r.chat)){G.chat=r.chat;ui();}if(r.at)G.at=r.at;clockUI();
+  function p2Resume(r){P2.code=r.code;P2.host=!!r.host;P2.set=r.set;P2.S=r.S;P2.guest=r.guest||null;P2.hc=r.set.hc;p2Begin();if(G&&Array.isArray(r.chat)){G.chat=r.chat;ui();}if(G&&Array.isArray(r.clkH))G.clkH=r.clkH;if(r.at)G.at=r.at;clockUI();
     loadPeer().then(()=>{if(P2.code!==r.code)return;if(P2.host)p2HostPeer();else p2GuestPeer();}).catch(()=>say(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.')));}
   document.addEventListener('visibilitychange',()=>{if(document.hidden||!G||ov.hidden)return;
     if(G.p2p){try{if(P2.peer&&P2.peer.disconnected&&!P2.peer.destroyed)P2.peer.reconnect();}catch(e){}if(!P2.host)setTimeout(p2Connect,500);}
@@ -7491,6 +7520,11 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     /* a Lichess game left running: open the online screen, Lichess sends the game back */
     else if(ls.get('ot.onLive')&&tok())setTimeout(()=>{if(ov.hidden)open();},400);}
   /* ---- game ---- */
+  function clkTake(){if(!G||G.wt==null||G.bt==null)return;const n=G.moves.length;if(!Array.isArray(G.clkH))G.clkH=[];if(n<G.clkH.length)G.clkH.length=n;
+    if(n){while(G.clkH.length<n-1)G.clkH.push((G.clkH.length?G.clkH[G.clkH.length-1]:[G.wt,G.bt]).slice());G.clkH[n-1]=[Math.round(G.wt),Math.round(G.bt)];}
+    try{localStorage.setItem('ot.clkH',JSON.stringify({id:G.id,h:G.clkH}));}catch(e){}}
+  function clkMeta(){if(!G||!G.clock)return {t0:null,inc:[0,0]};if(G.clock.w)return {t0:[G.clock.w.t,G.clock.b.t],inc:[(G.clock.w.i||0)*1000,(G.clock.b.i||0)*1000]};
+    if(G.clock.initial!=null)return {t0:[G.clock.initial,G.clock.initial],inc:[G.clock.increment||0,G.clock.increment||0]};return {t0:null,inc:[0,0]};}
   function applyState(s){const mv=(s.moves||'').split(' ').filter(Boolean);const g=new Chess(G.fen0);let m=null;for(const u of mv)m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
     const n=mv.length>G.moves.length&&G.moves.length===mv.length-1&&mv.slice(0,-1).join()===G.moves.join();
     G.g=g;G.moves=mv;G.last=m?[m.from,m.to]:null;G.wt=s.wtime;G.bt=s.btime;G.at=Date.now();G.status=s.status;G.winner=s.winner;G.wdraw=s.wdraw;G.bdraw=s.bdraw;
@@ -7499,7 +7533,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     /* opponent gets a bigger bonus: add the difference to their clock after each of their moves */
     if(G.x&&n&&m&&m.color!==G.col&&(!s.status||s.status==='started')){const b=xBase(G.x),sec=G.x.op.i-b.i;if(sec>0)owe(G.id,sec);}
     /* the extra start time was refused before the clocks ran: try again once both sides have moved */
-    fixStart();
+    fixStart();clkTake();
     if(s.status==='started')G.live=1;
     if(s.status&&s.status!=='started'&&s.status!=='created'){if(!G.over&&G.live&&s.status!=='aborted'&&s.status!=='noStart'){const gg=G;setTimeout(()=>epic(gg),350);}G.over=true;PM=[];stopGame(false);onSaveGame();if(!G.p2p)try{localStorage.removeItem('ot.onLive')}catch(e){}}draw();ui();
     if(n&&m&&m.color!==G.col&&PM.length)setTimeout(runPre,0);}
@@ -7532,7 +7566,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function startGame(id,keep,col){if(G&&G.id===id)return;stopGame(true);if(!keep){PM=[];sl=null;vp=null;OMK={a:[],s:[]};}seekC=null;if(seekCtl){seekCtl.abort();seekCtl=null;}
     /* a reconnect keeps the board as it was (side, position, clocks) until Lichess sends the game again */
     ls.set('ot.onLive',id);
-    G=keep&&keep.id===id?Object.assign(keep,{over:false,giving:false}):{id,col:col||'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id),chat:[]};gCtl=new AbortController();G.beat=Date.now();draw();ui();lay();chatLoad(id);
+    G=keep&&keep.id===id?Object.assign(keep,{over:false,giving:false}):{id,col:col||'w',g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,x:xLoad(id),chat:[]};if(!Array.isArray(G.clkH)){try{const h=JSON.parse(localStorage.getItem('ot.clkH')||'null');if(h&&h.id===id&&Array.isArray(h.h))G.clkH=h.h;}catch(e){}}gCtl=new AbortController();G.beat=Date.now();draw();ui();lay();chatLoad(id);
     NET.game(id,o=>{if(!G||G.id!==id)return;
       if(o.type==='gameFull'){const myId=(me&&me.id||'').toLowerCase();G.col=(o.black&&o.black.id||'').toLowerCase()===myId?'b':'w';G.w=o.white;G.b=o.black;G.clock=o.clock;G.speed=o.speed;G.rated=o.rated;
         G.fen0=o.initialFen&&o.initialFen!=='startpos'?o.initialFen:new Chess().fen();applyState(o.state);}
@@ -7560,7 +7594,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     for(const u of G.moves){try{san.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}
     const nm=c=>{const p=c==='w'?G.w:G.b;return p?(p.name||p.id||'?'):'?';},res=G.winner==='white'?'1-0':G.winner==='black'?'0-1':G.status==='aborted'?'*':'½-½';
     const ck=G.clock&&G.clock.w?((G.clock.w.t===G.clock.b.t&&G.clock.w.i===G.clock.b.i)?mn(G.clock.w.t/60000)+'+'+G.clock.w.i:mn(G.clock.w.t/60000)+'+'+G.clock.w.i+' / '+mn(G.clock.b.t/60000)+'+'+G.clock.b.i):G.clock&&G.clock.initial!=null?mn(G.clock.initial/60000)+'+'+Math.round(G.clock.increment/1000):'';
-    gmSave({id:(G.p2p?'d:':'l:')+G.id+(G.p2p&&P2.set?':'+P2.set.t0:''),t:Date.now(),src:G.p2p?'direct':'lichess',w:nm('w'),b:nm('b'),res,why:RES[G.status]||G.status,san,col:G.col,tc:ck,cat:G.p2p?(P2.set&&P2.set.cat):G.speed});}
+    const meta=clkMeta(),clk=Array.isArray(G.clkH)&&G.clkH.length===san.length?G.clkH:undefined;gmSave({id:(G.p2p?'d:':'l:')+G.id+(G.p2p&&P2.set?':'+P2.set.t0:''),t:Date.now(),src:G.p2p?'direct':'lichess',w:nm('w'),b:nm('b'),res,why:RES[G.status]||G.status,san,col:G.col,tc:ck,cat:G.p2p?(P2.set&&P2.set.cat):G.speed,clk,t0:meta.t0||undefined,inc:meta.inc});try{localStorage.removeItem('ot.clkH')}catch(e){}}
   /* ---- side panel ---- */
   const say=t=>{msgT=t;const m=$('#onMsg');if(m)m.textContent=t;};
   /* ---- end of game: a full-screen VICTORY / DEFEAT / DRAW with confetti and a fanfare; tap to close ---- */
@@ -7648,8 +7682,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       on('onRes2',e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=L('Sure?','¿Seguro?');setTimeout(()=>{b.classList.remove('sure');b.textContent=L('Resign','Rendirse');},3000);return;}GN().resign(G.id).catch(err=>say(err.message));});
       on('onRematch',p2Rematch);
       on('onLobby',()=>{const d=G&&G.p2p;if(d)p2Stop();G=null;msgT='';if(d)view='direct';draw();ui();lay();});
-      on('onAna',()=>{const g=new Chess(G.fen0),sans=[];for(const u of G.moves){try{sans.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}const col=G.col;close();
-        stopDrill(false);setLine(sans);orient=col;render();});
+      on('onAna',()=>{const g=new Chess(G.fen0),sans=[];for(const u of G.moves){try{sans.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}const col=G.col,id=(G.p2p?'d:':'l:')+G.id+(G.p2p&&P2.set?':'+P2.set.t0:''),r=gmAll().find(x=>x.id===id);close();
+        if(r)gmOpen(r);else{stopDrill(false);gmRevSet(null);setLine(sans);orient=col;render();}});
       clockUI();chatMount();return;}
     const back=t=>`<div class="onBk"><button class="onBkB" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b></div>`;
     const [cg,ct]=tcFind(sc.tc);
