@@ -492,15 +492,20 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #learn .hero small{display:none}
 #learn .eye.hasScore small{display:block;margin:0 0 0 auto}
 #learn .hero span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#learn .runrow{display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--panel),#a6d875 12%);border-inline-start:3px solid var(--acc);border-radius:var(--surface-radius);box-shadow:var(--lift)}
+#learn .runrow{position:relative;display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--panel),#a6d875 12%);border-inline-start:3px solid var(--acc);border-radius:var(--surface-radius);box-shadow:var(--lift)}
+#learn .runrow:has(.manage:not([hidden])){z-index:4}
 #learn .runrow .lc{flex:1;background:transparent;box-shadow:none}
 #learn .runrow .lc:hover{background:#a6d87514}
 #learn .runrow b{color:#a6d875;font-size:16px}
 #learn .runrow [data-action=edit]{background:none;padding:0 12px;color:var(--secondary-text);min-height:48px}
-#learn .runrow [data-action=edit]:hover{color:white}
-#learn .manage{display:flex;flex-wrap:wrap;gap:6px;padding:12px;background:var(--panel);border-radius:var(--surface-radius)}
-#learn .manage small{width:100%;margin:0 0 4px}
-#learn .manage button{flex:auto;font-size:14px}
+#learn .runrow [data-action=edit]:hover,#learn .runrow [data-action=edit][aria-expanded=true]{color:white}
+#learn .manage{position:absolute;right:4px;top:calc(100% - 6px);z-index:5;display:flex;flex-direction:column;min-width:148px;padding:4px;background:#3c3a37;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+#learn .manage.up{top:auto;bottom:calc(100% - 6px)}
+#learn .manage small{margin:0;padding:6px 10px 4px;font-size:11px;font-weight:600;color:var(--secondary-text)}
+#learn .manage button{display:block;width:100%;min-height:36px;padding:0 10px;background:transparent;border-radius:6px;text-align:left;font-size:14px;font-weight:700}
+#learn .manage button:hover:not(:disabled){background:#4a4845}
+#learn .manage .mv{display:flex;gap:4px;padding:2px 4px 4px}
+#learn .manage .mv button{flex:1;text-align:center;min-height:32px;background:#2f2d2a}
 #learn [data-action=delete]{color:#ff9187}
 #learn .trainingHead{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin-top:8px}
 #learnContent .trainingHead h3{margin:0}
@@ -6569,10 +6574,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function training(r,i){
     const n=r.solved+r.failed;
     const stats=n?`${r.solved}/${n} · ${Math.round(100*r.solved/n)}% · ${L('Streak','Racha')} ${r.streak}`:L('Ready to start','Listo para empezar');
-    return `<div class="runrow"><button class="lc" data-action="run" data-i="${i}"><span><span class="runTitle">${esc(title(r))}</span><small>${stats}</small></span><b>${r.elo}</b></button>
-      <button data-action="edit" aria-label="${L('Options','Opciones')}">•••</button></div>
-      <div class="manage" hidden data-i="${i}"><small>${L('Best level','Mejor nivel')} ${r.best} · ${L('Best streak','Mejor racha')} ${r.bestStreak}</small>
-      <button data-action="rename">${L('Rename','Renombrar')}</button><button data-action="up" ${i?'':'disabled'}>↑</button><button data-action="down" ${i===runs.length-1?'disabled':''}>↓</button><button data-action="delete">${L('Delete','Borrar')}</button></div>`;
+    return `<div class="runrow" data-i="${i}"><button class="lc" data-action="run" data-i="${i}"><span><span class="runTitle">${esc(title(r))}</span><small>${stats}</small></span><b>${r.elo}</b></button>
+      <button data-action="edit" aria-label="${L('Options','Opciones')}" aria-haspopup="true" aria-expanded="false">•••</button>
+      <div class="manage" hidden role="menu"><small>${L('Best level','Mejor nivel')} ${r.best} · ${L('Best streak','Mejor racha')} ${r.bestStreak}</small>
+      <button data-action="rename" role="menuitem">${L('Rename','Renombrar')}</button><div class="mv"><button data-action="up" ${i?'':'disabled'} aria-label="${L('Up','Subir')}">↑</button><button data-action="down" ${i===runs.length-1?'disabled':''} aria-label="${L('Down','Bajar')}">↓</button></div><button data-action="delete" role="menuitem">${L('Delete','Borrar')}</button></div></div>`;
   }
   async function showHub(which){
     page=which;const token=++ticket;
@@ -6621,11 +6626,16 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function badgesLearn(path){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${path}"/></svg>`;}
   window.learnSub=()=>!hub.hidden&&page!=='learn';/* a page inside Learn (phone Back goes up to Learn) */
   $('#learnBack').onclick=()=>{if(page==='learn')hub.hidden=true;else showHub('learn');};
+  const shutManage=()=>{content.querySelectorAll('.manage').forEach(m=>{m.hidden=true;m.classList.remove('up');});content.querySelectorAll('[data-action=edit]').forEach(x=>x.setAttribute('aria-expanded','false'));};
   document.addEventListener('keydown',e=>{
-    if(e.key==='Escape'&&!hub.hidden&&ov.hidden&&$('#viOv').hidden&&$('#pzHist').hidden)$('#learnBack').click();
+    if(e.key==='Escape'&&!hub.hidden&&ov.hidden&&$('#viOv').hidden&&$('#pzHist').hidden){
+      if(content.querySelector('.manage:not([hidden])')){e.preventDefault();shutManage();return;}
+      $('#learnBack').click();
+    }
   },true);
   content.onclick=e=>{
-    const b=e.target.closest('[data-action]');if(!b)return;
+    const b=e.target.closest('[data-action]');
+    if(!b){shutManage();return;}
     const a=b.dataset.action,i=Number(b.closest('[data-i]')?.dataset.i),r=runs[i];
     if(a==='vision'){hub.dispatchEvent(new Event('vision'));return;}
     if(a==='retry'){showHub(page);return;}
@@ -6636,7 +6646,16 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if(items.length)startReview(items);else b.querySelector('small').textContent=L('No mistakes to review yet','No hay errores para repasar');
       return;
     }
-    if(a==='edit'){const m=b.parentElement.nextElementSibling;m.hidden=!m.hidden;return;}
+    if(a==='edit'){
+      const m=b.parentElement.querySelector('.manage'),open=m.hidden;
+      shutManage();
+      if(open){
+        m.hidden=false;b.setAttribute('aria-expanded','true');
+        const box=hub.getBoundingClientRect(),rct=m.getBoundingClientRect();
+        if(rct.bottom>box.bottom-8)m.classList.add('up');
+      }
+      return;
+    }
     if(!r)return;
     if(a==='run'){playRun(r.id);return;}
     if(a==='rename'){const n=prompt(L('Training name','Nombre'),title(r));if(n==null)return;r.name=n.trim().slice(0,36);}
