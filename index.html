@@ -114,7 +114,8 @@ h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
 #gmClk{margin:0 0 8px}#gmClk[hidden]{display:none!important}#movesSec #gmClk{margin:8px 0 0}
 #gmClk svg{display:block;width:100%;height:56px;background:var(--panel2);border-radius:6px;touch-action:none;cursor:pointer}
 #gmClk .gmClkN{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut)}
-#gmClk .gmClkN b{font-weight:800;color:var(--ink)}#gmClk .gmClkN .u{color:var(--acc)}
+#gmClk .gmEvalLabel{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin:2px 0}
+#gmClk .gmClkN[hidden]{display:none}#gmClk .gmClkN b{font-weight:800;color:var(--ink)}#gmClk .gmClkN .u{color:var(--acc)}
 @media(max-height:500px) and (orientation:landscape){#gmClk{margin:0 0 4px}#gmClk svg{height:28px}#gmClk .gmClkN{font-size:11px;margin-top:2px}body:has(#gmClk:not([hidden])) .left .board{width:min(100%,calc(100dvh - 52px));margin:0 auto}}
 .empty{color:var(--mut)}
 table{width:100%;border-collapse:collapse}
@@ -282,7 +283,7 @@ button.ic{background:transparent;min-height:32px;padding:0 6px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.tog svg{transition:none}}
 body.drilling #drill{display:block}
 kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 4px}
-@media(max-height:500px) and (orientation:landscape){.wrap{padding:0 8px 0 0;column-gap:10px;row-gap:6px;grid-template-columns:minmax(0,100dvh) minmax(0,1fr)}.left .top{display:none}.capr{display:none!important}body.gmRev .capr{display:flex!important;height:16px}body.gmRev .capr .capP{display:none}#op2{display:flex}.bw{display:block}.ranks,.files{display:none}.co{display:block}.board{border-radius:0}.side-col{padding:10px;margin-top:6px}#nav{margin-bottom:6px}#nav button{min-height:34px}}
+@media(max-height:500px) and (orientation:landscape){.wrap{padding:0 8px 0 0;column-gap:10px;row-gap:6px;grid-template-columns:minmax(0,100dvh) minmax(0,1fr)}.left .top{display:none}.capr{display:none!important}#op2{display:flex}.bw{display:block}.ranks,.files{display:none}.co{display:block}.board{border-radius:0}.side-col{padding:10px;margin-top:6px}#nav{margin-bottom:6px}#nav button{min-height:34px}}
 
 /* phone landscape: page and board static, only the right column scrolls */
 @media(max-height:500px) and (orientation:landscape){
@@ -315,7 +316,7 @@ button.sm,.hd .tog{min-height:clamp(34px,11dvh,40px)}
 
 /* engine panel */
 #eng{margin:0 0 8px}
-.capr{display:flex;align-items:center;gap:5px;height:18px;margin:2px 0;overflow:hidden;font-size:12px;line-height:1;font-weight:700;color:var(--mut)}#capT{margin-top:-6px}.capr .capP{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;flex:1}.gmPl{display:none;align-items:center;gap:4px;margin-left:auto;flex:none}.gmPl.on{display:flex}.gmPl i{width:18px;height:18px;border-radius:50%;background:#3c3a37 center/cover no-repeat;color:var(--ink);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}.gmPl b{font-variant-numeric:tabular-nums;font-size:12px;background:#3c3a37;color:var(--ink);padding:1px 5px;border-radius:4px;min-width:38px;text-align:center}.gmPl.act b{background:#f0f0f0;color:#262421}#gmClk .gmClkN{display:none}
+.capr{display:flex;align-items:center;gap:5px;height:18px;margin:2px 0;overflow:hidden;font-size:12px;line-height:1;font-weight:700;color:var(--mut)}#capT{margin-top:-6px}
 .capr .g{display:flex}.capr .g i{width:18px;height:18px;background-size:contain;background-repeat:no-repeat;margin-right:-9px}.capr .g i:last-child{margin-right:0}.capr i[class^="b"]{filter:drop-shadow(0 0 1px rgba(255,255,255,.55))}
 #eng[hidden]{display:none}
 body.drilling #eng{visibility:hidden}
@@ -585,8 +586,8 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
     <div class="top"><div id="opening"><span class="nm">Starting position</span></div></div>
     <div id="topCol"></div>
     <div id="eng" hidden><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><div class="elines" id="elines"></div></div>
-    <div id="gmClk" hidden><svg viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-    <div class="capr" id="capT" aria-label="Captured pieces"><span class="capP"></span><span class="gmPl" id="gmPlT"><i></i><b></b></span></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><script>/* first frame after opening/refresh: draw the last board (saved in ot.bsnap) so it never shows empty before the app loads */try{var h=localStorage.getItem('ot.bsnap');if(h&&h.length<40000&&/^<div class="sq/.test(h))document.currentScript.insertAdjacentHTML('afterend',h);}catch(e){}</script><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g><g id="mkG"></g></svg><div id="bnote" aria-live="polite"></div><div id="noteTag" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3h10l4 4v14H5z" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h8M8 17h5" stroke="#7a5a00" stroke-width="1.6" stroke-linecap="round"/></svg></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"><span class="capP"></span><span class="gmPl" id="gmPlB"><i></i><b></b></span></div>
+    <div id="gmClk" hidden><div class="gmEvalLabel"><span class="gmWhite"></span><span class="gmEvalStatus" role="status"></span></div><svg viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"></svg><div class="gmEvalLabel gmBlack"></div><div class="gmClkN"></div></div>
+    <div class="capr" id="capT" aria-label="Captured pieces"></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><script>/* first frame after opening/refresh: draw the last board (saved in ot.bsnap) so it never shows empty before the app loads */try{var h=localStorage.getItem('ot.bsnap');if(h&&h.length<40000&&/^<div class="sq/.test(h))document.currentScript.insertAdjacentHTML('afterend',h);}catch(e){}</script><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g><g id="mkG"></g></svg><div id="bnote" aria-live="polite"></div><div id="noteTag" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3h10l4 4v14H5z" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h8M8 17h5" stroke="#7a5a00" stroke-width="1.6" stroke-linecap="round"/></svg></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"></div>
   </div>
     <div class="nav" id="nav">
       <button id="bStart" aria-label="Go to start" title="Start (Home)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button>
@@ -4053,7 +4054,7 @@ let book=null,names={};
 const LI={tok:(()=>{try{return localStorage.getItem('ot.liTok')}catch(e){return null}})(),cache:new Map(),t:0,until:0,ctl:null};
 let legalOn=(()=>{try{return localStorage.getItem('ot.legal')!=='0'}catch(e){return true}})(),coordOn=(()=>{try{return localStorage.getItem('ot.coords')!=='0'}catch(e){return true}})();
 document.body.classList.toggle('nocoord',!coordOn);
-let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null,gmRev=null;
+let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null,gmRev=null,gmEval=null;
 let memo={k:null,games:null};
 
 /* ---------- position helpers ---------- */
@@ -4116,7 +4117,7 @@ function capsHTML(b,o){const N={p:8,n:2,b:2,r:2,q:1},V={p:1,n:3,b:3,r:5,q:9},c={
   for(const r of b)for(const x of r)if(x&&x.type!=='k'){c[x.color][x.type]=(c[x.color][x.type]||0)+1;m[x.color]+=V[x.type];}
   const lost=col=>{let h='';for(const t of 'pnbrq'){const k=Math.max(0,N[t]-(c[col][t]||0));if(k)h+='<span class="g">'+`<i class="${col}${t.toUpperCase()}"></i>`.repeat(k)+'</span>';}return h;};
   const opp=o==='w'?'b':'w',d=m[o]-m[opp];return [lost(o)+(d<0?`<b>+${-d}</b>`:''),lost(opp)+(d>0?`<b>+${d}</b>`:'')];}
-function renderCaps(){const [t,b]=capsHTML(cur().board(),orient);$('#capT .capP').innerHTML=t;$('#capB .capP').innerHTML=b;}
+function renderCaps(){const [t,b]=capsHTML(cur().board(),orient);$('#capT').innerHTML=t;$('#capB').innerHTML=b;}
 /* Move animation: after a board redraw, pieces that moved slide from their old square (castling moves both, going back
    animates in reverse). Skipped after a drag-and-drop and for jumps of many moves. Setting ot.anim. */
 const ANIM={on:(()=>{try{return localStorage.getItem('ot.anim')!=='0'}catch(e){return true}})(),skip:false};
@@ -4372,7 +4373,7 @@ $('#moves').addEventListener('click',e=>{
 
 function moveButton(path,n,active,branch){
   const classes=[active&&n===ply?'on':'',FLAGS[flKey(orient,path.slice(0,n))]?'fl':'',n%2===0?'blackMove':''].filter(Boolean).join(' ');
-  const clk=gmOnMain()&&!branch&&n<=gmRev.clk.length?`<small class="mt">${gmFmt(gmRev.clk[n-1][(n-1)%2])}</small>`:'';
+  const clk=gmOnMain()&&!branch&&gmRev.clk&&n<=gmRev.clk.length?`<small class="mt">${gmFmt(gmRev.clk[n-1][(n-1)%2])}</small>`:'';
   return `<button data-p="${n}" data-branch="${branch}" class="${classes}"${active&&n===ply?' aria-current="true"':''}>${esc(path[n-1])}${clk}</button>`;
 }
 
@@ -5791,10 +5792,16 @@ function gmSave(r){const a=gmAll().filter(x=>x.id!==r.id);a.unshift(r);gmPut(a);
 function gmPatch(id,o){const a=gmAll(),x=a.find(y=>y.id===id);if(x){Object.assign(x,o);gmPut(a);}}
 /* clocks saved with a game: clk[i] = [white ms, black ms] left after ply i+1 */
 function gmRevPut(){try{if(gmRev)localStorage.setItem('ot.gmRev',JSON.stringify(gmRev));else localStorage.removeItem('ot.gmRev');}catch(e){}}
-function gmRevSet(r){gmRev=null;if(r&&Array.isArray(r.san)&&Array.isArray(r.clk)&&r.clk.length===r.san.length&&r.clk.every(x=>Array.isArray(x)&&x.length>=2&&Number.isFinite(+x[0])&&Number.isFinite(+x[1]))){
-  const t0=Array.isArray(r.t0)&&r.t0.length>=2&&r.t0.every(n=>Number.isFinite(+n))?r.t0.map(Number):[+r.clk[0][0],+r.clk[0][1]];
-  const inc=Array.isArray(r.inc)&&r.inc.length>=2?r.inc.map(n=>+n||0):[0,0];
-  gmRev={san:r.san.slice(),clk:r.clk.map(x=>[+x[0],+x[1]]),t0,inc,w:r.w||'',b:r.b||'',wPic:r.wPic||'',bPic:r.bPic||'',col:r.col||'w'};}gmRevPut();}
+function gmRevSet(r){
+  gmEval?.worker?.terminate();gmEval=null;
+  gmRev=Array.isArray(r?.san)&&r.san.length?{san:r.san.slice()}:null;
+  if(gmRev&&Array.isArray(r.clk)&&r.clk.length===r.san.length&&r.clk.every(x=>Array.isArray(x)&&x.length>=2&&Number.isFinite(+x[0])&&Number.isFinite(+x[1]))){
+    gmRev.clk=r.clk.map(x=>[+x[0],+x[1]]);
+    gmRev.t0=Array.isArray(r.t0)&&r.t0.length>=2&&r.t0.every(n=>Number.isFinite(+n))?r.t0.map(Number):gmRev.clk[0].slice();
+    gmRev.inc=Array.isArray(r.inc)&&r.inc.length>=2?r.inc.map(n=>+n||0):[0,0];
+  }
+  gmRevPut();
+}
 function gmClkMs(s){const p=String(s||'').trim().split(':');if(p.length<2||p.length>3)return null;const n=p.map(Number);if(n.some(x=>!Number.isFinite(x)||x<0))return null;return Math.round((p.length===3?n[0]*3600+n[1]*60+n[2]:n[0]*60+n[1])*1000);}
 function gmClkFromPgn(t,n,tags){const left=[];for(const m of String(t).matchAll(/\[%clk\s+([0-9:.]+)\]/gi)){const v=gmClkMs(m[1]);if(v==null)continue;left.push(v);}
   if(!left.length||!n)return null;if(left.length===n+1)left.shift();if(left.length>n)left.length=n;while(left.length<n)left.push(left[left.length-1]);
@@ -5802,31 +5809,97 @@ function gmClkFromPgn(t,n,tags){const left=[];for(const m of String(t).matchAll(
   const tc=/(\d+)(?:\+(\d+))?/.exec(String(tags&&tags.TimeControl||''));if(tc){t0=[+tc[1]*1000,+tc[1]*1000];inc=[(+tc[2]||0)*1000,(+tc[2]||0)*1000];}
   const clk=[];let w=t0[0],b=t0[1];for(let i=0;i<left.length;i++){if(i%2===0)w=left[i];else b=left[i];clk.push([w,b]);}return {clk,t0,inc};}
 function gmFmt(ms){if(ms==null||!Number.isFinite(ms))return '–';ms=Math.max(0,ms);if(ms<10000)return (ms/1000).toFixed(1)+'s';const s=Math.round(ms/1000);return s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-function gmUsed(i){if(!gmRev||i<0||i>=gmRev.clk.length)return null;const side=i%2,prev=i>=2?gmRev.clk[i-2][side]:gmRev.t0[side];return Math.max(0,prev-gmRev.clk[i][side]+(gmRev.inc[side]||0));}
+function gmMoveFmt(ms){
+  if(!Number.isFinite(ms))return '–';
+  if(ms<1000)return (ms/1000).toFixed(2)+'s';
+  const tenths=Math.round(ms/100);
+  if(tenths<600)return (tenths/10).toFixed(1)+'s';
+  const seconds=Math.round(ms/1000);
+  return Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+}
+function gmUsed(i){if(!gmRev?.clk||i<0||i>=gmRev.clk.length)return null;const side=i%2,prev=i>=2?gmRev.clk[i-2][side]:gmRev.t0[side];return Math.max(0,prev-gmRev.clk[i][side]+(gmRev.inc[side]||0));}
 function gmOnMain(){if(!gmRev||drill||(window.BOT_ON))return false;if(ply>gmRev.san.length)return false;for(let i=0;i<ply;i++)if(line[i]!==gmRev.san[i])return false;if(!ply&&line.length&&line[0]!==gmRev.san[0])return false;return true;}
 function gmClkPlace(){const box=$('#gmClk'),eng=$('#eng'),acts=$('#acts');if(!box||!eng||!acts)return;
   if(!PORTRAIT.matches&&!LAND.matches)$('#movesSec').append(box);else eng.after(box);}
-function gmClkSeek(svg,e){if(!gmRev)return;const r=svg.getBoundingClientRect();if(!r.width)return;const n=gmRev.clk.length,x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),v=Math.round(x*n);if(v!==ply)go(v);}
+function gmClkSeek(svg,e){if(!gmRev)return;const r=svg.getBoundingClientRect();if(!r.width)return;const n=gmRev.san.length,x=Math.max(0,Math.min(1,((e.clientX-r.left)/r.width*320-4)/312)),v=Math.round(x*n);if(v!==ply)go(v);}
 function gmClkBind(svg){if(svg.dataset.drag)return;svg.dataset.drag='1';let pid=null;
   const stop=()=>{pid=null;};
   svg.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(e.pointerId)}catch(_){}gmClkSeek(svg,e);});
   svg.addEventListener('pointermove',e=>{if(pid==null||e.pointerId!==pid)return;e.preventDefault();gmClkSeek(svg,e);});
   svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);}
-function gmPlHide(){document.body.classList.remove('gmRev');for(const id of ['gmPlT','gmPlB']){const e=$('#'+id);if(e)e.classList.remove('on','act');}}
-function gmPlPic(side){if(!gmRev)return '';if(side==='w'&&gmRev.wPic)return gmRev.wPic;if(side==='b'&&gmRev.bPic)return gmRev.bPic;if(gmRev.col===side)return (prGet().pic||'');return '';}
-function gmPlUI(cur){document.body.classList.add('gmRev');
-  const top=orient==='w'?'b':'w',bot=orient,turn=ply%2?'b':'w';
-  for(const [id,side] of [['gmPlT',top],['gmPlB',bot]]){const e=$('#'+id);if(!e)continue;e.classList.add('on');e.classList.toggle('act',side===turn);
-    const pic=gmPlPic(side),nm=(side==='w'?gmRev.w:gmRev.b)||side.toUpperCase(),av=e.querySelector('i'),ck=e.querySelector('b');
-    av.style.backgroundImage=pic?`url("${pic}")`:'';av.textContent=pic?'':String(nm).trim().charAt(0).toUpperCase();
-    ck.textContent=gmFmt(cur[side==='w'?0:1]);}}
-function gmClkUI(){const box=$('#gmClk');if(!box)return;gmClkPlace();if(!gmOnMain()){box.hidden=true;gmPlHide();return;}box.hidden=false;
-  const n=gmRev.clk.length,pts=[gmRev.t0].concat(gmRev.clk),W=320,H=56,pad=4,max=Math.max(1,...pts.flat());
-  const X=i=>pad+(W-2*pad)*(pts.length<2?0:i/(pts.length-1)),Y=v=>H-pad-(H-2*pad)*(Math.max(0,v)/max);
-  const path=s=>pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[s]).toFixed(1)).join('');
-  const at=Math.min(ply,n),cur=at?gmRev.clk[at-1]:gmRev.t0,used=at?gmUsed(at-1):null;
-  const svg=box.querySelector('svg');svg.innerHTML=`<path d="${path(0)}" fill="none" stroke="#f0f0f0" stroke-width="2"/><path d="${path(1)}" fill="none" stroke="#8a8683" stroke-width="2"/><line x1="${X(at).toFixed(1)}" x2="${X(at).toFixed(1)}" y1="2" y2="${H-2}" stroke="#81b64c" stroke-width="1.5"/>`;
-  gmPlUI(cur);gmClkBind(svg);}
+function gmEvalDraw(){
+  const L=(en,es)=>LANG==='es'?es:en;
+  const box=$('#gmClk'),svg=box.querySelector('svg'),scores=gmEval?.scores||[];
+  const x=i=>4+312*i/gmRev.san.length;
+  const y=v=>28-24*Math.tanh(v/350);
+  let path='';
+  for(let i=0;i<scores.length;i++){
+    if(scores[i]==null)continue;
+    path+=(scores[i-1]==null?'M':'L')+x(i).toFixed(1)+','+y(scores[i]).toFixed(1);
+  }
+  const pos=x(Math.min(ply,gmRev.san.length)).toFixed(1),selected=scores[ply];
+  svg.innerHTML=`<line class="gmEqual" x1="4" x2="316" y1="28" y2="28" stroke="var(--mut)" stroke-dasharray="3 3"/>
+    <path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <line x1="${pos}" x2="${pos}" y1="2" y2="54" stroke="var(--acc)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    ${selected==null?'':`<circle cx="${pos}" cy="${y(selected).toFixed(1)}" r="2" fill="var(--acc)"/>`}`;
+  box.querySelector('.gmEvalStatus').textContent=gmEval?.failed?L('Evaluation unavailable','Evaluación no disponible'):
+    gmEval?.done?'':L('Analyzing…','Analizando…');
+}
+function gmEvalRun(){
+  if(engQuiet()||!gmOnMain()||gmEval?.worker||gmEval?.done||gmEval?.failed)return;
+  if(!gmEval)gmEval={board:new Chess(),scores:[],worker:null,index:0};
+  const state=gmEval;
+  let worker;
+  try{worker=new Worker('engine/stockfish-19-lite-single.js');}catch(e){state.failed=true;gmEvalDraw();return;}
+  state.worker=worker;
+  let score=null;
+  function stop(){worker.terminate();state.worker=null;}
+  function next(){
+    if(state!==gmEval||!gmOnMain()||engQuiet()){stop();return;}
+    const g=state.board;
+    if(g.isGameOver()){
+      finish(g.isCheckmate()?(g.turn()==='w'?-3000:3000):0);return;
+    }
+    score=null;
+    worker.postMessage('position fen '+g.fen());
+    worker.postMessage('go movetime 80');
+  }
+  function finish(value){
+    state.scores.push(value);
+    if(state.index===gmRev.san.length){state.done=true;stop();}
+    else{
+      try{state.board.move(gmRev.san[state.index++]);}catch(e){state.failed=true;stop();}
+    }
+    if(gmOnMain())gmEvalDraw();
+    if(state.worker)next();
+  }
+  worker.onerror=()=>{stop();state.failed=true;if(state===gmEval&&gmOnMain())gmEvalDraw();};
+  worker.onmessage=e=>{
+    if(state!==gmEval)return;
+    const msg=String(e.data);
+    if(msg==='readyok'){next();return;}
+    if(msg.startsWith('bestmove')){finish(score);return;}
+    const m=/^info .* score (cp|mate) (-?\d+)/.exec(msg);
+    if(m&&!/\b(?:upperbound|lowerbound)\b/.test(msg)){
+      const v=Number(m[2]);
+      score=(m[1]==='mate'?Math.sign(v)*3000:v)*(state.board.turn()==='w'?1:-1);
+    }
+  };
+  worker.postMessage('uci');worker.postMessage('isready');
+}
+document.addEventListener('visibilitychange',gmEvalRun);
+$('#landing').addEventListener('close',gmEvalRun);
+function gmClkUI(){
+  const L=(en,es)=>LANG==='es'?es:en;
+  const box=$('#gmClk');if(!box)return;gmClkPlace();box.hidden=!gmOnMain();
+  if(box.hidden)return;
+  box.querySelector('.gmWhite').textContent=L('White advantage','Ventaja de blancas');
+  box.querySelector('.gmBlack').textContent=L('Black advantage','Ventaja de negras');
+  const times=box.querySelector('.gmClkN'),cur=gmRev.clk&&(ply?gmRev.clk[ply-1]:gmRev.t0);
+  times.hidden=!cur;
+  if(cur)times.innerHTML=`<span>${L('White','Blancas')} <b>${gmFmt(cur[0])}</b></span><span class="u">${ply?L('This move','Esta jugada')+' <b>'+gmMoveFmt(gmUsed(ply-1))+'</b>':L('Start','Inicio')}</span><span>${L('Black','Negras')} <b>${gmFmt(cur[1])}</b></span>`;
+  gmClkBind(box.querySelector('svg'));gmEvalDraw();gmEvalRun();
+}
 function gmOpen(r){prClose();$('#gmOv').hidden=true;try{for(const o of ['#onOv','#pzOv','#viOv'])if(!$(o).hidden)$(o).querySelector('[id$=Close]')?.click();}catch(e){}
   stopDrill(false);gmRevSet(r);setLine(r.san.slice());orient=r.col||'w';sel=null;msg('');render();}
 /* pasted text -> SAN moves: PGN first; else any list of moves (numbers, results, comments and side lines are skipped; e2e4 style works too) */
