@@ -98,7 +98,7 @@ function profileData(name){
   return {
     name,fid:myFid(),pic:p.pic,since:p.t,
     ratings:{bullet:rating('bullet'),blitz:rating('blitz'),rapid:rating('rapid'),puzzles:Math.round(+localStorage.getItem('ot.pzR')||1500)},
-    games:publicRows('ot.games',['san','t','src','w','b','res','col','tc','cat','why','rd'],r=>r.src!=='import'&&Array.isArray(r.san)),
+    games:publicRows('ot.games',['san','t','src','w','b','res','col','tc','cat','why','rd','clk','t0','inc','wPic','bPic'],r=>r.src!=='import'&&Array.isArray(r.san)),
     puzzles:publicRows('ot.pzHist',['id','fen','mv','t','r','th','op','res','elo'],r=>typeof r.mv==='string')
   };
 }
