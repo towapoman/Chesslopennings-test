@@ -111,7 +111,7 @@ h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
 #moves .variation{margin:2px 0 2px calc(10px * var(--depth));padding-left:6px;border-left:2px solid var(--line);background:var(--panel2);border-radius:0 4px 4px 0}
 #moves.one .moveTurn,#moves.one .variation{flex-wrap:nowrap}
 #moves.one .variation{margin:0 2px;padding-right:4px}
-#gmClk{margin:0 0 8px}#gmClk[hidden]{display:none!important}
+#gmClk{margin:0 0 8px}#gmClk[hidden]{display:none!important}#movesSec #gmClk{margin:8px 0 0}
 #gmClk svg{display:block;width:100%;height:56px;background:var(--panel2);border-radius:6px;touch-action:none;cursor:pointer}
 #gmClk .gmClkN{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut)}
 #gmClk .gmClkN b{font-weight:800;color:var(--ink)}#gmClk .gmClkN .u{color:var(--acc)}
@@ -282,7 +282,7 @@ button.ic{background:transparent;min-height:32px;padding:0 6px;color:var(--mut)}
 @media (prefers-reduced-motion:reduce){.tog svg{transition:none}}
 body.drilling #drill{display:block}
 kbd{font:12px "Nunito Sans",sans-serif;border:1px solid var(--line);border-radius:4px;padding:0 4px}
-@media(max-height:500px) and (orientation:landscape){.wrap{padding:0 8px 0 0;column-gap:10px;row-gap:6px;grid-template-columns:minmax(0,100dvh) minmax(0,1fr)}.left .top{display:none}.capr{display:none!important}#op2{display:flex}.bw{display:block}.ranks,.files{display:none}.co{display:block}.board{border-radius:0}.side-col{padding:10px;margin-top:6px}#nav{margin-bottom:6px}#nav button{min-height:34px}}
+@media(max-height:500px) and (orientation:landscape){.wrap{padding:0 8px 0 0;column-gap:10px;row-gap:6px;grid-template-columns:minmax(0,100dvh) minmax(0,1fr)}.left .top{display:none}.capr{display:none!important}body.gmRev .capr{display:flex!important;height:16px}body.gmRev .capr .capP{display:none}#op2{display:flex}.bw{display:block}.ranks,.files{display:none}.co{display:block}.board{border-radius:0}.side-col{padding:10px;margin-top:6px}#nav{margin-bottom:6px}#nav button{min-height:34px}}
 
 /* phone landscape: page and board static, only the right column scrolls */
 @media(max-height:500px) and (orientation:landscape){
@@ -315,7 +315,7 @@ button.sm,.hd .tog{min-height:clamp(34px,11dvh,40px)}
 
 /* engine panel */
 #eng{margin:0 0 8px}
-.capr{display:flex;align-items:center;gap:5px;height:18px;margin:2px 0;overflow:hidden;font-size:12px;line-height:1;font-weight:700;color:var(--mut)}#capT{margin-top:-6px}
+.capr{display:flex;align-items:center;gap:5px;height:18px;margin:2px 0;overflow:hidden;font-size:12px;line-height:1;font-weight:700;color:var(--mut)}#capT{margin-top:-6px}.capr .capP{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;flex:1}.gmPl{display:none;align-items:center;gap:4px;margin-left:auto;flex:none}.gmPl.on{display:flex}.gmPl i{width:18px;height:18px;border-radius:50%;background:#3c3a37 center/cover no-repeat;color:var(--ink);font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center}.gmPl b{font-variant-numeric:tabular-nums;font-size:12px;background:#3c3a37;color:var(--ink);padding:1px 5px;border-radius:4px;min-width:38px;text-align:center}.gmPl.act b{background:#f0f0f0;color:#262421}#gmClk .gmClkN{display:none}
 .capr .g{display:flex}.capr .g i{width:18px;height:18px;background-size:contain;background-repeat:no-repeat;margin-right:-9px}.capr .g i:last-child{margin-right:0}.capr i[class^="b"]{filter:drop-shadow(0 0 1px rgba(255,255,255,.55))}
 #eng[hidden]{display:none}
 body.drilling #eng{visibility:hidden}
@@ -585,8 +585,8 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
     <div class="top"><div id="opening"><span class="nm">Starting position</span></div></div>
     <div id="topCol"></div>
     <div id="eng" hidden><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><div class="elines" id="elines"></div></div>
-    <div id="gmClk" hidden><svg viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"></svg><div class="gmClkN"></div></div>
-    <div class="capr" id="capT" aria-label="Captured pieces"></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><script>/* first frame after opening/refresh: draw the last board (saved in ot.bsnap) so it never shows empty before the app loads */try{var h=localStorage.getItem('ot.bsnap');if(h&&h.length<40000&&/^<div class="sq/.test(h))document.currentScript.insertAdjacentHTML('afterend',h);}catch(e){}</script><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g><g id="mkG"></g></svg><div id="bnote" aria-live="polite"></div><div id="noteTag" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3h10l4 4v14H5z" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h8M8 17h5" stroke="#7a5a00" stroke-width="1.6" stroke-linecap="round"/></svg></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"></div>
+    <div id="gmClk" hidden><svg viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+    <div class="capr" id="capT" aria-label="Captured pieces"><span class="capP"></span><span class="gmPl" id="gmPlT"><i></i><b></b></span></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><script>/* first frame after opening/refresh: draw the last board (saved in ot.bsnap) so it never shows empty before the app loads */try{var h=localStorage.getItem('ot.bsnap');if(h&&h.length<40000&&/^<div class="sq/.test(h))document.currentScript.insertAdjacentHTML('afterend',h);}catch(e){}</script><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g><g id="mkG"></g></svg><div id="bnote" aria-live="polite"></div><div id="noteTag" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3h10l4 4v14H5z" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h8M8 17h5" stroke="#7a5a00" stroke-width="1.6" stroke-linecap="round"/></svg></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"><span class="capP"></span><span class="gmPl" id="gmPlB"><i></i><b></b></span></div>
   </div>
     <div class="nav" id="nav">
       <button id="bStart" aria-label="Go to start" title="Start (Home)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button>
@@ -4116,7 +4116,7 @@ function capsHTML(b,o){const N={p:8,n:2,b:2,r:2,q:1},V={p:1,n:3,b:3,r:5,q:9},c={
   for(const r of b)for(const x of r)if(x&&x.type!=='k'){c[x.color][x.type]=(c[x.color][x.type]||0)+1;m[x.color]+=V[x.type];}
   const lost=col=>{let h='';for(const t of 'pnbrq'){const k=Math.max(0,N[t]-(c[col][t]||0));if(k)h+='<span class="g">'+`<i class="${col}${t.toUpperCase()}"></i>`.repeat(k)+'</span>';}return h;};
   const opp=o==='w'?'b':'w',d=m[o]-m[opp];return [lost(o)+(d<0?`<b>+${-d}</b>`:''),lost(opp)+(d>0?`<b>+${d}</b>`:'')];}
-function renderCaps(){const [t,b]=capsHTML(cur().board(),orient);$('#capT').innerHTML=t;$('#capB').innerHTML=b;}
+function renderCaps(){const [t,b]=capsHTML(cur().board(),orient);$('#capT .capP').innerHTML=t;$('#capB .capP').innerHTML=b;}
 /* Move animation: after a board redraw, pieces that moved slide from their old square (castling moves both, going back
    animates in reverse). Skipped after a drag-and-drop and for jumps of many moves. Setting ot.anim. */
 const ANIM={on:(()=>{try{return localStorage.getItem('ot.anim')!=='0'}catch(e){return true}})(),skip:false};
@@ -5711,7 +5711,7 @@ function placeBlocks(){
   else{$('#op2').after(eng);if(LAND.matches){dr.after(acts);}/* phone on its side: the actions get their own row above the moves */
     else $('#nav').after(acts);}/* PC: the main actions get their own row under the board controls */
 
-  blkApply();
+  blkApply();gmClkPlace();
 }
 /* Reorderable blocks: drag a ≡ grip. Phone portrait also orders the board itself (blocks above it go in #topCol).
    Each layout keeps its own order. */
@@ -5794,7 +5794,7 @@ function gmRevPut(){try{if(gmRev)localStorage.setItem('ot.gmRev',JSON.stringify(
 function gmRevSet(r){gmRev=null;if(r&&Array.isArray(r.san)&&Array.isArray(r.clk)&&r.clk.length===r.san.length&&r.clk.every(x=>Array.isArray(x)&&x.length>=2&&Number.isFinite(+x[0])&&Number.isFinite(+x[1]))){
   const t0=Array.isArray(r.t0)&&r.t0.length>=2&&r.t0.every(n=>Number.isFinite(+n))?r.t0.map(Number):[+r.clk[0][0],+r.clk[0][1]];
   const inc=Array.isArray(r.inc)&&r.inc.length>=2?r.inc.map(n=>+n||0):[0,0];
-  gmRev={san:r.san.slice(),clk:r.clk.map(x=>[+x[0],+x[1]]),t0,inc};}gmRevPut();}
+  gmRev={san:r.san.slice(),clk:r.clk.map(x=>[+x[0],+x[1]]),t0,inc,w:r.w||'',b:r.b||'',wPic:r.wPic||'',bPic:r.bPic||'',col:r.col||'w'};}gmRevPut();}
 function gmClkMs(s){const p=String(s||'').trim().split(':');if(p.length<2||p.length>3)return null;const n=p.map(Number);if(n.some(x=>!Number.isFinite(x)||x<0))return null;return Math.round((p.length===3?n[0]*3600+n[1]*60+n[2]:n[0]*60+n[1])*1000);}
 function gmClkFromPgn(t,n,tags){const left=[];for(const m of String(t).matchAll(/\[%clk\s+([0-9:.]+)\]/gi)){const v=gmClkMs(m[1]);if(v==null)continue;left.push(v);}
   if(!left.length||!n)return null;if(left.length===n+1)left.shift();if(left.length>n)left.length=n;while(left.length<n)left.push(left[left.length-1]);
@@ -5804,14 +5804,29 @@ function gmClkFromPgn(t,n,tags){const left=[];for(const m of String(t).matchAll(
 function gmFmt(ms){if(ms==null||!Number.isFinite(ms))return '–';ms=Math.max(0,ms);if(ms<10000)return (ms/1000).toFixed(1)+'s';const s=Math.round(ms/1000);return s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
 function gmUsed(i){if(!gmRev||i<0||i>=gmRev.clk.length)return null;const side=i%2,prev=i>=2?gmRev.clk[i-2][side]:gmRev.t0[side];return Math.max(0,prev-gmRev.clk[i][side]+(gmRev.inc[side]||0));}
 function gmOnMain(){if(!gmRev||drill||(window.BOT_ON))return false;if(ply>gmRev.san.length)return false;for(let i=0;i<ply;i++)if(line[i]!==gmRev.san[i])return false;if(!ply&&line.length&&line[0]!==gmRev.san[0])return false;return true;}
-function gmClkUI(){const box=$('#gmClk');if(!box)return;if(!gmOnMain()){box.hidden=true;return;}box.hidden=false;
+function gmClkPlace(){const box=$('#gmClk'),eng=$('#eng'),acts=$('#acts');if(!box||!eng||!acts)return;
+  if(!PORTRAIT.matches&&!LAND.matches)$('#movesSec').append(box);else eng.after(box);}
+function gmClkSeek(svg,e){if(!gmRev)return;const r=svg.getBoundingClientRect();if(!r.width)return;const n=gmRev.clk.length,x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),v=Math.round(x*n);if(v!==ply)go(v);}
+function gmClkBind(svg){if(svg.dataset.drag)return;svg.dataset.drag='1';let pid=null;
+  const stop=()=>{pid=null;};
+  svg.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pid=e.pointerId;try{svg.setPointerCapture(e.pointerId)}catch(_){}gmClkSeek(svg,e);});
+  svg.addEventListener('pointermove',e=>{if(pid==null||e.pointerId!==pid)return;e.preventDefault();gmClkSeek(svg,e);});
+  svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);}
+function gmPlHide(){document.body.classList.remove('gmRev');for(const id of ['gmPlT','gmPlB']){const e=$('#'+id);if(e)e.classList.remove('on','act');}}
+function gmPlPic(side){if(!gmRev)return '';if(side==='w'&&gmRev.wPic)return gmRev.wPic;if(side==='b'&&gmRev.bPic)return gmRev.bPic;if(gmRev.col===side)return (prGet().pic||'');return '';}
+function gmPlUI(cur){document.body.classList.add('gmRev');
+  const top=orient==='w'?'b':'w',bot=orient,turn=ply%2?'b':'w';
+  for(const [id,side] of [['gmPlT',top],['gmPlB',bot]]){const e=$('#'+id);if(!e)continue;e.classList.add('on');e.classList.toggle('act',side===turn);
+    const pic=gmPlPic(side),nm=(side==='w'?gmRev.w:gmRev.b)||side.toUpperCase(),av=e.querySelector('i'),ck=e.querySelector('b');
+    av.style.backgroundImage=pic?`url("${pic}")`:'';av.textContent=pic?'':String(nm).trim().charAt(0).toUpperCase();
+    ck.textContent=gmFmt(cur[side==='w'?0:1]);}}
+function gmClkUI(){const box=$('#gmClk');if(!box)return;gmClkPlace();if(!gmOnMain()){box.hidden=true;gmPlHide();return;}box.hidden=false;
   const n=gmRev.clk.length,pts=[gmRev.t0].concat(gmRev.clk),W=320,H=56,pad=4,max=Math.max(1,...pts.flat());
   const X=i=>pad+(W-2*pad)*(pts.length<2?0:i/(pts.length-1)),Y=v=>H-pad-(H-2*pad)*(Math.max(0,v)/max);
   const path=s=>pts.map((p,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(p[s]).toFixed(1)).join('');
   const at=Math.min(ply,n),cur=at?gmRev.clk[at-1]:gmRev.t0,used=at?gmUsed(at-1):null;
   const svg=box.querySelector('svg');svg.innerHTML=`<path d="${path(0)}" fill="none" stroke="#f0f0f0" stroke-width="2"/><path d="${path(1)}" fill="none" stroke="#8a8683" stroke-width="2"/><line x1="${X(at).toFixed(1)}" x2="${X(at).toFixed(1)}" y1="2" y2="${H-2}" stroke="#81b64c" stroke-width="1.5"/>`;
-  const L=(e,x)=>LANG==='es'?x:e;box.querySelector('.gmClkN').innerHTML=`<span>${L('White','Blancas')} <b>${gmFmt(cur[0])}</b></span><span class="u">${at?L('This move','Esta jugada')+' <b>'+gmFmt(used)+'</b>':L('Start','Inicio')}</span><span>${L('Black','Negras')} <b>${gmFmt(cur[1])}</b></span>`;
-  svg.onpointerdown=e=>{const r=svg.getBoundingClientRect();if(!r.width)return;go(Math.max(0,Math.min(n,Math.round((e.clientX-r.left)/r.width*n))));};}
+  gmPlUI(cur);gmClkBind(svg);}
 function gmOpen(r){prClose();$('#gmOv').hidden=true;try{for(const o of ['#onOv','#pzOv','#viOv'])if(!$(o).hidden)$(o).querySelector('[id$=Close]')?.click();}catch(e){}
   stopDrill(false);gmRevSet(r);setLine(r.san.slice());orient=r.col||'w';sel=null;msg('');render();}
 /* pasted text -> SAN moves: PGN first; else any list of moves (numbers, results, comments and side lines are skipped; e2e4 style works too) */
@@ -6241,7 +6256,7 @@ function botTick(){if(!BOT.on)return;if(drill){botStop();return;}const g=cur(),s
 /* a finished game against the computer goes to Games (once per game) */
 function botSave(g){const k=line.join(' ');if(BOT.saved===k)return;BOT.saved=k;const me=orient,why=endAt(ply).replace(/\.$/,'');
   const res=g.isCheckmate()?(g.turn()==='w'?'0-1':'1-0'):'½-½',you=prGet().name||(LANG==='es'?'Tú':'You'),bot=(LANG==='es'?'Computadora':'Computer')+' '+BOT.lv;
-  gmSave({id:'b:'+Date.now(),t:Date.now(),src:'bot',w:me==='w'?you:bot,b:me==='w'?bot:you,res,why,san:line.slice(),col:me,tc:(LANG==='es'?'Nivel ':'Level ')+BOT.lv});}
+  gmSave({id:'b:'+Date.now(),t:Date.now(),src:'bot',w:me==='w'?you:bot,b:me==='w'?bot:you,wPic:me==='w'?(prGet().pic||''):'',bPic:me==='b'?(prGet().pic||''):'',res,why,san:line.slice(),col:me,tc:(LANG==='es'?'Nivel ':'Level ')+BOT.lv});}
 function botStart(fresh){if(drill)stopDrill(false);if(fresh){gmRevSet(null);setLine([]);sel=null;orient='w';}BOT.on=true;botUI();render();}
 function botStop(){BOT.on=false;if(BOT.w&&BOT.busy)BOT.w.postMessage('stop');BOT.busy=false;botUI();render();}
 {const r0=render;render=function(){r0.apply(this,arguments);if(BOT.on)setTimeout(botTick,0);};}
@@ -7601,7 +7616,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     for(const u of G.moves){try{san.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}
     const nm=c=>{const p=c==='w'?G.w:G.b;return p?(p.name||p.id||'?'):'?';},res=G.winner==='white'?'1-0':G.winner==='black'?'0-1':G.status==='aborted'?'*':'½-½';
     const ck=G.clock&&G.clock.w?((G.clock.w.t===G.clock.b.t&&G.clock.w.i===G.clock.b.i)?mn(G.clock.w.t/60000)+'+'+G.clock.w.i:mn(G.clock.w.t/60000)+'+'+G.clock.w.i+' / '+mn(G.clock.b.t/60000)+'+'+G.clock.b.i):G.clock&&G.clock.initial!=null?mn(G.clock.initial/60000)+'+'+Math.round(G.clock.increment/1000):'';
-    const meta=clkMeta();let clk;if(Array.isArray(G.clkH)&&G.clkH.length){clk=G.clkH.slice();while(clk.length<san.length)clk.push((clk[clk.length-1]||[G.wt,G.bt]).slice());clk=clk.slice(0,san.length);}gmSave({id:(G.p2p?'d:':'l:')+G.id+(G.p2p&&P2.set?':'+P2.set.t0:''),t:Date.now(),src:G.p2p?'direct':'lichess',w:nm('w'),b:nm('b'),res,why:RES[G.status]||G.status,san,col:G.col,tc:ck,cat:G.p2p?(P2.set&&P2.set.cat):G.speed,clk,t0:meta.t0||undefined,inc:meta.inc});try{localStorage.removeItem('ot.clkH')}catch(e){}}
+    const meta=clkMeta();let clk;if(Array.isArray(G.clkH)&&G.clkH.length){clk=G.clkH.slice();while(clk.length<san.length)clk.push((clk[clk.length-1]||[G.wt,G.bt]).slice());clk=clk.slice(0,san.length);}gmSave({id:(G.p2p?'d:':'l:')+G.id+(G.p2p&&P2.set?':'+P2.set.t0:''),t:Date.now(),src:G.p2p?'direct':'lichess',w:nm('w'),b:nm('b'),wPic:G.p2p?(G.col==='w'?(prGet().pic||''):(P2.opPic||'')):(G.col==='w'?(prGet().pic||''):''),bPic:G.p2p?(G.col==='b'?(prGet().pic||''):(P2.opPic||'')):(G.col==='b'?(prGet().pic||''):''),res,why:RES[G.status]||G.status,san,col:G.col,tc:ck,cat:G.p2p?(P2.set&&P2.set.cat):G.speed,clk,t0:meta.t0||undefined,inc:meta.inc});try{localStorage.removeItem('ot.clkH')}catch(e){}}
   /* ---- side panel ---- */
   const say=t=>{msgT=t;const m=$('#onMsg');if(m)m.textContent=t;};
   /* ---- end of game: a full-screen VICTORY / DEFEAT / DRAW with confetti and a fanfare; tap to close ---- */
