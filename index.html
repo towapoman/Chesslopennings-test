@@ -4275,6 +4275,7 @@ $('#promo').addEventListener('click',e=>{
 // The first path is the main line. `line` is the path selected on the board.
 let variations=[];
 const follows=(path,moves,n)=>path.length>=n&&moves.slice(0,n).every((m,i)=>path[i]===m);
+const preferredPath=(moves,n)=>variations.find(path=>follows(path,moves,n))||moves;
 function setLine(moves,n=moves.length){line=moves;ply=n;variations=[];}
 function play(san){
   sel=null;
@@ -4292,7 +4293,14 @@ function play(san){
   }
   render();
 }
-function go(n){if(drill&&!drill.done)return;navMove=true;ply=Math.max(0,Math.min(line.length,n));sel=null;render();}
+function go(n){
+  if(drill&&!drill.done)return;
+  navMove=true;
+  ply=Math.max(0,Math.min(line.length,n));
+  // At a fork, continue on the first path that reaches this position.
+  line=preferredPath(line,ply);
+  sel=null;render();
+}
 $('#bStart').onclick=()=>go(0);
 function holdRepeat(btn,dir){let t=null,skip=false;
   const stop=()=>{clearTimeout(t);clearInterval(t);t=null;$('#arrows').classList.remove('rep');};
@@ -4975,7 +4983,7 @@ $('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=nu
   const mv=l?l.moves:(TR.ghost&&TR.ghost.length>=(n.mv||[]).length?TR.ghost:n.mv);if(!mv||!mv.length)return;
   const k=Math.min(mv.length,TR.k??(n.up?n.d+1:n.p)),sd=l?l.side:TR.g[0],src=trSrc;
   closeTree();stopDrill(false);
-  if(src&&src.side===sd&&src.line===line&&follows(line,mv,k))ply=k;
+  if(src&&src.side===sd&&src.line===line&&follows(line,mv,k)){ply=k;line=preferredPath(line,ply);}
   else setLine(mv.slice(),k);
   orient=sd;sel=null;msg('');render();
   try{$('#board').scrollIntoView({block:'nearest'});}catch(err){}};
@@ -5744,7 +5752,7 @@ try{
     if(Array.isArray(p.variations)&&p.variations.length>1){
       for(const path of p.variations){if(!Array.isArray(path)||!path.length)throw Error('Invalid variation');validate(path);}
       const active=p.variations.find(path=>path.length===line.length&&follows(path,line,line.length));
-      if(active){variations=p.variations;line=active;}
+      if(active){variations=p.variations;line=preferredPath(active,ply);}
     }
   }
 }catch(e){}
