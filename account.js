@@ -51,13 +51,17 @@ function mergeVal(k,a,b){
 }
 
 function ui(){
+  if(!user&&auth&&auth.currentUser)user=auth.currentUser;
   const on=!!user,mail=user&&(user.email||user.displayName)||'';
   const setB=$('#bAcc'),box=$('#prAcc'),t=$('#prAccT'),p=$('#prAccP'),inB=$('#prAccB'),outB=$('#prAccOut');
-  if(setB)setB.textContent=on?L('Sign out','Cerrar sesión'):L('Create account','Crear cuenta');
+  if(setB){
+    setB.hidden=false;
+    setB.textContent=on?(mail||L('Account','Cuenta')):L('Create account','Crear cuenta');
+  }
   if(t)t.textContent=L('Account','Cuenta');
-  if(p)p.textContent=on?L('Signed in as ','Conectado como ')+mail+L('. Same lines on every device.',' . Las mismas líneas en todos los aparatos.'):L('Sign in with Google to keep the same lines on your phone and PC.','Entra con Google para tener las mismas líneas en el móvil y el PC.');
-  if(inB){inB.hidden=on;inB.textContent=L('Sign in with Google','Entrar con Google');}
-  if(outB){outB.hidden=!on;outB.textContent=L('Sign out','Cerrar sesión');}
+  if(p&&!p.dataset.hold)p.textContent=on?L('Signed in as ','Conectado como ')+mail+L('. Your lines and progress save to this Google account.',' . Tus líneas y progreso se guardan en esta cuenta de Google.'):L('Sign in with Google to keep the same lines on your phone and PC.','Entra con Google para tener las mismas líneas en el móvil y el PC.');
+  if(inB){inB.hidden=on;inB.style.display=on?'none':'';inB.textContent=L('Sign in with Google','Entrar con Google');}
+  if(outB){outB.hidden=!on;outB.style.display=on?'':'none';outB.textContent=L('Sign out','Cerrar sesión');}
   if(box)box.hidden=false;
 }
 
@@ -91,9 +95,10 @@ async function pushDirty(){
       const v=localStorage.getItem(k);if(v==null)continue;
       await pushOne(k,v,st[k]||Date.now());
     }
-  }catch(e){msg(e&&e.code==='permission-denied'?L('Account saved on this device. Cloud sync needs the database rules.','Cuenta guardada en este aparato. Falta activar las reglas de la base de datos.'):L('Could not save the account.','No se pudo guardar la cuenta.'));}
+    return true;
+  }catch(e){msg(e&&e.code==='permission-denied'?L('Signed in, but the cloud save is blocked. Publish the Firestore rules.','Conectado, pero la nube no deja guardar. Publica las reglas de Firestore.'):L('Could not save the account.','No se pudo guardar la cuenta.'));return false;}
 }
-function msg(t){const p=$('#prAccP');if(p)p.textContent=t;}
+function msg(t){const p=$('#prAccP');if(!p)return;p.dataset.hold='1';p.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>{delete p.dataset.hold;ui();},3500);}
 
 async function applyRemote(remote,first){
   let changed=false;applying=true;
@@ -150,23 +155,21 @@ async function signIn(){
   if(!auth)return;
   const prov=new fb.GoogleAuthProvider();
   prov.setCustomParameters({prompt:'select_account'});
-  const redir=/iPad|iPhone|iPod/.test(navigator.userAgent)||navigator.standalone||matchMedia('(display-mode: standalone)').matches;
   try{
-    if(redir)await fb.signInWithRedirect(auth,prov);
-    else await fb.signInWithPopup(auth,prov);
+    await fb.signInWithRedirect(auth,prov);
   }catch(e){
-    if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'))await fb.signInWithRedirect(auth,prov);
-    else msg(L('Could not sign in with Google.','No se pudo entrar con Google.'));
+    msg(L('Could not sign in with Google.','No se pudo entrar con Google.')+(e&&e.code?' ('+e.code+')':''));
   }
 }
 async function signOut(){if(auth)await fb.signOut(auth);user=null;ui();}
 
 function bind(){
   const go=e=>{e&&e.preventDefault();if(user)signOut();else signIn();};
-  if($('#bAcc'))$('#bAcc').onclick=()=>{const m=$('#gearMenu');if(m)m.hidden=true;const g=$('#gear');if(g)g.setAttribute('aria-expanded','false');if(user)signOut();else signIn();};
+  if($('#bAcc'))$('#bAcc').onclick=()=>{const m=$('#gearMenu');if(m)m.hidden=true;const g=$('#gear');if(g)g.setAttribute('aria-expanded','false');if(user){$('#bProf')?.click();}else signIn();};
   if($('#prAccB'))$('#prAccB').onclick=()=>signIn();
   if($('#prAccOut'))$('#prAccOut').onclick=()=>signOut();
   document.querySelector('#appNav [data-tab=profile]')?.addEventListener('click',()=>setTimeout(ui,0));
+  $('#gear')?.addEventListener('click',()=>setTimeout(ui,0));
 }
 
 async function boot(){
@@ -180,7 +183,8 @@ async function boot(){
     fb={...authM,...fsM,collection:fsM.collection,doc:fsM.doc,getDocs:fsM.getDocs,setDoc:fsM.setDoc,onSnapshot:fsM.onSnapshot};
     const app=appM.initializeApp(CFG);
     auth=authM.getAuth(app);db=fsM.getFirestore(app);
-    try{await authM.getRedirectResult(auth);}catch(e){}
+    try{await authM.setPersistence(auth,authM.browserLocalPersistence);}catch(e){}
+    try{const red=await authM.getRedirectResult(auth);if(red&&red.user){user=red.user;ui();}}catch(e){msg(L('Could not sign in with Google.','No se pudo entrar con Google.')+(e&&e.code?' ('+e.code+')':''));}
     authM.onAuthStateChanged(auth,async u=>{
       user=u;ui();
       if(!u){ready=true;if(unsub)try{unsub();}catch(e){}unsub=null;return;}
@@ -189,6 +193,7 @@ async function boot(){
       }
       ready=true;
       await syncNow(localStorage.getItem('ot.accUid')!==u.uid);
+      if(user&&await pushDirty())msg(L('Saved to your Google account.','Guardado en tu cuenta de Google.'));
       ui();
     });
   }catch(e){ready=true;msg(L('Account is unavailable right now.','La cuenta no está disponible ahora.'));}
