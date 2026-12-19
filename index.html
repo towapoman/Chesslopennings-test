@@ -6407,6 +6407,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.length){e.stopPr
 $('#prNm').addEventListener('input',()=>{const o=prGet();o.name=$('#prNm').value.trim().slice(0,window.ACC?.signedIn()?20:30);prPut(o);if($('#prNmMsg'))$('#prNmMsg').textContent='';});
 $('#prNm').addEventListener('change',async()=>{
   const msg=$('#prNmMsg'),L2=(e,x)=>LANG==='es'?x:e,raw=$('#prNm').value.trim();
+  try{await window.ACC?.friendAccountReady?.();}catch(e){}
   if(!window.ACC?.signedIn())return;
   if(!window.ACC.validName(raw)){if(msg)msg.textContent=L2('Use 3-20 letters, numbers or _.','Usa 3-20 letras, números o _.');$('#prNm').value=window.ACC.handle()||prGet().name||'';return;}
   if(msg)msg.textContent=L2('Saving…','Guardando…');
@@ -7508,7 +7509,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(linkF&&!linkU){await frAdd(linkF[1].toUpperCase());return;}
     const typed=linkU?linkU[1]:raw.replace(/^@/,'');
     if(window.ACC?.validName?.(typed)){
-      if(!window.ACC.signedIn?.()){say2(L('Sign in with Google to add by username.','Entra con Google para añadir por usuario.'));return;}
+      try{await window.ACC?.friendAccountReady?.();}catch(e){}
+      if(!window.ACC.signedIn?.()){say2(L('Could not start a guest account.','No se pudo crear una cuenta de invitado.'));return;}
       say2(L('Looking up…','Buscando…'));
       try{
         const hit=await window.ACC.lookup(typed);
@@ -7607,13 +7609,14 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if(window.ACC)open();else document.addEventListener('DOMContentLoaded',open,{once:true});
     }
   }
-  window.frOpen=()=>{frRequestNotice?.();frList();if($('#frOv').hidden)pgOpen('#frOv');frPing();void frSyncReq();};
+  window.frOpen=()=>{frRequestNotice?.();frList();if($('#frOv').hidden)pgOpen('#frOv');frPing();void (async()=>{try{await window.ACC?.friendAccountReady?.();}catch(e){}await frWatch();frList();})();};
 
   document.querySelectorAll('.pgOv .pgX').forEach(b=>b.onclick=()=>pgBack());
   /* wait under your code whenever the app is open (so friends can find you); a ?f=CODE link opens Friends and sends the request */
   {const q=new URLSearchParams(location.search),u=q.get('u'),f=q.get('f');
     if(u&&/^[A-Za-z0-9_]{3,20}$/.test(u)){
-      const send=()=>{
+      const send=async()=>{
+        try{await window.ACC?.friendAccountReady?.();}catch(e){}
         if(!window.ACC?.signedIn?.()||!window.ACC.handle())return;
         removeEventListener('ot-acc',send);
         history.replaceState(null,'',location.pathname);

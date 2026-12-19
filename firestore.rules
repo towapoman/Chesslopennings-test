@@ -28,6 +28,7 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid'])
         && request.resource.data.uid == request.auth.uid
         && get(/databases/$(database)/documents/handles/$(app)/byUid/$(request.auth.uid)).data.fid == fid;
+      allow delete: if appOk(app) && request.auth != null && resource.data.uid == request.auth.uid;
     }
     match /publicProfiles/{app}/players/{uid}/parts/{part} {
       allow get, list: if appOk(app);

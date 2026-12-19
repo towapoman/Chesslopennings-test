@@ -53,8 +53,9 @@ function mergeVal(k,a,b){
   return a;
 }
 
+function googleOn(){return !!(user&&!user.isAnonymous);}
 function ui(){
-  const on=!!user,mail=user&&(user.email||user.displayName)||'';
+  const on=googleOn(),mail=on&&(user.email||user.displayName)||'';
   const setB=$('#bAcc'),t=$('#prAccT'),p=$('#prAccP'),status=$('#prAccStatus'),inB=$('#prAccB'),outB=$('#prAccOut');
   if(setB){
     setB.hidden=checking;
@@ -299,17 +300,31 @@ function updateUser(next){
   if(startSync)void syncNow(next.uid);
 }
 async function signIn(){
-  if(!auth||checking||signing||user)return;
+  if(!auth||checking||signing||googleOn())return;
   signing=true;
   accountError='';
   ui();
   const prov=new fb.GoogleAuthProvider();
   prov.setCustomParameters({prompt:'select_account'});
   try{
-    const result=await fb.signInWithPopup(auth,prov);
     linking=true;
     keepLocalFriends=true;
     try{sessionStorage.setItem('ot.accKeepFr','1');}catch(e){}
+    if(user?.isAnonymous){
+      try{
+        const linked=await fb.linkWithPopup(user,prov);
+        updateUser(linked.user);
+        return;
+      }catch(e){
+        if(e?.code!=='auth/credential-already-in-use'&&e?.code!=='auth/email-already-in-use')throw e;
+        const cred=fb.GoogleAuthProvider.credentialFromError(e);
+        await retireGuest();
+        const result=cred?await fb.signInWithCredential(auth,cred):await fb.signInWithPopup(auth,prov);
+        updateUser(result.user);
+        return;
+      }
+    }
+    const result=await fb.signInWithPopup(auth,prov);
     updateUser(result.user);
   }catch(e){
     if(e?.code==='auth/popup-blocked'){
@@ -335,6 +350,63 @@ async function signOut(){
   }
 }
 
+async function ensureGuest(){
+  if(!auth||auth.currentUser)return auth?.currentUser||null;
+  try{
+    const result=await fb.signInAnonymously(auth);
+    return result.user;
+  }catch(e){
+    return null;
+  }
+}
+async function wipeUid(uid){
+  if(!db||!uid)return;
+  const drop=async ref=>{try{await fb.deleteDoc(ref);}catch(e){}};
+  for(const app of ['main','test']){
+    try{
+      const kv=await fb.getDocs(fb.collection(db,'users',uid,'apps',app,'kv'));
+      for(const row of kv.docs){
+        if(row.id.startsWith(outPrefix)){
+          const toUid=row.id.slice(outPrefix.length);
+          if(toUid)await drop(fb.doc(db,'freq',toUid,'in',uid));
+        }
+        await drop(row.ref);
+      }
+    }catch(e){}
+    try{
+      const parts=await fb.getDocs(fb.collection(db,'publicProfiles',app,'players',uid,'parts'));
+      for(const row of parts.docs)await drop(row.ref);
+    }catch(e){}
+    try{
+      const mine=await fb.getDoc(fb.doc(db,'handles',app,'byUid',uid));
+      const name=mine.exists()?mine.data()?.user:'';
+      const fid=mine.exists()?mine.data()?.fid:'';
+      if(validName(name)){
+        const live=await fb.getDoc(fb.doc(db,'handles',app,'u',handleKey(name)));
+        if(live.exists()&&live.data()?.uid===uid)await drop(live.ref);
+      }
+      if(mine.exists())await drop(mine.ref);
+      const codeFid=/^[A-Z0-9]{6}$/.test(fid||'')?fid:myFid();
+      if(codeFid){
+        const code=await fb.getDoc(fb.doc(db,'publicProfiles',app,'codes',codeFid));
+        if(code.exists()&&code.data()?.uid===uid)await drop(code.ref);
+      }
+    }catch(e){}
+  }
+  try{
+    const inbox=await fb.getDocs(fb.collection(db,'freq',uid,'in'));
+    for(const row of inbox.docs)await drop(row.ref);
+  }catch(e){}
+}
+async function retireGuest(){
+  const guest=auth?.currentUser;
+  if(!guest?.isAnonymous)return;
+  const uid=guest.uid;
+  try{await wipeUid(uid);}catch(e){}
+  try{await fb.deleteUser(guest);}catch(e){
+    try{await fb.signOut(auth);}catch(err){}
+  }
+}
 function handleKey(s){return String(s||'').trim().toLowerCase();}
 function validName(s){return /^[A-Za-z0-9_]{3,20}$/.test(String(s||'').trim());}
 function suggestName(s){
@@ -548,7 +620,19 @@ window.ACC={
   validName,
   lookup:lookupName,
   lookupCode:lookupFriendCode,
-  friendAccountReady:async()=>{if(await waitDb())await auth.authStateReady();},
+  friendAccountReady:async()=>{
+    if(!await waitDb())return;
+    await auth.authStateReady();
+    if(!auth.currentUser)await ensureGuest();
+    await auth.authStateReady();
+    for(let i=0;i<40&&!user;i++)await new Promise(r=>setTimeout(r,50));
+    for(let i=0;i<12&&user&&!savedHandle();i++){
+      await ensureHandle();
+      if(savedHandle())break;
+      await new Promise(r=>setTimeout(r,150));
+    }
+  },
+  google:googleOn,
   profile:lookupProfile,
   claim:claimName,
   sendReq,
@@ -565,7 +649,7 @@ function bind(){
     $('#gearMenu').hidden=true;
     $('#gear').setAttribute('aria-expanded','false');
     $('#bProf').click();
-    if(!user)signIn();
+    if(!googleOn())signIn();
   };
   if($('#prAccB'))$('#prAccB').onclick=()=>signIn();
   if($('#prAccOut'))$('#prAccOut').onclick=()=>signOut();
