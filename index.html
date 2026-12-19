@@ -6846,7 +6846,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const p2Url=()=>location.origin+location.pathname+'?p='+P2.code;
   /* direct/friend games use the app profile only, never the Lichess account */
   const myName=()=>prGet().name||(L('Player','Jugador')+' '+((()=>{try{return localStorage.getItem('ot.fid')||''}catch(e){return ''}})()).slice(0,4)).trim();
-  function p2Stop(){try{localStorage.removeItem('ot.p2g')}catch(e){}const conn=P2.conn;P2.conn=null;try{conn?.close();}catch(e){}try{if(P2.peer)P2.peer.destroy();}catch(e){}Object.assign(P2,{peer:null,conn:null,host:false,code:null,set:null,S:null,guest:null,retry:0,opPic:null,rematchReady:false,rematchRank:null,rd:null});}
+  function p2Stop(){frClearOutgoing();try{localStorage.removeItem('ot.p2g')}catch(e){}const conn=P2.conn;P2.conn=null;try{conn?.close();}catch(e){}try{if(P2.peer)P2.peer.destroy();}catch(e){}Object.assign(P2,{peer:null,conn:null,host:false,code:null,set:null,S:null,guest:null,retry:0,opPic:null,rematchReady:false,rematchRank:null,rd:null});}
   function p2Send(o){try{if(P2.conn&&P2.conn.open){P2.conn.send(o.t==='st'?{...o,id:P2.set?.id}:o);return true;}}catch(e){}return false;}
   const p2Err=e=>{const t=e&&e.type;say(t==='peer-unavailable'?L('No game with that code.','No hay partida con ese código.'):t==='network'||t==='server-error'||t==='socket-error'?L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'):L('Connection problem','Problema de conexión')+(t?' ('+t+')':''));};
   async function p2Host(ct){p2Stop();try{await loadPeer();}catch(e){say(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'));return;}
@@ -6854,7 +6854,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const x=ct.x||{me:{t:ct[0],i:ct[1],d:0},op:{t:ct[0],i:ct[1],d:0}},hc=sc.col==='white'?'w':sc.col==='black'?'b':(Math.random()<.5?'w':'b');
     P2.host=true;P2.code=code;P2.hc=hc;P2.x=x;P2.ct=ct;p2HostPeer();view='direct';ui();}
   function p2HostPeer(){const pe=P2.peer=new Peer('chesslop-'+P2.code,P2CFG());
-    pe.on('open',()=>{if(!G)ui();frSendInv();});
+    pe.on('open',()=>{if(P2.peer!==pe)return;if(!G)ui();frSendInv();});
     /* code taken: a new game picks another code; a game being resumed waits until the old connection is gone */
     pe.on('error',e=>{if(P2.peer!==pe)return;if(e.type==='unavailable-id'){if(P2.S){try{pe.destroy();}catch(err){}setTimeout(()=>{if(P2.peer===pe&&G&&G.p2p&&!G.over)p2HostPeer();},3000);}else p2Host(P2.ct);return;}if(e.type==='peer-unavailable')return;if(!(G&&G.p2p))p2Err(e);});
     pe.on('disconnected',()=>{try{if(P2.peer===pe&&!pe.destroyed)pe.reconnect();}catch(e){}});
@@ -6937,7 +6937,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if(d.S.moves.length>=P2.S.moves.length||d.S.status!=='started'){P2.S=d.S;p2Apply();}
     }
   }
-  function p2Begin(){frInv=null;const col=P2.host?P2.set.hc:(P2.set.hc==='w'?'b':'w');
+  function p2Begin(){frClearOutgoing();frInv=null;const col=P2.host?P2.set.hc:(P2.set.hc==='w'?'b':'w');
     if(!(G&&G.p2p&&G.id===P2.set.id)){stopGame(true);PM=[];sl=null;vp=null;OMK={a:[],s:[]};
       P2.rematchReady=false;P2.rematchRank=null;P2.rd=null;
       document.querySelectorAll('.epic').forEach(e=>e.remove());
@@ -6981,6 +6981,18 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
      and can send a game invite (the friend taps Accept and joins). No server keeps a list of players, so friends are added
      by code or link, not searched by name. Stored in ot.fid (your code) and ot.friends. ---- */
   let frInv=null,FP=null,frOn=new Set();const frWait=new Map();
+  let frIncoming=null,frOutgoing=null;
+  const frNotice=$('#frToast'),frLanding=$('#landing');
+  function frPlaceNotice(){
+    const parent=frLanding.open?frLanding:document.body;
+    if(frNotice.parentNode!==parent)parent.append(frNotice);
+  }
+  new MutationObserver(frPlaceNotice).observe(frLanding,{attributes:true,attributeFilter:['open']});
+  function frUnavailable(e){
+    if(e.type!=='peer-unavailable')return;
+    const id=/chesslop-u-([A-Z0-9]+)/.exec(e.message||'')?.[1];
+    for(const finish of frWait.get(id)||[])finish(null);
+  }
   const frId=(()=>{try{let f=localStorage.getItem('ot.fid');if(!f){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';f=Array.from({length:6},()=>A[Math.floor(Math.random()*A.length)]).join('');localStorage.setItem('ot.fid',f);}return f;}catch(e){return 'XXXXXX';}})();
   const frAll=()=>{try{const a=JSON.parse(localStorage.getItem('ot.friends')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
   const frPut=a=>{try{localStorage.setItem('ot.friends',JSON.stringify(a));}catch(e){}};
@@ -6994,42 +7006,116 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* waiting under your code */
   async function frStart(){if(FP&&!FP.destroyed)return FP;try{await loadPeer();}catch(e){return null;}if(FP&&!FP.destroyed)return FP;
     const pe=FP=new Peer('chesslop-u-'+frId,P2CFG());
-    pe.on('connection',c=>{c.on('data',d=>frOnMsg(c,d));c.on('close',()=>{});});
+    pe.on('connection',c=>c.on('data',d=>frOnMsg(c,d)));
     pe.on('disconnected',()=>setTimeout(()=>{try{if(FP===pe&&!pe.destroyed&&pe.disconnected)pe.reconnect();}catch(e){}},5000));
     pe.on('error',e=>{if(e.type==='unavailable-id'){/* the code is still held by the last visit (a reload) or the app is open twice: try again soon */try{pe.destroy();}catch(err){}if(FP===pe){FP=null;setTimeout(()=>{if(!FP)frStart();},8000);}}
-      else if(e.type==='peer-unavailable'){const m=/chesslop-u-([A-Z0-9]+)/.exec(e.message||'');if(m&&frWait.has(m[1])){frWait.get(m[1])(null);}}});
+      else frUnavailable(e);});
     await new Promise(ok=>{if(pe.open)ok();pe.on('open',ok);pe.on('error',ok);setTimeout(ok,6000);});return pe;}
   addEventListener('pagehide',()=>{try{FP&&FP.destroy();}catch(e){}});
   /* the peer used to reach others: your own if it is up, else a nameless one (who you are goes inside each message) */
   let FX=null;
   async function frOut(){const pe=await frStart();if(pe&&!pe.destroyed&&pe.open)return pe;try{await loadPeer();}catch(e){return null;}
-    if(!FX||FX.destroyed||FX.disconnected){const x=FX=new Peer(P2CFG());x.on('error',e=>{if(e.type==='peer-unavailable'){const m=/chesslop-u-([A-Z0-9]+)/.exec(e.message||'');if(m&&frWait.has(m[1]))frWait.get(m[1])(null);}});
+    if(!FX||FX.destroyed||FX.disconnected){const x=FX=new Peer(P2CFG());x.on('error',frUnavailable);
       await new Promise(ok=>{if(x.open)ok();x.on('open',ok);x.on('error',ok);setTimeout(ok,6000);});}
     return FX&&FX.open?FX:null;}
   /* talk to a friend's code: resolves with an open link, or null if they are not online */
   async function frTalk(id){const pe=await frOut();if(!pe||pe.destroyed)return null;
-    return new Promise(done=>{let c;const fin=v=>{if(!frWait.has(id))return;frWait.delete(id);clearTimeout(t);if(!v)try{c&&c.close();}catch(e){}done(v);};
-      frWait.set(id,fin);const t=setTimeout(()=>fin(null),7000);
-      try{c=pe.connect('chesslop-u-'+id,{reliable:true});c.on('open',()=>fin(c));c.on('error',()=>fin(null));}catch(e){fin(null);}});}
+    return new Promise(done=>{
+      let c;
+      const waiting=frWait.get(id)||new Set();
+      const fin=v=>{
+        if(!waiting.delete(fin))return;
+        if(!waiting.size)frWait.delete(id);
+        clearTimeout(t);
+        if(!v)try{c?.close();}catch(e){}
+        done(v);
+      };
+      waiting.add(fin);frWait.set(id,waiting);
+      const t=setTimeout(()=>fin(null),7000);
+      try{
+        c=pe.connect('chesslop-u-'+id,{reliable:true});
+        c.on('open',()=>fin(c));c.on('error',()=>fin(null));c.on('close',()=>fin(null));
+      }catch(e){fin(null);}
+    });}
   const reply=(c,o)=>{try{c.send(o);}catch(e){}};
   function frOnMsg(c,d){if(!d||typeof d!=='object'||typeof d.id!=='string'||!/^[A-Z0-9]{6}$/.test(d.id)||d.id===frId)return;
     if(d.t==='hi'){const isF=frUpd(d,false);frOn.add(d.id);
       if(!isF&&(d.add||frPend().includes(d.id))){frUpd(d,true);frPendDel(d.id);reply(c,Object.assign({t:'ok'},frMe()));frRefresh();
-        toast(`<div class="t">${esc(String(d.name||'?').slice(0,30))}<small>${L('is now your friend','ya es tu amigo')}</small></div>`,'OK',L('Remove','Quitar'),()=>{},()=>{},8000,()=>{frPut(frAll().filter(x=>x.id!==d.id));frOn.delete(d.id);frRefresh();});return;}
+        if(!frIncoming)toast(`<div class="t">${esc(String(d.name||'?').slice(0,30))}<small>${L('is now your friend','ya es tu amigo')}</small></div>`,'OK',L('Remove','Quitar'),()=>{},()=>{},8000,()=>{frPut(frAll().filter(x=>x.id!==d.id));frOn.delete(d.id);frRefresh();});return;}
       reply(c,Object.assign({t:isF?'ok':'hi'},frMe()));frRefresh();return;}
-    if(d.t==='inv'&&frGet(d.id)&&typeof d.code==='string'&&/^[A-Z0-9]{6}$/.test(d.code)){const f=frGet(d.id);
-      toast(`<div class="t">${esc(f.name||'?')}<small>${L('challenges you','te reta')}${d.tc?' · '+esc(String(d.tc).slice(0,24)):''}</small></div>`,L('Accept','Aceptar'),L('Decline','Rechazar'),
-        ()=>{reply(c,{t:'invok',id:frId});if(G&&!G.over)return;pgCloseAll();view='direct';if(ov.hidden)open();p2Join(d.code);},()=>reply(c,{t:'invno',id:frId}),60000);}}
-  let toastT=null;
-  function toast(h,yes,no,onYes,onNo,ms,onNoBtn){const t=$('#frToast');clearTimeout(toastT);t.innerHTML=h+`<div class="frRow"><button class="pri" id="frTy">${yes}</button><button id="frTn">${no}</button></div>`;t.hidden=false;
-    const shut=()=>{t.hidden=true;clearTimeout(toastT);};$('#frTy').onclick=()=>{shut();onYes();};$('#frTn').onclick=()=>{shut();(onNoBtn||onNo||(()=>{}))();};toastT=setTimeout(()=>{shut();onNo&&onNo();},ms||45000);}
-  let frInvT=null;
-  function frSendInv(){clearTimeout(frInvT);if(!frInv||!P2.host||!P2.code||P2.S)return;const id=frInv,code=P2.code,x=P2.x;
-    frInvT=setTimeout(()=>{if(frInv===id&&P2.code===code&&!P2.S)frSendInv();},15000);
-    const tc=x?(mn(x.me.t)+'+'+x.me.i+((x.op.t!==x.me.t||x.op.i!==x.me.i)?' / '+mn(x.op.t)+'+'+x.op.i:'')):'';
-    frTalk(id).then(c=>{if(!c){say(L('Not connected yet. It arrives when they open the app.','Aún no está conectado. Le llega en cuanto abra la app.'));return;}
-      c.on('data',d=>{if(!d||d.id!==id)return;if(d.t==='invno')say(L('Your friend declined.','Tu amigo rechazó.'));try{c.close();}catch(e){}});
-      reply(c,Object.assign({t:'inv',code,tc},frMe()));say('');clearTimeout(frInvT);});}
+    if(d.t==='invCancel'&&frIncoming?.conn===c){frIncoming.close();frIncoming=null;return;}
+    if(d.t!=='inv'||typeof d.code!=='string'||!/^[A-Z0-9]{6}$/.test(d.code))return;
+    const answer=t=>reply(c,{t,id:frId});
+    const f=frGet(d.id);
+    if(!f){if(d.notice)answer('invbusy');return;}
+    if(frIncoming||G&&!G.over){answer(d.notice?'invbusy':'invno');return;}
+    const finish=t=>{frIncoming=null;answer(t);};
+    const close=toast(`<div class="t" role="status">${esc(f.name||'?')}<small>${L('invites you to play','te invita a jugar')}${d.tc?' · '+esc(String(d.tc).slice(0,32)):''}</small></div>`,
+      L('Accept','Aceptar'),L('Decline','Rechazar'),()=>{
+        if(G&&!G.over){finish(d.notice?'invbusy':'invno');return;}
+        finish('invok');window.closeAllTabs?.();pgCloseAll();view='direct';open();p2Join(d.code);
+      },()=>finish(d.notice?'invexpired':'invno'),60000,()=>finish('invno'));
+    frIncoming={conn:c,close};
+    c.on('close',()=>{if(frIncoming?.conn===c){close();frIncoming=null;}});
+    if(d.notice)answer('invseen');
+  }
+  let closeToast=null;
+  function toast(h,yes,no,onYes,onNo,ms,onNoBtn){
+    closeToast?.();
+    const t=frNotice;
+    t.innerHTML=h+`<div class="frRow"><button class="pri" id="frTy">${yes}</button><button id="frTn">${no}</button></div>`;
+    frPlaceNotice();t.hidden=false;
+    const shut=()=>{if(closeToast!==shut)return;t.hidden=true;clearTimeout(timer);closeToast=null;};
+    const timer=setTimeout(()=>{shut();onNo?.();},ms);
+    closeToast=shut;
+    $('#frTy').onclick=()=>{shut();onYes();};
+    $('#frTn').onclick=()=>{shut();(onNoBtn||onNo)?.();};
+    return shut;
+  }
+  function frClearOutgoing(){
+    const out=frOutgoing;frOutgoing=null;
+    if(!out)return;
+    clearTimeout(out.timer);
+    if(out.conn?.open&&!out.accepted)reply(out.conn,{t:'invCancel',id:frId});
+    try{out.conn?.close();}catch(e){}
+  }
+  function frSendInv(){
+    if(!frInv||!P2.host||!P2.code||P2.S||frOutgoing)return;
+    const out=frOutgoing={id:frInv,code:P2.code};
+    const x=P2.x,tc=xSame(x)?xPart(x.me):xPart(x.op)+' / '+xPart(x.me);
+    const retry=()=>{
+      if(frOutgoing!==out||out.accepted)return;
+      say(L('Waiting for your friend to open the app…','Esperando a que tu amigo abra la app…'));
+      out.timer=setTimeout(deliver,5000);
+    };
+    async function deliver(){
+      if(frPend().includes(out.id)){
+        await frTry(out.id);
+        if(frOutgoing!==out)return;
+        if(frPend().includes(out.id)){retry();return;}
+      }
+      const c=await frTalk(out.id).catch(()=>null);
+      if(frOutgoing!==out){c?.close();return;}
+      if(!c){retry();return;}
+      out.conn=c;
+      c.on('close',retry);
+      c.on('data',d=>{
+        if(frOutgoing!==out||d?.id!==out.id)return;
+        if(d.t==='invseen'){say(L('Waiting for your friend to accept…','Esperando a que tu amigo acepte…'));return;}
+        if(d.t==='invok'){out.accepted=true;say(L('Joining game…','Entrando en la partida…'));c.close();return;}
+        const status={
+          invno:L('Your friend declined.','Tu amigo rechazó la invitación.'),
+          invbusy:L('Your friend is busy.','Tu amigo está ocupado.'),
+          invexpired:L('The invite expired.','La invitación caducó.')
+        }[d.t];
+        if(status){p2Stop();say(status);ui();}
+      });
+      try{c.send({t:'inv',id:frId,code:out.code,tc,notice:true});}catch(e){c.close();return;}
+      say(L('Invite sent.','Invitación enviada.'));
+    }
+    say(L('Sending invite…','Enviando invitación…'));
+    void deliver();
+  }
   /* ask every friend: online? (and get their latest name, picture, Elo) */
   function frPing(){for(const id of frPend())frTry(id);for(const f of frAll())frTalk(f.id).then(c=>{if(!c){if(frOn.delete(f.id))frRefresh();return;}
       c.on('data',d=>{if(!d||d.id!==f.id)return;if(d.t==='ok'||d.t==='hi'){frUpd(d,false);frOn.add(f.id);frRefresh();}try{c.close();}catch(e){}});
@@ -7072,8 +7158,13 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     $('#fpBody').innerHTML=`<div class="fpTop">${av(f,frOn.has(id))}<div><b>${esc(f.name||'?')}</b><small>${frOn.has(id)?L('Online','Conectado'):L('Offline','Desconectado')}</small>${f.since?`<small>${L('Joined ','Desde ')}${new Date(f.since).toLocaleDateString()}</small>`:''}<small>${L('Friends since ','Amigos desde ')}${new Date(f.t).toLocaleDateString()}</small></div></div>
       <div id="prRt">${['bullet','blitz','rapid'].map(k=>`<div><b>${f.rt&&f.rt[k]?f.rt[k].r:1200}</b>${RN[k]}</div>`).join('')}</div>
       ${g.length?`<div id="prSum"><span><b>${g.length}</b> ${L('games together','partidas juntos')}</span><span style="color:#81b64c"><b>${w}</b> ${L('won','ganadas')}</span><span style="color:#e05a4f"><b>${l}</b> ${L('lost','perdidas')}</span><span><b>${d}</b> ${L('drawn','tablas')}</span></div>`:''}
-      <button id="fpPlay" class="onBig pri">${L('Challenge','Retar')}</button><button id="fpDel" class="sm">${L('Remove friend','Quitar amigo')}</button>`;
-    $('#fpPlay').onclick=()=>{frInv=id;pgCloseAll();P2.code&&!P2.S?frSendInv():null;view='direct';if(ov.hidden)open();else ui();};
+      <button id="fpPlay" class="onBig pri">${L('Invite to play','Invitar a jugar')}</button><button id="fpDel" class="sm">${L('Remove friend','Quitar amigo')}</button>`;
+    $('#fpPlay').onclick=()=>{
+      if(G&&!G.over)return;
+      window.closeAllTabs?.();pgCloseAll();frInv=id;say('');
+      const [,ct]=tcFind(sc.tc);
+      view='direct';open();p2Host(ct.days?[10,0]:ct);
+    };
     $('#fpDel').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=L('Tap again to remove','Toca otra vez para quitar');return;}frPut(frAll().filter(x=>x.id!==id));frPendDel(id);frOn.delete(id);pgBack();frRefresh();};
     if(!stay)pgOpen('#fpOv');}
   window.frOpen=()=>{frList();pgOpen('#frOv');frPing();};
@@ -7243,7 +7334,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const chRows=chIn.length?`<div class="onBox"><div class="onH">${L('Challenges','Desafíos')}</div>${chIn.map(c=>`<div class="onRow"><span>${esc(c.challenger&&c.challenger.name||'?')} · ${c.timeControl&&c.timeControl.show||''}${c.rated?' · '+L('rated','puntuada'):''}</span><button class="pri sm" data-acc="${esc(c.id)}">${L('Accept','Aceptar')}</button><button class="sm" data-dec="${esc(c.id)}">✕</button></div>`).join('')}</div>`:'';
     const tcBtn=`<button id="onTcB" class="onTcB">${IC[cg]}<b>${tcName(ct)}</b><svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`;
     if(view==='direct'){const wait=P2.peer&&P2.host&&!P2.S;
-      side.innerHTML=back(L('Play a friend directly','Jugar con un amigo directo'))+(()=>{const o=prGet(),nm=myName();return `<button class="p2Me" id="p2Me"><i class="pAv"${o.pic?` style="background-image:url('${o.pic}')"`:''}>${o.pic?'':esc(nm.charAt(0).toUpperCase())}</i><span>${L('Playing as','Juegas como')} <b>${esc(nm)}</b></span><small>${o.name?L('Edit','Editar'):L('Set your name','Pon tu nombre')}</small></button>`;})()+(wait&&frInv&&frGet(frInv)?(f=>`<div class="onBox p2Wait p2FrW">${av(f,frOn.has(f.id))}<div class="onH">${L('Challenge sent to','Reto enviado a')} <b>${esc(f.name||'?')}</b></div><div class="e">${L('Waiting for them to accept…','Esperando a que acepte…')}</div><div class="p2Row"><button id="p2X">${L('Cancel','Cancelar')}</button></div></div>`)(frGet(frInv)):wait?
+      side.innerHTML=back(L('Play a friend directly','Jugar con un amigo directo'))+(()=>{const o=prGet(),nm=myName();return `<button class="p2Me" id="p2Me"><i class="pAv"${o.pic?` style="background-image:url('${o.pic}')"`:''}>${o.pic?'':esc(nm.charAt(0).toUpperCase())}</i><span>${L('Playing as','Juegas como')} <b>${esc(nm)}</b></span><small>${o.name?L('Edit','Editar'):L('Set your name','Pon tu nombre')}</small></button>`;})()+(wait&&frInv&&frGet(frInv)?(f=>`<div class="onBox p2Wait p2FrW">${av(f,frOn.has(f.id))}<div class="onH">${L('Invite to','Invitación para')} <b>${esc(f.name||'?')}</b></div><div class="p2Row"><button id="p2X">${L('Cancel','Cancelar')}</button></div></div>`)(frGet(frInv)):wait?
         `<div class="onBox p2Wait"><div class="onH">${L('Send this code to your friend','Manda este código a tu amigo')}</div><div class="p2Code">${P2.code||'…'}</div>
           ${P2.code?`<div class="p2Row"><button id="p2CopyC">${L('Copy code','Copiar código')}</button><button id="p2Copy">${L('Copy link','Copiar enlace')}</button>${navigator.share?`<button id="p2Share" class="pri">${L('Share','Compartir')}</button>`:''}</div>`:''}<div class="p2Row"><button id="p2X">${L('Cancel','Cancelar')}</button></div><div class="e">${L('Waiting for friend…','Esperando a tu amigo…')}</div></div>`:
         tcBtn+`<div class="onOpt"><span class="p2Rt">${(o=>['bullet','blitz','rapid'].map(k=>`<span>${{bullet:L('Bullet','Bala'),blitz:'Blitz',rapid:L('Rapid','Rápida')}[k]} <b>${o[k].r}</b></span>`).join(''))(rAll())}</span>${colPkH()}</div><button id="p2New" class="onBig pri"${ct.days?' disabled':''}>${L('Create game','Crear partida')}</button>
@@ -7255,11 +7346,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if(!wait){const a=frAll().sort((x,y)=>(frOn.has(y.id)-frOn.has(x.id))||String(x.name).localeCompare(String(y.name)));
         side.querySelector('.p2Me').insertAdjacentHTML('afterend',`<div class="p2Fr">${a.map(f=>`<button data-pf="${f.id}"${frInv===f.id?' class="on"':''}>${av(f,frOn.has(f.id))}<span>${esc(f.name||'?')}</span></button>`).join('')}<button id="p2AddF">+ ${a.length?'':L('Add friends','Añadir amigos')}</button></div>`);
         side.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{frInv=frInv===b.dataset.pf?null:b.dataset.pf;ui();});$('#p2AddF').onclick=()=>window.frOpen();
-        if(frInv&&frGet(frInv)&&$('#p2New'))$('#p2New').textContent=L('Challenge ','Retar a ')+(frGet(frInv).name||'?');
+        if(frInv&&frGet(frInv)&&$('#p2New'))$('#p2New').textContent=L('Invite ','Invitar a ')+(frGet(frInv).name||'?');
         if(!ui.frP){ui.frP=1;frPing();setTimeout(()=>ui.frP=0,20000);}}
-      if(wait&&frInv&&!$('.p2Inv')){const f=frGet(frInv);if(f)side.querySelector('.onBk').insertAdjacentHTML('afterend',`<div class="p2Inv"><span>${L('Challenge','Retar a')} ${esc(f.name||'?')}</span><button class="sm" id="p2InvX" aria-label="Cancel">✕</button></div>`);const x=$('#p2InvX');if(x)x.onclick=()=>{frInv=null;ui();};}
       if($('#p2Join'))$('#p2Join').onsubmit=e=>{e.preventDefault();const v=$('#p2In').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(v)p2Join(v);};
-      if($('#p2X'))$('#p2X').onclick=()=>{p2Stop();ui();};
+      if($('#p2X'))$('#p2X').onclick=()=>{p2Stop();say('');ui();};
       const cp=(t,m)=>{navigator.clipboard.writeText(t).then(()=>say(m)).catch(()=>say(t));};
       if($('#p2Copy'))$('#p2Copy').onclick=()=>cp(p2Url(),L('Link copied','Enlace copiado'));
       if($('#p2CopyC'))$('#p2CopyC').onclick=()=>cp(P2.code,L('Code copied','Código copiado'));
@@ -7339,7 +7429,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(!hasScope()){try{const r=await fetch(API+'/api/token/test',{method:'POST',body:tok()}),j=await r.json(),t=j[tok()];
         if(t===null){liSet(null);}else if(t&&/board:play/.test(t.scopes||'')&&/challenge:write/.test(t.scopes||''))ls.set('ot.liScope','play');}catch(e){}ui();if(!tok()||!hasScope())return;}
     try{me=await NET.me();}catch(e){if(e===401){liSet(null);}ui();return;}ui();listen();loadFriends();}
-  function close(){if(G?.p2p&&G.over){p2Stop();G=null;}ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}stopGame(false);view='lobby';
+  function close(){if(G?.p2p&&G.over){p2Stop();G=null;}else if(P2.host&&!P2.S){p2Stop();frInv=null;}ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}stopGame(false);view='lobby';
     scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);}
   window.onPlayBack=()=>{if(ov.hidden||(G&&!G.over))return false;if(view==='tc'){view=sc.back||'lobby';ui();return true;}if(view==='direct'){p2Stop();frInv=null;view='lobby';ui();return true;}if(view==='li'||view==='friends'){if(seekCtl)seekCtl.abort();seekC=null;seekCtl=null;view='lobby';ui();return true;}return false;};
   $('#bOnline').onclick=open;$('#onClose').onclick=()=>{if(G&&!G.over){say(L('Game in progress: resign or finish it first.','Partida en curso: ríndete o termínala primero.'));return;}close();G=null;};
