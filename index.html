@@ -486,12 +486,11 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #learn small{display:block;color:var(--secondary-text);font-size:13px;font-weight:600;line-height:1.4;margin-top:4px}
 #learn .lc i{display:grid;place-items:center;flex:none;width:24px;height:24px;color:var(--acc);font:800 22px/1 system-ui}
 #learn .hero svg{width:24px;height:24px}
-#learn .hero i{color:#ffbf59}
 #learn .eye i,#learn [data-action=free] i{color:#6fb3e0}
 #learn [data-action=review] i{color:#ffb46f}
 #learn [data-action=history] i{color:#c6acf1}
 #learn .hero small{display:none}
-#learn .hero[data-action=puzzles] small,#learn .eye.hasScore small{display:block;margin:0 0 0 auto}
+#learn .eye.hasScore small{display:block;margin:0 0 0 auto}
 #learn .hero span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #learn .runrow{display:flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--panel),#a6d875 12%);border-inline-start:3px solid var(--acc);border-radius:var(--surface-radius);box-shadow:var(--lift)}
 #learn .runrow .lc{flex:1;background:transparent;box-shadow:none}
@@ -518,7 +517,7 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #learnOptions button{width:100%;min-height:46px}
 @media(min-width:720px){
  #learnContent:has(.hero){grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
- #learnContent:has(.hero)>:not(.hero){grid-column:1/-1}
+ #learnContent:has(.hero)>:not(.hero,.learnStats){grid-column:1/-1}
 }
 @media(max-width:360px){#learn .runrow .lc{padding:12px;gap:10px}}
 #prRt button{flex:1;min-width:0;padding:10px 6px 6px;background:#34322f;color:var(--mut);font-size:12px}
@@ -5947,7 +5946,7 @@ function prClose(){pgCloseAll();}
 $('#bProf').onclick=()=>{prShow();pgOpen('#prOv');};
 $('#prX').onclick=pgBack;
 $('#prModeBack').onclick=pgBack;
-$('#prPuzzlePlay').onclick=()=>{prClose();$('#learn').dispatchEvent(new Event('puzzles'));};
+$('#prPuzzlePlay').onclick=()=>{prClose();$('#bPuzzles').click();};
 /* Start menu. Invitations, sign-in callbacks and resumed games take priority. */
 
 const unhide=()=>{};
@@ -6342,7 +6341,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const nice=t=>LANG==='es'&&THES[t]?THES[t]:t.replace(/([a-z])([A-Z0-9])/g,'$1 $2').replace(/^./,c=>c.toUpperCase()).replace(/ In (\d)/,' in $1');
   const showR=d=>{$('#pzR').innerHTML=`${L('Rating','Puntuación')} <b>${Math.round(pzR)}</b>${d?` <span style="color:${d>0?'var(--good)':'var(--bad)'}">${d>0?'+':''}${Math.round(d)}</span>`:''}`;};
   const msg=(t,c)=>{const m=$('#pzMsg');m.textContent=t;m.className=c||'';};
-  async function loadIx(){if(PZ.ix)return PZ.ix;const r=await fetch('puzzles/index.json');if(!r.ok)throw 0;PZ.ix=await r.json();{const c=$('#pzCnt');if(c)c.textContent=PZ.ix.n.toLocaleString(LANG==='es'?'es-ES':'en-US')+(LANG==='es'?' puzles':' puzzles')+' · Lichess';}
+  let ixRequest;
+  function loadIx(){return ixRequest??=fetchIx().catch(error=>{ixRequest=null;throw error;});}
+  async function fetchIx(){const r=await fetch('puzzles/index.json');if(!r.ok)throw 0;PZ.ix=await r.json();{const c=$('#pzCnt');if(c)c.textContent=PZ.ix.n.toLocaleString(LANG==='es'?'es-ES':'en-US')+(LANG==='es'?' puzles':' puzzles')+' · Lichess';}
     const lo=$('#pzLo'),hi=$('#pzHi');let o='';for(let e=400;e<=3200;e+=100)o+=`<option value="${e}">${e}</option>`;lo.innerHTML=o;hi.innerHTML=o;
     const base=Math.round(pzR/100)*100;lo.value=cfg.lo||Math.max(400,base-200);hi.value=cfg.hi||Math.min(3200,base+200);
     const th=PZ.ix.themes.map((t,i)=>[nice(t),i]).sort((a,b)=>a[0].localeCompare(b[0]));
@@ -6565,48 +6566,47 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function card(action,icon,label,desc,cls=''){
     return `<button class="lc ${cls}" data-action="${action}"><i aria-hidden="true">${icon}</i><span>${esc(label)}<small>${esc(desc)}</small></span></button>`;
   }
-  function training(r,edit){
-    const n=r.solved+r.failed,i=runs.indexOf(r);
+  function training(r,i){
+    const n=r.solved+r.failed;
     const stats=n?`${r.solved}/${n} · ${Math.round(100*r.solved/n)}% · ${L('Streak','Racha')} ${r.streak}`:L('Ready to start','Listo para empezar');
-    return `<div class="runrow"><button class="lc" data-action="run" data-i="${i}"><span>${esc(title(r))}<small>${stats}</small></span><b>${r.elo}</b></button>
-      ${edit?`<button data-action="edit" aria-label="${L('Options','Opciones')}">•••</button>`:''}</div>`+
-      (edit?`<div class="manage" hidden data-i="${i}"><small>${L('Best level','Mejor nivel')} ${r.best} · ${L('Best streak','Mejor racha')} ${r.bestStreak}</small>
-      <button data-action="rename">${L('Rename','Renombrar')}</button><button data-action="up" ${i?'':'disabled'}>↑</button><button data-action="down" ${i===runs.length-1?'disabled':''}>↓</button><button data-action="delete">${L('Delete','Borrar')}</button></div>`:'');
+    return `<div class="runrow"><button class="lc" data-action="run" data-i="${i}"><span><span class="runTitle">${esc(title(r))}</span><small>${stats}</small></span><b>${r.elo}</b></button>
+      <button data-action="edit" aria-label="${L('Options','Opciones')}">•••</button></div>
+      <div class="manage" hidden data-i="${i}"><small>${L('Best level','Mejor nivel')} ${r.best} · ${L('Best streak','Mejor racha')} ${r.bestStreak}</small>
+      <button data-action="rename">${L('Rename','Renombrar')}</button><button data-action="up" ${i?'':'disabled'}>↑</button><button data-action="down" ${i===runs.length-1?'disabled':''}>↓</button><button data-action="delete">${L('Delete','Borrar')}</button></div>`;
   }
   async function showHub(which){
     page=which;const token=++ticket;
     hub.hidden=false;hub.scrollTop=0;options.hidden=true;
     const home=page==='learn',create=page==='new';
-    $('#learnTitle').textContent=home?L('Learn','Aprender'):create?L('New training','Nuevo entrenamiento'):page==='free'?L('Free practice','Práctica libre'):L('Puzzles','Puzles');
-    content.innerHTML='';
+    $('#learnTitle').textContent=home?L('Learn','Aprender'):create?L('New training','Nuevo entrenamiento'):L('Free practice','Práctica libre');
     if(home){
       let best=0;try{best=Math.max(0,...Object.values(JSON.parse(ls.get('ot.vision')||'{}').hs||{}));}catch{}
-      content.innerHTML=card('puzzles',badgesLearn('M3 4h6a3 3 0 1 1 6 0h5v6a3 3 0 1 0 0 6v5H3v-6a3 3 0 1 0 0-6z'),L('Puzzles','Puzles'),L('Rating','Puntuación')+' '+Math.round(pzR),'hero')+
-        card('vision',badgesLearn('M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'),L('Vision training','Entrenamiento de visión'),best?L('Best score','Mejor marca')+' '+best:L('Coordinates and moves','Coordenadas y jugadas'),best?'hero eye hasScore':'hero eye');
-      if(!runs.length)return;
-    }else content.textContent=L('Loading…','Cargando…');
-    try{await loadIx();}catch{
-      if(token===ticket)content.innerHTML+=(home?'':'<br>')+card('retry','↻',L('Retry','Reintentar'),L('Check your connection','Comprueba tu conexión'));
-      return;
-    }
-    if(token!==ticket)return;
-    if(home){
-      content.innerHTML+='<h3>'+L('Continue training','Seguir entrenando')+'</h3>'+runs.slice().sort((a,b)=>b.upd-a.upd).slice(0,3).map(r=>training(r,false)).join('');
-      return;
-    }
-    if(page==='puzzles'){
       const total=hist.filter(h=>h.res!=='sk').length,won=hist.filter(h=>h.res==='ok').length;
       content.innerHTML=`<div class="learnStats">${L('Puzzle rating','Puntuación de puzles')} <b>${Math.round(pzR)}</b>
-        <small>${L('Recent attempts','Intentos recientes')} · ${won}/${total} ${L('solved','resueltos')} ${total?' · '+Math.round(won/total*100)+'%':''}</small></div>
-        <div class="trainingHead"><h3>${L('My training','Mis entrenamientos')}</h3>
+        <small>${L('Recent attempts','Intentos recientes')} · ${won}/${total} ${L('solved','resueltos')} ${total?' · '+Math.round(won/total*100)+'%':''}</small></div>`+
+        card('vision',badgesLearn('M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'),L('Vision training','Entrenamiento de visión'),best?L('Best score','Mejor marca')+' '+best:L('Coordinates and moves','Coordenadas y jugadas'),best?'hero eye hasScore':'hero eye')+
+        `<div class="trainingHead"><h3>${L('My puzzle training','Mis entrenamientos de puzles')}</h3>
         ${runs.length<9?`<button type="button" data-action="new"><span aria-hidden="true">+</span>${L('New training','Nuevo entrenamiento')}</button>`:''}</div>`+
-        runs.map(r=>training(r,true)).join('')+
+        runs.map(training).join('')+
         '<h3>'+L('More ways to train','Más formas de entrenar')+'</h3>'+
         card('free','∞',L('Free practice','Práctica libre'),L('Rated · Choose difficulty, theme and opening','Con puntuación · Elige nivel, tema y apertura'))+
         card('review','↻',L('Mistake review','Repasar errores'),mistakes().length+L(' to review · Unrated',' para repasar · Sin puntuación'))+
         card('history','◷',L('History','Historial'),L('Replay past puzzles','Repetir puzles anteriores'));
+      if(!PZ.ix&&runs.some(r=>!r.name&&(r.th!==''||r.op!==''))){
+        try{await loadIx();}catch{return;}
+        if(token!==ticket)return;
+        content.querySelectorAll('[data-action=run]').forEach(button=>{
+          button.querySelector('.runTitle').textContent=title(runs[+button.dataset.i]);
+        });
+      }
       return;
     }
+    content.textContent=L('Loading…','Cargando…');
+    try{await loadIx();}catch{
+      if(token===ticket)content.innerHTML=card('retry','↻',L('Retry','Reintentar'),L('Check your connection','Comprueba tu conexión'));
+      return;
+    }
+    if(token!==ticket)return;
     content.innerHTML='';options.hidden=false;
     $('#trainingName').hidden=$('#trainingSide').hidden=$('#pzNew').hidden=!create;
     $('#pzFree').hidden=freeGo.hidden=create;
@@ -6619,9 +6619,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     }
   }
   function badgesLearn(path){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${path}"/></svg>`;}
-  hub.addEventListener('puzzles',()=>showHub('puzzles'));
   window.learnSub=()=>!hub.hidden&&page!=='learn';/* a page inside Learn (phone Back goes up to Learn) */
-  $('#learnBack').onclick=()=>{if(page==='learn')hub.hidden=true;else showHub(page==='puzzles'?'learn':'puzzles');};
+  $('#learnBack').onclick=()=>{if(page==='learn')hub.hidden=true;else showHub('learn');};
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!hub.hidden&&ov.hidden&&$('#viOv').hidden&&$('#pzHist').hidden)$('#learnBack').click();
   },true);
@@ -6630,7 +6629,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const a=b.dataset.action,i=Number(b.closest('[data-i]')?.dataset.i),r=runs[i];
     if(a==='vision'){hub.dispatchEvent(new Event('vision'));return;}
     if(a==='retry'){showHub(page);return;}
-    if(['puzzles','new','free'].includes(a)){showHub(a);return;}
+    if(a==='new'||a==='free'){showHub(a);return;}
     if(a==='history'){$('#pzHistB').click();return;}
     if(a==='review'){
       const items=mistakes();
@@ -6660,7 +6659,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* PC: the puzzle board takes the main board's exact place and size, the side panel the side column's, the top bar the title row's. */
   function pcLay(){ovLay(ov);const e=$('#pzEng'),sd=ov.querySelector('.pzside');if(PORTRAIT.matches)ov.querySelector('.pzb').insertBefore(e,ov.querySelector('.pzbw'));else sd.prepend(e);}
   window.addEventListener('resize',()=>{if(!ov.hidden){pcLay();setTimeout(()=>{if(!ov.hidden)pcLay();},350);}});
-  const close=()=>{if(PZ.an)anExit();peStop();ov.hidden=true;if(!hub.hidden)showHub('puzzles');document.body.style.overflow='';scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);};
+  const close=()=>{if(PZ.an)anExit();peStop();ov.hidden=true;if(!hub.hidden)showHub('learn');document.body.style.overflow='';scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);};
   $('#bPuzzles').onclick=()=>showHub('learn');$('#pzClose').onclick=()=>{if(PZ.an)anExit();else close();};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden){if(PZ.an)anExit();else close();}});}
 
