@@ -7233,7 +7233,24 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const frMe=()=>({id:frId,name:myName()||L('Player','Jugador'),pic:prGet().pic||'',rt:rAll(),since:prGet().t||Date.now()});
   function frUpd(d,add){const a=frAll(),i=a.findIndex(f=>f.id===d.id);if(i<0&&!add)return false;
     const rt={};for(const k of ['bullet','blitz','rapid'])if(d.rt&&d.rt[k]&&typeof d.rt[k].r==='number')rt[k]={r:Math.round(d.rt[k].r),n:+d.rt[k].n||0};
-    const f=Object.assign(i<0?{id:d.id,t:Date.now()}:a[i],{name:String(d.name||'').slice(0,30),pic:okPic(d.pic),rt,since:+d.since||0,seen:Date.now()});if(i<0)a.push(f);else a[i]=f;frPut(a);return true;}
+    const f=Object.assign(i<0?{id:d.id,t:Date.now()}:a[i],{name:String(d.name||'').slice(0,30),pic:okPic(d.pic),rt,since:+d.since||0,seen:Date.now()});if(d.uid)f.uid=String(d.uid);if(i<0)a.push(f);else a[i]=f;frPut(a);return true;}
+  async function frPruneGone(){
+    if(!window.ACC?.codeUid)return;
+    const keep=[];let changed=false;
+    for(const f of frAll()){
+      try{
+        const uid=await window.ACC.codeUid(f.id);
+        if(uid){if(f.uid!==uid){f.uid=uid;changed=true;}keep.push(f);continue;}
+        if(!f.uid&&window.ACC.validName?.(f.name)){
+          const hit=await window.ACC.lookup(f.name);
+          if(hit?.fid===f.id&&hit.uid){f.uid=hit.uid;changed=true;keep.push(f);continue;}
+        }
+        if(f.uid){changed=true;frOn.delete(f.id);continue;}
+        keep.push(f);
+      }catch(e){keep.push(f);}
+    }
+    if(changed){frPut(keep);frRefresh();}
+  }
   const frUrl=()=>{const h=window.ACC?.handle?.()||'';return location.origin+location.pathname+(h?'?u='+encodeURIComponent(h):'?f='+frId);};
   /* waiting under your code */
   async function frStart(){if(FP&&!FP.destroyed)return FP;try{await loadPeer();}catch(e){return null;}if(FP&&!FP.destroyed)return FP;
@@ -7421,7 +7438,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     }
     if(frIgnored().includes(fid))frIgnore(fid,false);
     frReqInPut(frReqIn().filter(x=>x.fromFid!==fid));
-    frUpd({id:fid,name:row.fromUser,pic:row.pic},true);frRefresh();
+    frUpd({id:fid,name:row.fromUser,pic:row.pic,uid:row.fromUid},true);frRefresh();
 
   }
   async function frDecline(fid){
@@ -7441,7 +7458,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const ignored=frIgnored();
     for(const row of rows){
       if(row.status==='accepted'&&!ignored.includes(row.fromFid)&&!frGet(row.fromFid)){
-        frUpd({id:row.fromFid,name:row.fromUser},true);
+        frUpd({id:row.fromFid,name:row.fromUser,uid:row.fromUid},true);
       }
     }
     const cloud=rows.filter(x=>x.status==='pending'&&!sent.has(x.fromFid)&&!frGet(x.fromFid));
@@ -7467,7 +7484,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
             continue;
           }
           if(row.status==='accepted'&&!frIgnored().includes(row.fid)&&!frGet(row.fid)){
-            frUpd({id:row.fid,name:row.user},true);
+            frUpd({id:row.fid,name:row.user,uid:row.uid},true);
           }
           if(row.status==='declined'&&!await window.ACC.cancelReq(row.uid))continue;
           if(window.ACC.uid()!==uid)return;
@@ -7483,6 +7500,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
           if(row.status==='pending'&&(frGet(row.fromFid)||sent.has(row.fromFid)))await window.ACC.acceptReq(row.fromUid);
         }
       }
+      await frPruneGone();
     }finally{frSyncing=false;frRefresh();}
   }
   async function frWatch(){
@@ -7505,7 +7523,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(!sent.ok){say(L('Could not send the request.','No se pudo enviar la solicitud.'));return;}
     if(frIgnored().includes(hit.fid))frIgnore(hit.fid,false);
     if(sent.status==='accepted'){
-      if(!frGet(hit.fid))frUpd({id:hit.fid,name:hit.user},true);
+      if(!frGet(hit.fid))frUpd({id:hit.fid,name:hit.user,uid:hit.uid},true);
       say(L('Friend added.','Amigo añadido.'));
     }else{
       const out=frReqOut().filter(x=>x.uid!==hit.uid);
@@ -7540,8 +7558,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(code.length===6){await frAdd(code);return;}
     say2(L('Type a username.','Escribe un usuario.'));}
   /* friends' online dots and pending adds stay fresh while the app is open */
-  setInterval(()=>{if(document.visibilityState==='visible'&&(frAll().length||frPend().length||frReqOut().length||frReqIn().length)){frPing();void frSyncReq();}},20000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(frAll().length||frPend().length||frReqOut().length||frReqIn().length)){frPing();void frSyncReq();}});
+  setInterval(()=>{if(document.visibilityState==='visible'&&(frAll().length||frPend().length||frReqOut().length||frReqIn().length)){frPing();void frSyncReq();void frPruneGone();}},20000);
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(frAll().length||frPend().length||frReqOut().length||frReqIn().length)){frPing();void frSyncReq();void frPruneGone();}});
   const av=(f,on)=>`<i class="pAv${on?' on':''}"${f.pic?` style="background-image:url('${f.pic}')"`:''}>${f.pic?'':esc(String(f.name||'?').trim().charAt(0).toUpperCase())}</i>`;
   const RN={bullet:L('Bullet','Bala'),blitz:'Blitz',rapid:L('Rapid','Rápida')};
   function frRefresh(){if(!$('#frOv').hidden)frList();if(!$('#fpOv').hidden&&$('#fpOv').dataset.id)frProf($('#fpOv').dataset.id,true);if(!$('#prOv').hidden&&typeof prShow==='function')prShow();if(!ov.hidden&&view==='direct'&&!G&&!(document.activeElement&&document.activeElement.id==='p2In'))ui();}
@@ -7622,7 +7640,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if(window.ACC)open();else document.addEventListener('DOMContentLoaded',open,{once:true});
     }
   }
-  window.frOpen=()=>{frRequestNotice?.();frList();if($('#frOv').hidden)pgOpen('#frOv');frPing();void (async()=>{try{await window.ACC?.friendAccountReady?.();}catch(e){}await frWatch();frList();})();};
+  window.frOpen=()=>{frRequestNotice?.();frList();if($('#frOv').hidden)pgOpen('#frOv');frPing();void (async()=>{await frPruneGone();try{await window.ACC?.friendAccountReady?.();}catch(e){}await frWatch();await frPruneGone();frList();})();};
 
   document.querySelectorAll('.pgOv .pgX').forEach(b=>b.onclick=()=>pgBack());
   /* wait under your code whenever the app is open (so friends can find you); a ?f=CODE link opens Friends and sends the request */

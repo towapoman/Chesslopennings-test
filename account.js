@@ -515,6 +515,15 @@ function reqData(d){
 const outPrefix='friend.out.';
 function outRef(uid,toUid){return fb.doc(col(uid),outPrefix+toUid);}
 function outEntry(row){return {v:JSON.stringify(row),t:Date.now()};}
+async function friendCodeUid(fid){
+  if(!/^[A-Z0-9]{6}$/.test(fid))return '';
+  if(!await waitDb())throw new Error('offline');
+  for(const app of [APP,APP==='main'?'test':'main']){
+    const uid=(await fb.getDoc(profileCode(app,fid))).data()?.uid;
+    if(uid)return uid;
+  }
+  return '';
+}
 async function lookupFriendCode(fid){
   if(!/^[A-Z0-9]{6}$/.test(fid)||!await waitDb())return null;
   for(const app of [APP,APP==='main'?'test':'main']){
@@ -620,6 +629,7 @@ window.ACC={
   validName,
   lookup:lookupName,
   lookupCode:lookupFriendCode,
+  codeUid:friendCodeUid,
   friendAccountReady:async()=>{
     if(!await waitDb())return;
     await auth.authStateReady();
