@@ -7106,7 +7106,15 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     });}
   const reply=(c,o)=>{try{c.send(o);}catch(e){}};
   function frOnMsg(c,d){if(!d||typeof d!=='object'||typeof d.id!=='string'||!/^[A-Z0-9]{6}$/.test(d.id)||d.id===frId)return;
-    if(d.t==='hi'){const isF=frUpd(d,false);frOn.add(d.id);
+    if(d.t==='hi'){
+      let isF=frUpd(d,false);frOn.add(d.id);
+      if(!isF&&d.friend===true&&c.peer==='chesslop-u-'+d.id&&!frIgnored().includes(d.id)){
+        const pending=frReqOut().find(x=>x.fid===d.id);
+        if(pending){
+          isF=frUpd(d,true);
+          if(frGet(d.id))frReqOutDel(pending.uid);
+        }else frGotReq({fromFid:d.id,fromUser:d.name,pic:d.pic});
+      }
       if(!isF&&d.add===true){
         frGotReq({fromFid:d.id,fromUser:String(d.name||'').slice(0,30),pic:d.pic});
         reply(c,Object.assign({t:'freqseen'},frMe()));return;
@@ -7197,7 +7205,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* ask every friend: online? (and get their latest name, picture, Elo) */
   function frPing(){for(const id of frPend())frTry(id);for(const f of frAll())frTalk(f.id).then(c=>{if(!c){if(frOn.delete(f.id))frRefresh();return;}
       c.on('data',d=>{if(!d||d.id!==f.id)return;if(d.t==='ok'||d.t==='hi'){frUpd(d,false);frOn.add(f.id);frRefresh();}try{c.close();}catch(e){}});
-      reply(c,Object.assign({t:'hi'},frMe()));});}
+      reply(c,Object.assign({t:'hi',friend:true},frMe()));});}
   /* codes added but not reached yet (ot.frPend): tried again whenever the app is open, so the friend just has to open theirs */
   const frPend=()=>{try{const a=JSON.parse(localStorage.getItem('ot.frPend')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'&&/^[A-Z0-9]{6}$/.test(x)):[];}catch(e){return [];}};
   const frPendPut=a=>{try{localStorage.setItem('ot.frPend',JSON.stringify(a));}catch(e){}};
@@ -7211,6 +7219,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     finally{frBusy.delete(code);}}
   async function frAdd(code,label){const m=$('#frMsg');const say2=t=>{if(m)m.textContent=t;};
     if(code===frId){say2(L('That is you.','Ese eres tú.'));return;}
+    if(frIgnored().includes(code))frIgnore(code,false);
     if(!frGet(code))frUpd({id:code,name:label||code},true);
     if(!frPend().includes(code))frPendPut(frPend().concat(code));say2(L('Friend added.','Amigo añadido.'));setTimeout(()=>{if(m&&m.textContent===L('Friend added.','Amigo añadido.'))m.textContent='';},2500);frRefresh();
     if(!await frTry(code)&&frPend().includes(code))frRefresh();}
@@ -7219,10 +7228,16 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const frReqOut=()=>{try{const a=JSON.parse(localStorage.getItem('ot.frOut')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
   const frReqOutPut=a=>{try{localStorage.setItem('ot.frOut',JSON.stringify(a));}catch(e){}};
   const frReqOutDel=uid=>frReqOutPut(frReqOut().filter(x=>x.uid!==uid));
+  const frIgnored=()=>{try{const a=JSON.parse(localStorage.getItem('ot.frIgnored')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
+  function frIgnore(fid,ignore=true){
+    const ids=frIgnored().filter(x=>x!==fid);
+    if(ignore)ids.push(fid);
+    localStorage.setItem('ot.frIgnored',JSON.stringify(ids));
+  }
   function frGotReq(row){
     if(!row||!row.fromFid||row.fromFid===frId||frGet(row.fromFid))return;
     const a=frReqIn();if(a.some(x=>x.fromFid===row.fromFid))return;
-    a.unshift({fromFid:row.fromFid,fromUid:row.fromUid||'',fromUser:row.fromUser||row.fromFid,pic:okPic(row.pic),t:Date.now()});
+    a.unshift({fromFid:row.fromFid,fromUid:row.fromUid||'',fromUser:String(row.fromUser||row.fromFid).slice(0,30),pic:okPic(row.pic),t:Date.now()});
     frReqInPut(a);frRefresh();
     if(!frIncoming&&$('#frOv').hidden)frAsk(row);
   }
@@ -7239,6 +7254,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       else $('#frMsg').textContent=message;
       return;
     }
+    if(frIgnored().includes(fid))frIgnore(fid,false);
     frReqInPut(frReqIn().filter(x=>x.fromFid!==fid));
     frUpd({id:fid,name:row.fromUser,pic:row.pic},true);frRefresh();
     const c=await frTalk(fid).catch(()=>null);if(c){reply(c,Object.assign({t:'freqok',uid:window.ACC?.uid?.()||''},frMe()));try{c.close();}catch(e){}}
@@ -7246,6 +7262,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   async function frDecline(fid){
     const row=frReqIn().find(x=>x.fromFid===fid);if(!row)return;
     if(row.fromUid&&window.ACC?.declineReq)await window.ACC.declineReq(row.fromUid);
+    frIgnore(fid);
     frReqInPut(frReqIn().filter(x=>x.fromFid!==fid));frRefresh();
     const c=await frTalk(fid).catch(()=>null);if(c){reply(c,{t:'freqno',id:frId,uid:window.ACC?.uid?.()||''});try{c.close();}catch(e){}}
   }
@@ -7342,6 +7359,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const mine=window.ACC?.handle?.()||'';
     const inn=frReqIn(),out=frReqOut();
     $('#frBody').innerHTML=`<div class="frMe"><small>${mine?L('Your username','Tu usuario'):L('Your friend code','Tu código de amigo')}</small><div class="frCode">${esc(mine||frId)}</div><div class="frRow">${mine?'':`<button id="frCc">${L('Copy code','Copiar código')}</button>`}<button id="frCl">${mine?L('Copy username','Copiar usuario'):L('Copy link','Copiar enlace')}</button>${navigator.share?`<button id="frSh" class="pri">${L('Share','Compartir')}</button>`:''}</div>${mine?'':`<small>${L('Sign in with Google to get a unique username.','Entra con Google para tener un usuario único.')}</small>`}</div>
+      ${mine?`<button id="frCodeLink">${L('Copy friend link','Copiar enlace de amigo')}</button>`:''}
       <form class="frAdd" id="frF"><input id="frIn" placeholder="${L('Friend\'s username','Usuario del amigo')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri">${L('Add','Añadir')}</button></form><div id="frMsg"></div>
       ${inn.length?`<div class="frH">${L('Requests','Solicitudes')}</div>`+inn.map(f=>`<div class="frP">${av({name:f.fromUser,pic:f.pic},false)}<span class="nm"><b>${esc(f.fromUser||'?')}</b><small>${L('Wants to be your friend','Quiere ser tu amigo')}</small></span><button class="pri" data-acc="${esc(f.fromFid)}">${L('Accept','Aceptar')}</button><button data-dec="${esc(f.fromFid)}">${L('Decline','Rechazar')}</button></div>`).join(''):''}
       ${out.length?`<div class="frH">${L('Pending','Pendiente')}</div>`+out.map(f=>`<div class="frP"><span class="nm"><b>${esc(f.user||'?')}</b><small>${L('Waiting for them to accept','Esperando a que acepte')}</small></span><button data-can="${esc(f.uid)}">${L('Cancel','Cancelar')}</button></div>`).join(''):''}
@@ -7349,6 +7367,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     $('#frIn').value=keep;$('#frMsg').textContent=msg;
     const cp=(t,b)=>{try{navigator.clipboard.writeText(t);const o=b.textContent;b.textContent=L('Copied','Copiado');setTimeout(()=>b.textContent=o,1200);}catch(e){}};
     if($('#frCc'))$('#frCc').onclick=e=>cp(frId,e.currentTarget);$('#frCl').onclick=e=>cp(mine||frUrl(),e.currentTarget);
+    if($('#frCodeLink'))$('#frCodeLink').onclick=e=>cp(location.origin+location.pathname+'?f='+frId,e.currentTarget);
     if($('#frSh'))$('#frSh').onclick=()=>{navigator.share({title:'Chess',text:L('Add me as a friend','Agrégame como amigo'),url:frUrl()}).catch(()=>{});};
     $('#frF').onsubmit=e=>{e.preventDefault();const raw=$('#frIn').value;$('#frIn').value='';frAddTyped(raw);};
     $('#frBody').querySelectorAll('[data-fid]').forEach(b=>b.onclick=()=>frProf(b.dataset.fid));
@@ -7405,7 +7424,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       const [,ct]=tcFind(sc.tc);
       view='direct';open();p2Host(ct.days?[10,0]:ct);
     };
-    $('#fpDel').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=L('Tap again to remove','Toca otra vez para quitar');return;}frPut(frAll().filter(x=>x.id!==id));frPendDel(id);frOn.delete(id);pgBack();frRefresh();};
+    $('#fpDel').onclick=e=>{const b=e.currentTarget;if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=L('Tap again to remove','Toca otra vez para quitar');return;}frIgnore(id);frPut(frAll().filter(x=>x.id!==id));frPendDel(id);frOn.delete(id);pgBack();frRefresh();};
     void fpOpen(f,id);
   }
   {const name=new URLSearchParams(location.search).get('profile');
