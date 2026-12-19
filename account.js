@@ -14,6 +14,7 @@ const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch
 const $=s=>document.querySelector(s);
 
 let auth=null,db=null,user=null,fb=null,applying=false,pushT=0,unsub=null,ready=false;
+let checking=true,signing=false,accountError='',syncError='';
 
 function norm(k){k=String(k||'');return k.startsWith('tst.')?k.slice(4):k;}
 function syncable(k){k=norm(k);return k.startsWith('ot.')&&!SKIP.has(k)&&k.length<80&&!k.includes('/');}
@@ -51,18 +52,23 @@ function mergeVal(k,a,b){
 }
 
 function ui(){
-  if(!user&&auth&&auth.currentUser)user=auth.currentUser;
   const on=!!user,mail=user&&(user.email||user.displayName)||'';
-  const setB=$('#bAcc'),box=$('#prAcc'),t=$('#prAccT'),p=$('#prAccP'),inB=$('#prAccB'),outB=$('#prAccOut');
+  const setB=$('#bAcc'),t=$('#prAccT'),p=$('#prAccP'),status=$('#prAccStatus'),inB=$('#prAccB'),outB=$('#prAccOut');
   if(setB){
-    setB.hidden=false;
-    setB.textContent=on?(mail||L('Account','Cuenta')):L('Create account','Crear cuenta');
+    setB.hidden=checking;
+    setB.disabled=signing;
+    setB.textContent=on?L('Signed in through Google','Sesión iniciada con Google'):L('Create account','Crear cuenta');
   }
-  if(t)t.textContent=L('Account','Cuenta');
-  if(p&&!p.dataset.hold)p.textContent=on?L('Signed in as ','Conectado como ')+mail+L('. Your lines and progress save to this Google account.',' . Tus líneas y progreso se guardan en esta cuenta de Google.'):L('Sign in with Google to keep the same lines on your phone and PC.','Entra con Google para tener las mismas líneas en el móvil y el PC.');
-  if(inB){inB.hidden=on;inB.style.display=on?'none':'';inB.textContent=L('Sign in with Google','Entrar con Google');}
-  if(outB){outB.hidden=!on;outB.style.display=on?'':'none';outB.textContent=L('Sign out','Cerrar sesión');}
-  if(box)box.hidden=false;
+  t.textContent=on?L('Signed in through Google','Sesión iniciada con Google'):L('Account','Cuenta');
+  p.textContent=mail;
+  p.hidden=!mail;
+  status.textContent=accountError||syncError||(checking?L('Checking Google session…','Comprobando sesión de Google…'):'');
+  status.hidden=!status.textContent;
+  inB.hidden=on||checking;
+  inB.disabled=signing||!auth;
+  inB.textContent=signing?L('Signing in…','Iniciando sesión…'):L('Sign in with Google','Entrar con Google');
+  outB.hidden=!on;
+  outB.textContent=L('Sign out','Cerrar sesión');
 }
 
 function note(k,v){
@@ -71,34 +77,46 @@ function note(k,v){
   clearTimeout(pushT);pushT=setTimeout(pushDirty,700);
 }
 function hook(){
-  const S=Storage.prototype,g=S.getItem,s=S.setItem,r=S.removeItem;
+  const S=Storage.prototype,s=S.setItem,r=S.removeItem;
   S.setItem=function(k,v){s.call(this,k,v);if(this===localStorage)note(k,v);};
   S.removeItem=function(k){r.call(this,k);if(this===localStorage&&syncable(k)&&ready&&!applying&&user){stamp(norm(k),Date.now());clearTimeout(pushT);pushT=setTimeout(pushDirty,700);}};
 }
 
-async function col(){return fb.collection(db,'users',user.uid,'apps',APP,'kv');}
-async function pull(){
-  const snap=await fb.getDocs(await col()),remote={};
+function col(uid){return fb.collection(db,'users',uid,'apps',APP,'kv');}
+async function pull(uid){
+  const snap=await fb.getDocs(col(uid)),remote={};
   snap.forEach(d=>{const x=d.data()||{};if(typeof x.v==='string')remote[d.id]={v:x.v,t:+x.t||0};});
   return remote;
 }
-async function pushOne(k,v,t){
+async function pushOne(uid,k,v,t){
   if(!syncable(k)||v==null)return;
   const s=String(v);if(s.length>900000)return;
-  await fb.setDoc(fb.doc(db,'users',user.uid,'apps',APP,'kv',k),{v:s,t:t||Date.now()});
+  await fb.setDoc(fb.doc(db,'users',uid,'apps',APP,'kv',k),{v:s,t:t||Date.now()});
 }
-async function pushDirty(){
-  if(!user||!db)return;
+async function pushDirty(remote={}){
+  if(!ready||!user||!db)return false;
+  const uid=user.uid;
   const st=stamps();
   try{
-    for(const k of localKeys()){
-      const v=localStorage.getItem(k);if(v==null)continue;
-      await pushOne(k,v,st[k]||Date.now());
+    for(const k of new Set(localKeys())){
+      if(user?.uid!==uid)return false;
+      const v=localStorage.getItem(k);if(v==null||v===remote[k]?.v)continue;
+      await pushOne(uid,k,v,st[k]||Date.now());
     }
+    if(user?.uid!==uid)return false;
+    syncError='';ui();
     return true;
-  }catch(e){msg(e&&e.code==='permission-denied'?L('Signed in, but the cloud save is blocked. Publish the Firestore rules.','Conectado, pero la nube no deja guardar. Publica las reglas de Firestore.'):L('Could not save the account.','No se pudo guardar la cuenta.'));return false;}
+  }catch(e){
+    if(user?.uid===uid)cloudError(e);
+    return false;
+  }
 }
-function msg(t){const p=$('#prAccP');if(!p)return;p.dataset.hold='1';p.textContent=t;clearTimeout(msg.t);msg.t=setTimeout(()=>{delete p.dataset.hold;ui();},3500);}
+function cloudError(e){
+  syncError=e?.code==='permission-denied'
+    ?L('Cloud sync blocked by Firestore rules.','Las reglas de Firestore bloquean la sincronización.')
+    :L('Cloud sync failed.','Falló la sincronización.');
+  ui();
+}
 
 async function applyRemote(remote,first){
   let changed=false;applying=true;
@@ -113,30 +131,41 @@ async function applyRemote(remote,first){
       else if(rem&&(!st[k]||rem.t>(st[k]||0)))next=rem.v;
       else if(loc==null&&rem)next=rem.v;
       if(next!=null&&next!==loc){localStorage.setItem(k,next);changed=true;}
-      if(next!=null)stamp(k,Math.max(st[k]||0,rem&&rem.t||0,Date.now()));
+      if(next!=null)stamp(k,next===rem?.v?rem.t:Math.max(st[k]||0,rem?.t||0,Date.now()));
     }
     localStorage.setItem('ot.accUid',user.uid);
   }finally{applying=false;}
   return changed;
 }
 
-async function syncNow(first){
-  if(!user||!db)return;
+async function syncNow(uid){
   try{
-    const remote=await pull();
-    const changed=await applyRemote(remote,first||localStorage.getItem('ot.accUid')!==user.uid);
-    await pushDirty();
+    const remote=await pull(uid);
+    if(user?.uid!==uid)return;
+    const changed=await applyRemote(remote,localStorage.getItem('ot.accUid')!==uid);
+    if(user?.uid!==uid)return;
+    const profile=parse(localStorage.getItem('ot.prof'))||{};
+    if(user.displayName&&!profile.name){
+      profile.name=String(user.displayName).slice(0,30);
+      if(!profile.t)profile.t=Date.now();
+      localStorage.setItem('ot.prof',JSON.stringify(profile));
+      stamp('ot.prof',Date.now());
+    }
+    ready=true;
+    await pushDirty(remote);
+    if(user?.uid!==uid)return;
     if(changed){
-      const tag='acc:'+user.uid;
+      const tag='acc:'+uid;
       if(sessionStorage.getItem('ot.accBoot')!==tag){sessionStorage.setItem('ot.accBoot',tag);location.reload();return;}
     }
-    listen();
-  }catch(e){msg(e&&e.code==='permission-denied'?L('Signed in. Cloud sync needs the database rules.','Conectado. Falta activar las reglas de la base de datos.'):L('Could not load the account.','No se pudo cargar la cuenta.'));}
+    listen(uid);
+  }catch(e){
+    if(user?.uid===uid)cloudError(e);
+  }
 }
-function listen(){
-  if(unsub)try{unsub();}catch(e){}
-  unsub=fb.onSnapshot(fb.collection(db,'users',user.uid,'apps',APP,'kv'),snap=>{
-    if(!ready||applying)return;
+function listen(uid){
+  unsub=fb.onSnapshot(col(uid),snap=>{
+    if(!ready||applying||user?.uid!==uid)return;
     let changed=false;const st=stamps();applying=true;
     try{
       snap.docChanges().forEach(ch=>{
@@ -148,24 +177,61 @@ function listen(){
       });
     }finally{applying=false;}
     if(changed)location.reload();
-  },()=>{});
+  },e=>{if(user?.uid===uid)cloudError(e);});
 }
 
+function updateUser(next){
+  const startSync=next&&next.uid!==user?.uid;
+  if(next?.uid!==user?.uid){
+    clearTimeout(pushT);
+    unsub?.();
+    unsub=null;
+    ready=false;
+    syncError='';
+  }
+  user=next;
+  checking=false;
+  ui();
+  if(startSync)void syncNow(next.uid);
+}
 async function signIn(){
-  if(!auth)return;
+  if(!auth||checking||signing||user)return;
+  signing=true;
+  accountError='';
+  ui();
   const prov=new fb.GoogleAuthProvider();
   prov.setCustomParameters({prompt:'select_account'});
   try{
-    await fb.signInWithRedirect(auth,prov);
+    const result=await fb.signInWithPopup(auth,prov);
+    updateUser(result.user);
   }catch(e){
-    msg(L('Could not sign in with Google.','No se pudo entrar con Google.')+(e&&e.code?' ('+e.code+')':''));
+    if(e?.code==='auth/popup-blocked'){
+      accountError=L('Allow pop-ups to sign in with Google.','Permite las ventanas emergentes para entrar con Google.');
+    }else if(e?.code!=='auth/popup-closed-by-user'){
+      accountError=L('Could not sign in with Google.','No se pudo entrar con Google.')+(e?.code?' ('+e.code+')':'');
+    }
+  }finally{
+    signing=false;
+    ui();
   }
 }
-async function signOut(){if(auth)await fb.signOut(auth);user=null;ui();}
+async function signOut(){
+  try{
+    accountError='';
+    await fb.signOut(auth);
+  }catch(e){
+    accountError=L('Could not sign out.','No se pudo cerrar sesión.');
+    ui();
+  }
+}
 
 function bind(){
-  const go=e=>{e&&e.preventDefault();if(user)signOut();else signIn();};
-  if($('#bAcc'))$('#bAcc').onclick=()=>{const m=$('#gearMenu');if(m)m.hidden=true;const g=$('#gear');if(g)g.setAttribute('aria-expanded','false');if(user){$('#bProf')?.click();}else signIn();};
+  $('#bAcc').onclick=()=>{
+    $('#gearMenu').hidden=true;
+    $('#gear').setAttribute('aria-expanded','false');
+    $('#bProf').click();
+    if(!user)signIn();
+  };
   if($('#prAccB'))$('#prAccB').onclick=()=>signIn();
   if($('#prAccOut'))$('#prAccOut').onclick=()=>signOut();
   document.querySelector('#appNav [data-tab=profile]')?.addEventListener('click',()=>setTimeout(ui,0));
@@ -180,23 +246,16 @@ async function boot(){
       import(FB+'firebase-auth.js'),
       import(FB+'firebase-firestore.js')
     ]);
-    fb={...authM,...fsM,collection:fsM.collection,doc:fsM.doc,getDocs:fsM.getDocs,setDoc:fsM.setDoc,onSnapshot:fsM.onSnapshot};
+    fb={...authM,...fsM};
     const app=appM.initializeApp(CFG);
     auth=authM.getAuth(app);db=fsM.getFirestore(app);
     try{await authM.setPersistence(auth,authM.browserLocalPersistence);}catch(e){}
-    try{const red=await authM.getRedirectResult(auth);if(red&&red.user){user=red.user;ui();}}catch(e){msg(L('Could not sign in with Google.','No se pudo entrar con Google.')+(e&&e.code?' ('+e.code+')':''));}
-    authM.onAuthStateChanged(auth,async u=>{
-      user=u;ui();
-      if(!u){ready=true;if(unsub)try{unsub();}catch(e){}unsub=null;return;}
-      if(u.displayName){
-        try{const o=JSON.parse(localStorage.getItem('ot.prof')||'{}')||{};if(!o.name){o.name=String(u.displayName).slice(0,30);if(!o.t)o.t=Date.now();applying=true;localStorage.setItem('ot.prof',JSON.stringify(o));applying=false;}}catch(e){applying=false;}
-      }
-      ready=true;
-      await syncNow(localStorage.getItem('ot.accUid')!==u.uid);
-      if(user&&await pushDirty())msg(L('Saved to your Google account.','Guardado en tu cuenta de Google.'));
-      ui();
-    });
-  }catch(e){ready=true;msg(L('Account is unavailable right now.','La cuenta no está disponible ahora.'));}
+    authM.onAuthStateChanged(auth,updateUser);
+  }catch(e){
+    checking=false;
+    accountError=L('Google sign-in is unavailable.','El inicio de sesión con Google no está disponible.');
+    ui();
+  }
 }
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
