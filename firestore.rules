@@ -19,6 +19,26 @@ service cloud.firestore {
     function nameOk(name) {
       return name.matches('^[a-z0-9_]{3,20}$');
     }
+    // Public profile snapshots contain only the fields selected by the profile publisher.
+    // The private account data above remains owner-only.
+    match /publicProfiles/{app}/codes/{fid} {
+      allow get: if appOk(app) && fid.matches('^[A-Z0-9]{6}$');
+      allow create: if appOk(app) && request.auth != null && fid.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && get(/databases/$(database)/documents/handles/$(app)/byUid/$(request.auth.uid)).data.fid == fid;
+    }
+    match /publicProfiles/{app}/players/{uid}/parts/{part} {
+      allow get, list: if appOk(app);
+      allow create, update: if appOk(app) && request.auth != null && request.auth.uid == uid
+        && part.matches('^[0-9]{1,2}$')
+        && request.resource.data.keys().hasOnly(['data', 'count'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 800000
+        && request.resource.data.count is int
+        && request.resource.data.count >= 1 && request.resource.data.count <= 40;
+      allow delete: if appOk(app) && request.auth != null && request.auth.uid == uid;
+    }
     function handleOk() {
       return request.resource.data.keys().hasOnly(['uid', 'user', 'fid', 't'])
         && request.resource.data.uid == request.auth.uid

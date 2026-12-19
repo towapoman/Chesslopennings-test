@@ -10,11 +10,13 @@ const CFG={
 };
 const APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
 const SKIP=new Set(['ot.bsnap','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut']);
+const PROFILE_KEYS=new Set(['ot.prof','ot.games','ot.rating','ot.pzR','ot.pzHist','ot.fid','ot.handle']);
 const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch(e){return en;}};
 const $=s=>document.querySelector(s);
 
 let auth=null,db=null,user=null,fb=null,applying=false,pushT=0,unsub=null,ready=false;
 let checking=true,signing=false,accountError='',syncError='',linking=false,keepLocalFriends=false;
+let profileTimer=0,profileWrite=null,publishedProfile='';
 
 function norm(k){k=String(k||'');return k.startsWith('tst.')?k.slice(4):k;}
 function syncable(k){k=norm(k);return k.startsWith('ot.')&&!SKIP.has(k)&&k.length<80&&!k.includes('/');}
@@ -75,11 +77,78 @@ function note(k,v){
   if(!ready||applying||!user||!syncable(k))return;
   stamp(k,Date.now());
   clearTimeout(pushT);pushT=setTimeout(pushDirty,700);
+  if(PROFILE_KEYS.has(norm(k)))scheduleProfile();
 }
 function hook(){
   const S=Storage.prototype,s=S.setItem,r=S.removeItem;
   S.setItem=function(k,v){s.call(this,k,v);if(this===localStorage)note(k,v);};
-  S.removeItem=function(k){r.call(this,k);if(this===localStorage&&syncable(k)&&ready&&!applying&&user){stamp(norm(k),Date.now());clearTimeout(pushT);pushT=setTimeout(pushDirty,700);}};
+  S.removeItem=function(k){r.call(this,k);if(this===localStorage)note(k);};
+}
+
+function profileParts(app,uid){return fb.collection(db,'publicProfiles',app,'players',uid,'parts');}
+function profileCode(app,fid){return fb.doc(db,'publicProfiles',app,'codes',fid);}
+function publicRows(key,fields,filter){
+  const rows=parse(localStorage.getItem(key));
+  return Array.isArray(rows)?rows.filter(r=>r&&filter(r)).map(r=>Object.fromEntries(fields.map(k=>[k,r[k]]))):[];
+}
+function profileData(name){
+  const p=parse(localStorage.getItem('ot.prof'))||{};
+  const ratings=parse(localStorage.getItem('ot.rating'))||{};
+  const rating=k=>Number.isFinite(ratings[k]?.r)?Math.round(ratings[k].r):1200;
+  return {
+    name,fid:myFid(),pic:p.pic,since:p.t,
+    ratings:{bullet:rating('bullet'),blitz:rating('blitz'),rapid:rating('rapid'),puzzles:Math.round(+localStorage.getItem('ot.pzR')||1500)},
+    games:publicRows('ot.games',['san','t','src','w','b','res','col','tc','cat','why','rd'],r=>r.src!=='import'&&Array.isArray(r.san)),
+    puzzles:publicRows('ot.pzHist',['id','fen','mv','t','r','th','op','res','elo'],r=>typeof r.mv==='string')
+  };
+}
+function scheduleProfile(){
+  clearTimeout(profileTimer);
+  profileTimer=setTimeout(()=>void publishProfile(),700);
+}
+async function publishProfile(){
+  if(profileWrite){await profileWrite;return publishProfile();}
+  const uid=user?.uid,name=savedHandle();
+  const fid=myFid();
+  if(!ready||!uid||!fid||!validName(name))return;
+  const data=JSON.stringify(profileData(name));
+  if(data===publishedProfile)return;
+  try{
+    const parts=profileParts(APP,uid),first=fb.doc(parts,'0');
+    const code=profileCode(APP,fid);
+    const chunks=data.match(/[\s\S]{1,200000}/gu),count=chunks.length;
+    profileWrite=fb.runTransaction(db,async tx=>{
+      const prev=(await tx.get(first)).data()?.count||0;
+      const owner=(await tx.get(code)).data()?.uid;
+      if(user?.uid!==uid)return;
+      if(!owner)tx.set(code,{uid});
+      for(let i=0;i<count;i++){
+        tx.set(fb.doc(parts,String(i)),{data:chunks[i],count});
+      }
+      for(let i=count;i<prev;i++)tx.delete(fb.doc(parts,String(i)));
+    }).then(()=>{if(user?.uid===uid)publishedProfile=data;},e=>{
+      if(user?.uid===uid)console.warn('Public profile sync failed',e?.code||'');
+    }).finally(()=>{profileWrite=null;});
+    await profileWrite;
+  }catch(e){if(user?.uid===uid)console.warn('Public profile sync failed',e?.code||'');}
+}
+async function readProfile(app,uid){
+  const docs=(await fb.getDocs(profileParts(app,uid))).docs;
+  if(!docs.length)return null;
+  return parse(docs.sort((a,b)=>Number(a.id)-Number(b.id)).map(doc=>doc.data().data).join(''));
+}
+async function lookupProfile(name,fid){
+  if(!await waitDb())throw new Error('Public profiles unavailable');
+  const other=APP==='main'?'test':'main';
+  for(const app of [APP,other]){
+    const code=fid&&/^[A-Z0-9]{6}$/.test(fid)?(await fb.getDoc(profileCode(app,fid))).data():null;
+    const hit=!code&&validName(name)?readHit(await fb.getDoc(fb.doc(db,'handles',app,'u',handleKey(name)))):null;
+    const owner=code?.uid||(hit&&(!fid||fid===hit.fid)?hit.uid:'');
+    if(!owner)continue;
+    const data=await readProfile(app,owner);
+    if(data&&(!fid||data.fid===fid))return data;
+  }
+  return null;
 }
 
 function col(uid){return fb.collection(db,'users',uid,'apps',APP,'kv');}
@@ -172,6 +241,7 @@ async function syncNow(uid){
     }
     await ensureHandle();
     if(user?.uid!==uid)return;
+    scheduleProfile();
     listen(uid);
     window.dispatchEvent(new Event('ot-acc'));
   }catch(e){
@@ -214,6 +284,8 @@ function updateUser(next){
   const startSync=next&&next.uid!==user?.uid;
   if(next?.uid!==user?.uid){
     clearTimeout(pushT);
+    clearTimeout(profileTimer);
+    publishedProfile='';
     unsub?.();
     unsub=null;
     reqUnsub?.();
@@ -435,6 +507,7 @@ window.ACC={
   handle:savedHandle,
   validName,
   lookup:lookupName,
+  profile:lookupProfile,
   claim:claimName,
   sendReq,
   listInbox,
