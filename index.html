@@ -7079,12 +7079,17 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(d.t!=='inv'||typeof d.code!=='string'||!/^[A-Z0-9]{6}$/.test(d.code))return;
     const answer=t=>reply(c,{t,id:frId});
     const f=frGet(d.id);
-    if(!f){if(d.notice)answer('invbusy');return;}
-    if(frIncoming||G&&!G.over){answer(d.notice?'invbusy':'invno');return;}
+    const busy=reason=>reply(c,{t:d.notice?'invbusy':'invno',id:frId,reason});
+    if(G&&!G.over){busy('game');return;}
+    if(frIncoming){busy('invite');return;}
+    // Legacy code adds can leave the sender saved on only one device. Let the recipient approve the add with the game.
+    const name=f?.name||(typeof d.name==='string'?d.name.trim().slice(0,30):'')||d.id;
+    const code=f||name===d.id?'':` (${d.id})`;
     const finish=t=>{frIncoming=null;answer(t);};
-    const close=toast(`<div class="t" role="status">${esc(f.name||'?')}<small>${L('invites you to play','te invita a jugar')}${d.tc?' · '+esc(String(d.tc).slice(0,32)):''}</small></div>`,
-      L('Accept','Aceptar'),L('Decline','Rechazar'),()=>{
-        if(G&&!G.over){finish(d.notice?'invbusy':'invno');return;}
+    const close=toast(`<div class="t" role="status">${esc(name+code)}<small>${L('invites you to play','te invita a jugar')}${d.tc?' · '+esc(String(d.tc).slice(0,32)):''}</small></div>`,
+      f?L('Accept','Aceptar'):L('Add and play','Añadir y jugar'),L('Decline','Rechazar'),()=>{
+        if(G&&!G.over){frIncoming=null;busy('game');return;}
+        if(!frGet(d.id)){frUpd({id:d.id,name},true);frPendDel(d.id);frOn.add(d.id);}
         finish('invok');window.closeAllTabs?.();pgCloseAll();view='direct';open();p2Join(d.code);
       },()=>finish(d.notice?'invexpired':'invno'),60000,()=>finish('invno'));
     frIncoming={conn:c,close};
@@ -7137,12 +7142,14 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         if(d.t==='invok'){out.accepted=true;say(L('Joining game…','Entrando en la partida…'));c.close();return;}
         const status={
           invno:L('Your friend declined.','Tu amigo rechazó la invitación.'),
-          invbusy:L('Your friend is busy.','Tu amigo está ocupado.'),
+          invbusy:d.reason==='game'?L('Your friend is already in a game.','Tu amigo ya está en una partida.'):
+            d.reason==='invite'?L('Your friend has another invite open.','Tu amigo tiene otra invitación abierta.'):
+            L('Your friend could not accept the invite.','Tu amigo no pudo aceptar la invitación.'),
           invexpired:L('The invite expired.','La invitación caducó.')
         }[d.t];
         if(status){p2Stop();say(status);ui();}
       });
-      try{c.send({t:'inv',id:frId,code:out.code,tc,notice:true});}catch(e){c.close();return;}
+      try{c.send({t:'inv',id:frId,name:myName(),code:out.code,tc,notice:true});}catch(e){c.close();return;}
       say(L('Invite sent.','Invitación enviada.'));
     }
     say(L('Sending invite…','Enviando invitación…'));
