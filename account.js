@@ -1,7 +1,7 @@
 /* Google account + cloud sync. Same account = same lines, notes, profile and progress on every device. */
 const FB='https://www.gstatic.com/firebasejs/13.5.1/';
 const CFG={
-  apiKey:'AIzaSyBslvwCa_VXnIwN1ZDSViBIS3h8ltvFps',
+  apiKey:'AIzaSyBslvwrCa_VXnIwN1ZDSViBIS3h8ltvFps',
   authDomain:'cheopennigs.firebaseapp.com',
   projectId:'cheopennigs',
   storageBucket:'cheopennigs.firebasestorage.app',
