@@ -7107,21 +7107,14 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const reply=(c,o)=>{try{c.send(o);}catch(e){}};
   function frOnMsg(c,d){if(!d||typeof d!=='object'||typeof d.id!=='string'||!/^[A-Z0-9]{6}$/.test(d.id)||d.id===frId)return;
     if(d.t==='hi'){
-      let isF=frUpd(d,false);frOn.add(d.id);
-      if(!isF&&d.friend===true&&c.peer==='chesslop-u-'+d.id&&!frIgnored().includes(d.id)){
-        const pending=frReqOut().find(x=>x.fid===d.id);
-        if(pending){
-          isF=frUpd(d,true);
-          if(frGet(d.id))frReqOutDel(pending.uid);
-        }else frGotReq({fromFid:d.id,fromUser:d.name,pic:d.pic});
-      }
+      const isF=frUpd(d,false);frOn.add(d.id);
       if(!isF&&d.add===true){
-        frGotReq({fromFid:d.id,fromUser:String(d.name||'').slice(0,30),pic:d.pic});
+        frGotReq({fromFid:d.id,fromUser:d.name,pic:d.pic});
         reply(c,Object.assign({t:'freqseen'},frMe()));return;
       }
-      reply(c,Object.assign({t:isF?'ok':'hi'},frMe()));frRefresh();return;}
-    if(d.t==='freq'){frGotReq({fromFid:d.id,fromUser:String(d.user||d.name||'').slice(0,20),fromUid:String(d.uid||''),pic:d.pic});reply(c,{t:'freqseen',id:frId});return;}
-    if(d.t==='freqok'||d.t==='freqno'){if(frReqOut().some(x=>x.uid===d.uid&&x.fid===d.id))void frSyncReq();return;}
+      reply(c,Object.assign({t:isF?'ok':'hi'},frMe()));frRefresh();return;
+    }
+    if(d.t==='freq'||d.t==='freqok'||d.t==='freqno'){void frSyncReq();return;}
     if(d.t==='invCancel'&&frIncoming?.conn===c){frIncoming.close();frIncoming=null;return;}
     if(d.t!=='inv'||typeof d.code!=='string'||!/^[A-Z0-9]{6}$/.test(d.code))return;
     const answer=t=>reply(c,{t,id:frId});
@@ -7205,7 +7198,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* ask every friend: online? (and get their latest name, picture, Elo) */
   function frPing(){for(const id of frPend())frTry(id);for(const f of frAll())frTalk(f.id).then(c=>{if(!c){if(frOn.delete(f.id))frRefresh();return;}
       c.on('data',d=>{if(!d||d.id!==f.id)return;if(d.t==='ok'||d.t==='hi'){frUpd(d,false);frOn.add(f.id);frRefresh();}try{c.close();}catch(e){}});
-      reply(c,Object.assign({t:'hi',friend:true},frMe()));});}
+      reply(c,Object.assign({t:'hi'},frMe()));});}
   /* codes added but not reached yet (ot.frPend): tried again whenever the app is open, so the friend just has to open theirs */
   const frPend=()=>{try{const a=JSON.parse(localStorage.getItem('ot.frPend')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'&&/^[A-Z0-9]{6}$/.test(x)):[];}catch(e){return [];}};
   const frPendPut=a=>{try{localStorage.setItem('ot.frPend',JSON.stringify(a));}catch(e){}};
@@ -7217,11 +7210,18 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         c.on('data',d=>{if(!d||d.id!==code)return;clearTimeout(t);if(d.t==='ok'||d.t==='freqseen'){frUpd(d,true);frPendDel(code);frOn.add(code);frRefresh();done(true);}else done(false);try{c.close();}catch(e){}});
         reply(c,Object.assign({t:'hi',add:true},frMe()));});}
     finally{frBusy.delete(code);}}
-  async function frAdd(code,label){const m=$('#frMsg');const say2=t=>{if(m)m.textContent=t;};
+  async function frAdd(code,label){const say2=t=>{const m=$('#frMsg');if(m)m.textContent=t;};
     if(code===frId){say2(L('That is you.','Ese eres tú.'));return;}
+    try{
+      await window.ACC?.friendAccountReady?.();
+      if(window.ACC?.signedIn?.()){
+        const hit=await window.ACC.lookupCode(code);
+        if(hit){await frSendAccount(hit,say2);return;}
+      }
+    }catch(e){say2(L('Could not send the request.','No se pudo enviar la solicitud.'));return;}
     if(frIgnored().includes(code))frIgnore(code,false);
     if(!frGet(code))frUpd({id:code,name:label||code},true);
-    if(!frPend().includes(code))frPendPut(frPend().concat(code));say2(L('Friend added.','Amigo añadido.'));setTimeout(()=>{if(m&&m.textContent===L('Friend added.','Amigo añadido.'))m.textContent='';},2500);frRefresh();
+    if(!frPend().includes(code))frPendPut(frPend().concat(code));say2(L('Friend codes need both apps open.','Para usar un código de amigo, abrid la app los dos.'));frRefresh();
     if(!await frTry(code)&&frPend().includes(code))frRefresh();}
   const frReqIn=()=>{try{const a=JSON.parse(localStorage.getItem('ot.frIn')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}};
   const frReqInPut=a=>{try{localStorage.setItem('ot.frIn',JSON.stringify(a));}catch(e){}};
@@ -7257,23 +7257,30 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(frIgnored().includes(fid))frIgnore(fid,false);
     frReqInPut(frReqIn().filter(x=>x.fromFid!==fid));
     frUpd({id:fid,name:row.fromUser,pic:row.pic},true);frRefresh();
-    const c=await frTalk(fid).catch(()=>null);if(c){reply(c,Object.assign({t:'freqok',uid:window.ACC?.uid?.()||''},frMe()));try{c.close();}catch(e){}}
+
   }
   async function frDecline(fid){
     const row=frReqIn().find(x=>x.fromFid===fid);if(!row)return;
-    if(row.fromUid&&window.ACC?.declineReq)await window.ACC.declineReq(row.fromUid);
+    if(row.fromUid&&!await window.ACC?.declineReq?.(row.fromUid))return;
     frIgnore(fid);
     frReqInPut(frReqIn().filter(x=>x.fromFid!==fid));frRefresh();
-    const c=await frTalk(fid).catch(()=>null);if(c){reply(c,{t:'freqno',id:frId,uid:window.ACC?.uid?.()||''});try{c.close();}catch(e){}}
+
   }
   async function frCancel(uid){
     const row=frReqOut().find(x=>x.uid===uid);if(!row)return;
-    if(window.ACC?.cancelReq)await window.ACC.cancelReq(uid);
-    frReqOutDel(uid);frRefresh();
+    if(await window.ACC?.cancelReq?.(uid)){frReqOutDel(uid);frRefresh();}
+    void frSyncReq();
   }
   function frSetInbox(rows){
-    const cloud=rows.filter(x=>!frGet(x.fromFid));
-    const local=frReqIn().filter(x=>!x.fromUid&&!frGet(x.fromFid)&&!cloud.some(r=>r.fromFid===x.fromFid));
+    const sent=new Set(frReqOut().map(x=>x.fid));
+    const ignored=frIgnored();
+    for(const row of rows){
+      if(row.status==='accepted'&&!ignored.includes(row.fromFid)&&!frGet(row.fromFid)){
+        frUpd({id:row.fromFid,name:row.fromUser},true);
+      }
+    }
+    const cloud=rows.filter(x=>x.status==='pending'&&!sent.has(x.fromFid)&&!frGet(x.fromFid));
+    const local=frReqIn().filter(x=>!x.fromUid&&!sent.has(x.fromFid)&&!frGet(x.fromFid)&&!rows.some(r=>r.fromFid===x.fromFid));
     frReqInPut(cloud.concat(local));
     return cloud;
   }
@@ -7285,40 +7292,66 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     try{
       const [inbox,outbox]=await Promise.allSettled([window.ACC.listInbox(),window.ACC.listOutbox(frReqOut())]);
       if(window.ACC.uid()!==uid)return;
-      if(inbox.status==='fulfilled'){
-        frSetInbox(inbox.value);
-        // Older versions could save a friend locally after the cloud acceptance failed.
-        for(const row of inbox.value){
-          if(window.ACC.uid()!==uid)return;
-          if(frGet(row.fromFid))await window.ACC.acceptReq(row.fromUid);
-        }
-      }
       if(outbox.status==='fulfilled'){
         for(const row of outbox.value){
           if(window.ACC.uid()!==uid)return;
-          if(row.status==='pending'||!frReqOut().some(x=>x.uid===row.uid&&x.fid===row.fid))continue;
-          if(row.status==='accepted'&&!frGet(row.fid)){
-            frUpd({id:row.fid,name:row.user},true);
-            if(!frGet(row.fid))continue;
+          if(row.status==='pending'){
+            if(!frReqOut().some(x=>x.uid===row.uid)){
+              frReqOutPut(frReqOut().concat({uid:row.uid,fid:row.fid,user:row.user,owner:uid}));
+            }
+            continue;
           }
-          if(row.status!=='gone'&&!await window.ACC.cancelReq(row.uid))continue;
+          if(row.status==='accepted'&&!frIgnored().includes(row.fid)&&!frGet(row.fid)){
+            frUpd({id:row.fid,name:row.user},true);
+          }
+          if(row.status==='declined'&&!await window.ACC.cancelReq(row.uid))continue;
           if(window.ACC.uid()!==uid)return;
           frReqOutDel(row.uid);
         }
       }
+      if(inbox.status==='fulfilled'){
+        frSetInbox(inbox.value);
+        // Repair older local-only acceptances and requests sent in both directions.
+        const sent=new Set(frReqOut().map(x=>x.fid));
+        for(const row of inbox.value){
+          if(window.ACC.uid()!==uid)return;
+          if(row.status==='pending'&&(frGet(row.fromFid)||sent.has(row.fromFid)))await window.ACC.acceptReq(row.fromUid);
+        }
+      }
     }finally{frSyncing=false;frRefresh();}
   }
-  function frWatch(){
-    if(!window.ACC?.watchInbox)return;
+  async function frWatch(){
+    const uid=window.ACC?.uid?.();
+    if(!uid)return;
+    await frSyncReq();
+    if(window.ACC.uid()!==uid)return;
     window.ACC.watchInbox(rows=>{
       const first=frSetInbox(rows)[0];
       frRefresh();
       if(first&&!frIncoming&&$('#frOv').hidden)frAsk(first);
     });
-    void frSyncReq();
   }
   addEventListener('ot-acc',frWatch);
-  async function frAddTyped(raw){const m=$('#frMsg');const say2=t=>{if(m)m.textContent=t;};
+  async function frSendAccount(hit,say){
+    const uid=window.ACC.uid();
+    if(hit.fid===frId||hit.uid===uid){say(L('That is you.','Ese eres tú.'));return;}
+    const sent=await window.ACC.sendReq(hit);
+    if(window.ACC.uid()!==uid)return;
+    if(!sent.ok){say(L('Could not send the request.','No se pudo enviar la solicitud.'));return;}
+    if(frIgnored().includes(hit.fid))frIgnore(hit.fid,false);
+    if(sent.status==='accepted'){
+      if(!frGet(hit.fid))frUpd({id:hit.fid,name:hit.user},true);
+      say(L('Friend added.','Amigo añadido.'));
+    }else{
+      const out=frReqOut().filter(x=>x.uid!==hit.uid);
+      frReqOutPut([{...hit,owner:uid,t:Date.now()},...out]);
+      frReqInPut(frReqIn().filter(x=>x.fromFid!==hit.fid));
+      say(L('Request sent.','Solicitud enviada.'));
+    }
+    frRefresh();
+    void frSyncReq();
+  }
+  async function frAddTyped(raw){const say2=t=>{const m=$('#frMsg');if(m)m.textContent=t;};
     raw=String(raw||'').trim();if(!raw){say2(L('Type a username.','Escribe un usuario.'));return;}
     const linkU=/[?&]u=([A-Za-z0-9_]{3,20})/.exec(raw),linkF=/[?&]f=([A-Za-z0-9]{6})/.exec(raw);
     if(linkF&&!linkU){await frAdd(linkF[1].toUpperCase());return;}
@@ -7329,15 +7362,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       try{
         const hit=await window.ACC.lookup(typed);
         if(hit){
-          if(hit.fid===frId||hit.uid===window.ACC.uid()||hit.user.toLowerCase()===(window.ACC.handle()||'').toLowerCase()){say2(L('That is you.','Ese eres tú.'));return;}
-          if(frGet(hit.fid)){say2(L('Already your friend.','Ya es tu amigo.'));return;}
-          const sent=await window.ACC.sendReq(hit);
-          if(!sent.ok){say2(sent.error==='signin'?L('Sign in with Google to add by username.','Entra con Google para añadir por usuario.'):L('Could not send the request.','No se pudo enviar la solicitud.'));return;}
-          if(sent.status==='accepted'){frUpd({id:hit.fid,name:hit.user},true);say2(L('Friend added.','Amigo añadido.'));frRefresh();return;}
-          const out=frReqOut().filter(x=>x.uid!==hit.uid);out.unshift({uid:hit.uid,fid:hit.fid,user:hit.user,t:Date.now()});frReqOutPut(out);
-          say2(L('Request sent.','Solicitud enviada.'));frRefresh();
-          const c=await frTalk(hit.fid).catch(()=>null);
-          if(c){reply(c,Object.assign({t:'freq',user:window.ACC.handle()||'',uid:window.ACC.uid()},frMe()));}
+          await frSendAccount(hit,say2);
           return;
         }
       }catch(e){say2(L('Could not look up that username.','No se pudo buscar ese usuario.'));return;}
@@ -7358,7 +7383,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const keep=$('#frIn')?$('#frIn').value:'',msg=$('#frMsg')?$('#frMsg').textContent:'';
     const mine=window.ACC?.handle?.()||'';
     const inn=frReqIn(),out=frReqOut();
-    $('#frBody').innerHTML=`<div class="frMe"><small>${mine?L('Your username','Tu usuario'):L('Your friend code','Tu código de amigo')}</small><div class="frCode">${esc(mine||frId)}</div><div class="frRow">${mine?'':`<button id="frCc">${L('Copy code','Copiar código')}</button>`}<button id="frCl">${mine?L('Copy username','Copiar usuario'):L('Copy link','Copiar enlace')}</button>${navigator.share?`<button id="frSh" class="pri">${L('Share','Compartir')}</button>`:''}</div>${mine?'':`<small>${L('Sign in with Google to get a unique username.','Entra con Google para tener un usuario único.')}</small>`}</div>
+    $('#frBody').innerHTML=`<div class="frMe"><small>${mine?L('Your username','Tu usuario'):L('Your friend code','Tu código de amigo')}</small><div class="frCode">${esc(mine||frId)}</div><div class="frRow">${mine?'':`<button id="frCc">${L('Copy code','Copiar código')}</button>`}<button id="frCl">${mine?L('Copy username','Copiar usuario'):L('Copy link','Copiar enlace')}</button>${navigator.share?`<button id="frSh" class="pri">${L('Share','Compartir')}</button>`:''}</div>${mine?'':`<small>${L('Sign in with Google to send and receive requests while friends are away.','Entra con Google para enviar y recibir solicitudes aunque tus amigos estén desconectados.')}</small>`}</div>
       ${mine?`<button id="frCodeLink">${L('Copy friend link','Copiar enlace de amigo')}</button>`:''}
       <form class="frAdd" id="frF"><input id="frIn" placeholder="${L('Friend\'s username','Usuario del amigo')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri">${L('Add','Añadir')}</button></form><div id="frMsg"></div>
       ${inn.length?`<div class="frH">${L('Requests','Solicitudes')}</div>`+inn.map(f=>`<div class="frP">${av({name:f.fromUser,pic:f.pic},false)}<span class="nm"><b>${esc(f.fromUser||'?')}</b><small>${L('Wants to be your friend','Quiere ser tu amigo')}</small></span><button class="pri" data-acc="${esc(f.fromFid)}">${L('Accept','Aceptar')}</button><button data-dec="${esc(f.fromFid)}">${L('Decline','Rechazar')}</button></div>`).join(''):''}
@@ -7367,7 +7392,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     $('#frIn').value=keep;$('#frMsg').textContent=msg;
     const cp=(t,b)=>{try{navigator.clipboard.writeText(t);const o=b.textContent;b.textContent=L('Copied','Copiado');setTimeout(()=>b.textContent=o,1200);}catch(e){}};
     if($('#frCc'))$('#frCc').onclick=e=>cp(frId,e.currentTarget);$('#frCl').onclick=e=>cp(mine||frUrl(),e.currentTarget);
-    if($('#frCodeLink'))$('#frCodeLink').onclick=e=>cp(location.origin+location.pathname+'?f='+frId,e.currentTarget);
+    if($('#frCodeLink'))$('#frCodeLink').onclick=e=>cp(frUrl(),e.currentTarget);
     if($('#frSh'))$('#frSh').onclick=()=>{navigator.share({title:'Chess',text:L('Add me as a friend','Agrégame como amigo'),url:frUrl()}).catch(()=>{});};
     $('#frF').onsubmit=e=>{e.preventDefault();const raw=$('#frIn').value;$('#frIn').value='';frAddTyped(raw);};
     $('#frBody').querySelectorAll('[data-fid]').forEach(b=>b.onclick=()=>frProf(b.dataset.fid));
