@@ -538,6 +538,19 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 .dhR em.bad{background:#ff918726;color:#ff9187}
 .dhR em.h{background:#ffb46f26;color:#ffb46f}
 .dhR small{flex:none;margin:0!important;min-width:30px;text-align:right}
+#learn .dsRow{display:flex;align-items:center;gap:10px;width:100%;padding:10px 4px;min-height:56px;background:transparent;border-top:1px solid var(--line);border-radius:0;text-align:left;color:#fff;box-shadow:none}
+#learn .dsRow:first-of-type{border-top:0}
+#learn .dsRow:hover{background:#ffffff08}
+#learn .dsRow>span:not(.side){flex:1;min-width:0}
+#learn .dsRow b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+#learn .dsRow small{margin-top:2px}
+#learn .dsRow i{flex:none;font-style:normal;color:var(--secondary-text);font-size:13px;font-weight:700}
+#learn .dsRow svg{flex:none;color:var(--secondary-text)}
+.dsAct{display:flex;gap:8px;flex-wrap:wrap}
+#learn .dsAct button{flex:1 1 140px;min-height:48px;font-size:16px;font-weight:800}
+#learn .dsAct button:not(.pri){background:var(--panel);border:1px solid var(--line);color:var(--ink)}
+.dhR.gone span{color:var(--secondary-text);font-weight:600}
+#treeOv.overLearn{z-index:206}
 #learn .hero small{display:none}
 #learn .eye.hasScore small{display:block;margin:0 0 0 auto}
 #learn .hero span{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -5067,7 +5080,14 @@ function openTree(g,ghost,title){trSrc=null;
   TR.cur=null;$('#trPrev').hidden=true;$('#treeOv').hidden=false;document.body.style.overflow='hidden';
   trDraw();{const v=$('#trView'),minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),w=maxx-minx;
     TR.s=Math.max(.55,Math.min(1.2,(v.clientWidth-24)/w));TR.x=TR.s*w<=v.clientWidth-24?(v.clientWidth-(maxx+minx)*TR.s)/2:v.clientWidth/2-TR.root.x*TR.s;TR.y=14;trXf();}}
-function closeTree(){tpRet=false;trCutOff();TR.del=null;TR.ghost=null;$('#treeOv').hidden=true;document.body.style.overflow='';}
+/* Learn > a drill set > Show on tree: the tree of those openings (the side with most of the lines), every line of the set picked */
+window.treeForLines=ids=>{const ls=lines.filter(l=>ids.includes(l.id));if(!ls.length)return false;
+  const s=ls.filter(l=>l.side==='w').length>=ls.filter(l=>l.side==='b').length?'w':'b',mine=ls.filter(l=>l.side===s);famFill(mine);
+  const fams=[...new Set(mine.map(family))],g=s+'|'+fams.join('\n');if(!trSaved(g).length)return false;
+  window.treeFromBoard=false;tpRet=false;openTree(g);$('#treeOv').classList.add('overLearn');
+  const want=new Set(mine.map(l=>l.id));for(const n of TR.all)if(n.ids.some(i=>want.has(i)&&!n.kids.some(c=>c.ids.includes(i))))TR.on.add(n.id);
+  trDraw();return true;};
+function closeTree(){$('#treeOv').classList.remove('overLearn');tpRet=false;trCutOff();TR.del=null;TR.ghost=null;$('#treeOv').hidden=true;document.body.style.overflow='';}
 $('#trClose').onclick=()=>{const back=tpRet;closeTree();if(back)tpOpen();};
 /* Leave the tree and set the main board to the previewed position (explore mode), with the
    rest of a line through that node ahead so the arrows can step through it. */
@@ -5232,7 +5252,7 @@ $('#trDel').onclick=()=>{const b=$('#trDel'),ids=trPicked();if(!ids.size)return;
   const rest=trSaved(TR.g);if(!rest.length){closeTree();return;}
   const keep=TR.cur&&TR.cur.mv;TR.on=new Set();trRebuild();TR.cur=null;$('#trPrev').hidden=true;trDraw();};
 $('#trClr').onclick=()=>{if(TR.del){TR.del=null;trDraw();return;}TR.on.clear();trDraw();};
-$('#trGo').onclick=()=>{const ids=[...trPicked()];if(!ids.length)return;closeTree();startRound(ids,'all');};
+$('#trGo').onclick=()=>{const ids=[...trPicked()];if(!ids.length)return;const fl=$('#treeOv').classList.contains('overLearn');closeTree();if(fl)$('#appNav [data-tab=home]').click();startRound(ids,'all');};
 /* zoom out at least as far as Fit goes (a big tree fits only well under .2) */
 const trFitS=()=>{if(!TR.all||!TR.all.length)return .2;const v=$('#trView'),minx=Math.min(...TR.all.map(n=>n.x-n.w/2)),maxx=Math.max(...TR.all.map(n=>n.x+n.w/2)),h=Math.max(...TR.all.map(n=>n.y+n.h));
   return Math.max(.02,Math.min((v.clientWidth-24)/(maxx-minx),(v.clientHeight-28)/h));};
@@ -5578,8 +5598,16 @@ function startDrill(set){startRound(set.map(l=>l.id),'single');}
    m = wrong tries, h = hints, e = [ply, the right move] of each mistake, sk = skipped, q = quit mid-line */
 function dlog(l,x){const d=drill;if(!l||!d)return;try{let a=JSON.parse(localStorage.getItem('ot.drills')||'[]');if(!Array.isArray(a))a=[];const now=Date.now();
   a.push({id:now.toString(36)+Math.random().toString(36).slice(2,6),t:now,dur:d.t0?Math.min(900,Math.round((now-d.t0)/1000)):0,nm:l.name||'',f:family(l),s:l.side,len:l.moves.length,
-    m:d.mistakes.length,h:d.peek.length,e:[...new Set(d.mistakes)].filter(p=>p<l.moves.length).map(p=>[p,l.moves[p]]),mo:round&&round.mode||'',...x});
-  if(a.length>600)a.splice(0,a.length-600);localStorage.setItem('ot.drills',JSON.stringify(a));}catch(e){}}
+    m:d.mistakes.length,h:d.peek.length,e:[...new Set(d.mistakes)].filter(p=>p<l.moves.length).map(p=>[p,l.moves[p]]),mo:round&&round.mode||'',lid:l.id,r:round&&(round.sid||(round.sid='s'+now.toString(36)+Math.random().toString(36).slice(2,6))),...x});
+  if(a.length>600)a.splice(0,a.length-600);localStorage.setItem('ot.drills',JSON.stringify(a));}catch(e){}
+  dsetLog();}
+/* the set of lines of this drill (Learn > Drill history > Last drills): saved on its first logged line, newest last, at most 30 */
+function dsetLog(){if(!round)return;try{let a=JSON.parse(localStorage.getItem('ot.drillSets')||'[]');if(!Array.isArray(a))a=[];const now=Date.now();
+  if(!round.sid)round.sid='s'+now.toString(36)+Math.random().toString(36).slice(2,6);
+  let s=a.find(x=>x&&x.id===round.sid);if(!s){s={id:round.sid,t:now};a.push(s);}
+  Object.assign(s,{u:now,ids:round.ids.slice(),mo:round.mode,from:round.from||null});
+  if(a.length>30)a.splice(0,a.length-30);localStorage.setItem('ot.drillSets',JSON.stringify(a));}catch(e){}}
+window.dsetDrill=(ids,mo,from)=>{startRound(ids,mo==='single'?'single':'all',from&&from.length?from:null);};
 function dlogQuit(){const d=drill;if(d&&round&&!d.done&&(d.mv||d.mistakes.length||d.peek.length))dlog(d.target,{q:1});}
 function stopDrill(rerender=true){
   round=null;if(paused)endPause();
@@ -6935,6 +6963,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       return;
     }
     if(page==='drills'){$('#learnTitle').textContent=L('Drill history','Historial de entrenos');content.innerHTML=drillHist();return;}
+    if(page==='dset'){$('#learnTitle').textContent=L('Last drill','Último entreno');content.innerHTML=dsetHtml();return;}
     content.textContent=L('Loading…','Cargando…');
     try{await loadIx();}catch{
       if(token===ticket)content.innerHTML=card('retry','↻',L('Retry','Reintentar'),L('Check your connection','Comprueba tu conexión'));
@@ -6954,12 +6983,34 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   }
   function drillsGet(){try{const a=JSON.parse(ls.get('ot.drills')||'[]');return Array.isArray(a)?a.filter(x=>x&&x.t).sort((x,y)=>x.t-y.t):[];}catch{return [];}}
   const dClean=x=>!x.sk&&!x.q&&!x.m&&!x.h;
+  const dAgo=t=>{const s=(Date.now()-t)/1000;return s<60?L('now','ahora'):s<3600?Math.round(s/60)+'m':s<86400?Math.round(s/3600)+'h':Math.round(s/86400)+'d';};
+  function dsetsGet(){try{const a=JSON.parse(ls.get('ot.drillSets')||'[]');return Array.isArray(a)?a.filter(x=>x&&x.id&&Array.isArray(x.ids)).sort((x,y)=>(x.u||x.t)-(y.u||y.t)):[];}catch{return [];}}
+  /* a set: its lines that still exist, a title from their openings, and how that drill went */
+  function dsetInfo(s,all){const ls=s.ids.map(id=>lines.find(l=>l.id===id)).filter(Boolean),E=(all||drillsGet()).filter(x=>x.r===s.id);
+    const fc=new Map();for(const l of ls){const f=family(l);fc.set(f,(fc.get(f)||0)+1);}if(!ls.length)for(const x of E)fc.set(x.f||x.nm,(fc.get(x.f||x.nm)||0)+1);
+    const fs=[...fc.entries()].sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+    const title=ls.length===1&&s.mo==='single'?ls[0].name:fs.length<=2?fs.join(' + '):`${fs[0]} + ${fs.length-1} ${L('more','más')}`;
+    const sides=new Set((ls.length?ls:E).map(x=>x.side||x.s));
+    const done=E.filter(x=>!x.sk&&!x.q);
+    return {ls,E,title:title||L('Deleted lines','Líneas borradas'),side:[...sides][0]==='b'?'b':'w',n:s.ids.length,live:ls.length,done:done.length,clean:done.filter(dClean).length,
+      secs:E.reduce((a,x)=>a+(x.dur||0),0),miss:E.reduce((a,x)=>a+(x.m||0),0)};}
+  let dsetId=null;
+  /* Learn > Drill history > a drill set: how it went, Drill again, Show on tree, and its lines */
+  function dsetHtml(){const s=dsetsGet().find(x=>x.id===dsetId);if(!s)return `<div class="dhV"><b>${L('That drill is gone.','Ese entreno ya no está.')}</b></div>`;
+    const I=dsetInfo(s),dur=t=>t>=60?Math.round(t/60)+'m':t+'s';
+    const V=!I.done?L('Barely started. The lines are still waiting.','Apenas empezado. Las líneas siguen esperando.'):I.clean===I.done?L('Flawless. Do it again and make it look easy.','Impecable. Repítelo y que parezca fácil.'):I.clean/I.done>=.6?L('Decent. A rematch should fix the rest.','Decente. Una revancha arregla el resto.'):L('That one hurt. Time for a rematch.','Ese dolió. Toca revancha.');
+    let h=`<div class="dhV"><b>${esc(I.title)}</b><small>${dAgo(s.u||s.t)} · ${I.n} ${L(I.n===1?'line':'lines',I.n===1?'línea':'líneas')} · ${I.done} ${L('done','hechas')} · ${I.clean} ${L('clean','limpias')}${I.miss?` · ${I.miss} ${L(I.miss===1?'mistake':'mistakes',I.miss===1?'fallo':'fallos')}`:''}${I.secs?' · '+dur(I.secs):''}<br>${V}</small></div>`;
+    h+=`<div class="dsAct"><button class="pri" data-action="dsetGo"${I.live?'':' disabled'}>${L('Drill again','Entrenar otra vez')} (${I.live})</button><button data-action="dsetTree"${I.live?'':' disabled'}>${L('Show on tree','Ver en el árbol')}</button></div>`;
+    const res=l=>{const x=[...I.E].reverse().find(e=>e.lid?e.lid===l.id:e.nm===l.name&&e.s===l.side);if(!x)return ['','—'];return x.sk?['',L('skip','salto')]:x.q?['bad',L('quit','dejada')]:x.m?['bad','✗'+x.m]:x.h?['h',L('hint','pista')]:['ok','✓'];};
+    h+=`<div class="dhBox"><h3 style="margin:0 0 4px">${L('Lines','Líneas')}</h3>`+I.ls.map(l=>{const r=res(l);return `<div class="dhR"><span class="side ${l.side}"></span><span>${esc(l.name)}</span><em class="${r[0]}">${r[1]}</em></div>`;}).join('')+
+      (I.n>I.live?`<div class="dhR gone"><span>${I.n-I.live} ${L(I.n-I.live===1?'line deleted since':'lines deleted since',I.n-I.live===1?'línea borrada desde entonces':'líneas borradas desde entonces')}</span></div>`:'')+`</div>`;
+    return h;}
   /* Learn > Drill history: verdict, numbers, last 14 days, openings, fun facts, recent lines */
   function drillHist(){
     const all=drillsGet(),done=all.filter(x=>!x.sk&&!x.q),N=done.length,C=done.filter(dClean).length,pc=N?Math.round(C/N*100):0,es=LANG==='es';
     const pct=(a,b)=>b?Math.round(a/b*100):0,num=n=>n.toLocaleString(es?'es':'en');
     const dur=s=>s>=3600?`${Math.floor(s/3600)}h ${Math.round(s%3600/60)}m`:s>=60?`${Math.round(s/60)}m`:`${s}s`;
-    const ago=t=>{const s=(Date.now()-t)/1000;return s<60?L('now','ahora'):s<3600?Math.round(s/60)+'m':s<86400?Math.round(s/3600)+'h':Math.round(s/86400)+(es?'d':'d');};
+    const ago=dAgo;
     const mvNo=p=>`${Math.floor(p/2)+1}${p%2?'…':'.'}`;
     if(!all.length)return `<div class="dhV"><b>${L('Nothing here yet.','Aún no hay nada.')}</b><small>${L('Your openings are gathering dust. Drill a saved line (Board › Drill) and this page starts judging you.','Tus aperturas están cogiendo polvo. Entrena una línea guardada (Tablero › Entrenar) y esta página empezará a juzgarte.')}</small></div>`;
     /* verdict */
@@ -7005,15 +7056,15 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         F.push([L('Mostly drills in the <b>morning</b>. Theory with breakfast.','Entrenas sobre todo por la <b>mañana</b>. Teoría con el desayuno.'),L('Mostly drills in the <b>afternoon</b>. Productive procrastination.','Entrenas sobre todo por la <b>tarde</b>. Procrastinación productiva.'),L('Mostly drills in the <b>evening</b>. Classic.','Entrenas sobre todo por la <b>noche</b>. Un clásico.'),L('Mostly drills <b>after midnight</b>. Go to sleep.','Entrenas sobre todo <b>de madrugada</b>. Vete a dormir.')][i]);}
       const tm=done.filter(x=>x.dur>0);if(tm.length>=3){const av=Math.round(tm.reduce((s,x)=>s+x.dur,0)/tm.length);F.push(L(`Average line takes <b>${dur(av)}</b>.`,`Cada línea te lleva de media <b>${dur(av)}</b>.`));}
       if(F.length)h+=`<div class="dhBox"><h3 style="margin:0 0 4px">${L('Fun facts','Datos curiosos')}</h3><ul class="dhF">${F.map(f=>`<li>${f}</li>`).join('')}</ul></div>`;}
-    /* recent */
-    h+=`<div class="dhBox"><h3 style="margin:0 0 4px">${L('Recent','Recientes')}</h3>`+all.slice(-25).reverse().map(x=>{
-      const r=x.sk?['',L('skip','salto')]:x.q?['bad',L('quit','dejada')]:x.m?['bad','✗'+x.m]:x.h?['h',L('hint','pista')]:['ok','✓'];
-      return `<div class="dhR"><span class="side ${x.s==='b'?'b':'w'}"></span><span>${esc(x.nm||x.f||'?')}</span><em class="${r[0]}">${r[1]}</em><small>${ago(x.t)}</small></div>`;}).join('')+`</div>`;
+    /* last drills: the sets of lines you drilled, newest first; one opens its own page */
+    {const S=dsetsGet().slice().reverse().slice(0,12);
+      h+=`<div class="dhBox"><h3 style="margin:0 0 4px">${L('Last drills','Últimos entrenos')}</h3>`+(S.length?S.map(s=>{const I=dsetInfo(s,all);
+        return `<button class="dsRow" data-action="dset" data-id="${esc(s.id)}"><span class="side ${I.side}"></span><span><b>${esc(I.title)}</b><small>${I.n} ${L(I.n===1?'line':'lines',I.n===1?'línea':'líneas')} · ${I.done} ${L('done','hechas')} · ${I.clean} ${L('clean','limpias')}</small></span><i>${ago(s.u||s.t)}</i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>`;}).join(''):`<small>${L('Your next drill shows up here, ready to drill again.','Tu próximo entreno aparecerá aquí, listo para repetirlo.')}</small>`)+`</div>`;}
     return h;
   }
   function badgesLearn(path){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${path}"/></svg>`;}
   window.learnSub=()=>!hub.hidden&&page!=='learn';/* a page inside Learn (phone Back goes up to Learn) */
-  $('#learnBack').onclick=()=>{if(page==='learn')hub.hidden=true;else showHub('learn');};
+  $('#learnBack').onclick=()=>{if(page==='learn')hub.hidden=true;else showHub(page==='dset'?'drills':'learn');};
   const shutManage=()=>{content.querySelectorAll('.manage').forEach(m=>{m.hidden=true;m.classList.remove('up');});content.querySelectorAll('[data-action=edit]').forEach(x=>x.setAttribute('aria-expanded','false'));};
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!hub.hidden&&ov.hidden&&$('#viOv').hidden&&$('#pzHist').hidden){
@@ -7030,6 +7081,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(a==='new'||a==='free'){showHub(a);return;}
     if(a==='history'){$('#pzHistB').click();return;}
     if(a==='drills'){showHub('drills');return;}
+    if(a==='dset'){dsetId=b.dataset.id;showHub('dset');return;}
+    if(a==='dsetGo'||a==='dsetTree'){const s=dsetsGet().find(x=>x.id===dsetId);if(!s)return;const ids=s.ids.filter(id=>lines.some(l=>l.id===id));if(!ids.length)return;
+      if(a==='dsetTree'){window.treeForLines(ids);return;}
+      $('#appNav [data-tab=home]').click();window.dsetDrill(ids,s.mo,s.from);return;}
     if(a==='review'){
       const items=mistakes();
       if(items.length)startReview(items);else b.querySelector('small').textContent=L('No mistakes to review yet','No hay errores para repasar');
