@@ -5640,8 +5640,8 @@ function sfx(kind){
     case 'low':[0,.16,.32].forEach(d=>tone(t+d,1175,.12,{type:'square',vol:.07}));break;
   }
 }
-function buzzer(){ // drill mistake: always plays, ignores the mute toggle. Short, softer "nope" buzz.
-  const c=actx();if(!c)return;const t=c.currentTime+.005,dur=.32;
+function buzzer(){ // drill mistake: a short, softer "nope" buzz. Silent when sound is off, like every other sound.
+  if(!SND.on)return;const c=actx();if(!c)return;const t=c.currentTime+.005,dur=.32;
   const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=.7;
   const g=c.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.015);g.gain.setValueAtTime(.22,t+dur-.1);g.gain.linearRampToValueAtTime(0,t+dur);
   lp.connect(g).connect(c.destination);
