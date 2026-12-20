@@ -7598,24 +7598,27 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     unsupported:/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)?L('On iPhone, first add the app to your home screen and open it from there.','En iPhone, primero añade la app a la pantalla de inicio y ábrela desde ahí.'):L('This browser does not support notifications.','Este navegador no admite notificaciones.'),
     blocked:L('Notifications are blocked. Allow them for this site in the browser settings.','Las notificaciones están bloqueadas. Permítelas para esta página en los ajustes del navegador.'),
     failed:L('Could not turn on notifications. Try again.','No se pudieron activar las notificaciones. Inténtalo otra vez.'),dismissed:''};
-  async function ntfSet(v,k){
+  async function ntfSet(v,k,auto){
     const lock=x=>{for(const b of Object.values(ntfs))b.disabled=x;};
     lock(true);ntfSay('');
-    try{if(v)ntfSay(NTF_WHY[await window.PUSH.enable(k)]||'');else await window.PUSH.disable(k);}
+    try{if(v)ntfSay(NTF_WHY[await window.PUSH.enable(k,auto)]||'');else await window.PUSH.disable(k);}
     catch(e){console.warn('Notifications',e);}
     finally{lock(false);ntfShow();}
   }
   for(const k in ntfs)ntfs[k].onchange=()=>void ntfSet(ntfs[k].checked,k);
   addEventListener('DOMContentLoaded',ntfShow);
-  /* offered once to people with friends or a sent request: the browser only lets a tap turn notifications on */
-  function ntfAsk(){
-    if(!window.PUSH?.ok||Notification.permission==='denied'||localStorage.getItem('ot.push')!==null||localStorage.getItem('ot.pushAsk')||!(frAll().length||frReqOut().length))return;
-    if(closeToast||frIncoming||(G&&!G.over)||document.hidden)return;
-    const asked=()=>{try{localStorage.setItem('ot.pushAsk','1');}catch(e){}};
-    toast(`<div class="t" role="status">${L('Notifications','Avisos')}<small>${L('Know when a friend invites you or someone sends you a friend request, even with the app closed.','Entérate cuando un amigo te invite o alguien te mande una solicitud de amistad, aunque la app esté cerrada.')}</small></div>`,
-      L('Turn on','Activar'),L('Not now','Ahora no'),()=>{asked();void ntfSet(true).then(()=>{if(!window.PUSH.on()&&ntfMsg.textContent)toast(`<div class="t">${esc(ntfMsg.textContent)}</div>`,'OK',L('Close','Cerrar'),()=>{},null,8000);});},null,30000,asked);
+  /* On by default: the browser's own question comes up by itself on the first tap (it only allows it from a tap), once.
+     Already allowed: they turn on without asking. Whoever turned them off, or said no, is left alone. */
+  const ntfFirst=()=>!!window.PUSH?.ok&&Notification.permission!=='denied'&&localStorage.getItem('ot.push')===null&&!localStorage.getItem('ot.pushAsk');
+  let ntfBusy=false;
+  async function ntfAuto(){
+    if(ntfBusy||!ntfFirst())return;
+    ntfBusy=true;
+    try{await ntfSet(true,undefined,true);if(Notification.permission!=='granted')localStorage.setItem('ot.pushAsk','1');}catch(e){}
+    ntfBusy=false;
   }
-  addEventListener('ot-acc',()=>setTimeout(()=>{void frLink();ntfAsk();},4000));
+  addEventListener('click',e=>{if(e.isTrusted&&!(G&&!G.over)&&!e.target.closest?.('#gearMenu .chk')&&window.PUSH?.ok&&Notification.permission==='default')void ntfAuto();},true);
+  addEventListener('ot-acc',()=>setTimeout(()=>{void frLink();if(window.PUSH?.ok&&Notification.permission==='granted')void ntfAuto();},4000));
   /* a notification was tapped while the app was already open */
   navigator.serviceWorker?.addEventListener('message',e=>{
     const d=e.data;

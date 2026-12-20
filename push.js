@@ -34,8 +34,8 @@
     await tell();
     return !!await window.ACC?.pushSave?.(device(),{e:s.endpoint,p:s.keys.p256dh,a:s.keys.auth,g:wants('inv'),f:wants('fr')});
   });
-  /* one kind, or both without k. Call from a tap: the browser asks for permission. Returns '' or why it could not be turned on */
-  async function enable(k){
+  /* one kind, or both without k; auto = by default, not chosen in Settings. Call from a tap: the browser asks for permission. Returns '' or why it could not be turned on */
+  async function enable(k,auto){
     if(!OK)return 'unsupported';
     let p=Notification.permission;
     if(p!=='granted')p=await Notification.requestPermission();
@@ -43,7 +43,9 @@
     const was=[wants('inv'),wants('fr')],put=(g,f)=>{set('ot.push',g?'1':'0');set('ot.pushFr',f?'1':'0');};
     put(was[0]||k!=='fr',was[1]||k!=='inv');
     try{await window.ACC?.friendAccountReady?.();if(await sync())return '';}catch(e){console.warn('Notifications',e);}
-    put(...was);return 'failed';
+    /* turned on by default: not decided yet, the next start tries again */
+    if(auto)for(const x of ['ot.push','ot.pushFr'])localStorage.removeItem(x);else put(...was);
+    return 'failed';
   }
   const disable=k=>{const fr=wants('fr')&&k==='inv';if(k!=='fr')set('ot.push','0');set('ot.pushFr',fr?'1':'0');if(on())return sync();return inLine(async()=>{
     if(!OK)return;
