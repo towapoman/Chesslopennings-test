@@ -1,6 +1,6 @@
 // Network first (skipping the browser's HTTP cache) so updates show on a normal refresh.
 // The cache is only used when offline.
-const C='ot-t83';
+const C='ot-t84';
 const FILES=['./','index.html','account.js','push.js','manifest.webmanifest','icon-192-k.png','icon-512-k.png','icon-maskable-192-k.png','icon-maskable-512-k.png','favicon-32-k.png','apple-touch-icon-k.png','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='ot-push').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
@@ -25,7 +25,9 @@ async function onPush(e){
   if(fr)return self.registration.showNotification(name+(me.es?' quiere ser tu amigo':' wants to be your friend'),
     {body:me.es?'Toca para responder':'Tap to answer',icon:'icon-192-k.png',tag:'ot-fr-'+v.id,data:{fr:true}});
   return self.registration.showNotification(name+(me.es?' te invita a jugar':' invites you to play'),
-    {body:(tc?tc+' · ':'')+(me.es?'Toca para entrar':'Tap to join'),icon:'icon-192-k.png',tag:'ot-inv',renotify:true,requireInteraction:true,vibrate:[200,100,200],data:{code:v.code,at:Date.now()}});
+    {body:(tc?tc+' · ':'')+(me.es?'Toca para entrar':'Tap to join'),icon:'icon-192-k.png',tag:'ot-inv',renotify:true,requireInteraction:true,vibrate:[200,100,200],
+    /* same as tapping the notification; iPhone shows no buttons */
+    actions:[{action:'join',title:me.es?'Aceptar':'Accept'}],data:{code:v.code,at:Date.now()}});
 }
 self.addEventListener('push',e=>e.waitUntil(onPush(e)));
 self.addEventListener('notificationclick',e=>{
