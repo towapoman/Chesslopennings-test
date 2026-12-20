@@ -7486,8 +7486,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   }
   let frRequestNotice=null;
   function frAsk(row,message=L('wants to be your friend','quiere ser tu amigo')){
+    /* nobody answered: it stays in Friends, only the button declines */
     frRequestNotice=toast(`<div class="t">${esc(String(row.fromUser||'?').slice(0,30))}<small>${esc(message)}</small></div>`,
-      L('Accept','Aceptar'),L('Decline','Rechazar'),()=>frAccept(row.fromFid),()=>frDecline(row.fromFid),20000);
+      L('Accept','Aceptar'),L('Decline','Rechazar'),()=>frAccept(row.fromFid),null,20000,()=>frDecline(row.fromFid));
   }
   async function frAccept(fid){
     const row=frReqIn().find(x=>x.fromFid===fid);if(!row)return;
