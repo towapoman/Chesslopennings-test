@@ -1,7 +1,7 @@
 // Network first (skipping the browser's HTTP cache) so updates show on a normal refresh.
 // The cache is only used when offline.
-const C='ot-t85';
-const FILES=['./','index.html','account.js','push.js','manifest.webmanifest','icon-192-k.png','icon-512-k.png','icon-maskable-192-k.png','icon-maskable-512-k.png','favicon-32-k.png','apple-touch-icon-k.png','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm'];
+const C='ot-t86';
+const FILES=['./','index.html','logo.svg','account.js','push.js','lib/peerjs.min.js','manifest.webmanifest','manifest-test.webmanifest','icon-192-book.png','icon-512-book.png','icon-maskable-192-book.png','icon-maskable-512-book.png','favicon-32-book.png','apple-touch-icon-book.png','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='ot-push').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 self.addEventListener('fetch',e=>{
@@ -23,9 +23,9 @@ async function onPush(e){
   if(wins.some(w=>w.focused&&w.visibilityState==='visible'&&w.url.startsWith(self.registration.scope)))return;
   const name=String(v.name||'').slice(0,30)||(fr?(me.es?'Alguien':'Someone'):me.es?'Un amigo':'A friend'),tc=String(v.tc||'').slice(0,32);
   if(fr)return self.registration.showNotification(name+(me.es?' quiere ser tu amigo':' wants to be your friend'),
-    {body:me.es?'Toca para responder':'Tap to answer',icon:'icon-192-k.png',tag:'ot-fr-'+v.id,data:{fr:true}});
+    {body:me.es?'Toca para responder':'Tap to answer',icon:'icon-192-book.png',tag:'ot-fr-'+v.id,data:{fr:true}});
   return self.registration.showNotification(name+(me.es?' te invita a jugar':' invites you to play'),
-    {body:(tc?tc+' · ':'')+(me.es?'Toca para entrar':'Tap to join'),icon:'icon-192-k.png',tag:'ot-inv',renotify:true,requireInteraction:true,vibrate:[200,100,200],
+    {body:(tc?tc+' · ':'')+(me.es?'Toca para entrar':'Tap to join'),icon:'icon-192-book.png',tag:'ot-inv',renotify:true,requireInteraction:true,vibrate:[200,100,200],
     /* same as tapping the notification; iPhone shows no buttons */
     actions:[{action:'join',title:me.es?'Aceptar':'Accept'}],data:{code:v.code,at:Date.now()}});
 }
