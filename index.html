@@ -576,6 +576,24 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #gearMenu .xtog>span:not(.xsum),#gearMenu label.chk,#gearMenu [role=menuitem],#gearMenu .thmRow>span{white-space:nowrap}
 #gearMenu .xtog>span:not(.xsum){flex:none}
 #gearMenu .xsum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;text-align:right}
+/* drilling on a phone (portrait): everything fits on the screen without scrolling. The engine panel is hidden
+   while drilling, so it takes no space (it only became invisible before, leaving a gap above the board); the
+   arrows row, the card and its buttons are tighter, and the title stays on one line. */
+@media(orientation:portrait),(max-width:560px){
+  body.drilling #eng{display:none}
+  body.drilling #nav{margin-top:6px}
+  body.drilling #nav>button{min-height:36px}
+  body.drilling .side-col{padding-top:8px;margin-top:0}
+  body.drilling #drill{margin-top:0;padding:8px 10px}
+  body.drilling #drill .t{padding-right:78px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.drilling #dDel{top:5px;right:5px;min-height:24px!important;padding:0 7px;font-size:11px}
+  body.drilling #drill .s{line-height:1.3}
+  body.drilling #drill .row{margin-top:8px;gap:6px}
+  body.drilling #drill .row button{flex:1 1 auto;min-height:36px;padding:0 10px;font-size:14px;white-space:nowrap}
+  body.drilling #nav.few{justify-content:flex-end;margin-top:-28px;margin-bottom:0;position:relative;z-index:2;pointer-events:none}
+  body.drilling #nav.few>button{pointer-events:auto;flex:0 0 40px;min-height:28px;height:28px;padding:0}
+  body.drilling #nav.few .sp{display:none}
+}
 </style>
 </head>
 <body>
@@ -5574,7 +5592,9 @@ function render(){
   $('#bReset').hidden=!!drill;$('#nav').classList.toggle('drilling',!!drill);$('#bSave').disabled=!ply;svUI();$('#bFind').disabled=!!locked;updDrillBtn();noteUI();flagUI();
   /* while drilling, buttons that can't be used are gone, not greyed out */
   for(const id of ['bStart','bBack','bFwd','bEnd','bFlip','bSave','bFind','bDrill'])$('#'+id).classList.toggle('dgone',!!locked&&(id==='bSave'||$('#'+id).disabled));
-  $('#nav').classList.toggle('empty',![...$('#nav').children].some(b=>b.tagName==='BUTTON'&&!b.hidden&&!b.classList.contains('dgone')));
+  {const n=[...$('#nav').children].filter(b=>b.tagName==='BUTTON'&&!b.hidden&&!b.classList.contains('dgone')).length;$('#nav').classList.toggle('empty',!n);
+   /* only one or two buttons left (flag, full screen): on a phone they sit small at the right of the captured-pieces row */
+   $('#nav').classList.toggle('few',n>0&&n<=2);}
   if(!drill){try{localStorage.setItem('ot.pos.v1',JSON.stringify({line,ply,orient,variations:variations.length?variations:undefined}));}catch(e){}}
 }
 
