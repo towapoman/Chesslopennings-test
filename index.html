@@ -6084,9 +6084,9 @@ function prGameRows(list,games,empty,data){
     // Saved scores and asymmetric clocks are white-first. Match the names for display.
     const score=first==='b'?({'1-0':'0-1','0-1':'1-0'})[r.res]||r.res:r.res;
     const clocks=first==='b'&&typeof r.tc==='string'?r.tc.split(' / ').reverse().join(' / '):r.tc;
-    const white=first==='w'?player:opponent,black=first==='b'?player:opponent;
-    const colors=prText(`White: ${white} · Black: ${black}`,`Blancas: ${white} · Negras: ${black}`);
-    const sides=`<span class="prGameSides" role="img" aria-label="${esc(colors)}" title="${esc(colors)}"><i class="side ${first}" aria-hidden="true"></i><i class="side ${second}" aria-hidden="true"></i></span>`;
+    /* one colour only: the one this profile's player had */
+    const colors=first==='w'?prText('Played White','Jugó con blancas'):prText('Played Black','Jugó con negras');
+    const sides=`<span class="prGameSides" role="img" aria-label="${esc(colors)}" title="${esc(colors)}"><i class="side ${first}" aria-hidden="true"></i></span>`;
     return {
       result:prGameResult(r),sides,
       title:`${player} – ${opponent}${score&&score!=='*'?' · '+score:''}`,
