@@ -7774,6 +7774,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     });
   }
   addEventListener('ot-acc',frWatch);
+  addEventListener('ot-live',()=>frRefresh());
   /* Friends added phone to phone have no accepted request in the cloud, and without one they cannot notify each other: send it
      (the friend's app accepts it on its own, see frSyncReq). */
   const frLinked=new Set();
