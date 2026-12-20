@@ -263,7 +263,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #drill .s{min-height:24px}
 #drill .s.bad{color:var(--bad);font-weight:700}
 #drill .s.good{color:var(--good);font-weight:700}
-#dNote{margin-top:6px;padding:4px 8px;border-left:3px solid #ffd54a;background:rgba(255,213,74,.1);border-radius:4px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;max-height:6.5em;overflow:auto}#dNote[hidden]{display:none}
+#dNote{margin-top:6px;padding:4px 8px;border-left:3px solid #ffd54a;background:rgba(255,213,74,.1);border-radius:4px;font-size:15px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;max-height:6.5em;overflow:auto}@media(min-width:900px) and (min-height:501px) and (orientation:landscape){#dNote{font-size:17px;padding:10px 14px;margin-top:10px}}#noteOv .noteCard{width:min(100%,640px)}#noteOv #noteTx{min-height:min(26dvh,200px)}@media(min-width:700px) and (min-height:600px){#noteOv #noteTx{min-height:min(50dvh,420px);font-size:17px}}#dNote[hidden]{display:none}
 #drill .row{margin-top:10px;flex-wrap:wrap}
 #drill{position:relative}#drill .t{padding-right:96px}#dDel{position:absolute;top:6px;right:6px;min-height:26px!important;background:transparent;color:var(--mut);border:1px solid #4a4845;font-size:12px;padding:0 8px}#dDel.sure{color:#fff;background:var(--bad);border-color:var(--bad)}
 body.drilling #exSec{display:none}
@@ -319,7 +319,7 @@ button.sm,.hd .tog{min-height:clamp(34px,11dvh,40px)}
 .capr{display:flex;align-items:center;gap:5px;height:18px;margin:2px 0;overflow:hidden;font-size:12px;line-height:1;font-weight:700;color:var(--mut)}#capT{margin-top:-6px}
 .capr .g{display:flex}.capr .g i{width:18px;height:18px;background-size:contain;background-repeat:no-repeat;margin-right:-9px}.capr .g i:last-child{margin-right:0}.capr i[class^="b"]{filter:drop-shadow(0 0 1px rgba(255,255,255,.55))}
 #eng[hidden]{display:none}
-body.drilling #eng{visibility:hidden}
+body.drilling #eng{display:none}
 .ebar{position:relative;height:18px;border-radius:4px;background:#403d39;overflow:hidden;margin-bottom:4px}
 #ebarW{position:absolute;left:0;top:0;bottom:0;width:50%;background:#f0f0f0;transition:width .3s}body.gmOn #ebarW{transition:none}
 #ebarT{position:absolute;left:6px;top:0;line-height:18px;font-size:12px;font-weight:800;color:#262421;font-variant-numeric:tabular-nums}
@@ -5282,6 +5282,14 @@ const noteKey=()=>cur().fen().split(' ').slice(0,4).join(' ');
 function noteUI(){const t=NOTES[noteKey()],has=!(drill&&!drill.done)&&!!(t&&t.trim());$('#bNote').classList.toggle('has',has);$('#noteTag').hidden=!has;
   {const n=$('#dNote');if(n){const on=!!(drill&&drill.done&&has);n.hidden=!on;n.textContent=on?t.trim():'';}}
 }
+/* the note after a drill grows into the free space (the panel on PC, the page on a phone) and only scrolls when that is full */
+function noteFit(){const n=$('#dNote');if(!n||n.hidden)return;const top=n.scrollTop,page=PORTRAIT.matches,box=document.querySelector('.side-col');
+  n.style.maxHeight='none';const full=n.offsetHeight,nav=document.querySelector('#appNav')?.getBoundingClientRect(),floor=nav&&nav.height&&nav.top>innerHeight/2?nav.top:innerHeight;
+  /* phone: the drill box with its buttons stays above the tab bar */
+  const over=Math.max(0,Math.ceil(page?$('#drill').getBoundingClientRect().bottom+scrollY+8-floor:box.scrollHeight-box.clientHeight+1));
+  const least=LAND.matches?Math.round(innerHeight*.35):page?98:Math.round(innerHeight*.3);
+  n.style.maxHeight=over>(page?0:1)?Math.max(least,full-over)+'px':'none';n.scrollTop=top;}
+addEventListener('resize',()=>requestAnimationFrame(noteFit));
 function noteOpen(){const k=noteKey();$('#noteOv').dataset.k=k;$('#noteTx').value=NOTES[k]||'';$('#noteDel').disabled=!NOTES[k];$('#noteOv').hidden=false;setTimeout(()=>$('#noteTx').focus(),30);}
 function noteClose(){$('#noteOv').hidden=true;}
 function noteSave(v){const k=$('#noteOv').dataset.k;if(v&&v.trim())NOTES[k]=v;else delete NOTES[k];try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));}catch(e){}noteClose();noteUI();}
@@ -5598,6 +5606,7 @@ function render(){
   {const n=[...$('#nav').children].filter(b=>b.tagName==='BUTTON'&&!b.hidden&&!b.classList.contains('dgone')).length;$('#nav').classList.toggle('empty',!n);
    /* only one or two buttons left (flag, full screen): on a phone they sit small at the right of the captured-pieces row */
    $('#nav').classList.toggle('few',n>0&&n<=2);}
+  noteFit();
   if(!drill){try{localStorage.setItem('ot.pos.v1',JSON.stringify({line,ply,orient,variations:variations.length?variations:undefined}));}catch(e){}}
 }
 
