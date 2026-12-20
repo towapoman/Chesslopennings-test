@@ -9,7 +9,7 @@ const CFG={
   appId:'1:282436514220:web:89629e28c0096ebd9cca09'
 };
 const APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
-const SKIP=new Set(['ot.bsnap','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH']);
+const SKIP=new Set(['ot.bsnap','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushAsk','ot.pushId']);
 const PROFILE_KEYS=new Set(['ot.prof','ot.games','ot.rating','ot.pzR','ot.pzHist','ot.fid','ot.handle']);
 const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch(e){return en;}};
 const $=s=>document.querySelector(s);
@@ -343,6 +343,7 @@ async function signOut(){
     linking=false;
     keepLocalFriends=false;
     try{localStorage.removeItem('ot.accUid');sessionStorage.removeItem('ot.accKeepFr');}catch(e){}
+    if(window.PUSH?.on())await pushDrop(window.PUSH.device()).catch(()=>{});
     await fb.signOut(auth);
   }catch(e){
     accountError=L('Could not sign out.','No se pudo cerrar sesión.');
@@ -363,6 +364,7 @@ async function wipeUid(uid){
   if(!db||!uid)return;
   const drop=async ref=>{try{await fb.deleteDoc(ref);}catch(e){}};
   for(const app of ['main','test']){
+    try{for(const row of (await fb.getDocs(pushCol(app,uid))).docs)await drop(row.ref);}catch(e){}
     try{
       const kv=await fb.getDocs(fb.collection(db,'users',uid,'apps',app,'kv'));
       for(const row of kv.docs){
@@ -610,6 +612,29 @@ async function cancelReq(toUid){
     });
   }catch(e){return false;}
 }
+/* Push subscriptions (push.js): one document per device. Friends read them to send a game invite. */
+function pushCol(app,uid){return fb.collection(db,'push',app,'u',uid,'d');}
+async function pushSave(id,sub){
+  if(!user||!db)return false;
+  await fb.setDoc(fb.doc(pushCol(APP,user.uid),id),{...sub,t:Date.now()});
+  return true;
+}
+async function pushDrop(id){if(user&&db)await fb.deleteDoc(fb.doc(pushCol(APP,user.uid),id));}
+async function pushDevices(uid){
+  if(!user||!await waitDb())return [];
+  /* one app is enough: someone who uses both would get the invite twice */
+  for(const app of [APP,APP==='main'?'test':'main']){
+    const rows=(await fb.getDocs(pushCol(app,uid))).docs.map(d=>d.data()).filter(d=>typeof d.e==='string'&&typeof d.p==='string'&&typeof d.a==='string');
+    if(rows.length)return rows.sort((a,b)=>(+b.t||0)-(+a.t||0)).slice(0,8);
+  }
+  return [];
+}
+/* is there a friend request between us, accepted or still to be answered? */
+async function linked(uid){
+  if(!user||!await waitDb())throw new Error('offline');
+  const me=user.uid,rows=await Promise.all([fb.getDoc(reqRef(uid,me)),fb.getDoc(reqRef(me,uid))]);
+  return rows.some(s=>s.exists());
+}
 let reqUnsub=null;
 function watchInbox(cb){
   reqUnsub?.();reqUnsub=null;
@@ -651,7 +676,11 @@ window.ACC={
   acceptReq:fromUid=>setReqStatus(fromUid,'accepted'),
   declineReq:fromUid=>setReqStatus(fromUid,'declined'),
   cancelReq,
-  watchInbox
+  watchInbox,
+  linked,
+  pushSave,
+  pushDrop,
+  pushDevices
 };
 
 function bind(){
