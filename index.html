@@ -521,8 +521,9 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 .dhOp:first-of-type{border-top:0}
 .dhOp span{color:#fff;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dhOp em{font-style:normal;color:var(--secondary-text);font-size:13px;font-weight:700}
-.dhOp u{grid-column:1/-1;display:block;height:6px;background:#ffffff14;border-radius:3px;text-decoration:none;overflow:hidden}
-.dhOp u i{display:block;height:100%;background:#a6d875}
+.dhOp u{position:relative;grid-column:1/-1;display:block;height:6px;background:#ffffff14;border-radius:3px;text-decoration:none;overflow:hidden}
+.dhOp u i{position:absolute;left:0;top:0;display:block;height:100%;background:#a6d875}
+.dhOp u i.dr{background:#a6d87547}
 .dhOp .tg{margin-left:6px;padding:1px 6px;border-radius:9px;font-size:11px;font-weight:800;color:#1b1a18;background:#a6d875}
 .dhOp .tg.bad{background:#ff9187}
 .dhF{margin:0;padding:0;list-style:none}
@@ -546,8 +547,10 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #learn .dsRow small{margin-top:2px}
 #learn .dsRow i{flex:none;font-style:normal;color:var(--secondary-text);font-size:13px;font-weight:700}
 #learn .dsRow svg{flex:none;color:var(--secondary-text)}
-.dsAct{display:flex;gap:8px;flex-wrap:wrap}
-#learn .dsAct button{flex:1 1 140px;min-height:48px;font-size:16px;font-weight:800}
+.dsHead{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.dsHead>div:first-child{flex:1 1 240px;min-width:0}
+.dsAct{flex:none;display:flex;gap:8px;flex-wrap:wrap}
+#learn .dsAct button{min-height:38px;padding:0 14px;font-size:14px;font-weight:800}
 #learn .dsAct button:not(.pri){background:var(--panel);border:1px solid var(--line);color:var(--ink)}
 .dhR.gone span{color:var(--secondary-text);font-weight:600}
 #treeOv.overLearn{z-index:206}
@@ -6999,11 +7002,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function dsetHtml(){const s=dsetsGet().find(x=>x.id===dsetId);if(!s)return `<div class="dhV"><b>${L('That drill is gone.','Ese entreno ya no está.')}</b></div>`;
     const I=dsetInfo(s),dur=t=>t>=60?Math.round(t/60)+'m':t+'s';
     const V=!I.done?L('Barely started. The lines are still waiting.','Apenas empezado. Las líneas siguen esperando.'):I.clean===I.done?L('Flawless. Do it again and make it look easy.','Impecable. Repítelo y que parezca fácil.'):I.clean/I.done>=.6?L('Decent. A rematch should fix the rest.','Decente. Una revancha arregla el resto.'):L('That one hurt. Time for a rematch.','Ese dolió. Toca revancha.');
-    let h=`<div class="dhV"><b>${esc(I.title)}</b><small>${dAgo(s.u||s.t)} · ${I.n} ${L(I.n===1?'line':'lines',I.n===1?'línea':'líneas')} · ${I.done} ${L('done','hechas')} · ${I.clean} ${L('clean','limpias')}${I.miss?` · ${I.miss} ${L(I.miss===1?'mistake':'mistakes',I.miss===1?'fallo':'fallos')}`:''}${I.secs?' · '+dur(I.secs):''}<br>${V}</small></div>`;
-    h+=`<div class="dsAct"><button class="pri" data-action="dsetGo"${I.live?'':' disabled'}>${L('Drill again','Entrenar otra vez')} (${I.live})</button><button data-action="dsetTree"${I.live?'':' disabled'}>${L('Show on tree','Ver en el árbol')}</button></div>`;
-    const res=l=>{const x=[...I.E].reverse().find(e=>e.lid?e.lid===l.id:e.nm===l.name&&e.s===l.side);if(!x)return ['','—'];return x.sk?['',L('skip','salto')]:x.q?['bad',L('quit','dejada')]:x.m?['bad','✗'+x.m]:x.h?['h',L('hint','pista')]:['ok','✓'];};
-    h+=`<div class="dhBox"><h3 style="margin:0 0 4px">${L('Lines','Líneas')}</h3>`+I.ls.map(l=>{const r=res(l);return `<div class="dhR"><span class="side ${l.side}"></span><span>${esc(l.name)}</span><em class="${r[0]}">${r[1]}</em></div>`;}).join('')+
-      (I.n>I.live?`<div class="dhR gone"><span>${I.n-I.live} ${L(I.n-I.live===1?'line deleted since':'lines deleted since',I.n-I.live===1?'línea borrada desde entonces':'líneas borradas desde entonces')}</span></div>`:'')+`</div>`;
+    let h=`<div class="dhV dsHead"><div><b>${esc(I.title)}</b><small>${dAgo(s.u||s.t)} · ${I.n} ${L(I.n===1?'line':'lines',I.n===1?'línea':'líneas')} · ${I.done} ${L('done','hechas')} · ${I.clean} ${L('clean','limpias')}${I.miss?` · ${I.miss} ${L(I.miss===1?'mistake':'mistakes',I.miss===1?'fallo':'fallos')}`:''}${I.secs?' · '+dur(I.secs):''}<br>${V}</small></div><div class="dsAct"><button class="pri" data-action="dsetGo"${I.live?'':' disabled'}>${L('Drill again','Entrenar otra vez')} (${I.live})</button><button data-action="dsetTree"${I.live?'':' disabled'}>${L('Show on tree','Ver en el árbol')}</button></div></div>`;
     return h;}
   /* Learn > Drill history: verdict, numbers, last 14 days, openings, fun facts, recent lines */
   function drillHist(){
@@ -7033,10 +7032,14 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       const mx=Math.max(1,...b.map(v=>v[1]));
       h+=`<div class="dhBox"><h3 style="margin:0">${L('Last 14 days','Últimos 14 días')}</h3><div class="dhAct">${b.map(([c,n])=>`<i title="${n}"><span style="height:${c/mx*100}%"></span><span class="b" style="height:${(n-c)/mx*100}%"></span></i>`).join('')}</div><div class="dhAx"><span>${L('2 weeks ago','hace 2 semanas')}</span><span><span style="color:#a6d875">■</span> ${L('clean','limpia')} <span style="color:#e0884a">■</span> ${L('with mistakes','con fallos')}</span><span>${L('today','hoy')}</span></div></div>`;}
     /* openings */
-    {const m=new Map();for(const x of done){const k=x.s+'|'+(x.f||x.nm||'?');if(!m.has(k))m.set(k,{f:x.f||x.nm||'?',s:x.s,n:0,c:0});const o=m.get(k);o.n++;if(dClean(x))o.c++;}
-      const os=[...m.values()].sort((a,b)=>b.n-a.n).slice(0,8),el=os.filter(o=>o.n>=3);
-      const top=el.length>1?el.reduce((a,b)=>b.c/b.n>a.c/a.n?b:a):null,low=el.length>1?el.reduce((a,b)=>b.c/b.n<a.c/a.n?b:a):null;
-      if(os.length)h+=`<div class="dhBox"><h3 style="margin:0 0 6px">${L('Openings','Aperturas')}</h3>${os.map(o=>`<div class="dhOp"><span><span class="side ${o.s}"></span> ${esc(o.f)}${o===top&&top!==low?`<i class="tg">${L('comfort zone','zona de confort')}</i>`:''}${o===low&&top!==low?`<i class="tg bad">${L('nemesis','némesis')}</i>`:''}</span><em>${pct(o.c,o.n)}% · ${o.n}</em><u><i style="width:${pct(o.c,o.n)}%"></i></u></div>`).join('')}</div>`;}
+    /* every saved opening you have drilled: of all its lines, how many were clean the last time you drilled them (c), and how many you have drilled at all (dr) */
+    {const os=[];
+      for(const [g,ls0] of groupsOf()){const ls=prune(ls0);if(!ls.length)continue;let c=0,dr=0,n=0;
+        for(const l of ls){const xs=done.filter(x=>x.lid?x.lid===l.id:x.nm===l.name&&x.s===l.side);if(!xs.length)continue;dr++;n+=xs.length;if(dClean(xs[xs.length-1]))c++;}
+        if(dr)os.push({f:g.slice(2),s:g[0],t:ls.length,c,dr,n});}
+      os.sort((a,b)=>b.n-a.n);os.length=Math.min(os.length,8);
+      const el=os.filter(o=>o.dr>=3),top=el.length>1?el.reduce((a,b)=>b.c/b.t>a.c/a.t?b:a):null,low=el.length>1?el.reduce((a,b)=>b.c/b.t<a.c/a.t?b:a):null;
+      if(os.length)h+=`<div class="dhBox"><h3 style="margin:0 0 6px">${L('Openings','Aperturas')}</h3>${os.map(o=>`<div class="dhOp"><span><span class="side ${o.s}"></span> ${esc(o.f)}${o===top&&top!==low?`<i class="tg">${L('comfort zone','zona de confort')}</i>`:''}${o===low&&top!==low?`<i class="tg bad">${L('nemesis','némesis')}</i>`:''}</span><em>${o.c}/${o.t} ${L('clean','limpias')} · ${pct(o.c,o.t)}%</em><u><i class="dr" style="width:${pct(o.dr,o.t)}%"></i><i style="width:${pct(o.c,o.t)}%"></i></u></div>`).join('')}<div class="dhAx"><span><span style="color:#a6d875">■</span> ${L('clean the last time','limpias la última vez')} <span style="color:#a6d87570">■</span> ${L('drilled','entrenadas')}</span><span>${L('of all its saved lines','de todas sus líneas guardadas')}</span></div></div>`;}
     /* fun facts */
     {const F=[];
       const mm=new Map();for(const x of done)for(const [p,san] of x.e||[]){const k=(x.f||x.nm)+'|'+x.s+'|'+p+'|'+san;const o=mm.get(k)||{f:x.f||x.nm,p,san,n:0};o.n++;mm.set(k,o);}
