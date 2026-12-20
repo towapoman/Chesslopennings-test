@@ -112,7 +112,7 @@ h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
 #moves.one .moveTurn,#moves.one .variation{flex-wrap:nowrap}
 #moves.one .variation{margin:0 2px;padding-right:4px}
 #gmClk{margin:0 0 8px}#gmClk[hidden]{display:none!important}#movesSec #gmClk{margin:8px 0 0}
-#gmClk svg{display:block;width:100%;height:56px;background:var(--panel2);border-radius:6px;touch-action:none;cursor:pointer}
+#gmClk svg{display:block;width:100%;height:56px;background:#4b4847;border-radius:6px;touch-action:none;cursor:pointer}
 #gmClk .gmClkN{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:4px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut)}
 #gmClk .gmEvalLabel{display:flex;justify-content:space-between;font-size:11px;color:var(--mut);margin:2px 0}
 #gmClk .gmClkN[hidden]{display:none}#gmClk .gmClkN b{font-weight:800;color:var(--ink)}#gmClk .gmClkN .u{color:var(--acc)}
@@ -5862,7 +5862,7 @@ function gmUsed(i){if(!gmRev?.clk||i<0||i>=gmRev.clk.length)return null;const si
 function gmOnMain(){if(!gmRev||drill||(window.BOT_ON))return false;if(ply>gmRev.san.length)return false;for(let i=0;i<ply;i++)if(line[i]!==gmRev.san[i])return false;if(!ply&&line.length&&line[0]!==gmRev.san[0])return false;return true;}
 function gmClkPlace(){const box=$('#gmClk'),eng=$('#eng'),acts=$('#acts');if(!box||!eng||!acts)return;
   if(!PORTRAIT.matches&&!LAND.matches)$('#movesSec').append(box);else eng.after(box);}
-function gmClkSeek(svg,e){if(!gmRev)return;const r=svg.getBoundingClientRect();if(!r.width)return;const n=gmRev.san.length,x=Math.max(0,Math.min(1,((e.clientX-r.left)/r.width*320-4)/312)),v=Math.round(x*n);if(v!==ply)go(v);}
+function gmClkSeek(svg,e){if(!gmRev)return;const r=svg.getBoundingClientRect();if(!r.width)return;const n=gmRev.san.length,x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width)),v=Math.round(x*n);if(v!==ply)go(v);}
 function gmClkBind(svg){if(svg.dataset.drag)return;svg.dataset.drag='1';let pid=null;
   const stop=()=>{if(pid==null)return;pid=null;window.gmDrag=0;engPos();};
   svg.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pid=e.pointerId;window.gmDrag=1;try{svg.setPointerCapture(e.pointerId)}catch(_){}gmClkSeek(svg,e);});
@@ -5871,17 +5871,20 @@ function gmClkBind(svg){if(svg.dataset.drag)return;svg.dataset.drag='1';let pid=
 function gmEvalDraw(){
   const L=(en,es)=>LANG==='es'?es:en;
   const box=$('#gmClk'),svg=box.querySelector('svg'),scores=gmEval?.scores||[];
-  const x=i=>4+312*i/gmRev.san.length;
-  const y=v=>28-24*Math.tanh(v/350);
-  let path='';
-  for(let i=0;i<scores.length;i++){
-    if(scores[i]==null)continue;
-    path+=(scores[i-1]==null?'M':'L')+x(i).toFixed(1)+','+y(scores[i]).toFixed(1);
-  }
+  /* white fills from the bottom up to the evaluation, dark above it: the better White stands, the higher the white.
+     Moves not analysed yet sit on the middle line (equal). The curve is smoothed (Catmull-Rom). */
+  const n=Math.max(1,gmRev.san.length),x=i=>320*i/n;
+  const y=v=>28-25*Math.tanh(v/350);
+  const P=[];for(let i=0;i<=gmRev.san.length;i++)P.push([x(i),Number.isFinite(scores[i])?y(scores[i]):28]);
+  let d=`M0,56L0,${P[0][1].toFixed(1)}`;
+  for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i],b=P[i],c=P[i+1],e=P[i+2]||c,k=1/6;
+    d+=`C${(b[0]+(c[0]-a[0])*k).toFixed(1)},${(b[1]+(c[1]-a[1])*k).toFixed(1)} ${(c[0]-(e[0]-b[0])*k).toFixed(1)},${(c[1]-(e[1]-b[1])*k).toFixed(1)} ${c[0].toFixed(1)},${c[1].toFixed(1)}`;}
+  d+=`L320,56Z`;
   const pos=x(Math.min(ply,gmRev.san.length)).toFixed(1),selected=scores[ply];
-  svg.innerHTML=`<line class="gmEqual" x1="4" x2="316" y1="28" y2="28" stroke="var(--mut)" stroke-dasharray="3 3"/>
-    <path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2" vector-effect="non-scaling-stroke"/>
-    <line x1="${pos}" x2="${pos}" y1="2" y2="54" stroke="var(--acc)" stroke-width="1" vector-effect="non-scaling-stroke"/>
+  svg.innerHTML=`<rect width="320" height="56" fill="#4b4847"/>
+    <path d="${d}" fill="#f0f0f0"/>
+    <line class="gmEqual" x1="0" x2="320" y1="28" y2="28" stroke="#9a9a9a" stroke-opacity=".7" stroke-width="1" vector-effect="non-scaling-stroke"/>
+    <line x1="${pos}" x2="${pos}" y1="0" y2="56" stroke="var(--acc)" stroke-width="2" vector-effect="non-scaling-stroke"/>
     ${selected==null?'':`<circle cx="${pos}" cy="${y(selected).toFixed(1)}" r="2" fill="var(--acc)"/>`}`;
   box.querySelector('.gmEvalStatus').textContent=gmEval?.failed?L('Evaluation unavailable','Evaluación no disponible'):
     gmEval?.done?'':L('Analyzing…','Analizando…');
