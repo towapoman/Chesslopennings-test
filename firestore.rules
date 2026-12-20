@@ -100,17 +100,24 @@ service cloud.firestore {
         );
       allow delete: if request.auth != null && (request.auth.uid == toUid || request.auth.uid == fromUid);
     }
-    // Where to send game-invite notifications, one document per device. Readable only by accepted friends.
+    // Where to send notifications, one document per device. Readable by accepted friends, and by someone whose friend request
+    // is waiting for an answer if the device wants friend-request notifications (f).
     function accepted(to, from) {
       return exists(/databases/$(database)/documents/freq/$(to)/in/$(from))
         && get(/databases/$(database)/documents/freq/$(to)/in/$(from)).data.status == 'accepted';
     }
+    function asked(to, from) {
+      return exists(/databases/$(database)/documents/freq/$(to)/in/$(from))
+        && get(/databases/$(database)/documents/freq/$(to)/in/$(from)).data.status == 'pending';
+    }
     match /push/{app}/u/{uid}/d/{device} {
       allow read: if appOk(app) && request.auth != null
-        && (request.auth.uid == uid || accepted(uid, request.auth.uid) || accepted(request.auth.uid, uid));
+        && (request.auth.uid == uid || accepted(uid, request.auth.uid) || accepted(request.auth.uid, uid)
+          || (resource.data.f == true && asked(uid, request.auth.uid)));
       allow create, update: if appOk(app) && request.auth != null && request.auth.uid == uid
         && device.matches('^[0-9a-f]{16}$')
-        && request.resource.data.keys().hasOnly(['e', 'p', 'a', 't'])
+        && request.resource.data.keys().hasOnly(['e', 'p', 'a', 't', 'g', 'f'])
+        && request.resource.data.get('g', true) is bool && request.resource.data.get('f', true) is bool
         && request.resource.data.e is string && request.resource.data.e.matches('^https://.*') && request.resource.data.e.size() < 2000
         && request.resource.data.p is string && request.resource.data.p.size() < 120
         && request.resource.data.a is string && request.resource.data.a.size() < 60

@@ -1,6 +1,6 @@
 // Network first (skipping the browser's HTTP cache) so updates show on a normal refresh.
 // The cache is only used when offline.
-const C='ot-t82';
+const C='ot-t83';
 const FILES=['./','index.html','account.js','push.js','manifest.webmanifest','icon-192-k.png','icon-512-k.png','icon-maskable-192-k.png','icon-maskable-512-k.png','favicon-32-k.png','apple-touch-icon-k.png','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='ot-push').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
@@ -10,17 +10,20 @@ self.addEventListener('fetch',e=>{
   e.respondWith(fetch(q,{cache:'no-cache'}).then(r=>{if(r.ok){const cp=r.clone();caches.open(C).then(c=>c.put(q,cp));}return r;})
     .catch(()=>caches.match(q,{ignoreSearch:true}).then(r=>r||caches.match('./'))));
 });
-/* Game invites (see push.js): show the notification, and open the game when it is tapped. */
+/* Game invites and friend requests (see push.js): show the notification, and open the game or the Friends page when it is tapped. */
 const INV_MS=15*60000;
 async function onPush(e){
   let v=null,me={};
   try{v=e.data.json();}catch(err){}
   try{me=await (await (await caches.open('ot-push')).match('./__push')).json();}catch(err){}
-  if(!v||!/^[A-Z0-9]{6}$/.test(v.code)||(me.mute||[]).includes(v.id))return;
+  const fr=v?.t==='fr';
+  if(!v||!/^[A-Z0-9]{6}$/.test(fr?v.id:v.code)||(me.mute||[]).includes(v.id))return;
   const wins=await self.clients.matchAll({type:'window',includeUncontrolled:true});
-  /* the app is in front: it shows the invite itself */
+  /* the app is in front: it shows it itself */
   if(wins.some(w=>w.focused&&w.visibilityState==='visible'&&w.url.startsWith(self.registration.scope)))return;
-  const name=String(v.name||'').slice(0,30)||(me.es?'Un amigo':'A friend'),tc=String(v.tc||'').slice(0,32);
+  const name=String(v.name||'').slice(0,30)||(fr?(me.es?'Alguien':'Someone'):me.es?'Un amigo':'A friend'),tc=String(v.tc||'').slice(0,32);
+  if(fr)return self.registration.showNotification(name+(me.es?' quiere ser tu amigo':' wants to be your friend'),
+    {body:me.es?'Toca para responder':'Tap to answer',icon:'icon-192-k.png',tag:'ot-fr-'+v.id,data:{fr:true}});
   return self.registration.showNotification(name+(me.es?' te invita a jugar':' invites you to play'),
     {body:(tc?tc+' · ':'')+(me.es?'Toca para entrar':'Tap to join'),icon:'icon-192-k.png',tag:'ot-inv',renotify:true,requireInteraction:true,vibrate:[200,100,200],data:{code:v.code,at:Date.now()}});
 }
@@ -30,7 +33,7 @@ self.addEventListener('notificationclick',e=>{
   const d=e.notification.data||{},code=d.code&&Date.now()-d.at<INV_MS?d.code:'';
   e.waitUntil((async()=>{
     const wins=await self.clients.matchAll({type:'window',includeUncontrolled:true}),w=wins.find(x=>x.url.startsWith(self.registration.scope));
-    if(w)try{await w.focus();if(code)w.postMessage({t:'ot-join',code});return;}catch(err){}
-    return self.clients.openWindow(self.registration.scope+(code?'?p='+code:''));
+    if(w)try{await w.focus();if(code)w.postMessage({t:'ot-join',code});else if(d.fr)w.postMessage({t:'ot-fr'});return;}catch(err){}
+    return self.clients.openWindow(self.registration.scope+(code?'?p='+code:d.fr?'?fr=1':''));
   })());
 });

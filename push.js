@@ -1,8 +1,9 @@
-/* Game-invite notifications, also while the app is closed (Web Push).
-   Each device saves its push subscription in Firestore, where only friends can read it (firestore.rules, push/…). The friend
-   who invites encrypts the invite for each device right here, and the relay (relay/worker.js) signs it and passes it on to the
+/* Game-invite and friend-request notifications, also while the app is closed (Web Push).
+   Each device saves its push subscription in Firestore, where only friends can read it, and people who sent a request
+   if this device wants those (firestore.rules, push/…). The sender encrypts the message for each device right here, and the relay (relay/worker.js) signs it and passes it on to the
    browser's push service. The service worker (sw.js) shows it.
-   ot.push: '1' = this device gets the notifications, '0' = turned off here. */
+   Two kinds, 'inv' and 'fr'. ot.push (invites) and ot.pushFr (requests): '1' = this device gets them, '0' = turned off here.
+   While ot.pushFr is not set it follows ot.push. */
 (()=>{
   const RELAY='https://openings-push.towapoman.workers.dev';
   const VAPID='BG26K0gJUv2pPKFiv_Dy_SOwoBbwCHguuc2OL-fWPMGELAM97D5yRX9h9kwF6Xr4OCuKp5nBr-BKi0j75qjRu5k';
@@ -10,7 +11,8 @@
   const get=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},set=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
   const bytes=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),enc=s=>new TextEncoder().encode(s);
   const join=(...a)=>{const out=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;for(const x of a){out.set(x,i);i+=x.length;}return out;};
-  const on=()=>OK&&get('ot.push')==='1'&&Notification.permission==='granted';
+  const wants=k=>(k==='fr'?get('ot.pushFr')??get('ot.push'):get('ot.push'))==='1';
+  const on=k=>OK&&Notification.permission==='granted'&&(k?wants(k):wants('inv')||wants('fr'));
   const device=()=>{let d=get('ot.pushId');if(!/^[0-9a-f]{16}$/.test(d||'')){d=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');set('ot.pushId',d);}return d;};
   async function subscription(){
     const pm=(await navigator.serviceWorker.ready).pushManager,o={userVisibleOnly:true,applicationServerKey:bytes(VAPID)};
@@ -30,19 +32,20 @@
     if(!on())return false;
     const s=(await subscription()).toJSON();
     await tell();
-    return !!await window.ACC?.pushSave?.(device(),{e:s.endpoint,p:s.keys.p256dh,a:s.keys.auth});
+    return !!await window.ACC?.pushSave?.(device(),{e:s.endpoint,p:s.keys.p256dh,a:s.keys.auth,g:wants('inv'),f:wants('fr')});
   });
-  /* call from a tap: the browser asks for permission. Returns '' or why it could not be turned on */
-  async function enable(){
+  /* one kind, or both without k. Call from a tap: the browser asks for permission. Returns '' or why it could not be turned on */
+  async function enable(k){
     if(!OK)return 'unsupported';
     let p=Notification.permission;
     if(p!=='granted')p=await Notification.requestPermission();
     if(p!=='granted')return p==='denied'?'blocked':'dismissed';
-    set('ot.push','1');
+    const was=[wants('inv'),wants('fr')],put=(g,f)=>{set('ot.push',g?'1':'0');set('ot.pushFr',f?'1':'0');};
+    put(was[0]||k!=='fr',was[1]||k!=='inv');
     try{await window.ACC?.friendAccountReady?.();if(await sync())return '';}catch(e){console.warn('Notifications',e);}
-    set('ot.push','0');return 'failed';
+    put(...was);return 'failed';
   }
-  const disable=()=>{set('ot.push','0');return inLine(async()=>{
+  const disable=k=>{const fr=wants('fr')&&k==='inv';if(k!=='fr')set('ot.push','0');set('ot.pushFr',fr?'1':'0');if(on())return sync();return inLine(async()=>{
     if(!OK)return;
     await Promise.allSettled([window.ACC?.pushDrop?.(device()),navigator.serviceWorker.ready.then(r=>r.pushManager.getSubscription()).then(s=>s?.unsubscribe())]);
   });};
@@ -58,12 +61,13 @@
     return join(salt,Uint8Array.of(0,0,16,0,pub.length),pub,new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},key,join(enc(text),Uint8Array.of(2)))));
   }
   /* to all of a friend's devices; true if at least one was reached */
-  async function send(devices,invite){
-    const text=JSON.stringify(invite);
-    const r=await Promise.allSettled(devices.map(async d=>(await fetch(window.__PUSH_RELAY||RELAY,{method:'POST',headers:{'x-endpoint':d.e},body:await seal(d,text)})).ok));
+  async function send(devices,msg){
+    const text=JSON.stringify(msg),headers=d=>msg.t==='fr'?{'x-endpoint':d.e,'x-ttl':'604800'}:{'x-endpoint':d.e};
+    const r=await Promise.allSettled(devices.map(async d=>(await fetch(window.__PUSH_RELAY||RELAY,{method:'POST',headers:headers(d),body:await seal(d,text)})).ok));
     return r.some(x=>x.value===true);
   }
-  const clear=async()=>{if(OK)try{for(const n of await (await navigator.serviceWorker.ready).getNotifications({tag:'ot-inv'}))n.close();}catch(e){}};
+  /* close the shown ones: the invite, or the friend requests */
+  const clear=async k=>{if(OK)try{for(const n of await (await navigator.serviceWorker.ready).getNotifications())if(n.tag.startsWith(k==='fr'?'ot-fr-':'ot-inv'))n.close();}catch(e){}};
   window.PUSH={ok:OK,on,enable,disable,send,clear,device,tell:()=>tell().catch(()=>{})};
   addEventListener('ot-acc',()=>sync().catch(e=>console.warn('Notifications',e)));
 })();

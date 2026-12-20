@@ -9,7 +9,7 @@ const CFG={
   appId:'1:282436514220:web:89629e28c0096ebd9cca09'
 };
 const APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
-const SKIP=new Set(['ot.bsnap','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushAsk','ot.pushId']);
+const SKIP=new Set(['ot.bsnap','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
 const PROFILE_KEYS=new Set(['ot.prof','ot.games','ot.rating','ot.pzR','ot.pzHist','ot.fid','ot.handle']);
 const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch(e){return en;}};
 const $=s=>document.querySelector(s);
@@ -552,9 +552,9 @@ async function sendReq(hit){
       if(user?.uid!==uid||cur?.status==='declined')return null;
       if(!cur)tx.set(ref,payload);
       tx.set(outRef(uid,hit.uid),outEntry(hit));
-      return cur?.status||'pending';
+      return cur?.status||'new';
     });
-    return status?{ok:true,status}:{ok:false,error:'fail'};
+    return status?{ok:true,status:status==='new'?'pending':status,isNew:status==='new'}:{ok:false,error:'fail'};
   }catch(e){return {ok:false,error:'fail'};}
 }
 async function listInbox(){
@@ -612,7 +612,8 @@ async function cancelReq(toUid){
     });
   }catch(e){return false;}
 }
-/* Push subscriptions (push.js): one document per device. Friends read them to send a game invite. */
+/* Push subscriptions (push.js): one document per device. Friends read them to send a game invite;
+   someone who sent a friend request can read only the devices that want those (f, see firestore.rules). */
 function pushCol(app,uid){return fb.collection(db,'push',app,'u',uid,'d');}
 async function pushSave(id,sub){
   if(!user||!db)return false;
@@ -620,11 +621,12 @@ async function pushSave(id,sub){
   return true;
 }
 async function pushDrop(id){if(user&&db)await fb.deleteDoc(fb.doc(pushCol(APP,user.uid),id));}
-async function pushDevices(uid){
+async function pushDevices(uid,kind){
   if(!user||!await waitDb())return [];
   /* one app is enough: someone who uses both would get the invite twice */
   for(const app of [APP,APP==='main'?'test':'main']){
-    const rows=(await fb.getDocs(pushCol(app,uid))).docs.map(d=>d.data()).filter(d=>typeof d.e==='string'&&typeof d.p==='string'&&typeof d.a==='string');
+    const q=kind==='fr'?fb.query(pushCol(app,uid),fb.where('f','==',true)):pushCol(app,uid);
+    const rows=(await fb.getDocs(q)).docs.map(d=>d.data()).filter(d=>(kind==='fr'||d.g!==false)&&typeof d.e==='string'&&typeof d.p==='string'&&typeof d.a==='string');
     if(rows.length)return rows.sort((a,b)=>(+b.t||0)-(+a.t||0)).slice(0,8);
   }
   return [];
