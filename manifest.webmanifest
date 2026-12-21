@@ -42,5 +42,14 @@
       "focus-existing",
       "auto"
     ]
+  },
+  "share_target": {
+    "action": "./?imp=1",
+    "method": "GET",
+    "params": {
+      "title": "title",
+      "text": "text",
+      "url": "url"
+    }
   }
 }
