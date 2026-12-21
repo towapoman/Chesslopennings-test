@@ -315,7 +315,7 @@ button.sm,.hd .tog{min-height:clamp(34px,11dvh,40px)}
 @keyframes roastBg{0%{background:rgba(255,255,255,.85)}5%{background:rgba(255,20,10,.55)}14%{background:rgba(255,20,10,.18)}70%{background:rgba(255,20,10,.18)}100%{background:transparent}}
 
 /* engine panel */
-#eng{margin:0 0 8px}
+#eng{margin:0 0 8px;position:relative}#eng.noted #elines{visibility:hidden}#posNote{overflow-anchor:none}#posNote.top{position:absolute;left:0;right:0;margin:0;max-height:none;box-sizing:border-box}
 .capr{display:flex;align-items:center;gap:5px;height:18px;margin:2px 0;overflow:hidden;font-size:12px;line-height:1;font-weight:700;color:var(--mut)}#capT{margin-top:-6px}.capr.hasCk{height:24px}#capT.hasCk{margin-top:-10px}.gmCk{margin-left:auto;flex:none;box-sizing:border-box;min-width:62px;height:24px;padding:0 8px;border-radius:5px;background:#3c3a37;color:#bcbab7;font-size:15px;line-height:24px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.gmCk.on{background:#e8e6e3;color:#222}
 .capr .g{display:flex}.capr .g i{width:18px;height:18px;background-size:contain;background-repeat:no-repeat;margin-right:-9px}.capr .g i:last-child{margin-right:0}.capr i[class^="b"]{filter:drop-shadow(0 0 1px rgba(255,255,255,.55))}
 #eng[hidden]{display:none}
@@ -4756,14 +4756,29 @@ $('#ex').addEventListener('click',e=>{if(e.target.closest('.exMore')){exMore=exM
 /* ---------- saved lines ---------- */
 function msg(t){$('#msg').textContent=t;}
 function preview(m){return m.map((s,i)=>(i%2?'':(i/2+1)+'.')+s).join(' ');}
+/* A game that is moved to a move list by undoing to the shared moves and playing the rest: many lines that begin alike cost little.
+   One new game per line made a big study freeze the app on import and on every start. */
+function mkWalk(){const w={g:new Chess(),mv:[],ks:[],
+  play(t){const m=w.g.move(t);w.mv.push(m.san);w.ks.push(null);return m;},
+  fast(t){const m=w.g._moveFromSan(t);if(!m)throw new Error('Invalid move: '+t);w.g._makeMove(m);w.mv.push(t);w.ks.push(null);},/* a move already in SAN: no need for its full description */
+  to(a){let c=0;while(c<a.length&&c<w.mv.length&&a[c]===w.mv[c])c++;while(w.mv.length>c){w.g._undoMove();w.mv.pop();w.ks.pop();}
+    for(;c<a.length;c++)w.fast(a[c]);return w.g;}};return w;}
+const WK=mkWalk(),VOK=new Set();/* move lists already known to be legal */
+const SAN1=/^([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](x[a-h])?[1-8](=[QRBN])?|O-O(-O)?)[+#]?$/;
 function valid(l){
   if(!l||typeof l!=='object'||!Array.isArray(l.moves)||!l.moves.length||!['w','b'].includes(l.side))return false;
-  try{const g=new Chess();for(const m of l.moves)g.move(m);return true;}catch(e){return false;}
+  if(!l.moves.every(m=>typeof m==='string'&&m&&!m.includes(' ')))return false;const k=l.moves.join(' ');if(VOK.has(k))return true;
+  try{WK.to(l.moves);VOK.add(k);return true;}catch(e){return false;}
 }
 /* Same side + same moves = same line: keep the oldest (and its name). Returns [kept, droppedIds]. */
 function dedupe(arr){const seen=new Set(),keep=[],drop=[];for(const l of arr.slice().sort((a,b)=>(a.created||0)-(b.created||0))){const k=l.side+'|'+l.moves.join(' ');if(seen.has(k))drop.push(l.id);else{seen.add(k);keep.push(l);}}return [keep,drop];}
-function loadCache(){try{const a=JSON.parse(localStorage.getItem(CACHE)||'[]');return Array.isArray(a)?a.filter(valid):[];}catch(e){return [];}}
-function saveCache(){try{localStorage.setItem(CACHE,JSON.stringify(lines));}catch(e){}}
+function loadCache(){try{const a=JSON.parse(localStorage.getItem(CACHE)||'[]');if(!Array.isArray(a))return [];
+  /* checked move by move when they were saved: at start only their shape is looked at */
+  return a.filter(l=>{if(!l||typeof l!=='object'||!Array.isArray(l.moves)||!l.moves.length||!['w','b'].includes(l.side))return false;
+    if(!l.moves.every(m=>typeof m==='string'&&SAN1.test(m)))return valid(l);VOK.add(l.moves.join(' '));return true;});}catch(e){return [];}}
+function saveCache(){const t=JSON.stringify(lines);try{localStorage.setItem(CACHE,t);return true;}catch(e){}
+  /* full: the names' cache can be made again, the lines cannot */
+  try{localStorage.removeItem('ot.fam');localStorage.setItem(CACHE,t);return true;}catch(e){return false;}}
 /* opening family per saved line, kept in ot.fam so it is worked out once per line (it replays every move) */
 const famCache=new Map((()=>{try{const o=JSON.parse(localStorage.getItem('ot.fam')||'{}');return o&&typeof o==='object'?Object.entries(o):[];}catch(e){return [];}})());
 let famT=0;const famSave=()=>{clearTimeout(famT);famT=setTimeout(()=>{try{const o={};for(const l of lines){const k=l.side+'|'+l.moves.join(' ');if(famCache.has(k))o[k]=famCache.get(k);}localStorage.setItem('ot.fam',JSON.stringify(o));}catch(e){}},1500);};
@@ -4771,6 +4786,7 @@ let famT=0;const famSave=()=>{clearTimeout(famT);famT=setTimeout(()=>{try{const 
 const famK=l=>l.side+'|'+l.moves.join(' '),namesOk=()=>{for(const k in names)return true;return false;};
 function family(l){
   const k=famK(l),c=famCache.get(k);if(c!==undefined)return c||l.name.split(':')[0].trim();
+  if(!namesOk())return l.name.split(':')[0].trim();/* names not here yet: replaying every line would only waste the start */
   let nm=null;try{const g=new Chess();for(const m of l.moves){g.move(m);const n=names[key(g.fen())];if(n)nm=n[1];}}catch(e){}
   const f=(nm||l.name).split(':')[0].trim();if(nm||namesOk()){famCache.set(k,nm?f:'');famSave();}return f;
 }
@@ -4782,7 +4798,7 @@ function famFill(ls){
   for(const l of todo){let n=root;for(const m of l.moves){let x=n.c.get(m);if(!x){x={c:new Map()};n.c.set(m,x);}n=x;}(n.ls||(n.ls=[])).push(l);}
   const g=new Chess(),put=(n,nm)=>{for(const l of n.ls||[])famCache.set(famK(l),nm?nm.split(':')[0].trim():'');},
     rest=(n,nm)=>{put(n,nm);for(const x of n.c.values())rest(x,nm);},
-    walk=(n,nm)=>{put(n,nm);for(const [m,x] of n.c){try{g.move(m);}catch(e){rest(x,nm);continue;}const h=names[key(g.fen())];walk(x,h?h[1]:nm);g.undo();}};
+    walk=(n,nm)=>{put(n,nm);for(const [m,x] of n.c){const q=g._moveFromSan(m);if(!q){rest(x,nm);continue;}g._makeMove(q);const h=names[key(g.fen())];walk(x,h?h[1]:nm);g._undoMove();}};
   walk(root,null);famSave();
 }
 let openGroups=new Set();try{openGroups=new Set(JSON.parse(localStorage.getItem('ot.groups')||'[]'));}catch(e){}
@@ -4910,11 +4926,12 @@ function trPicked(){const on=[...TR.on].map(id=>TR.all.find(n=>n.id===id)).filte
 /* notes in the tree: position key per move list (memoised), so nodes can show which positions carry a note */
 const trFenMemo=new Map();
 /* each position comes from the one before it (one move), not by replaying the whole line: big trees open fast */
-const trG=new Chess();
+const trG=mkWalk();
 function trFen(mv){const k=mv.join(' ');let f=trFenMemo.get(k);if(f!=null)return f;
-  if(!mv.length)f=new Chess().fen();else{const p=trFen(mv.slice(0,-1));f='';if(p)try{trG.load(p);trG.move(mv[mv.length-1]);f=trG.fen();}catch(e){f='';}}
+  try{f=trG.to(mv).fen();}catch(e){f='';}
   trFenMemo.set(k,f);return f;}
-const anyNote=()=>{for(const k in NOTES)if(NOTES[k]&&String(NOTES[k]).trim())return true;return false;};
+let anyN=false;/* a yes holds until this task ends: a big tree asks thousands of times */
+const anyNote=()=>{if(anyN)return true;for(const k in NOTES)if(NOTES[k]&&String(NOTES[k]).trim()){anyN=true;setTimeout(()=>{anyN=false;});return true;}return false;};
 function noteAtMv(mv){if(!anyNote())return '';const f=trFen(mv),t=f&&NOTES[f.split(' ').slice(0,4).join(' ')];return t&&t.trim()?t:'';}
 function trDraw(){TR.drawing=true;try{trDraw0();}finally{TR.drawing=false;}TR.drawn=TR.cur&&[TR.cur.id,TR.k].join();}
 function trDraw0(){
@@ -4946,10 +4963,10 @@ function trDraw0(){
   $('#trTip').textContent=D?`Red will be deleted: ${D.ids.size} line${D.ids.size===1?'':'s'}, including any branch under a picked box. Tap Confirm delete, or Cancel.`:C?`Red will be deleted: ${C.m} move${C.m===1?'':'s'}${C.br>1?` in ${C.br} branches`:''}. Tap Confirm cut, or Cancel.`:TR.on.size?(tc?'Picking: tap to add or remove · Drag/pinch: move/zoom':'Picking: click to add or remove · Drag/scroll: move/zoom'):(tc?'Tap: show position · Double tap or hold: pick for drill · Drag/pinch: move/zoom':'Click: show position · Double-click: pick for drill · Drag/scroll: move/zoom');
   trXf();if(TR.cur)trPrev(TR.cur);
 }
-function trShow(n){TR.home=n;$('#trPrev').hidden=false;trPrev(n);if(window.trBoardFit)trBoardFit();}
+function trShow(n){TR.home=n;$('#trPrev').hidden=false;trPrev(n,TR.cur===n&&TR.k!=null?trNoteK(n,TR.k):null);if(window.trBoardFit)trBoardFit();}
 /* After a split, the branch is defined by its first move (usually the opponent's reply), so show that position. */
 /* a box holds several moves and shows the note mark if any of them has one: a tap opens the move with the note */
-function trNoteK(n,k){if(noteAtMv(n.mv.slice(0,k)))return k;for(let i=n.d+1;i<=n.p;i++)if(noteAtMv(n.mv.slice(0,i)))return i;return k;}
+function trNoteK(n,k){if(noteAtMv(n.mv.slice(0,k)))return k;for(let i=n.d+1;i<=n.p;i++)if(noteAtMv(n.mv.slice(0,i)))return i;return !n.up&&noteAtMv([])?0:k;}
 function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:trNoteK(n,n.up?n.d+1:n.p);if(TR.cut&&(TR.cut.n!==n||TR.cut.k!==k)){TR.cur=n;TR.k=k;trCutOff(true);}else if(TR.undo&&TR.cur&&(TR.cur.mv.slice(0,TR.k).join()!==n.mv.slice(0,k).join()))trCutOff();TR.cur=n;TR.k=k;if(!TR.drawing&&TR.drawn!==[n.id,k].join()){trDraw();return;}const g=new Chess();let last=null;for(const m of n.mv.slice(0,k))last=g.move(m);trStepUI();
   const b=g.board(),o=TR.g[0];let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
@@ -5113,7 +5130,8 @@ $('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=nu
   else setLine(mv.slice(),k);
   orient=sd;sel=null;msg('');render();
   try{$('#board').scrollIntoView({block:'nearest'});}catch(err){}};
-function trMin(n){return n.up?n.d+1:Math.min(1,n.p);}
+/* the start position counts too when it has a note (a study's introduction) */
+function trMin(n){return n.up?n.d+1:noteAtMv([])?0:Math.min(1,n.p);}
 function trStepUI(){const n=TR.cur;if(!n)return;const k=TR.k,m=n.mv[k-1];$('#trMv').textContent=k?((k%2?`${(k+1)/2}.`:`${k/2}...`)+m):'Start';
   {const [eg,er]=repOf(n.mv.slice(0,k)),r=endReason(eg,er),es=LANG==='es';if(r){const sh={'Draw by repetition.':es?'tablas, repetición':'draw, repetition','Draw, 50-move rule.':es?'tablas, 50 jugadas':'draw, 50 moves','Stalemate.':es?'tablas, ahogado':'draw, stalemate','Draw, insufficient material.':es?'tablas, sin material':'draw, no material'}[r]||(es?'mate':'checkmate');
     $('#trMv').textContent+=' · '+sh;}}
@@ -5358,10 +5376,19 @@ const lineFlagged=l=>Object.keys(FLAGS).some(k=>{const [sd,m]=[k[0],k.slice(2)];
 function flagUI(){const b=$('#bFlag');if(!b)return;b.classList.toggle('on',ply>0&&!!FLAGS[flKey(orient,line.slice(0,ply))]);b.disabled=!ply;}
 $('#bFlag').onclick=()=>{if(!ply)return;const k=flKey(orient,line.slice(0,ply));if(FLAGS[k])delete FLAGS[k];else FLAGS[k]=Date.now();try{localStorage.setItem('ot.flags',JSON.stringify(FLAGS));}catch(e){}flagUI();renderMoves();renderLines();};
 let NOTES={};try{const o=JSON.parse(localStorage.getItem('ot.notes')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))NOTES=o;}catch(e){}
+/* where the note's text goes. PC: above the move list. Phone: under the buttons, cut to what is seen above the tab bar; on a short screen
+   that room is behind the tab bar, so it takes the place of the engine's lines instead (nothing moves) */
+function notePlace(){const n=$('#posNote'),L=$('#elines');if(!n)return;let top=false,room=0;
+  if(!n.hidden&&innerHeight>innerWidth){const v=$('#nav').getBoundingClientRect(),t=$('#appNav').getBoundingClientRect();
+    if(v.height&&t.height){room=t.top-(v.bottom+scrollY)-34;top=room<56&&!$('#eng').hidden&&L.offsetHeight>=40;}}
+  $('#eng').classList.toggle('noted',top);n.classList.toggle('top',top);
+  if(top){if(n.parentNode!==$('#eng'))$('#eng').append(n);n.style.cssText=`top:${L.offsetTop}px;height:${L.offsetHeight}px`;return;}
+  n.style.cssText=room>=56?`max-height:${Math.floor(room)}px`:'';
+  if(innerHeight>innerWidth||LAND.matches){if($('#acts').previousElementSibling!==n)$('#acts').before(n);}else if($('#moves').previousElementSibling!==n)$('#moves').before(n);}
 const noteKey=()=>cur().fen().split(' ').slice(0,4).join(' ');
 function noteUI(){const t=NOTES[noteKey()],has=!(drill&&!drill.done)&&!!(t&&t.trim());$('#bNote').classList.toggle('has',has);$('#noteTag').hidden=!has;
   /* the note's text under the board (phone: above the buttons; PC: above the move list); a tap edits it. After a drill #dNote shows it. */
-  {const n=$('#posNote'),on=has&&!drill,k=noteKey();n.hidden=!on;if(on){if(innerHeight>innerWidth||LAND.matches){if($('#acts').previousElementSibling!==n)$('#acts').before(n);}else if($('#moves').previousElementSibling!==n)$('#moves').before(n);
+  {const n=$('#posNote'),on=has&&!drill,k=noteKey();n.hidden=!on;if(on){notePlace();
     if(n.textContent!==t.trim())n.textContent=t.trim();if(n.dataset.k!==k){n.dataset.k=k;n.scrollTop=0;}}}
   {const w=ply?'On tree':'Tree',b=$('#bFind');if(b.dataset.w!==w){b.dataset.w=w;b.querySelector('span').textContent=w;}}
   {const n=$('#dNote');if(n){const on=!!(drill&&drill.done&&has);n.hidden=!on;n.textContent=on?t.trim():'';}}
@@ -5377,6 +5404,7 @@ addEventListener('resize',()=>requestAnimationFrame(noteFit));
 function noteOpen(){const k=noteKey();$('#noteOv').dataset.k=k;$('#noteTx').value=NOTES[k]||'';$('#noteDel').disabled=!NOTES[k];$('#noteOv').hidden=false;setTimeout(()=>$('#noteTx').focus(),30);}
 function noteClose(){$('#noteOv').hidden=true;}
 function noteSave(v){const k=$('#noteOv').dataset.k;if(v&&v.trim())NOTES[k]=v;else delete NOTES[k];try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));}catch(e){}noteClose();render();}
+try{const ro=new ResizeObserver(()=>notePlace());ro.observe($('#eng'));ro.observe($('#nav'));ro.observe(document.documentElement);}catch(e){}
 $('#bNote').onclick=noteOpen;$('#posNote').onclick=()=>{if(!String(getSelection()))noteOpen();};$('#posNote').onkeydown=e=>{if(e.key==='Enter')noteOpen();};$('#noteOk').onclick=()=>noteSave($('#noteTx').value);$('#noteDel').onclick=()=>noteSave('');$('#noteX').onclick=noteClose;
 $('#noteOv').addEventListener('pointerdown',e=>{if(e.target.id==='noteOv')noteClose();});
 document.addEventListener('keydown',e=>{if($('#noteOv').hidden)return;if(e.key==='Escape')noteClose();else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))noteSave($('#noteTx').value);});
@@ -5507,19 +5535,22 @@ $('#restoreF').onchange=async e=>{const file=e.target.files&&e.target.files[0];i
   renderLines();render();
   boardNote(es?`Copia restaurada ✓<br><small>Añadido: ${nl} líneas · ${nn} notas · ${nf} banderas · ${nm} posiciones marcadas${nx?'<br>Progreso, partidas y puzles añadidos. Recargando…':''}</small>`:`Backup restored ✓<br><small>Added: ${nl} lines · ${nn} notes · ${nf} flags · ${nm} marked positions${nx?'<br>Progress, games and puzzles added. Reloading…':''}</small>`,2800);
   if(nx)setTimeout(()=>location.reload(),2600);};
-function nameFor(moves){const g=new Chess();let best=null;for(const m of moves){g.move(m);const n=names[key(g.fen())];if(n)best=n;}return best?best[1]:'Imported line';}
+const NW=mkWalk();
+function nameFor(moves){let c=0;while(c<moves.length&&c<NW.mv.length&&moves[c]===NW.mv[c]&&NW.ks[c])c++;NW.to(moves.slice(0,c));
+  for(;c<moves.length;c++){NW.fast(moves[c]);NW.ks[c]=key(NW.g.fen());}
+  for(let i=NW.ks.length-1;i>=0;i--){const n=names[NW.ks[i]];if(n)return n[1];}return 'Imported line';}
 /* PGN movetext with (variations) -> every branch as its own move list. Comments, NAGs and results are ignored. */
 function pgnTree(txt){const toks=txt.replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ').replace(/\$\d+/g,' ').replace(/([()])/g,' $1 ').split(/\s+/).filter(Boolean);
-  const leaves=[],stack=[],br={w:0,b:0};let cur=[],prev=[],bad=false,g=new Chess();
-  const load=a=>{g=new Chess();for(const m of a)g.move(m);};
+  const leaves=[],stack=[],br={w:0,b:0};let cur=[],prev=[],bad=false;const w=mkWalk();
+  const load=a=>w.to(a);
   for(let t of toks){
     if(t==='('){stack.push({cur,prev,bad});if(prev&&!bad){cur=prev.slice();br[cur.length%2?'b':'w']++;load(cur);}else bad=true;prev=null;continue;}
     if(t===')'){if(!stack.length)continue;if(!bad&&cur.length)leaves.push(cur);({cur,prev,bad}=stack.pop());load(cur);continue;}
     t=t.replace(/^\d+\.+/,'').replace(/[!?]+$/,'');if(!t||/^(1-0|0-1|1\/2-1\/2|\*|½-½)$/.test(t)||bad)continue;
-    try{const m=g.move(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;}}
+    try{const m=w.play(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;}}
   if(cur.length)leaves.push(cur);
-  const k=a=>a.join(' '),all=[...new Map(leaves.map(a=>[k(a),a])).values()];
-  return {leaves:all.filter(a=>!all.some(b=>b.length>a.length&&k(b).startsWith(k(a)+' '))),br};}
+  const M=new Map(leaves.map(a=>[a.join(' '),a])),so=[...M.keys()].sort();for(let i=0;i+1<so.length;i++)if(so[i+1].startsWith(so[i]+' '))M.delete(so[i]);/* the start of a longer one */
+  for(const k of M.keys())VOK.add(k);return {leaves:[...M.values()],br};}
 function parseLines(txt){
   txt=txt.trim();if(!txt)return[];
   try{const j=JSON.parse(txt);const arr=Array.isArray(j)?j:j.lines;if(Array.isArray(arr))return arr.map(x=>({name:x&&x.name,side:x&&x.side,moves:x&&Array.isArray(x.moves)?x.moves.map(String):null,missed:x&&x.missed}));}catch(e){}
@@ -5554,7 +5585,7 @@ async function studyExpand(txt){const ms=[...txt.matchAll(STUDY_RE)];if(!ms.leng
     bad++;why=!r?'net':r.status===429?'busy':r.ok||[401,403,404].includes(r.status)?'priv':'http '+r.status;}
   return {txt:out,n,bad,why};}
 function studyWhy(w){return w==='priv'?/* Lichess gives the same 403 "private" for a public study whose author turned off Share & export */
-    LI2('Lichess does not let it be downloaded: it is private, or its author turned off export. You can copy the moves as text and paste them in Import lines.','Lichess no deja descargarlo: es privado o el autor apagó la descarga. Puedes copiar las jugadas como texto y pegarlas en Importar líneas.')
+    LI2('Lichess does not let it be downloaded: it is private, or its author turned off export. Try the link of each chapter: you can paste several at once.','Lichess no deja descargarlo: es privado o el autor apagó la descarga. Prueba con el enlace de cada capítulo: puedes pegar varios a la vez.')
     +(LI.tok?LI2(' Yours? Reconnect Lichess in ⚙.',' ¿Es tuyo? Reconecta Lichess en ⚙.'):LI2(' Yours? Connect Lichess in ⚙.',' ¿Es tuyo? Conecta Lichess en ⚙.'))
   :w==='busy'?LI2('Lichess is busy. Wait a minute and try again.','Lichess está saturado. Espera un minuto y prueba otra vez.')
   :w==='net'?LI2('No answer from Lichess. Check your internet and try again.','Lichess no responde. Mira tu internet y prueba otra vez.')
@@ -5568,18 +5599,18 @@ function pgnExtras(txt){const out={notes:0,marks:0},AC={G:'g',R:'r',Y:'o',B:'b'}
     const body=gm.replace(/^\s*\[[^\]\n]*\]\s*$/gm,' ');const toks=body.match(/\{[^}]*\}|\(|\)|[^\s(){}]+/g)||[];
     let cur=[],prev=[],bad=false;const stack=[];
     const at=(mv,c)=>{const cal=[],csl=[];let t=c.replace(/\[%cal\s+([^\]]*)\]/g,(_,x)=>{cal.push(...x.split(','));return ' ';}).replace(/\[%csl\s+([^\]]*)\]/g,(_,x)=>{csl.push(...x.split(','));return ' ';}).replace(/\[%[^\]]*\]/g,' ').replace(/\s+/g,' ').trim();
-      if(t){const g=new Chess();try{for(const m of mv)g.move(m);}catch(e){return;}const k=g.fen().split(' ').slice(0,4).join(' '),o=NOTES[k];
+      if(t){const k=w.g.fen().split(' ').slice(0,4).join(' '),o=NOTES[k];
         if(!o||!o.trim()){NOTES[k]=t;out.notes++;}else if(!o.includes(t)){NOTES[k]=o.trimEnd()+'\n\n'+t;out.notes++;}}
       const a=cal.map(x=>x.trim()).filter(x=>/^[GRYB][a-h][1-8][a-h][1-8]$/.test(x)).map(x=>[x.slice(1,3),x.slice(3,5),AC[x[0]]]),q=csl.map(x=>x.trim()).filter(x=>/^[GRYB][a-h][1-8]$/.test(x)).map(x=>[x.slice(1,3),SC[x[0]]]);
       if(a.length||q.length){const k=mv.join(' ')||'-',v=MK[k]&&Array.isArray(MK[k].a)&&Array.isArray(MK[k].s)?MK[k]:{a:[],s:[]};let n=0;
         for(const x of a)if(!v.a.some(y=>y[0]===x[0]&&y[1]===x[1])){v.a.push(x);n++;}for(const x of q)if(!v.s.some(y=>y[0]===x[0])){v.s.push(x);n++;}if(n){MK[k]=v;out.marks++;}}};
-    let g=new Chess();const load=a=>{g=new Chess();for(const m of a)g.move(m);};
+    const w=mkWalk(),load=a=>w.to(a);
     for(let t of toks){
       if(t[0]==='{'){if(!bad)at(cur,t.slice(1,-1));continue;}
       if(t==='('){stack.push({cur,prev,bad});if(prev&&!bad){cur=prev.slice();load(cur);}else bad=true;prev=null;continue;}
       if(t===')'){if(!stack.length)continue;({cur,prev,bad}=stack.pop());if(!bad)load(cur);continue;}
       t=t.replace(/^\d+\.+/,'').replace(/[!?]+$/,'');if(!t||/^(1-0|0-1|1\/2-1\/2|\*|½-½|\$\d+)$/.test(t)||bad)continue;
-      try{const m=g.move(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;}}}
+      try{const m=w.play(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;}}}
   if(out.notes||out.marks)try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));localStorage.setItem('ot.marks',JSON.stringify(MK));}catch(e){}
   return out;}
 /* A move list copied from a page, as it comes: a pair or a single move per row, no dots, evals, piece symbols, 0-0, a title above.
@@ -5603,31 +5634,37 @@ function movesTidy(txt){if(/^\s*[\[{]\s*["{]/.test(txt))return txt;
   return out.map(x=>x.replace(/\{[^}]*\}|(^|\s)(\d+)(?=\s)/g,(m,a,d)=>d?a+d+'.':m)).join('\n');}
 /* A chapter with no moves on its board whose comment holds the moves ("here is the PGN: 1. d4 d5 …"): take them out of the comment.
    Other comments stay, on one row (a blank row inside one would cut the game). */
-function pgnLift(txt){const C=[],SAN=/(^|[\s.(])([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](x[a-h])?[1-8]|O-O)/,M=/(^|[\s:(])(1\s*\.+\s*([KQRBN]?[a-h]?x?[a-h][1-8]))/;
+function pgnLift(txt,why={}){why.fen=why.empty=0;const C=[],SAN=/(^|[\s.(])([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](x[a-h])?[1-8]|O-O)/,M=/(^|[\s:(])(1\s*\.+\s*([KQRBN]?[a-h]?x?[a-h][1-8]))/;
   const m=txt.replace(/\{([^}]*)\}/g,(_,c)=>{C.push(c);return `\u0001${C.length-1}\u0001`;}),un=(g,f)=>g.replace(/\u0001(\d+)\u0001/g,(_,i)=>f(C[i]));
   return m.split(/(?=\[Event\s+")/).map(g=>{const own=un(g,()=>' ').replace(/\[\w+\s+"[^"\n]*"\s*\]/g,' ');
+    /* its moves start from another position: the app's lines all start from the normal one */
+    const fen=(g.match(/\[FEN\s+"([^"]*)"/)||[])[1];if(fen&&fen.split(' ').slice(0,2).join(' ')!=='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w'){why.fen++;return '';}
     if(!SAN.test(own)&&/\u0001/.test(g)&&M.test(un(g,c=>' '+c+' ')))return un(g,c=>{const x=c.match(/\[[A-Z]\w*\s+"/)||c.match(M);if(!M.test(c))return ' ';return ' '+c.slice(x.index).replace(/\s+/g,' ')+' ';});
+    if(/^\s*\[Event\s/.test(g)&&!SAN.test(own)){why.empty++;return '';}
     return un(g,c=>'{'+c.replace(/\s+/g,' ')+'}');}).join('');}
-async function importText(raw){const ex=await studyExpand(raw);ex.txt=movesTidy(/^\s*[\[{]\s*["{]/.test(ex.txt)?ex.txt:pgnLift(ex.txt));gearClose();/* the menu would cover the result */
+async function importText(raw){const PW={fen:0,empty:0},ex=await studyExpand(raw);
+  if(ex.txt.length>10000){boardNote(LI2('Importing…','Importando…'),30000);await new Promise(r=>setTimeout(r,60));}/* seen before the work starts */
+  ex.txt=movesTidy(/^\s*[\[{]\s*["{]/.test(ex.txt)?ex.txt:pgnLift(ex.txt,PW));gearClose();/* the menu would cover the result */
   if(ex.bad&&!ex.n){boardNote(LI2('Could not import the study.','No se pudo importar el estudio.')+`<br><small>${studyWhy(ex.why)}</small>`,5000);return;}
-  const arr=parseLines(ex.txt);
+  const arr=parseLines(ex.txt),pw=[PW.fen?LI2(`${PW.fen} chapter${PW.fen===1?' starts':'s start'} from a set-up position, not from move 1`,`${PW.fen} capítulo${PW.fen===1?' empieza':'s empiezan'} desde una posición puesta a mano, no desde la jugada 1`):'',PW.empty?LI2(`${PW.empty} chapter${PW.empty===1?' has':'s have'} no moves, only text`,`${PW.empty} capítulo${PW.empty===1?' no tiene':'s no tienen'} jugadas, solo texto`):''].filter(Boolean).join('<br>');
+  if(!arr.length&&pw){boardNote(LI2('No moves to import','No hay jugadas que importar')+`<br><small>${pw}</small>`,5000);return;}
   if(!arr.length){boardNote('Nothing to import.<br><small>Paste lines or a PGN first.</small>',5000);return;}
-  let added=0,had=0,bad=0;
+  let added=0,had=0,bad=0;const HAVE=new Set(lines.map(o=>o.side+'|'+o.moves.join(' ')));
   for(const x of arr){
     const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:String(x.name||'Imported line').slice(0,80),side:x.side,moves:x.moves,created:Date.now()+added};
     if(!valid(l)){bad++;continue;}
     if(Array.isArray(x.missed)){const a=x.missed.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<l.moves.length);if(a.length&&!isMissed(l)){miss[mkey(l)]=a;saveMiss();}}
-    if(lines.some(o=>o.side===l.side&&o.moves.join(' ')===l.moves.join(' '))){had++;continue;}
+    {const k=l.side+'|'+l.moves.join(' ');if(HAVE.has(k)){had++;continue;}HAVE.add(k);}
     if(store){store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}else l.unsynced=true;
     lines.push(l);added++;
   }
-  saveCache();renderLines();
+  const full=!saveCache();renderLines();
   const xt=/\{/.test(ex.txt)?pgnExtras(ex.txt):{notes:0,marks:0};if(xt.notes||xt.marks){try{renderBoard();noteUI();}catch(e){}}
   if(added||xt.notes||xt.marks)$('#impTxt').value='';
   const xm=xt.notes||xt.marks?`<br><small>${LI2(`${xt.notes} note${xt.notes===1?'':'s'} · arrows/squares in ${xt.marks} position${xt.marks===1?'':'s'}`,`${xt.notes} nota${xt.notes===1?'':'s'} · flechas/casillas en ${xt.marks} posici${xt.marks===1?'ón':'ones'}`)}</small>`:'';
   const sub=[had?LI2(`${had} you already had`,`${had} ya ${had===1?'la':'las'} tenías`):'',bad?LI2(`${bad} without moves the app can use`,`${bad} sin jugadas que la app pueda usar`):''].filter(Boolean).join(' · ');
   boardNote((added||!(had||bad)?LI2(`Imported ${added} line${added===1?'':'s'}`,`${added===1?'Importada':'Importadas'} ${added} línea${added===1?'':'s'}`):had?LI2('You already had these lines','Ya tenías estas líneas'):LI2('No moves to import','No hay jugadas que importar'))
-    +(sub?`<br><small>${sub}</small>`:'')+xm+(ex.bad?`<br><small>${studyWhy(ex.why)}</small>`:''),added&&!ex.bad?3000:5000);
+    +(sub?`<br><small>${sub}</small>`:'')+(full?`<br><small>${LI2('No room left on this device: they will be gone when you close the app','No queda espacio en el móvil: se perderán al cerrar la app')}</small>`:'')+(pw?`<br><small>${pw}</small>`:'')+xm+(ex.bad?`<br><small>${studyWhy(ex.why)}</small>`:''),added&&!ex.bad&&!full?3000:5000);
 }
 $('#impGo').onclick=()=>importText($('#impTxt').value);
 /* shared to the app (Android share menu): import the link or text right away */
@@ -6723,7 +6760,7 @@ $('#gmImp').onclick=()=>{const L=(e,x)=>LANG==='es'?x:e,p=gmParse($('#gmTx').val
 (window.NAMES?Promise.resolve(window.NAMES):fetch('openings.json').then(r=>r.json())
   ).then(n=>{names=n;render();prefetchBook();
     /* families of new lines worked out while the app is idle, so the trees menu opens at once */
-    {const idle=window.requestIdleCallback||(f=>setTimeout(f,300));let i=0;const step=()=>{famFill(lines.slice(i,i+150));i+=150;if(i<lines.length)idle(step,{timeout:4000});};idle(step,{timeout:4000});}})
+    {const idle=window.requestIdleCallback||(f=>setTimeout(f,300));let i=0;const nw=lines.some(l=>!famCache.has(famK(l)));const step=()=>{famFill(lines.slice(i,i+150));i+=150;if(i<lines.length)idle(step,{timeout:4000});else if(nw)renderLines();};idle(step,{timeout:4000});}})
   .catch(()=>{$('#exSrc').textContent='Could not load the move database. Reload to try again.';});
 
 /* ---------- account sync ---------- */
