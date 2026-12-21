@@ -315,7 +315,7 @@ button.sm,.hd .tog{min-height:clamp(34px,11dvh,40px)}
 @keyframes roastBg{0%{background:rgba(255,255,255,.85)}5%{background:rgba(255,20,10,.55)}14%{background:rgba(255,20,10,.18)}70%{background:rgba(255,20,10,.18)}100%{background:transparent}}
 
 /* engine panel */
-#eng{margin:0 0 8px;position:relative}#eng.noted #elines{visibility:hidden}#posNote{overflow-anchor:none}#posNote.top{position:absolute;left:0;right:0;margin:0;max-height:none;box-sizing:border-box}
+#eng{margin:0 0 8px;position:relative}#eng.noted #elines{visibility:hidden}#posNote{overflow-anchor:none}#posNote.over{position:absolute;left:0;right:0;margin:0;max-height:none;box-sizing:border-box;z-index:30;background:#3a3426}#posNote:not([hidden]):has(+#posGrip:not([hidden])){margin-bottom:0}#posNote{box-sizing:border-box;-webkit-text-size-adjust:100%;text-size-adjust:100%}#posGrip{height:22px;margin:0 0 6px;display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;-webkit-tap-highlight-color:transparent}#posGrip[hidden]{display:none}#posGrip i{width:44px;height:5px;border-radius:3px;background:#ffd54a;opacity:.75}#posGrip.over{position:absolute;left:3px;right:0;margin:0;height:20px;z-index:31;background:#3a3426}
 .capr{display:flex;align-items:center;gap:5px;height:18px;margin:2px 0;overflow:hidden;font-size:12px;line-height:1;font-weight:700;color:var(--mut)}#capT{margin-top:-6px}.capr.hasCk{height:24px}#capT.hasCk{margin-top:-10px}.gmCk{margin-left:auto;flex:none;box-sizing:border-box;min-width:62px;height:24px;padding:0 8px;border-radius:5px;background:#3c3a37;color:#bcbab7;font-size:15px;line-height:24px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}.gmCk.on{background:#e8e6e3;color:#222}
 .capr .g{display:flex}.capr .g i{width:18px;height:18px;background-size:contain;background-repeat:no-repeat;margin-right:-9px}.capr .g i:last-child{margin-right:0}.capr i[class^="b"]{filter:drop-shadow(0 0 1px rgba(255,255,255,.55))}
 #eng[hidden]{display:none}
@@ -411,7 +411,7 @@ html,body{overscroll-behavior-y:none}
 #tpBar{position:sticky;bottom:8px;z-index:3;margin-top:12px;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#262421f2;border:1px solid #3a3733;border-radius:12px;box-shadow:0 8px 24px #0008}#tpBar[hidden]{display:none}
 #tpBar input{flex:1;min-width:0;height:34px;padding:0 10px;border-radius:8px;border:1px solid #4a4640;background:#1d1b18;color:var(--ink);font-size:16px}
 .tpMg{vertical-align:-2px;margin-right:6px;color:var(--acc)}.tpC.mg .tpMv{color:#a9c98a}
-#tpBar .tpN2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:13px;color:var(--ink)}#tpBar button{white-space:nowrap;flex:none}#tpBar #tpDelS.sure{background:#d9483e;color:#fff;border-color:#d9483e}
+#tpBar .tpN2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:13px;color:var(--ink)}#tpBar button{white-space:nowrap;flex:none}#tpBar #tpDelS{background:#d9483e;color:#fff;border-color:#d9483e}#tpBar #tpDelS.sure{background:#a8281f;border-color:#a8281f}
 .tpC{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;background:#2b2926;border:1px solid #3a3733;border-radius:14px;overflow:hidden;text-align:left;color:var(--ink);transition:transform .12s,border-color .12s,box-shadow .12s}.tpC:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 8px 22px #0006}.tpC:active{transform:scale(.98)}.tpB{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%}.tpB i{display:block;background-color:var(--lt);background-position:center;background-size:100%;background-repeat:no-repeat}.tpB i.d{background-color:var(--dk)}.tpI{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}.tpN{font-weight:800;font-size:15px;line-height:1.2}.tpM{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut);font-weight:700}.tpS{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 5px;border-radius:99px;background:#3a3733;color:#ddd}.tpS:before{content:"";width:10px;height:10px;border-radius:50%;background:#f4f1ea;box-shadow:0 0 0 1px #0008}.tpS.b:before{background:#1b1a18;box-shadow:0 0 0 1px #aaa8}.tpMv{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tpE{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--mut);padding:40px 16px}.tpE svg{color:#5a5752}#trG .tnote rect{fill:#ffd54a;stroke:#1f1d1a;stroke-width:1.5}#trG .tnote path{stroke:#3a2a00;stroke-width:1.6;stroke-linecap:round;fill:none}#trG tspan.nt{fill:#ffd54a}#trBoard .trTag{position:absolute;top:2px;right:2px;width:clamp(14px,9%,24px);aspect-ratio:1;z-index:7;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 #trNote{margin-top:6px;padding:6px 9px;border-left:3px solid #ffd54a;background:#2b2926;border-radius:6px;font-size:13px;line-height:1.35;white-space:pre-wrap;max-height:7.5em;overflow:auto;color:var(--ink)}.thmB{gap:12px}.thmB #thm{flex:1;justify-content:space-between}.thmB #thm button{flex:1 1 0;min-width:28px;width:auto;height:26px}
 .epic{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(120,85,10,.9),rgba(0,0,0,.92) 65%);animation:epIn .25s ease-out;cursor:pointer;-webkit-user-select:none;user-select:none}
@@ -706,7 +706,7 @@ document.addEventListener('DOMContentLoaded',function(){
     </section>
     <section id="movesSec">
       <div class="hd"><button id="movesTog" class="tog" aria-expanded="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><h2>Moves</h2></button><div class="acts" id="acts"><button id="bSave" class="pri sm"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg><span>Save line</span></button><button id="bFind" class="sm" title="Show this position in the tree diagram"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#6fb3e0" color="#6fb3e0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2.6" fill="currentColor" stroke="none"/><path d="M12 7v4M4.5 11h15M4.5 11v5M12 11v5M19.5 11v5"/><circle cx="4.5" cy="19" r="2.6" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="2.6" fill="currentColor" stroke="none"/><circle cx="19.5" cy="19" r="2.6" fill="currentColor" stroke="none"/></svg><span>On tree</span></button><div class="dm"><button id="bDrill" class="pri sm" aria-haspopup="true" aria-expanded="false"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#e07a5f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r=".6" fill="currentColor"/></svg><span>Drill</span></button><div id="drillPop" role="menu" hidden translate="no" class="notranslate"></div></div><button id="bNote" class="sm" title="Note for this position"><svg class="ai" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#ffd54a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path d="M8 11h8M8 15h5"/></svg><span>Note</span></button></div><button id="movesOne" class="engX" aria-pressed="false" title="Moves on one line" aria-label="Moves on one line"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i1" d="M8 3l4 4 4-4M8 21l4-4 4 4M4 12h16"/><path class="i2" d="M8 7l4-4 4 4M8 17l4 4 4-4M4 12h16"/></svg></button><button class="grip" aria-label="Drag to reorder" title="Drag to reorder"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button></div>
-      <div id="posNote" role="button" tabindex="0" hidden translate="no"></div>
+      <div id="posNote" role="button" tabindex="0" hidden translate="no"></div><div id="posGrip" role="button" tabindex="0" aria-label="Resize the note" hidden><i></i></div>
       <div id="moves"><span class="empty">Make a move on the board.</span></div>
       <div id="msg"></div>
     </section>
@@ -4138,6 +4138,16 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const key=f=>f.split(' ').slice(0,3).join(' ')+' -';
 const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
 const CACHE='ot.lines.v1';
+/* A line can begin at a set-up position (a study's chapter with its own board) instead of the normal start: its first "move" is
+   '@' + the FEN with _ for spaces. Every key made from moves (tree, flags, marks, mistakes, sync, backup) then works as it is.
+   base0 = 1 for those lines: ply 1 is their beginning. mvN = real move number and colour of moves[i]. */
+const isAt=m=>typeof m==='string'&&m[0]==='@',base0=a=>a&&a.length&&isAt(a[0])?1:0,FEN0=new Chess().fen();
+const atFen=f=>'@'+f.trim().split(/\s+/).join('_');
+{const mv0=Chess.prototype.move;Chess.prototype.move=function(m,...o){if(!isAt(m))return mv0.call(this,m,...o);this.load(m.slice(1).replace(/_/g,' '));return {san:m,from:'',to:'',flags:'',piece:''};};}
+function mvN(a,i){if(!base0(a))return {n:(i>>1)+1,w:!(i%2)};const f=a[0].split('_'),k=((+f[5]||1)-1)*2+(f[1]==='b'?1:0)+i-1;return {n:(k>>1)+1,w:!(k%2)};}
+const numTxt=(a,sp)=>a.map((m,i)=>{if(isAt(m))return m;const q=mvN(a,i);return (q.w?q.n+'.':i===1&&base0(a)?q.n+'...':'')+m;});
+/* the name given to a set-up position: that of the lines saved from it */
+const atName=a=>{const l=lines.find(l=>l.moves[0]===a[0]);return l?l.name:LANG==='es'?'Posición propia':'Custom position';};
 
 let book=null,names={};
 const LI={tok:(()=>{try{return localStorage.getItem('ot.liTok')}catch(e){return null}})(),cache:new Map(),t:0,until:0,ctl:null};
@@ -4149,7 +4159,7 @@ let memo={k:null,games:null};
 /* ---------- position helpers ---------- */
 function games(){
   const k=line.join(' ');
-  if(memo.k!==k){const g=new Chess(),arr=[new Chess()];for(const m of line){g.move(m);arr.push(new Chess(g.fen()));}memo={k,games:arr,hist:g.history({verbose:true}),rep:repList(arr)};}
+  if(memo.k!==k){const g=new Chess(),arr=[new Chess()],hist=[];for(const m of line){hist.push(g.move(m));arr.push(new Chess(g.fen()));}memo={k,games:arr,hist,rep:repList(arr)};}
   return memo;
 }
 /* ---------- end of game: every rule that ends a game on the board ----------
@@ -4207,7 +4217,7 @@ function capsHTML(b,o){const N={p:8,n:2,b:2,r:2,q:1},V={p:1,n:3,b:3,r:5,q:9},c={
   const lost=col=>{let h='';for(const t of 'pnbrq'){const k=Math.max(0,N[t]-(c[col][t]||0));if(k)h+='<span class="g">'+`<i class="${col}${t.toUpperCase()}"></i>`.repeat(k)+'</span>';}return h;};
   const opp=o==='w'?'b':'w',d=m[o]-m[opp];return [lost(o)+(d<0?`<b>+${-d}</b>`:''),lost(opp)+(d>0?`<b>+${d}</b>`:'')];}
 /* reviewing a game with clocks: each player's time sits in a box at the right of the captured-pieces row, above and below the board */
-function renderCaps(){const [t,b]=capsHTML(cur().board(),orient),c=gmOnMain()&&gmRev.clk&&(ply?gmRev.clk[ply-1]:gmRev.t0);
+function renderCaps(){const [t,b]=base0(line)?['','']/* a set-up board: what is missing was not captured */:capsHTML(cur().board(),orient),c=gmOnMain()&&gmRev.clk&&(ply?gmRev.clk[ply-1]:gmRev.t0);
   const ck=s=>c?`<b class="gmCk${ply<gmRev.san.length&&ply%2===(s==='w'?0:1)?' on':''}" data-side="${s}" aria-label="${s==='w'?prText('White clock','Reloj de blancas'):prText('Black clock','Reloj de negras')}">${gmFmt(c[s==='w'?0:1])}</b>`:'';
   $('#capT').innerHTML=t+ck(orient==='w'?'b':'w');$('#capB').innerHTML=b+ck(orient);
   for(const e of [$('#capT'),$('#capB')])e.classList.toggle('hasCk',!!c);}
@@ -4391,7 +4401,7 @@ $('#promo').addEventListener('click',e=>{
 let variations=[];
 const follows=(path,moves,n)=>path.length>=n&&moves.slice(0,n).every((m,i)=>path[i]===m);
 const preferredPath=(moves,n)=>variations.find(path=>follows(path,moves,n))||moves;
-function setLine(moves,n=moves.length){line=moves;ply=n;variations=[];}
+function setLine(moves,n=moves.length){line=moves;ply=Math.max(n,base0(moves));variations=[];}
 function play(san){
   sel=null;
   if(drill){drillUser(san);return;}
@@ -4411,7 +4421,7 @@ function play(san){
 function go(n){
   if(drill&&!drill.done)return;
   navMove=true;
-  ply=Math.max(0,Math.min(line.length,n));
+  ply=Math.max(base0(line),Math.min(line.length,n));
   // At a fork, continue on the first path that reaches this position.
   line=preferredPath(line,ply);
   sel=null;render();
@@ -4419,7 +4429,7 @@ function go(n){
 $('#bStart').onclick=()=>go(0);
 function holdRepeat(btn,dir){let t=null,skip=false;
   const stop=()=>{clearTimeout(t);clearInterval(t);t=null;$('#arrows').classList.remove('rep');};
-  const step=()=>{const n=ply+dir;if(n<0||n>line.length||(drill&&!drill.done)){stop();return;}go(n);};
+  const step=()=>{const n=ply+dir;if(n<base0(line)||n>line.length||(drill&&!drill.done)){stop();return;}go(n);};
   btn.addEventListener('pointerdown',e=>{if(e.button>0||btn.disabled)return;skip=true;try{btn.setPointerCapture(e.pointerId)}catch(_){}step();stop();t=setTimeout(()=>{$('#arrows').classList.add('rep');t=setInterval(step,85);},320);});
   ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,stop));
   addEventListener('blur',stop);btn.addEventListener('contextmenu',e=>e.preventDefault());
@@ -4466,7 +4476,7 @@ $('#moves').addEventListener('click',e=>{
 });
 
 function moveButton(path,n,active,branch){
-  const classes=[active&&n===ply?'on':'',FLAGS[flKey(orient,path.slice(0,n))]?'fl':'',n%2===0?'blackMove':''].filter(Boolean).join(' ');
+  const classes=[active&&n===ply?'on':'',FLAGS[flKey(orient,path.slice(0,n))]?'fl':'',!mvN(path,n-1).w?'blackMove':''].filter(Boolean).join(' ');
   const clk=gmOnMain()&&!branch&&gmRev.clk&&n<=gmRev.clk.length?`<small class="mt">${gmFmt(gmRev.clk[n-1][(n-1)%2])}</small>`:'';
   const nt=!(drill&&!drill.done)&&noteAtMv(path.slice(0,n))?' nt':'';/* a yellow dot: this move has a note */
   return `<button data-p="${n}" data-branch="${branch}" class="${classes}${nt}"${active&&n===ply?' aria-current="true"':''}>${esc(path[n-1])}${clk}</button>`;
@@ -4491,10 +4501,11 @@ function renderVariations(){
       :`<div class="moveTurn">${run}</div>`;run='';};
     while(move){
       const {branch,n,active,children}=move;
-      if(n%2){
+      const q=mvN(variations[branch],n-1);
+      if(q.w){
         if(!depth&&run)wrap();
-        run+=`<span class="n">${(n+1)/2}.</span>`;
-      }else if(!run)run+=`<span class="n">${n/2}…</span>`;
+        run+=`<span class="n">${q.n}.</span>`;
+      }else if(!run)run+=`<span class="n">${q.n}…</span>`;
       run+=moveButton(variations[branch],n,active,branch);
       if(siblings.length){
         wrap();
@@ -4505,17 +4516,18 @@ function renderVariations(){
     if(run)wrap();
     return html;
   }
-  const [main,...sides]=root.values();
+  const top=[...root.values()],[main,...sides]=base0(line)&&top.length===1?top[0].children.values():top;
   return renderPath(main,sides,0);
 }
 
 function renderMoves(){
   const el=$('#moves');
   el.classList.toggle('branched',variations.length>1);
-  if(!line.length){el.innerHTML='<span class="empty">Make a move on the board.</span>';return;}
+  if(line.length<=base0(line)){el.innerHTML='<span class="empty">Make a move on the board.</span>';return;}
   let h=variations.length>1?renderVariations():'';
   if(!variations.length)line.forEach((m,i)=>{
-    if(i%2===0)h+=`<span class="n">${i/2+1}.</span>`;
+    if(isAt(m))return;const q=mvN(line,i);
+    if(q.w)h+=`<span class="n">${q.n}.</span>`;else if(i===1&&base0(line))h+=`<span class="n">${q.n}…</span>`;
     h+=moveButton(line,i+1,true,'');
   });
   const result=ply===line.length&&endAt(ply);
@@ -4537,7 +4549,7 @@ function openingName(){
   return null;
 }
 function renderOpening(){
-  const n=ply?openingName():null;
+  const n=base0(line)?['',atName(line)]:ply?openingName():null;
   $('#op2').innerHTML=n?`<span class="eco">${esc(n[0])}</span><span>${esc(n[1])}</span>`:'<span>Starting position</span>';
   $('#opening').innerHTML=n?`<span class="eco">${esc(n[0])}</span><span class="nm">${esc(n[1])}</span>`:'<span class="nm">Starting position</span>';
 }
@@ -4572,7 +4584,7 @@ const D={
 'For full screen: tap':'Para pantalla completa: toca','then':'y luego','Share':'Compartir','Add to Home Screen':'Añadir a pantalla de inicio','Full screen':'Pantalla completa','Exit full screen':'Salir de pantalla completa',
 'Back one move':'Atrás una jugada','Forward one move':'Adelante una jugada','Go to start':'Ir al inicio','Go to last move':'Ir a la última jugada','Flip board':'Girar tablero','Install app':'Instalar app','Settings':'Ajustes','Dismiss':'Cerrar','Chess board':'Tablero',
 'Back (←)':'Atrás (←)','Forward (→)':'Adelante (→)','Start (Home)':'Inicio (Inicio)','End (End)':'Final (Fin)','Flip board (F)':'Girar tablero (F)','Clear the board and start over':'Limpiar el tablero y empezar de nuevo','Counts as a miss':'Cuenta como fallo',
-'Load this line':'Cargar esta línea','Connect your Lichess account to get much more opening line data: live moves from millions of Lichess games once the built-in book runs out.':'Conecta tu cuenta de Lichess para tener muchos más datos de aperturas: jugadas en vivo de millones de partidas de Lichess cuando se acaba el libro integrado.','Popular moves from 8.2 billion Lichess games instead of the built-in 18M, plus Elo and game mode filters.':'Movimientos populares de 8.200 millones de partidas de Lichess en vez de los 18M del libro, más filtros de Elo y modo de juego.','Show more':'Ver más','Show less':'Ver menos','Free and read-only. You can disconnect anytime.':'Gratis y solo de lectura. Puedes desconectarlo cuando quieras.','Continue to Lichess':'Continuar a Lichess','Cancel':'Cancelar','Import':'Importar','Paste lines here':'Pega las líneas aquí','Paste lines, a PGN or a Lichess study link':'Pega líneas, un PGN o un enlace de estudio de Lichess','Select all and copy this text.':'Selecciona todo y copia este texto.','Nothing to import.':'Nada que importar.','Paste lines or a PGN first.':'Primero pega líneas o un PGN.','Imported line':'Línea importada','Drill all lines of this opening':'Entrenar todas las líneas de esta apertura','Live moves from Lichess once the built-in book runs out':'Jugadas en vivo de Lichess cuando se acaba el libro integrado'};
+'Load this line':'Cargar esta línea','Resize the note':'Cambiar el tamaño de la nota','Connect your Lichess account to get much more opening line data: live moves from millions of Lichess games once the built-in book runs out.':'Conecta tu cuenta de Lichess para tener muchos más datos de aperturas: jugadas en vivo de millones de partidas de Lichess cuando se acaba el libro integrado.','Popular moves from 8.2 billion Lichess games instead of the built-in 18M, plus Elo and game mode filters.':'Movimientos populares de 8.200 millones de partidas de Lichess en vez de los 18M del libro, más filtros de Elo y modo de juego.','Show more':'Ver más','Show less':'Ver menos','Free and read-only. You can disconnect anytime.':'Gratis y solo de lectura. Puedes desconectarlo cuando quieras.','Continue to Lichess':'Continuar a Lichess','Cancel':'Cancelar','Import':'Importar','Paste lines here':'Pega las líneas aquí','Paste lines, a PGN or a Lichess study link':'Pega líneas, un PGN o un enlace de estudio de Lichess','Select all and copy this text.':'Selecciona todo y copia este texto.','Nothing to import.':'Nada que importar.','Paste lines or a PGN first.':'Primero pega líneas o un PGN.','Imported line':'Línea importada','Drill all lines of this opening':'Entrenar todas las líneas de esta apertura','Live moves from Lichess once the built-in book runs out':'Jugadas en vivo de Lichess cuando se acaba el libro integrado'};
 const P=[[/^You (.+) · Opp (.+)$/,(m,a,b)=>`Tú ${a.replace('All','Todos')} · Rival ${b.replace('All','Todos')}`],
 [/^Delete (\d+)\?$/,(m,a)=>`¿Borrar ${a}?`],[/^Deleted (\d+) lines?$/,(m,a)=>`Borrada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}`],[/^Deleted (\d+) lines of (.+)\.$/,(m,a,b)=>`Borradas ${a} líneas de ${b}.`],
 [/^Drill selected \((\d+)\)$/,(m,a)=>`Entrenar selección (${a})`],
@@ -4755,19 +4767,19 @@ $('#ex').addEventListener('click',e=>{if(e.target.closest('.exMore')){exMore=exM
 
 /* ---------- saved lines ---------- */
 function msg(t){$('#msg').textContent=t;}
-function preview(m){return m.map((s,i)=>(i%2?'':(i/2+1)+'.')+s).join(' ');}
+function preview(m){return numTxt(m).filter(x=>!isAt(x)).join(' ');}
 /* A game that is moved to a move list by undoing to the shared moves and playing the rest: many lines that begin alike cost little.
    One new game per line made a big study freeze the app on import and on every start. */
 function mkWalk(){const w={g:new Chess(),mv:[],ks:[],
   play(t){const m=w.g.move(t);w.mv.push(m.san);w.ks.push(null);return m;},
-  fast(t){const m=w.g._moveFromSan(t);if(!m)throw new Error('Invalid move: '+t);w.g._makeMove(m);w.mv.push(t);w.ks.push(null);},/* a move already in SAN: no need for its full description */
-  to(a){let c=0;while(c<a.length&&c<w.mv.length&&a[c]===w.mv[c])c++;while(w.mv.length>c){w.g._undoMove();w.mv.pop();w.ks.pop();}
+  fast(t){if(isAt(t)){w.play(t);return;}const m=w.g._moveFromSan(t);if(!m)throw new Error('Invalid move: '+t);w.g._makeMove(m);w.mv.push(t);w.ks.push(null);},/* a move already in SAN: no need for its full description */
+  to(a){let c=0;while(c<a.length&&c<w.mv.length&&a[c]===w.mv[c])c++;while(w.mv.length>c){if(isAt(w.mv[w.mv.length-1]))w.g.load(FEN0);else w.g._undoMove();w.mv.pop();w.ks.pop();}
     for(;c<a.length;c++)w.fast(a[c]);return w.g;}};return w;}
 const WK=mkWalk(),VOK=new Set();/* move lists already known to be legal */
 const SAN1=/^([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](x[a-h])?[1-8](=[QRBN])?|O-O(-O)?)[+#]?$/;
 function valid(l){
   if(!l||typeof l!=='object'||!Array.isArray(l.moves)||!l.moves.length||!['w','b'].includes(l.side))return false;
-  if(!l.moves.every(m=>typeof m==='string'&&m&&!m.includes(' ')))return false;const k=l.moves.join(' ');if(VOK.has(k))return true;
+  if(!l.moves.every((m,i)=>typeof m==='string'&&m&&!m.includes(' ')&&!(i&&isAt(m))))return false;const k=l.moves.join(' ');if(VOK.has(k))return true;
   try{WK.to(l.moves);VOK.add(k);return true;}catch(e){return false;}
 }
 /* Same side + same moves = same line: keep the oldest (and its name). Returns [kept, droppedIds]. */
@@ -4785,6 +4797,7 @@ let famT=0;const famSave=()=>{clearTimeout(famT);famT=setTimeout(()=>{try{const 
 /* '' in the cache = no named position on the line (its own name is used); only stored once the names have loaded */
 const famK=l=>l.side+'|'+l.moves.join(' '),namesOk=()=>{for(const k in names)return true;return false;};
 function family(l){
+  if(base0(l.moves))return l.name;/* from a set-up position: its own tree, named after the chapter */
   const k=famK(l),c=famCache.get(k);if(c!==undefined)return c||l.name.split(':')[0].trim();
   if(!namesOk())return l.name.split(':')[0].trim();/* names not here yet: replaying every line would only waste the start */
   let nm=null;try{const g=new Chess();for(const m of l.moves){g.move(m);const n=names[key(g.fen())];if(n)nm=n[1];}}catch(e){}
@@ -4793,7 +4806,7 @@ function family(l){
 /* works out the family of every line not in the cache at once: the lines are walked as a tree of moves,
    so moves shared by many lines are played once (one board, move and undo), not once per line */
 function famFill(ls){
-  if(!namesOk())return;const todo=ls.filter(l=>!famCache.has(famK(l)));if(!todo.length)return;
+  if(!namesOk())return;const todo=ls.filter(l=>!base0(l.moves)&&!famCache.has(famK(l)));if(!todo.length)return;
   const root={c:new Map()};
   for(const l of todo){let n=root;for(const m of l.moves){let x=n.c.get(m);if(!x){x={c:new Map()};n.c.set(m,x);}n=x;}(n.ls||(n.ls=[])).push(l);}
   const g=new Chess(),put=(n,nm)=>{for(const l of n.ls||[])famCache.set(famK(l),nm?nm.split(':')[0].trim():'');},
@@ -4826,9 +4839,9 @@ function rowHtml(l,sub,fam){
 function svUI(){try{svUI0();}catch(e){}}
 /* the line on the board is saved exactly: the button deletes it (red, tap twice); inside a longer saved line: "Saved line" */
 /* the saved line this position belongs to: an exact match first, else the saved line that follows the moves on the board furthest (ties: the shorter one) */
-const exactLine=()=>{if(!ply)return null;const mv=line.slice(0,ply),js=mv.join(' ');const ex=lines.find(l=>l.side===orient&&l.moves.join(' ')===js);if(ex)return ex;
+const exactLine=()=>{if(ply<=base0(line))return null;const mv=line.slice(0,ply),js=mv.join(' ');const ex=lines.find(l=>l.side===orient&&l.moves.join(' ')===js);if(ex)return ex;
   let best=null,bs=-1;for(const l of lines){if(l.side!==orient||l.moves.length<mv.length||!mv.every((m,i)=>l.moves[i]===m))continue;let c=mv.length;while(c<l.moves.length&&c<line.length&&l.moves[c]===line[c])c++;if(c>bs||(c===bs&&l.moves.length<best.moves.length)){best=l;bs=c;}}return best;};
-function svUI0(){const mv=line.slice(0,ply),ex=exactLine(),sv=!!ply&&lines.some(l=>l.side===orient&&l.moves.length>=mv.length&&mv.every((m,i)=>l.moves[i]===m)),b=$('#bSave'),sp=b.querySelector('span');
+function svUI0(){const mv=line.slice(0,ply),ex=exactLine(),sv=ply>base0(line)&&lines.some(l=>l.side===orient&&l.moves.length>=mv.length&&mv.every((m,i)=>l.moves[i]===m)),b=$('#bSave'),sp=b.querySelector('span');
   if(!ex||b.dataset.sure!==(ex&&ex.id)){delete b.dataset.sure;}b.classList.toggle('saved',sv&&!ex);b.classList.toggle('delL',!!ex);b.classList.toggle('sure',!!b.dataset.sure);
   const tx=ex?(b.dataset.sure?'Tap again to delete':'Delete line'):sv?'Saved line':'Save line';
   {const pa=b.querySelector('.ai path'),d=ex?'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3':'M6 3h12v18l-6-4-6 4z';if(pa&&pa.getAttribute('d')!==d)pa.setAttribute('d',d);}if(sp.dataset.k!==tx){sp.dataset.k=tx;sp.textContent=tx;}}
@@ -4878,7 +4891,7 @@ function trBuild(ls){
     for(const k of [...m.keys()].sort())n.kids.push(mk(m.get(k),p));for(const c of n.kids)c.up=n;return n;};
   return mk(ls.slice(),0);
 }
-function trText(n){const t=[];for(let i=n.d;i<n.p;i++){const m=n.mv[i];t.push(i%2?(i===n.d?`${(i+1)/2}...${m}`:m):`${i/2+1}.${m}`);}
+function trText(n){const t=[];for(let i=n.d;i<n.p;i++){const m=n.mv[i];if(isAt(m)){t.push(LANG==='es'?'Posición':'Position');continue;}const q=mvN(n.mv,i);t.push(q.w?`${q.n}.${m}`:i===n.d||(i===1&&base0(n.mv))?`${q.n}...${m}`:m);}
   if(!t.length)return ['Start'];const rows=[];let r='';for(const w of t){if(r&&(r+' '+w).length>16){rows.push(r);r=w;}else r=r?r+' '+w:w;}if(r)rows.push(r);return rows;}
 function trLayout(root){
   const GX=22,GY=56,LH=17,all=[];
@@ -4966,8 +4979,8 @@ function trDraw0(){
 function trShow(n){TR.home=n;$('#trPrev').hidden=false;trPrev(n,TR.cur===n&&TR.k!=null?trNoteK(n,TR.k):null);if(window.trBoardFit)trBoardFit();}
 /* After a split, the branch is defined by its first move (usually the opponent's reply), so show that position. */
 /* a box holds several moves and shows the note mark if any of them has one: a tap opens the move with the note */
-function trNoteK(n,k){if(noteAtMv(n.mv.slice(0,k)))return k;for(let i=n.d+1;i<=n.p;i++)if(noteAtMv(n.mv.slice(0,i)))return i;return !n.up&&noteAtMv([])?0:k;}
-function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:trNoteK(n,n.up?n.d+1:n.p);if(TR.cut&&(TR.cut.n!==n||TR.cut.k!==k)){TR.cur=n;TR.k=k;trCutOff(true);}else if(TR.undo&&TR.cur&&(TR.cur.mv.slice(0,TR.k).join()!==n.mv.slice(0,k).join()))trCutOff();TR.cur=n;TR.k=k;if(!TR.drawing&&TR.drawn!==[n.id,k].join()){trDraw();return;}const g=new Chess();let last=null;for(const m of n.mv.slice(0,k))last=g.move(m);trStepUI();
+function trNoteK(n,k){if(noteAtMv(n.mv.slice(0,k)))return k;for(let i=n.d+1;i<=n.p;i++)if(noteAtMv(n.mv.slice(0,i)))return i;return !n.up&&!base0(n.mv)&&noteAtMv([])?0:k;}
+function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:!n.up&&base0(n.mv)?1/* the set-up position itself */:trNoteK(n,n.up?n.d+1:n.p);if(TR.cut&&(TR.cut.n!==n||TR.cut.k!==k)){TR.cur=n;TR.k=k;trCutOff(true);}else if(TR.undo&&TR.cur&&(TR.cur.mv.slice(0,TR.k).join()!==n.mv.slice(0,k).join()))trCutOff();TR.cur=n;TR.k=k;if(!TR.drawing&&TR.drawn!==[n.id,k].join()){trDraw();return;}const g=new Chess();let last=null;for(const m of n.mv.slice(0,k))last=g.move(m);trStepUI();
   const b=g.board(),o=TR.g[0];let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
     h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}${TR.sel===sq?' sel':''}" data-s="${sq}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}${p.color===g.turn()?' mv':''}"></div>`:''}</div>`;}
@@ -5021,7 +5034,7 @@ function tpOpen(again){const G0=new Map([...groupsOf().entries()].map(([g,ls])=>
     const bd=c.board(),fl=side==='b';let sq='';
     for(let r=0;r<8;r++)for(let f=0;f<8;f++){const R=fl?7-r:r,F=fl?7-f:f,p=bd[R][F];sq+=`<i class="${(R+F)%2?'d ':''}${p?p.color+p.type.toUpperCase():''}"></i>`;}
     const deep=Math.max(...ls.map(l=>l.moves.length)),mv=Math.ceil(deep/2);
-    let san='';pre.forEach((m,i)=>{san+=(i%2?'':(i/2+1)+'.')+m+' ';});
+    const san=preview(pre);
     const ic=sub?'<svg class="tpMg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="11" height="11" rx="2"/><path d="M10 21h9a2 2 0 0 0 2-2v-9"/><path d="M7 17h7a3 3 0 0 0 3-3V7"/></svg>':'';
     return `<button class="tpC${sub?' mg':''}${tpSel.has(k)?' on':''}" data-g="${esc(k)}" aria-pressed="${tpSel.has(k)}"><div class="tpB">${sq}</div><div class="tpI"><span class="tpN">${ic}${esc(name)}</span><span class="tpM"><span class="tpS ${side}">${side==='w'?L2('White','Blancas'):L2('Black','Negras')}</span>${ls.length} ${ls.length===1?L2('line','línea'):L2('lines','líneas')} · ${mv} ${L2('moves deep','jugadas')}</span><span class="tpMv">${sub?esc(sub.join(' · ')):esc(san.trim()||L2('Start position','Posición inicial'))}</span></div></button>`;};
   const all=[...Ms,...Gs];for(const k of [...tpSel])if(!all.some(x=>x.k===k))tpSel.delete(k);
@@ -5126,13 +5139,14 @@ $('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=nu
   const mv=l?l.moves:(TR.ghost&&TR.ghost.length>=(n.mv||[]).length?TR.ghost:n.mv);if(!mv||!mv.length)return;
   const k=Math.min(mv.length,TR.k??(n.up?n.d+1:n.p)),sd=l?l.side:TR.g[0],src=trSrc;
   closeTree();stopDrill(false);
-  if(src&&src.side===sd&&src.line===line&&follows(line,mv,k)){ply=k;line=preferredPath(line,ply);}
+  if(!k)setLine([]);
+  else if(src&&src.side===sd&&src.line===line&&follows(line,mv,k)){ply=k;line=preferredPath(line,ply);}
   else setLine(mv.slice(),k);
   orient=sd;sel=null;msg('');render();
   try{$('#board').scrollIntoView({block:'nearest'});}catch(err){}};
 /* the start position counts too when it has a note (a study's introduction) */
-function trMin(n){return n.up?n.d+1:noteAtMv([])?0:Math.min(1,n.p);}
-function trStepUI(){const n=TR.cur;if(!n)return;const k=TR.k,m=n.mv[k-1];$('#trMv').textContent=k?((k%2?`${(k+1)/2}.`:`${k/2}...`)+m):'Start';
+function trMin(n){return n.up?n.d+1:noteAtMv([])&&!base0(n.mv)?0:Math.min(1,n.p);}
+function trStepUI(){const n=TR.cur;if(!n)return;const k=TR.k,m=n.mv[k-1];const q=k?mvN(n.mv,k-1):null;$('#trMv').textContent=k&&!isAt(m)?q.n+(q.w?'.':'...')+m:'Start';
   {const [eg,er]=repOf(n.mv.slice(0,k)),r=endReason(eg,er),es=LANG==='es';if(r){const sh={'Draw by repetition.':es?'tablas, repetición':'draw, repetition','Draw, 50-move rule.':es?'tablas, 50 jugadas':'draw, 50 moves','Stalemate.':es?'tablas, ahogado':'draw, stalemate','Draw, insufficient material.':es?'tablas, sin material':'draw, no material'}[r]||(es?'mate':'checkmate');
     $('#trMv').textContent+=' · '+sh;}}
   $('#trPrv').disabled=k<=trMin(n)&&!n.up;$('#trNxt').disabled=k>=n.p&&!trToward(n);
@@ -5186,7 +5200,7 @@ function trSee(n,force){const v=$('#trView'),vw=v.clientWidth,vh=v.clientHeight,
   if(force||L<x0+m||R>x1-m||T<m||B>vh-m){TR.x=(x0+x1)/2-n.x*TR.s;TR.y=vh/2-(n.y+n.h/2)*TR.s;}trXf();}
 $('#trSave').onclick=e=>{e.stopPropagation();if(pvArm!=='trSave'||!TR.ghost)return;const moves=TR.ghost.slice(),side=TR.g[0];
   if(lines.some(l=>l.side===side&&l.moves.join(' ')===moves.join(' ')))return;
-  const base=nameFor(moves)||'Custom line';let name=base,k=2;while(lines.some(l=>l.name===name))name=`${base} (${k++})`;
+  const base=nameFor(moves)||'Custom line';let name=base,k=2;while(!base0(moves)&&lines.some(l=>l.name===name))name=`${base} (${k++})`;
   const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:name.slice(0,80),side,moves,created:Date.now()};
   if(store){store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}else l.unsynced=true;
   lines.push(l);saveCache();renderLines();TR.ghost=null;
@@ -5353,11 +5367,11 @@ $('#lines').addEventListener('click',e=>{
 });
 function saveLine(){
   const moves=line.slice(0,ply);
-  if(!moves.length){msg('Play some moves first.');boardNote('Play some moves first.');return;}
+  if(moves.length<=base0(moves)){msg('Play some moves first.');boardNote('Play some moves first.');return;}
   const dup=lines.find(l=>l.side===orient&&l.moves.join(' ')===moves.join(' '))||lines.find(l=>l.side===orient&&l.moves.length>moves.length&&moves.every((m,i)=>l.moves[i]===m));
   if(dup){msg(`Already saved as “${dup.name}”.`);boardNote(`Already saved<br><small>${esc(dup.name)}</small>`);return;}
-  const on=openingName();let base=on?on[1]:'Custom line',name=base,n=2;
-  while(lines.some(l=>l.name===name))name=`${base} (${n++})`;
+  const on=openingName();let base=base0(moves)?atName(moves):on?on[1]:'Custom line',name=base,n=2;
+  while(!base0(moves)&&lines.some(l=>l.name===name))name=`${base} (${n++})`;
   const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:name.slice(0,80),side:orient,moves,created:Date.now()};
   if(store){store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}
   else l.unsynced=true;
@@ -5376,21 +5390,43 @@ const lineFlagged=l=>Object.keys(FLAGS).some(k=>{const [sd,m]=[k[0],k.slice(2)];
 function flagUI(){const b=$('#bFlag');if(!b)return;b.classList.toggle('on',ply>0&&!!FLAGS[flKey(orient,line.slice(0,ply))]);b.disabled=!ply;}
 $('#bFlag').onclick=()=>{if(!ply)return;const k=flKey(orient,line.slice(0,ply));if(FLAGS[k])delete FLAGS[k];else FLAGS[k]=Date.now();try{localStorage.setItem('ot.flags',JSON.stringify(FLAGS));}catch(e){}flagUI();renderMoves();renderLines();};
 let NOTES={};try{const o=JSON.parse(localStorage.getItem('ot.notes')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))NOTES=o;}catch(e){}
-/* where the note's text goes. PC: above the move list. Phone: under the buttons, cut to what is seen above the tab bar; on a short screen
-   that room is behind the tab bar, so it takes the place of the engine's lines instead (nothing moves) */
-function notePlace(){const n=$('#posNote'),L=$('#elines');if(!n)return;let top=false,room=0;
-  if(!n.hidden&&innerHeight>innerWidth){const v=$('#nav').getBoundingClientRect(),t=$('#appNav').getBoundingClientRect();
-    if(v.height&&t.height){room=t.top-(v.bottom+scrollY)-34;top=room<56&&!$('#eng').hidden&&L.offsetHeight>=40;}}
-  $('#eng').classList.toggle('noted',top);n.classList.toggle('top',top);
-  if(top){if(n.parentNode!==$('#eng'))$('#eng').append(n);n.style.cssText=`top:${L.offsetTop}px;height:${L.offsetHeight}px`;return;}
-  n.style.cssText=room>=56?`max-height:${Math.floor(room)}px`:'';
-  if(innerHeight>innerWidth||LAND.matches){if($('#acts').previousElementSibling!==n)$('#acts').before(n);}else if($('#moves').previousElementSibling!==n)$('#moves').before(n);}
+/* where the note's text goes. PC: above the move list. Phone: above the actions row, sized so that the row is still seen above the tab bar if there is room; on a short
+   screen that room is behind the tab bar, so it takes the place of the engine's lines instead (nothing moves).
+   A long note has a handle (#posGrip): drag it to any size, tap it to open it whole or close it. The size is kept in ot.noteH
+   (over the engine's lines it lasts only for that position, since it covers the board). */
+const NH={h:+ls.get('ot.noteH')||0,top:0,k:'',def:0,drag:false};
+function notePlace(){const n=$('#posNote'),L=$('#elines'),gr=$('#posGrip');if(!n)return;let top=false,room=0;
+  if(!n.hidden&&innerHeight>innerWidth){const v=$('#nav').getBoundingClientRect(),t=$('#appNav').getBoundingClientRect(),ah=$('#acts').offsetHeight+8;
+    if(v.height&&t.height){room=t.top-(v.bottom+scrollY)-60;if(room-ah>=56)room-=ah;top=room<56&&!$('#eng').hidden&&L.offsetHeight>=40;}}
+  $('#eng').classList.toggle('noted',top);n.classList.toggle('over',top);gr.classList.toggle('over',top);
+  if(top){if(NH.k!==n.dataset.k){NH.k=n.dataset.k;NH.top=0;}NH.def=L.offsetHeight;
+    if(n.parentNode!==$('#eng'))$('#eng').append(n);if(n.nextElementSibling!==gr)n.after(gr);
+    n.style.cssText=`top:${L.offsetTop}px;height:${NH.def}px`;const full=n.scrollHeight;NH.max=$('#appNav').getBoundingClientRect().top-n.getBoundingClientRect().top-scrollY-12;const h=Math.max(NH.def,Math.min(NH.top||NH.def,full,NH.max));
+    n.style.height=h+'px';gr.hidden=n.hidden||full<=NH.def+2;gr.style.top=L.offsetTop+h-20+'px';n.style.paddingBottom=gr.hidden?'':'20px';return;}
+  if(innerHeight>innerWidth||LAND.matches){if($('#acts').previousElementSibling!==gr||gr.previousElementSibling!==n)$('#acts').before(n);}else if($('#moves').previousElementSibling!==gr||gr.previousElementSibling!==n)$('#moves').before(n);
+  if(n.nextElementSibling!==gr)n.after(gr);gr.style.top='';
+  NH.def=room>=56?Math.floor(room):Math.round(Math.min(innerHeight*.3,165));n.style.cssText=`max-height:${NH.h||NH.def}px`;
+  gr.hidden=n.hidden||n.scrollHeight<=Math.min(NH.def,NH.h||NH.def)+2;}
+{const gr=$('#posGrip'),n=$('#posNote');let d=null;const isTop=()=>n.classList.contains('over'),full=()=>isTop()?Math.min(n.scrollHeight,NH.max):n.scrollHeight+1;
+  const set=h=>{h=Math.round(Math.max(40,Math.min(h,full())));if(isTop())NH.top=Math.max(h,NH.def);else NH.h=h;notePlace();};
+  const keep=()=>{if(!isTop())ls.set('ot.noteH',String(NH.h));};
+  const toggle=()=>{if(n.offsetHeight<full()-3)set(1e6);else{if(isTop())NH.top=0;else NH.h=0;n.scrollTop=0;notePlace();}
+    if(isTop())return;/* a note opened by a tap keeps the next ones open too; closed goes back to the normal size */if(NH.h)NH.h=9999;ls.set('ot.noteH',String(NH.h));notePlace();};
+  /* near the bottom edge the page scrolls by itself, so it can grow past the screen */
+  const tick=()=>{if(!d)return;const lim=($('#appNav').getBoundingClientRect().top||innerHeight)-24;
+    if(d.moved&&!isTop()&&innerHeight>innerWidth&&d.y>lim&&d.y>d.s+12&&n.offsetHeight<full()-1){const y=scrollY;scrollBy(0,7);d.y0-=7;set(d.h0+d.y-d.y0);if(scrollY===y)scrollBy(0,7);}
+    d.raf=requestAnimationFrame(tick);};
+  gr.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();try{gr.setPointerCapture(e.pointerId);}catch(x){}d={s:e.clientY,y0:e.clientY,y:e.clientY,h0:n.offsetHeight,moved:false};d.raf=requestAnimationFrame(tick);});
+  gr.addEventListener('pointermove',e=>{if(!d)return;d.y=e.clientY;if(Math.abs(d.y-d.y0)>4)d.moved=true;if(d.moved)set(d.h0+d.y-d.y0);});
+  const end=()=>{if(!d)return;const m=d.moved;cancelAnimationFrame(d.raf);d=null;if(m){keep();if(!isTop()&&innerHeight>innerWidth){const o=gr.getBoundingClientRect().bottom-$('#appNav').getBoundingClientRect().top;if(o>0)scrollBy(0,o+4);}/* never left behind the tab bar */}else toggle();};
+  gr.addEventListener('pointerup',end);gr.addEventListener('pointercancel',()=>{if(d){cancelAnimationFrame(d.raf);d=null;keep();}});
+  gr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggle();}};}
 const noteKey=()=>cur().fen().split(' ').slice(0,4).join(' ');
 function noteUI(){const t=NOTES[noteKey()],has=!(drill&&!drill.done)&&!!(t&&t.trim());$('#bNote').classList.toggle('has',has);$('#noteTag').hidden=!has;
-  /* the note's text under the board (phone: above the buttons; PC: above the move list); a tap edits it. After a drill #dNote shows it. */
-  {const n=$('#posNote'),on=has&&!drill,k=noteKey();n.hidden=!on;if(on){notePlace();
-    if(n.textContent!==t.trim())n.textContent=t.trim();if(n.dataset.k!==k){n.dataset.k=k;n.scrollTop=0;}}}
-  {const w=ply?'On tree':'Tree',b=$('#bFind');if(b.dataset.w!==w){b.dataset.w=w;b.querySelector('span').textContent=w;}}
+  /* the note's text under the board (phone: above the actions; PC: above the move list); a tap edits it. After a drill #dNote shows it. */
+  {const n=$('#posNote'),on=has&&!drill,k=noteKey();n.hidden=!on;if(!on){$('#posGrip').hidden=true;$('#eng').classList.remove('noted');}if(on){
+    if(n.textContent!==t.trim())n.textContent=t.trim();if(n.dataset.k!==k){n.dataset.k=k;n.scrollTop=0;}notePlace();}}
+  {const w=ply>base0(line)?'On tree':'Tree',b=$('#bFind');if(b.dataset.w!==w){b.dataset.w=w;b.querySelector('span').textContent=w;}}
   {const n=$('#dNote');if(n){const on=!!(drill&&drill.done&&has);n.hidden=!on;n.textContent=on?t.trim():'';}}
 }
 /* the note after a drill grows into the free space (the panel on PC, the page on a phone) and only scrolls when that is full */
@@ -5404,7 +5440,7 @@ addEventListener('resize',()=>requestAnimationFrame(noteFit));
 function noteOpen(){const k=noteKey();$('#noteOv').dataset.k=k;$('#noteTx').value=NOTES[k]||'';$('#noteDel').disabled=!NOTES[k];$('#noteOv').hidden=false;setTimeout(()=>$('#noteTx').focus(),30);}
 function noteClose(){$('#noteOv').hidden=true;}
 function noteSave(v){const k=$('#noteOv').dataset.k;if(v&&v.trim())NOTES[k]=v;else delete NOTES[k];try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));}catch(e){}noteClose();render();}
-try{const ro=new ResizeObserver(()=>notePlace());ro.observe($('#eng'));ro.observe($('#nav'));ro.observe(document.documentElement);}catch(e){}
+try{const ro=new ResizeObserver(()=>notePlace());ro.observe($('#elines'));ro.observe($('#acts'));ro.observe($('#nav'));ro.observe(document.documentElement);}catch(e){}
 $('#bNote').onclick=noteOpen;$('#posNote').onclick=()=>{if(!String(getSelection()))noteOpen();};$('#posNote').onkeydown=e=>{if(e.key==='Enter')noteOpen();};$('#noteOk').onclick=()=>noteSave($('#noteTx').value);$('#noteDel').onclick=()=>noteSave('');$('#noteX').onclick=noteClose;
 $('#noteOv').addEventListener('pointerdown',e=>{if(e.target.id==='noteOv')noteClose();});
 document.addEventListener('keydown',e=>{if($('#noteOv').hidden)return;if(e.key==='Escape')noteClose();else if(e.key==='Enter'&&(e.ctrlKey||e.metaKey))noteSave($('#noteTx').value);});
@@ -5415,7 +5451,7 @@ $('#bFind').onclick=()=>{window.treeFromBoard=true;const path=line.slice(0,ply);
   }
   const G=groupsOf(),has=(g,n)=>prune(G.get(g)||[]).some(l=>n.every((m,i)=>l.moves[i]===m));
   let g=[...G.keys()].find(k=>k[0]===orient&&has(k,path));
-  if(!g){g=orient+'|'+family({side:orient,moves:path,name:'Custom line'});}
+  if(!g){g=orient+'|'+family({side:orient,moves:path,name:base0(path)?atName(path):'Custom line'});}
   openTree(g,has(g,path)?null:path);trSrc={line,side:orient};const n=trFind(path);if(!n)return;
   TR.home=n;$('#trPrev').hidden=false;if(window.trBoardMini)trBoardMini();trPrev(n,path.length);trSee(n,true);};
 /* mistakes: key = side + moves, value = list of plies missed */
@@ -5463,7 +5499,7 @@ function popFit(){pop.style.right='0px';const r=pop.getBoundingClientRect(),W=do
 function lmsg(t){if(t)boardNote(esc(t),5000);}
 const menu=$('#moreMenu');
 function gearClose(){$('#impBox').hidden=true;$('#liAsk').hidden=true;$('#gearMenu').hidden=true;$('#gear').setAttribute('aria-expanded','false');menu.classList.remove('info');}
-function pgnMoves(moves){return moves.map((m,i)=>i%2?m:`${i/2+1}.${m}`).join(' ');}
+function pgnMoves(moves){return numTxt(moves).join(' ');}
 function exportText(){return lines.map(l=>`${l.side==='w'?'W':'B'}: ${pgnMoves(l.moves)} | ${l.name}`).join('\n');}
 async function copyText(t){try{await navigator.clipboard.writeText(t);return true;}catch(e){}
   try{const a=document.createElement('textarea');a.value=t;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok;}catch(e){return false;}}
@@ -5536,7 +5572,7 @@ $('#restoreF').onchange=async e=>{const file=e.target.files&&e.target.files[0];i
   boardNote(es?`Copia restaurada ✓<br><small>Añadido: ${nl} líneas · ${nn} notas · ${nf} banderas · ${nm} posiciones marcadas${nx?'<br>Progreso, partidas y puzles añadidos. Recargando…':''}</small>`:`Backup restored ✓<br><small>Added: ${nl} lines · ${nn} notes · ${nf} flags · ${nm} marked positions${nx?'<br>Progress, games and puzzles added. Reloading…':''}</small>`,2800);
   if(nx)setTimeout(()=>location.reload(),2600);};
 const NW=mkWalk();
-function nameFor(moves){let c=0;while(c<moves.length&&c<NW.mv.length&&moves[c]===NW.mv[c]&&NW.ks[c])c++;NW.to(moves.slice(0,c));
+function nameFor(moves){if(base0(moves))return atName(moves);let c=0;while(c<moves.length&&c<NW.mv.length&&moves[c]===NW.mv[c]&&NW.ks[c])c++;NW.to(moves.slice(0,c));
   for(;c<moves.length;c++){NW.fast(moves[c]);NW.ks[c]=key(NW.g.fen());}
   for(let i=NW.ks.length-1;i>=0;i--){const n=names[NW.ks[i]];if(n)return n[1];}return 'Imported line';}
 /* PGN movetext with (variations) -> every branch as its own move list. Comments, NAGs and results are ignored. */
@@ -5544,13 +5580,15 @@ function pgnTree(txt){const toks=txt.replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/
   const leaves=[],stack=[],br={w:0,b:0};let cur=[],prev=[],bad=false;const w=mkWalk();
   const load=a=>w.to(a);
   for(let t of toks){
-    if(t==='('){stack.push({cur,prev,bad});if(prev&&!bad){cur=prev.slice();br[cur.length%2?'b':'w']++;load(cur);}else bad=true;prev=null;continue;}
+    if(t==='('){stack.push({cur,prev,bad});if(prev&&!bad){cur=prev.slice();load(cur);br[w.g.turn()]++;}else bad=true;prev=null;continue;}
     if(t===')'){if(!stack.length)continue;if(!bad&&cur.length)leaves.push(cur);({cur,prev,bad}=stack.pop());load(cur);continue;}
     t=t.replace(/^\d+\.+/,'').replace(/[!?]+$/,'');if(!t||/^(1-0|0-1|1\/2-1\/2|\*|½-½)$/.test(t)||bad)continue;
     try{const m=w.play(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;}}
   if(cur.length)leaves.push(cur);
   const M=new Map(leaves.map(a=>[a.join(' '),a])),so=[...M.keys()].sort();for(let i=0;i+1<so.length;i++)if(so[i+1].startsWith(so[i]+' '))M.delete(so[i]);/* the start of a longer one */
   for(const k of M.keys())VOK.add(k);return {leaves:[...M.values()],br};}
+/* the start a PGN's tags ask for, as the first move of its lines ('' = the normal start) */
+const fenAt=h=>{const f=(h.match(/\[FEN\s+"([^"]*)"/)||[])[1];return f&&f.trim().split(/\s+/).slice(0,2).join(' ')!==FEN0.split(' ').slice(0,2).join(' ')?atFen(f):'';};
 function parseLines(txt){
   txt=txt.trim();if(!txt)return[];
   try{const j=JSON.parse(txt);const arr=Array.isArray(j)?j:j.lines;if(Array.isArray(arr))return arr.map(x=>({name:x&&x.name,side:x&&x.side,moves:x&&Array.isArray(x.moves)?x.moves.map(String):null,missed:x&&x.missed}));}catch(e){}
@@ -5558,7 +5596,8 @@ function parseLines(txt){
     const sm=mv.match(/^\s*(W|B|White|Black|Blancas|Negras)\s*:\s*/i);if(sm){side=/^(w|white|blancas)$/i.test(sm[1])?'w':'b';mv=mv.slice(sm[0].length);}
     const bar=mv.indexOf('|');if(bar>=0){name=mv.slice(bar+1).trim()||null;mv=mv.slice(0,bar);}return {side,name,mv};};
   const chunks=[];let gm=null;
-  const flush=()=>{if(gm&&gm.m.trim()){const o=(gm.h.match(/\[Opening\s+"([^"]*)"/)||[])[1],or=(gm.h.match(/\[Orientation\s+"(white|black)"/i)||[])[1];chunks.push({side:or?or[0].toLowerCase():null,name:o&&o!=='?'?o:null,mv:gm.m});}gm=null;};
+  const flush=()=>{if(gm&&gm.m.trim()){const o=(gm.h.match(/\[Opening\s+"([^"]*)"/)||[])[1],or=(gm.h.match(/\[Orientation\s+"(white|black)"/i)||[])[1];const at=fenAt(gm.h),cn=(gm.h.match(/\[ChapterName\s+"([^"]*)"/)||[])[1]||((gm.h.match(/\[Event\s+"([^"]*)"/)||[])[1]||'').replace(/^.*?:\s+/,'');
+    chunks.push({side:or?or[0].toLowerCase():null,name:at?(cn&&cn!=='?'?cn:LANG==='es'?'Posición propia':'Custom position'):o&&o!=='?'?o:null,mv:at+' '+gm.m});}gm=null;};
   for(const ln of txt.split(/\r?\n/)){
     if(/^\s*\[\w+\s+"/.test(ln)){if(gm&&gm.m.trim())flush();if(!gm)gm={h:'',m:''};gm.h+=ln+'\n';}
     else if(gm){if(!ln.trim()){if(gm.m.trim())flush();}else gm.m+=' '+ln;}
@@ -5569,8 +5608,8 @@ function parseLines(txt){
   return chunks.flatMap((c,i)=>{const t=T[i];
     /* Side: told explicitly, else the side whose moves don't branch across the whole paste (a repertoire branches on the opponent's replies), else by the opening's name. */
     const side=c.side||(BR.w!==BR.b?(BR.w>BR.b?'b':'w'):/Defen[cs]e|Counter|Gambit Declined/i.test(((c.name||nameFor(t.leaves[0]||[])||'')+'').split(':')[0])?'b':'w');
-    if(!t.leaves.length)return [{side,name:null,moves:null}];
-    return t.leaves.map(mv=>({side,name:(t.leaves.length===1&&c.name)||nameFor(mv)||c.name,moves:mv}));});
+    if(!t.leaves.length)return /\{/.test(c.mv)&&!/[A-Za-z]/.test(c.mv.replace(/\{[^}]*\}/g,''))?[]/* only text: its note is kept */:[{side,name:null,moves:null}];
+    return t.leaves.map(mv=>({side,name:((t.leaves.length===1||base0(mv))&&c.name)||nameFor(mv)||c.name,moves:mv}));});
 }
 const LI2=(e,x)=>LANG==='es'?x:e;
 /* a Lichess study link (lichess.org/study/ID, or a chapter: /study/ID/CHAPTER) is fetched as PGN: every chapter, with its side lines.
@@ -5591,12 +5630,12 @@ function studyWhy(w){return w==='priv'?/* Lichess gives the same 403 "private" f
   :w==='net'?LI2('No answer from Lichess. Check your internet and try again.','Lichess no responde. Mira tu internet y prueba otra vez.')
   :LI2('Lichess error: ','Error de Lichess: ')+w;}
 /* comments and drawn arrows/squares of a PGN (Lichess studies: {text [%cal Ge2e4,Rd1d8][%csl Gc4]}) become notes (by position) and
-   board marks (by moves, as the board keeps them). Chapters from a set-up position are skipped. Nothing already there is replaced:
+   board marks (by moves, as the board keeps them). Nothing already there is replaced:
    a note is added below the one you have, arrows join yours. */
 function pgnExtras(txt){const out={notes:0,marks:0},AC={G:'g',R:'r',Y:'o',B:'b'},SC={G:'g',R:'r',Y:'y',B:'b'};
   const games=txt.split(/\n\s*\n(?=\s*\[)/);
-  for(const gm of games){if(/\[(FEN|SetUp)\s+"/.test(gm)&&!/\[FEN\s+"rnbqkbnr\/pppppppp\/8\/8\/8\/8\/PPPPPPPP\/RNBQKBNR w KQkq - 0 1"\]/.test(gm))continue;
-    const body=gm.replace(/^\s*\[[^\]\n]*\]\s*$/gm,' ');const toks=body.match(/\{[^}]*\}|\(|\)|[^\s(){}]+/g)||[];
+  for(const gm of games){
+    const body=gm.replace(/^\s*\[[^\]\n]*\]\s*$/gm,' ');const toks=body.match(/\{[^}]*\}|\(|\)|[^\s(){}]+/g)||[],at0=fenAt(gm);if(at0)toks.unshift(at0);
     let cur=[],prev=[],bad=false;const stack=[];
     const at=(mv,c)=>{const cal=[],csl=[];let t=c.replace(/\[%cal\s+([^\]]*)\]/g,(_,x)=>{cal.push(...x.split(','));return ' ';}).replace(/\[%csl\s+([^\]]*)\]/g,(_,x)=>{csl.push(...x.split(','));return ' ';}).replace(/\[%[^\]]*\]/g,' ').replace(/\s+/g,' ').trim();
       if(t){const k=w.g.fen().split(' ').slice(0,4).join(' '),o=NOTES[k];
@@ -5626,7 +5665,7 @@ function movesTidy(txt){if(/^\s*[\[{]\s*["{]/.test(txt))return txt;
   for(const r of rows){const n=(r.match(/^(\d+)(?=[.\s]|$)(\.\.+)?/)||[]),more=open>0||/^[({)]/.test(r)||+n[1]>1||!!n[2]||(one&&!(+n[1]===1))
       /* a row cut anywhere (text taken from the screen): no number first, the game above has numbers, and this row doesn't start another */
       ||(!n[1]&&out.length>0&&/^1[.\s]/.test(out[out.length-1])&&!/^(W|B|White|Black|Blancas|Negras)\s*:/i.test(r)&&SAN.test(' '+r.split(/\s+/)[0])&&+((r.match(/(?:^|\s)(\d+)\.?(?=\s|[A-Za-z])/)||[])[1]||2)>1);
-    if(!more&&!SAN.test(r)&&!/^1\.*$/.test(r))continue;/* a title or other text */
+    if(!more&&!SAN.test(r)&&!/^1\.*$/.test(r)&&!/^\w+\s*:\s*@/.test(r))continue;/* a title or other text */
     if(/^[+\-−]?\d+[.,]\d+$|^[#M][+\-−]?\d+$/.test(r)&&!open)continue;/* an eval */
     if(more&&out.length)out[out.length-1]+=' '+r;else out.push(r);
     for(const c of r)open+=c==='{'||c==='('?1:c==='}'||c===')'?-1:0;if(open<0)open=0;}
@@ -5637,18 +5676,18 @@ function movesTidy(txt){if(/^\s*[\[{]\s*["{]/.test(txt))return txt;
 function pgnLift(txt,why={}){why.fen=why.empty=0;const C=[],SAN=/(^|[\s.(])([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](x[a-h])?[1-8]|O-O)/,M=/(^|[\s:(])(1\s*\.+\s*([KQRBN]?[a-h]?x?[a-h][1-8]))/;
   const m=txt.replace(/\{([^}]*)\}/g,(_,c)=>{C.push(c);return `\u0001${C.length-1}\u0001`;}),un=(g,f)=>g.replace(/\u0001(\d+)\u0001/g,(_,i)=>f(C[i]));
   return m.split(/(?=\[Event\s+")/).map(g=>{const own=un(g,()=>' ').replace(/\[\w+\s+"[^"\n]*"\s*\]/g,' ');
-    /* its moves start from another position: the app's lines all start from the normal one */
-    const fen=(g.match(/\[FEN\s+"([^"]*)"/)||[])[1];if(fen&&fen.split(' ').slice(0,2).join(' ')!=='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w'){why.fen++;return '';}
-    if(!SAN.test(own)&&/\u0001/.test(g)&&M.test(un(g,c=>' '+c+' ')))return un(g,c=>{const x=c.match(/\[[A-Z]\w*\s+"/)||c.match(M);if(!M.test(c))return ' ';return ' '+c.slice(x.index).replace(/\s+/g,' ')+' ';});
-    if(/^\s*\[Event\s/.test(g)&&!SAN.test(own)){why.empty++;return '';}
+    const at=fenAt(g);if(at)try{new Chess().move(at);}catch(e){why.fen++;return '';}/* a board chess rules don't allow (no kings…) */
+    if(!at&&!SAN.test(own)&&/\u0001/.test(g)&&M.test(un(g,c=>' '+c+' ')))return un(g,c=>{const x=c.match(/\[[A-Z]\w*\s+"/)||c.match(M);if(!M.test(c))return ' ';return ' '+c.slice(x.index).replace(/\s+/g,' ')+' ';});
+    if(!at&&/^\s*\[Event\s/.test(g)&&!SAN.test(own)&&!/\u0001/.test(g)){why.empty++;return '';}
     return un(g,c=>'{'+c.replace(/\s+/g,' ')+'}');}).join('');}
 async function importText(raw){const PW={fen:0,empty:0},ex=await studyExpand(raw);
   if(ex.txt.length>10000){boardNote(LI2('Importing…','Importando…'),30000);await new Promise(r=>setTimeout(r,60));}/* seen before the work starts */
   ex.txt=movesTidy(/^\s*[\[{]\s*["{]/.test(ex.txt)?ex.txt:pgnLift(ex.txt,PW));gearClose();/* the menu would cover the result */
   if(ex.bad&&!ex.n){boardNote(LI2('Could not import the study.','No se pudo importar el estudio.')+`<br><small>${studyWhy(ex.why)}</small>`,5000);return;}
-  const arr=parseLines(ex.txt),pw=[PW.fen?LI2(`${PW.fen} chapter${PW.fen===1?' starts':'s start'} from a set-up position, not from move 1`,`${PW.fen} capítulo${PW.fen===1?' empieza':'s empiezan'} desde una posición puesta a mano, no desde la jugada 1`):'',PW.empty?LI2(`${PW.empty} chapter${PW.empty===1?' has':'s have'} no moves, only text`,`${PW.empty} capítulo${PW.empty===1?' no tiene':'s no tienen'} jugadas, solo texto`):''].filter(Boolean).join('<br>');
-  if(!arr.length&&pw){boardNote(LI2('No moves to import','No hay jugadas que importar')+`<br><small>${pw}</small>`,5000);return;}
-  if(!arr.length){boardNote('Nothing to import.<br><small>Paste lines or a PGN first.</small>',5000);return;}
+  const arr=parseLines(ex.txt),pw=[PW.fen?LI2(`${PW.fen} chapter${PW.fen===1?' has a board':'s have boards'} that chess rules don't allow`,`${PW.fen} capítulo${PW.fen===1?' tiene un tablero imposible':'s tienen tableros imposibles'} (sin rey, por ejemplo)`):'',PW.empty?LI2(`${PW.empty} chapter${PW.empty===1?' is':'s are'} empty`,`${PW.empty} capítulo${PW.empty===1?' está vacío':'s están vacíos'}`):''].filter(Boolean).join('<br>');
+  const txtOnly=!arr.length&&/\[Event\s/.test(ex.txt)&&/\{[^}]*[^\s}]/.test(ex.txt);
+  if(!arr.length&&pw&&!txtOnly){boardNote(LI2('No moves to import','No hay jugadas que importar')+`<br><small>${pw}</small>`,5000);return;}
+  if(!arr.length&&!txtOnly){boardNote('Nothing to import.<br><small>Paste lines or a PGN first.</small>',5000);return;}
   let added=0,had=0,bad=0;const HAVE=new Set(lines.map(o=>o.side+'|'+o.moves.join(' ')));
   for(const x of arr){
     const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:String(x.name||'Imported line').slice(0,80),side:x.side,moves:x.moves,created:Date.now()+added};
@@ -5663,7 +5702,7 @@ async function importText(raw){const PW={fen:0,empty:0},ex=await studyExpand(raw
   if(added||xt.notes||xt.marks)$('#impTxt').value='';
   const xm=xt.notes||xt.marks?`<br><small>${LI2(`${xt.notes} note${xt.notes===1?'':'s'} · arrows/squares in ${xt.marks} position${xt.marks===1?'':'s'}`,`${xt.notes} nota${xt.notes===1?'':'s'} · flechas/casillas en ${xt.marks} posici${xt.marks===1?'ón':'ones'}`)}</small>`:'';
   const sub=[had?LI2(`${had} you already had`,`${had} ya ${had===1?'la':'las'} tenías`):'',bad?LI2(`${bad} without moves the app can use`,`${bad} sin jugadas que la app pueda usar`):''].filter(Boolean).join(' · ');
-  boardNote((added||!(had||bad)?LI2(`Imported ${added} line${added===1?'':'s'}`,`${added===1?'Importada':'Importadas'} ${added} línea${added===1?'':'s'}`):had?LI2('You already had these lines','Ya tenías estas líneas'):LI2('No moves to import','No hay jugadas que importar'))
+  boardNote((txtOnly?LI2('No moves, only text','Sin jugadas, solo texto'):added||!(had||bad)?LI2(`Imported ${added} line${added===1?'':'s'}`,`${added===1?'Importada':'Importadas'} ${added} línea${added===1?'':'s'}`):had?LI2('You already had these lines','Ya tenías estas líneas'):LI2('No moves to import','No hay jugadas que importar'))
     +(sub?`<br><small>${sub}</small>`:'')+(full?`<br><small>${LI2('No room left on this device: they will be gone when you close the app','No queda espacio en el móvil: se perderán al cerrar la app')}</small>`:'')+(pw?`<br><small>${pw}</small>`:'')+xm+(ex.bad?`<br><small>${studyWhy(ex.why)}</small>`:''),added&&!ex.bad&&!full?3000:5000);
 }
 $('#impGo').onclick=()=>importText($('#impTxt').value);
@@ -5693,7 +5732,7 @@ function treeOrder(set){
   return [].concat(...shuffle(['w','b']).map(sd=>walk(set.filter(l=>l.side===sd),0)));
 }
 function startRound(ids,mode,from){
-  let pool=lines.filter(l=>(!ids||ids.includes(l.id))&&(mode!=='missed'||isMissed(l)));if(mode!=='single')pool=prune(pool);
+  let pool=lines.filter(l=>(!ids||ids.includes(l.id))&&(mode!=='missed'||isMissed(l))&&l.moves.length>base0(l.moves));if(mode!=='single')pool=prune(pool);
   if(!pool.length){stopDrill();if(mode==='missed')msg('No missed lines. Nice.');return;}
   round={ids:pool.map(l=>l.id),mode,from:from&&from.length?from.slice():null,done:new Set(),clean:0,total:pool.length,order:treeOrder(pool).map(l=>l.id)};
   nextRun();
@@ -5706,7 +5745,7 @@ function nextRun(){
   if(!rem.length){if(drill){drill.roundOver=true;render();}else stopDrill();return;}
   const ord=round.order.map(id=>rem.find(l=>l.id===id)).filter(Boolean),target=ord[0]||pick(rem),side=target.side;
   MKT={};drill={target,side,mistakes:[],peek:[],status:'',done:false,busy:false,hint:null,badSq:null,completed:null,roundOver:false,k:round.done.size+1,n:round.total,t0:Date.now(),mv:0};
-  setLine(round.from?round.from.slice():[]);orient=side;sel=null;premoves=[];
+  setLine(round.from?round.from.slice():base0(target.moves)?[target.moves[0]]:[]);orient=side;sel=null;premoves=[];
   document.body.classList.add('drilling');
   render();drillStep();
 }
@@ -5724,8 +5763,8 @@ function startDrill(set){startRound(set.map(l=>l.id),'single');}
 /* drill history (Learn > Drill history): one entry per line finished, skipped or quit, newest last, at most 600.
    m = wrong tries, h = hints, e = [ply, the right move] of each mistake, sk = skipped, q = quit mid-line */
 function dlog(l,x){const d=drill;if(!l||!d)return;try{let a=JSON.parse(localStorage.getItem('ot.drills')||'[]');if(!Array.isArray(a))a=[];const now=Date.now();
-  a.push({id:now.toString(36)+Math.random().toString(36).slice(2,6),t:now,dur:d.t0?Math.min(900,Math.round((now-d.t0)/1000)):0,nm:l.name||'',f:family(l),s:l.side,len:l.moves.length,
-    m:d.mistakes.length,h:d.peek.length,e:[...new Set(d.mistakes)].filter(p=>p<l.moves.length).map(p=>[p,l.moves[p]]),mo:round&&round.mode||'',lid:l.id,r:round&&(round.sid||(round.sid='s'+now.toString(36)+Math.random().toString(36).slice(2,6))),...x});
+  a.push({id:now.toString(36)+Math.random().toString(36).slice(2,6),t:now,dur:d.t0?Math.min(900,Math.round((now-d.t0)/1000)):0,nm:l.name||'',f:family(l),s:l.side,len:l.moves.length-base0(l.moves),
+    m:d.mistakes.length,h:d.peek.length,e:[...new Set(d.mistakes)].filter(p=>p<l.moves.length).map(p=>{const q=mvN(l.moves,p);return [q.n*2-(q.w?2:1),l.moves[p]];}),mo:round&&round.mode||'',lid:l.id,r:round&&(round.sid||(round.sid='s'+now.toString(36)+Math.random().toString(36).slice(2,6))),...x});
   if(a.length>600)a.splice(0,a.length-600);localStorage.setItem('ot.drills',JSON.stringify(a));}catch(e){}
   dsetLog();}
 /* the set of lines of this drill (Learn > Drill history > Last drills): saved on its first logged line, newest last, at most 30 */
@@ -5841,9 +5880,9 @@ function render(){
   {const k=line.join(' ');if(!drill&&ply===line.length&&ply&&k!==render.endK&&endAt(ply)){const r=endAt(ply);boardNote(LANG==='es'?(window.__tr&&window.__tr(r)||r):r,1800);}render.endK=k;}
   const locked=drill&&!drill.done;
   $('#bFlip').disabled=!!locked;
-  $('#bStart').disabled=$('#bBack').disabled=locked||ply===0;
+  $('#bStart').disabled=$('#bBack').disabled=locked||ply<=base0(line);
   $('#bFwd').disabled=$('#bEnd').disabled=locked||ply===line.length;
-  $('#bReset').hidden=!!drill;$('#nav').classList.toggle('drilling',!!drill);$('#bSave').disabled=!ply;svUI();$('#bFind').disabled=!!locked;updDrillBtn();noteUI();flagUI();
+  $('#bReset').hidden=!!drill;$('#nav').classList.toggle('drilling',!!drill);$('#bSave').disabled=ply<=base0(line);svUI();$('#bFind').disabled=!!locked;updDrillBtn();noteUI();flagUI();
   /* while drilling, buttons that can't be used are gone, not greyed out */
   for(const id of ['bStart','bBack','bFwd','bEnd','bFlip','bSave','bFind','bDrill'])$('#'+id).classList.toggle('dgone',!!locked&&(id==='bSave'||$('#'+id).disabled));
   {const n=[...$('#nav').children].filter(b=>b.tagName==='BUTTON'&&!b.hidden&&!b.classList.contains('dgone')).length;$('#nav').classList.toggle('empty',!n);
@@ -6760,7 +6799,7 @@ $('#gmImp').onclick=()=>{const L=(e,x)=>LANG==='es'?x:e,p=gmParse($('#gmTx').val
 (window.NAMES?Promise.resolve(window.NAMES):fetch('openings.json').then(r=>r.json())
   ).then(n=>{names=n;render();prefetchBook();
     /* families of new lines worked out while the app is idle, so the trees menu opens at once */
-    {const idle=window.requestIdleCallback||(f=>setTimeout(f,300));let i=0;const nw=lines.some(l=>!famCache.has(famK(l)));const step=()=>{famFill(lines.slice(i,i+150));i+=150;if(i<lines.length)idle(step,{timeout:4000});else if(nw)renderLines();};idle(step,{timeout:4000});}})
+    {const idle=window.requestIdleCallback||(f=>setTimeout(f,300));let i=0;const nw=lines.some(l=>!base0(l.moves)&&!famCache.has(famK(l)));const step=()=>{famFill(lines.slice(i,i+150));i+=150;if(i<lines.length)idle(step,{timeout:4000});else if(nw)renderLines();};idle(step,{timeout:4000});}})
   .catch(()=>{$('#exSrc').textContent='Could not load the move database. Reload to try again.';});
 
 /* ---------- account sync ---------- */
