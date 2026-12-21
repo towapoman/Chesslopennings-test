@@ -5578,10 +5578,15 @@ function pgnExtras(txt){const out={notes:0,marks:0},AC={G:'g',R:'r',Y:'o',B:'b'}
    Rows that go on with the same game are joined; PGN with [tags], and one line per row, stay as they are. */
 function movesTidy(txt){if(/^\s*[\[{]\s*["{]/.test(txt))return txt;
   txt=txt.replace(/[♔♚]\uFE0E?/g,'K').replace(/[♕♛]\uFE0E?/g,'Q').replace(/[♖♜]\uFE0E?/g,'R').replace(/[♗♝]\uFE0E?/g,'B').replace(/[♘♞]\uFE0E?/g,'N').replace(/[♙♟]\uFE0E?/g,'').replace(/(^|[\s.])0-0(-0)?(?=[\s+#!?)]|$)/gm,(m,a,b)=>a+(b?'O-O-O':'O-O')).replace(/…/g,'...');
-  if(/^\s*\[\w+\s+"/m.test(txt))return txt;
+  /* PGN tags that lost their line breaks (a PGN inside a study's comment): each on its own row, a blank row before each game */
+  txt=txt.replace(/[“”„]/g,'"');
+  if(/\[[A-Z]\w*\s+"[^"\n]*"\s*\]/.test(txt)){let was=true;
+    return txt.replace(/\s*(\[[A-Z]\w*\s+"[^"\n]*"\s*\])[ \t]*/g,'\n$1\n').split('\n').filter(x=>x.trim()).map(x=>{const h=/^\s*\[[A-Z]\w*\s+"/.test(x),r=(h&&!was?'\n':'')+x;was=h;return r;}).join('\n');}
   const SAN=/(^|[\s.(])([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=?[QRBN])?|O-O(-O)?)[+#]?[!?]*(?=[\s),|{]|$)/,rows=txt.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const one=rows.length>3&&rows.every(x=>x.split(/\s+/).length===1)&&rows.some(x=>/^\d+\.*$/.test(x)),out=[];let open=0;
-  for(const r of rows){const n=(r.match(/^(\d+)(?=[.\s]|$)(\.\.+)?/)||[]),more=open>0||/^[({)]/.test(r)||+n[1]>1||!!n[2]||(one&&!(+n[1]===1));
+  for(const r of rows){const n=(r.match(/^(\d+)(?=[.\s]|$)(\.\.+)?/)||[]),more=open>0||/^[({)]/.test(r)||+n[1]>1||!!n[2]||(one&&!(+n[1]===1))
+      /* a row cut anywhere (text taken from the screen): no number first, the game above has numbers, and this row doesn't start another */
+      ||(!n[1]&&out.length>0&&/^1[.\s]/.test(out[out.length-1])&&!/^(W|B|White|Black|Blancas|Negras)\s*:/i.test(r)&&SAN.test(' '+r.split(/\s+/)[0])&&+((r.match(/(?:^|\s)(\d+)\.?(?=\s|[A-Za-z])/)||[])[1]||2)>1);
     if(!more&&!SAN.test(r)&&!/^1\.*$/.test(r))continue;/* a title or other text */
     if(/^[+\-−]?\d+[.,]\d+$|^[#M][+\-−]?\d+$/.test(r)&&!open)continue;/* an eval */
     if(more&&out.length)out[out.length-1]+=' '+r;else out.push(r);
