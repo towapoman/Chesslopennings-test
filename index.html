@@ -4219,8 +4219,9 @@ function animBoard(el,before){const skip=ANIM.skip;ANIM.skip=false;if(!ANIM.on||
   for(const t of came){const k=after[t];let best=null,bd=99;
     for(const pass of [k,k[0]+'P'])if(!best)for(const f of gone){if(used.has(f)||before[f]!==pass)continue;const d=dist(f,t);if(d<bd){bd=d;best=f;}}
     if(!best)continue;used.add(best);const fe=el.querySelector(`:scope>[data-s="${best}"]`),te=el.querySelector(`:scope>[data-s="${t}"]`),pc=te&&te.querySelector('.pc');if(!fe||!pc)continue;
-    /* the offset in squares (a piece is as big as its square), so no layout is forced right after the redraw */
-    const sg=orient==='w'?1:-1,ox=(best.charCodeAt(0)-t.charCodeAt(0))*sg*100,oy=(t[1]-best[1])*sg*100;te.style.zIndex=5;
+    /* the offset in squares (a piece is as big as its square), so no layout is forced right after the redraw.
+       Which way the board is turned comes from the board itself (its first square is a8 or h1): the play and puzzle boards turn on their own. */
+    const s0=el.querySelector(':scope>.sq'),sg=s0&&s0.dataset.s==='h1'?-1:s0?1:orient==='w'?1:-1,ox=(best.charCodeAt(0)-t.charCodeAt(0))*sg*100,oy=(t[1]-best[1])*sg*100;te.style.zIndex=5;
     const an=pc.animate([{transform:`translate(${ox}%,${oy}%)`},{transform:'none'}],{duration:170,easing:'ease-out'});an.onfinish=an.oncancel=()=>{te.style.zIndex='';};}}
 function renderBoard(){renderCaps();const _pm=pcMap(boardEl);
   const g=cur(),b=g.board(),last=ply?games().hist[ply-1]:null;
