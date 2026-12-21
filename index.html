@@ -5574,9 +5574,9 @@ function pgnExtras(txt){const out={notes:0,marks:0},AC={G:'g',R:'r',Y:'o',B:'b'}
   if(out.notes||out.marks)try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));localStorage.setItem('ot.marks',JSON.stringify(MK));}catch(e){}
   return out;}
 async function importText(raw){const ex=await studyExpand(raw);
-  if(ex.bad&&!ex.n){gearClose();boardNote(LI2('Could not import the study.','No se pudo importar el estudio.')+`<br><small>${studyWhy(ex.why)}</small>`,10000);return;}
+  if(ex.bad&&!ex.n){gearClose();boardNote(LI2('Could not import the study.','No se pudo importar el estudio.')+`<br><small>${studyWhy(ex.why)}</small>`,3000);return;}
   const arr=parseLines(ex.txt);
-  if(!arr.length){boardNote('Nothing to import.<br><small>Paste lines or a PGN first.</small>',5000);return;}
+  if(!arr.length){boardNote('Nothing to import.<br><small>Paste lines or a PGN first.</small>',3000);return;}
   let added=0,skipped=0;
   for(const x of arr){
     const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:String(x.name||'Imported line').slice(0,80),side:x.side,moves:x.moves,created:Date.now()+added};
@@ -5590,7 +5590,7 @@ async function importText(raw){const ex=await studyExpand(raw);
   const xt=/\{/.test(ex.txt)?pgnExtras(ex.txt):{notes:0,marks:0};if(xt.notes||xt.marks){try{renderBoard();noteUI();}catch(e){}}
   if(added||xt.notes||xt.marks){gearClose();$('#impBox').hidden=true;$('#impTxt').value='';}
   const xm=xt.notes||xt.marks?`<br><small>${LI2(`${xt.notes} note${xt.notes===1?'':'s'} · arrows/squares in ${xt.marks} position${xt.marks===1?'':'s'}`,`${xt.notes} nota${xt.notes===1?'':'s'} · flechas/casillas en ${xt.marks} posici${xt.marks===1?'ón':'ones'}`)}</small>`:'';
-  boardNote(`Imported ${added} line${added===1?'':'s'}${skipped?`<br><small>${skipped} skipped (already saved or not valid)</small>`:''}`+xm+(ex.bad?`<br><small>${studyWhy(ex.why)}</small>`:''),ex.bad?10000:5000);
+  boardNote(`Imported ${added} line${added===1?'':'s'}${skipped?`<br><small>${skipped} skipped (already saved or not valid)</small>`:''}`+xm+(ex.bad?`<br><small>${studyWhy(ex.why)}</small>`:''),3000);
 }
 $('#impGo').onclick=()=>importText($('#impTxt').value);
 /* shared to the app (Android share menu): import the link or text right away */
