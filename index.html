@@ -7340,7 +7340,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function anStart(cond){if(!isDaily())return;pendUndo();AN={fen0:anFrom(),mv:[],at:0,vars:[],cond:cond===true};
     if(AN.cond&&live()){const t=condLeft().map(l=>uciSan(AN.fen0,l)).filter(q=>q.length);if(t.length){AN.mv=t[0];AN.vars=t.length>1?t:[];}}sl=null;PM=[];draw();ui();}
   function anStop(){if(!AN)return;AN=null;sl=null;draw();ui();}
-  function anPlay(san){const a=AN;if(a.mv[a.at]===san)a.at++;else if(a.at===a.mv.length){a.mv.push(san);a.at++;}
+  function anPlay(san){const a=AN;
+    /* plain Analyse: one line, no side lines; a move from an earlier point replaces what came after. Premoves keep the whole tree. */
+    if(!a.cond){if(a.mv[a.at]!==san)a.mv=a.mv.slice(0,a.at).concat(san);a.at++;return;}
+    if(a.mv[a.at]===san)a.at++;else if(a.at===a.mv.length){a.mv.push(san);a.at++;}
     else{const next=a.mv.slice(0,a.at).concat(san);if(!a.vars.length)a.vars.push(a.mv);const ex=a.vars.find(q=>follows(q,next,next.length));if(!ex)a.vars.push(next);a.mv=ex||next;a.at++;}}
   function anGo(n,path){const a=AN;if(path&&!follows(a.mv,path,n))a.mv=path;a.at=Math.max(0,Math.min(a.mv.length,n));a.mv=a.vars.find(q=>follows(q,a.mv,a.at))||a.mv;sl=null;}
   function anMove(f,t,pp){const {g}=anG(),ms=g.moves({square:f,verbose:true}).filter(m=>m.to===t);if(!ms.length)return false;
