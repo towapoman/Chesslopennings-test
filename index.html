@@ -5545,8 +5545,9 @@ async function studyExpand(txt){const ms=[...txt.matchAll(STUDY_RE)];if(!ms.leng
     if([401,403,404].includes(r.status)&&LI.tok)r=await fetch(u,{headers:{Authorization:'Bearer '+LI.tok}});const t=r.ok?await r.text():'';if(r.ok&&t.trim()){out+='\n\n'+t;n++;continue;}}catch(e){r=null;}
     bad++;why=!r?'net':r.status===429?'busy':r.ok||[401,403,404].includes(r.status)?'priv':'http '+r.status;}
   return {txt:out,n,bad,why};}
-function studyWhy(w){return w==='priv'?(LI.tok?LI2('This study is private. In ⚙, disconnect Lichess and connect it again to read the ones your account can open. Not yours? Its author has to make it public.','Este estudio es privado. En ⚙, desconecta Lichess y conéctalo otra vez para leer los que tu cuenta puede abrir. ¿No es tuyo? El autor tiene que ponerlo público.')
-    :LI2('This study is private. In ⚙, connect the Lichess account that can open it. Not yours? Its author has to make it public.','Este estudio es privado. En ⚙, conecta la cuenta de Lichess que puede abrirlo. ¿No es tuyo? El autor tiene que ponerlo público.'))
+function studyWhy(w){return w==='priv'?/* Lichess gives the same 403 "private" for a public study whose author turned off Share & export */
+    LI2('Lichess does not let it be downloaded: it is private, or its author turned off export. Copy its PGN and paste it in Import lines.','Lichess no deja descargarlo: es privado o el autor apagó la exportación. Copia el PGN y pégalo en Importar líneas.')
+    +(LI.tok?LI2(' Yours? Reconnect Lichess in ⚙.',' ¿Es tuyo? Reconecta Lichess en ⚙.'):LI2(' Yours? Connect Lichess in ⚙.',' ¿Es tuyo? Conecta Lichess en ⚙.'))
   :w==='busy'?LI2('Lichess is busy. Wait a minute and try again.','Lichess está saturado. Espera un minuto y prueba otra vez.')
   :w==='net'?LI2('No answer from Lichess. Check your internet and try again.','Lichess no responde. Mira tu internet y prueba otra vez.')
   :LI2('Lichess error: ','Error de Lichess: ')+w;}
