@@ -8406,7 +8406,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);}
   window.onDailyBack=()=>{if(ov.hidden||!isDaily())return false;if(AN)anStop();else if(G.pend)pendUndo();else leaveDaily();return true;};
   window.onPlayBack=()=>{if(ov.hidden||(G&&!G.over))return false;if(view==='tc'){view=sc.back||'lobby';ui();return true;}if(view==='direct'){p2Stop();frInv=null;view='lobby';ui();return true;}if(view==='li'||view==='friends'){if(seekCtl)seekCtl.abort();seekC=null;seekCtl=null;view='lobby';ui();return true;}return false;};
-  $('#bOnline').onclick=open;$('#onClose').onclick=()=>{if(isDaily()){close();G=null;loadDaily();return;}if(G&&!G.over){say(L('Game in progress: resign or finish it first.','Partida en curso: ríndete o termínala primero.'));return;}close();G=null;};
+  $('#bOnline').onclick=open;$('#onClose').onclick=()=>{/* daily game: Back goes analysis → game → Play screen, like the phone's Back */if(window.onDailyBack&&window.onDailyBack())return;if(G&&!G.over){say(L('Game in progress: resign or finish it first.','Partida en curso: ríndete o termínala primero.'));return;}close();G=null;};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&isDaily()){close();G=null;}else if(e.key==='Escape'&&!ov.hidden&&!(G&&!G.over))close();});
   if(ls.get('ot.liAfter')==='online'&&hasScope()&&tok()){try{localStorage.removeItem('ot.liAfter')}catch(e){}setTimeout(()=>{view='li';open();},300);}
   {const f=$('#onChatF');if(f)f.onsubmit=e=>{e.preventDefault();chatSend();};}
