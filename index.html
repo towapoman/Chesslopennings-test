@@ -4730,7 +4730,7 @@ async function liConnect(){
   const v=b64u(crypto.getRandomValues(new Uint8Array(48))),st=b64u(crypto.getRandomValues(new Uint8Array(16)));
   const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
   ls.set('ot.liPkce',JSON.stringify({v,st}));
-  location.href='https://lichess.org/oauth?'+new URLSearchParams({response_type:'code',client_id:LI_ID,redirect_uri:LI_RED,code_challenge_method:'S256',code_challenge:ch,state:st,scope:'board:play challenge:read challenge:write follow:read follow:write'});
+  location.href='https://lichess.org/oauth?'+new URLSearchParams({response_type:'code',client_id:LI_ID,redirect_uri:LI_RED,code_challenge_method:'S256',code_challenge:ch,state:st,scope:'board:play challenge:read challenge:write follow:read follow:write study:read'});
 }
 async function liReturn(){
   const q=new URLSearchParams(location.search);if(!q.has('state'))return;
@@ -5535,12 +5535,21 @@ function parseLines(txt){
 }
 const LI2=(e,x)=>LANG==='es'?x:e;
 /* a Lichess study link (lichess.org/study/ID, or a chapter: /study/ID/CHAPTER) is fetched as PGN: every chapter, with its side lines.
-   Public and unlisted studies only. Also reached by sharing the link to the app (manifest share_target -> ?imp=1&text=…) */
+   Private ones are asked for again with the connected account (scope study:read; accounts connected before v332 must reconnect). Also reached by sharing the link to the app (manifest share_target -> ?imp=1&text=…) */
 const STUDY_RE=/lichess\.org\/study\/([A-Za-z0-9]{8})(?:\/([A-Za-z0-9]{8}))?/g;
-async function studyExpand(txt){const ms=[...txt.matchAll(STUDY_RE)];if(!ms.length)return {txt,n:0,bad:0};let out=txt.replace(STUDY_RE,' ').replace(/https?:\/\/\S*/g,' '),n=0,bad=0;
-  boardNote(LI2('Loading the Lichess study…','Cargando el estudio de Lichess…'));
-  for(const m of ms){try{const r=await fetch(`https://lichess.org/api/study/${m[1]}${m[2]?'/'+m[2]:''}.pgn`);if(!r.ok)throw 0;out+='\n\n'+(await r.text());n++;}catch(e){bad++;}}
-  return {txt:out,n,bad};}
+async function studyExpand(txt){const ms=[...txt.matchAll(STUDY_RE)];if(!ms.length)return {txt,n:0,bad:0};let out=txt.replace(STUDY_RE,' ').replace(/https?:\/\/\S*/g,' '),n=0,bad=0,why='';
+  boardNote(LI2('Loading the Lichess study…','Cargando el estudio de Lichess…'),30000);
+  /* orientation=true: Lichess leaves [Orientation] (the chapter's side) out unless asked */
+  for(const m of ms){const u=`https://lichess.org/api/study/${m[1]}${m[2]?'/'+m[2]:''}.pgn?orientation=true`;let r=null;try{r=await fetch(u);
+    /* private: ask again as the connected Lichess account */
+    if([401,403,404].includes(r.status)&&LI.tok)r=await fetch(u,{headers:{Authorization:'Bearer '+LI.tok}});const t=r.ok?await r.text():'';if(r.ok&&t.trim()){out+='\n\n'+t;n++;continue;}}catch(e){r=null;}
+    bad++;why=!r?'net':r.status===429?'busy':r.ok||[401,403,404].includes(r.status)?'priv':'http '+r.status;}
+  return {txt:out,n,bad,why};}
+function studyWhy(w){return w==='priv'?(LI.tok?LI2('This study is private. In ⚙, disconnect Lichess and connect it again to read the ones your account can open. Not yours? Its author has to make it public.','Este estudio es privado. En ⚙, desconecta Lichess y conéctalo otra vez para leer los que tu cuenta puede abrir. ¿No es tuyo? El autor tiene que ponerlo público.')
+    :LI2('This study is private. In ⚙, connect the Lichess account that can open it. Not yours? Its author has to make it public.','Este estudio es privado. En ⚙, conecta la cuenta de Lichess que puede abrirlo. ¿No es tuyo? El autor tiene que ponerlo público.'))
+  :w==='busy'?LI2('Lichess is busy. Wait a minute and try again.','Lichess está saturado. Espera un minuto y prueba otra vez.')
+  :w==='net'?LI2('No answer from Lichess. Check your internet and try again.','Lichess no responde. Mira tu internet y prueba otra vez.')
+  :LI2('Lichess error: ','Error de Lichess: ')+w;}
 /* comments and drawn arrows/squares of a PGN (Lichess studies: {text [%cal Ge2e4,Rd1d8][%csl Gc4]}) become notes (by position) and
    board marks (by moves, as the board keeps them). Chapters from a set-up position are skipped. Nothing already there is replaced:
    a note is added below the one you have, arrows join yours. */
@@ -5565,9 +5574,9 @@ function pgnExtras(txt){const out={notes:0,marks:0},AC={G:'g',R:'r',Y:'o',B:'b'}
   if(out.notes||out.marks)try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));localStorage.setItem('ot.marks',JSON.stringify(MK));}catch(e){}
   return out;}
 async function importText(raw){const ex=await studyExpand(raw);
-  if(ex.bad&&!ex.n){gearClose();boardNote(LI2('Could not load that study.<br><small>It must be public or unlisted, and you need internet.</small>','No se pudo cargar ese estudio.<br><small>Tiene que ser público o no listado, y hace falta internet.</small>'));return;}
+  if(ex.bad&&!ex.n){gearClose();boardNote(LI2('Could not import the study.','No se pudo importar el estudio.')+`<br><small>${studyWhy(ex.why)}</small>`,10000);return;}
   const arr=parseLines(ex.txt);
-  if(!arr.length){boardNote('Nothing to import.<br><small>Paste lines or a PGN first.</small>');return;}
+  if(!arr.length){boardNote('Nothing to import.<br><small>Paste lines or a PGN first.</small>',5000);return;}
   let added=0,skipped=0;
   for(const x of arr){
     const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:String(x.name||'Imported line').slice(0,80),side:x.side,moves:x.moves,created:Date.now()+added};
@@ -5581,12 +5590,11 @@ async function importText(raw){const ex=await studyExpand(raw);
   const xt=/\{/.test(ex.txt)?pgnExtras(ex.txt):{notes:0,marks:0};if(xt.notes||xt.marks){try{renderBoard();noteUI();}catch(e){}}
   if(added||xt.notes||xt.marks){gearClose();$('#impBox').hidden=true;$('#impTxt').value='';}
   const xm=xt.notes||xt.marks?`<br><small>${LI2(`${xt.notes} note${xt.notes===1?'':'s'} · arrows/squares in ${xt.marks} position${xt.marks===1?'':'s'}`,`${xt.notes} nota${xt.notes===1?'':'s'} · flechas/casillas en ${xt.marks} posici${xt.marks===1?'ón':'ones'}`)}</small>`:'';
-  boardNote(`Imported ${added} line${added===1?'':'s'}${skipped?`<br><small>${skipped} skipped (already saved or not valid)</small>`:''}`+xm);
-  lmsg(`Imported ${added} line${added===1?'':'s'}${skipped?`, skipped ${skipped} already saved or invalid`:''}.`);
+  boardNote(`Imported ${added} line${added===1?'':'s'}${skipped?`<br><small>${skipped} skipped (already saved or not valid)</small>`:''}`+xm+(ex.bad?`<br><small>${studyWhy(ex.why)}</small>`:''),ex.bad?10000:5000);
 }
 $('#impGo').onclick=()=>importText($('#impTxt').value);
 /* shared to the app (Android share menu): import the link or text right away */
-{const q=new URLSearchParams(location.search);if(q.has('imp')){const t=[q.get('url'),q.get('text'),q.get('title')].filter(Boolean).join('\n');
+{const q=new URLSearchParams(location.search);if(q.has('imp')){window.__imp=1;/* no start menu over the result */const t=[q.get('url'),q.get('text'),q.get('title')].filter(Boolean).join('\n');
   try{q.delete('imp');q.delete('url');q.delete('text');q.delete('title');history.replaceState(history.state,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);}catch(e){}
   if(t.trim())setTimeout(()=>importText(t),300);}}
 
@@ -6345,7 +6353,7 @@ const unhide=()=>{};
   }catch{}
   /* a refresh keeps you where you were; the menu comes back with the phone's or browser's Back (see popstate below) */
   const reload=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type==='reload';
-  if(!resume&&!['p','f','fr','state','code','imp'].some(k=>q.has(k))&&!['u','profile'].some(k=>/^[A-Za-z0-9_]{3,20}$/.test(q.get(k)||''))){
+  if(!resume&&!window.__imp&&!['p','f','fr','state','code'].some(k=>q.has(k))&&!['u','profile'].some(k=>/^[A-Za-z0-9_]{3,20}$/.test(q.get(k)||''))){
     const es=LANG==='es',board=$('#landBoard'),links=$('#landLinks');
     $('#landTitle span').textContent=es?'Aperturas':'Opening Trainer';
     board.setAttribute('aria-label',es?'Abrir tablero':'Open board');
