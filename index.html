@@ -5546,7 +5546,7 @@ async function studyExpand(txt){const ms=[...txt.matchAll(STUDY_RE)];if(!ms.leng
     bad++;why=!r?'net':r.status===429?'busy':r.ok||[401,403,404].includes(r.status)?'priv':'http '+r.status;}
   return {txt:out,n,bad,why};}
 function studyWhy(w){return w==='priv'?/* Lichess gives the same 403 "private" for a public study whose author turned off Share & export */
-    LI2('Lichess does not let it be downloaded: it is private, or its author turned off export. Copy its PGN and paste it in Import lines.','Lichess no deja descargarlo: es privado o el autor apagó la exportación. Copia el PGN y pégalo en Importar líneas.')
+    LI2('Lichess does not let it be downloaded: it is private, or its author turned off export. You can copy the moves as text and paste them in Import lines.','Lichess no deja descargarlo: es privado o el autor apagó la descarga. Puedes copiar las jugadas como texto y pegarlas en Importar líneas.')
     +(LI.tok?LI2(' Yours? Reconnect Lichess in ⚙.',' ¿Es tuyo? Reconecta Lichess en ⚙.'):LI2(' Yours? Connect Lichess in ⚙.',' ¿Es tuyo? Conecta Lichess en ⚙.'))
   :w==='busy'?LI2('Lichess is busy. Wait a minute and try again.','Lichess está saturado. Espera un minuto y prueba otra vez.')
   :w==='net'?LI2('No answer from Lichess. Check your internet and try again.','Lichess no responde. Mira tu internet y prueba otra vez.')
@@ -5574,7 +5574,21 @@ function pgnExtras(txt){const out={notes:0,marks:0},AC={G:'g',R:'r',Y:'o',B:'b'}
       try{const m=g.move(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;}}}
   if(out.notes||out.marks)try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));localStorage.setItem('ot.marks',JSON.stringify(MK));}catch(e){}
   return out;}
-async function importText(raw){const ex=await studyExpand(raw);
+/* A move list copied from a page, as it comes: a pair or a single move per row, no dots, evals, piece symbols, 0-0, a title above.
+   Rows that go on with the same game are joined; PGN with [tags], and one line per row, stay as they are. */
+function movesTidy(txt){if(/^\s*[\[{]\s*["{]/.test(txt))return txt;
+  txt=txt.replace(/[♔♚]\uFE0E?/g,'K').replace(/[♕♛]\uFE0E?/g,'Q').replace(/[♖♜]\uFE0E?/g,'R').replace(/[♗♝]\uFE0E?/g,'B').replace(/[♘♞]\uFE0E?/g,'N').replace(/[♙♟]\uFE0E?/g,'').replace(/(^|[\s.])0-0(-0)?(?=[\s+#!?)]|$)/gm,(m,a,b)=>a+(b?'O-O-O':'O-O')).replace(/…/g,'...');
+  if(/^\s*\[\w+\s+"/m.test(txt))return txt;
+  const SAN=/(^|[\s.(])([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=?[QRBN])?|O-O(-O)?)[+#]?[!?]*(?=[\s),|{]|$)/,rows=txt.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const one=rows.length>3&&rows.every(x=>x.split(/\s+/).length===1)&&rows.some(x=>/^\d+\.*$/.test(x)),out=[];let open=0;
+  for(const r of rows){const n=(r.match(/^(\d+)(?=[.\s]|$)(\.\.+)?/)||[]),more=open>0||/^[({)]/.test(r)||+n[1]>1||!!n[2]||(one&&!(+n[1]===1));
+    if(!more&&!SAN.test(r)&&!/^1\.*$/.test(r))continue;/* a title or other text */
+    if(/^[+\-−]?\d+[.,]\d+$|^[#M][+\-−]?\d+$/.test(r)&&!open)continue;/* an eval */
+    if(more&&out.length)out[out.length-1]+=' '+r;else out.push(r);
+    for(const c of r)open+=c==='{'||c==='('?1:c==='}'||c===')'?-1:0;if(open<0)open=0;}
+  /* move numbers without dots */
+  return out.map(x=>x.replace(/\{[^}]*\}|(^|\s)(\d+)(?=\s)/g,(m,a,d)=>d?a+d+'.':m)).join('\n');}
+async function importText(raw){const ex=await studyExpand(raw);ex.txt=movesTidy(ex.txt);
   if(ex.bad&&!ex.n){gearClose();boardNote(LI2('Could not import the study.','No se pudo importar el estudio.')+`<br><small>${studyWhy(ex.why)}</small>`,5000);return;}
   const arr=parseLines(ex.txt);
   if(!arr.length){boardNote('Nothing to import.<br><small>Paste lines or a PGN first.</small>',5000);return;}
