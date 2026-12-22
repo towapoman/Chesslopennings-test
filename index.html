@@ -216,7 +216,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 .onTcB{display:flex;align-items:center;gap:12px;justify-content:center;min-height:56px;font-size:18px;position:relative;width:100%}.onTcB .chev{position:absolute;right:14px;color:var(--mut)}
 .onBig{min-height:60px;font-size:20px;font-weight:800;width:100%}.onList{display:flex;align-items:center;justify-content:center;gap:12px;min-height:56px;font-size:17px;width:100%}
 .seeking{background:#3c3a37;animation:onPulse 1.4s ease-in-out infinite}@keyframes onPulse{50%{opacity:.6}}
-.onRow{display:flex;align-items:center;gap:8px;min-height:40px}.onRow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.onRow .sm{min-height:34px;padding:0 10px}.onRow .x{background:transparent;color:var(--mut)}.dRow{gap:10px}.dMini{flex:none;width:52px;height:52px;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:4px;overflow:hidden}.dMini>i{background:var(--lt,#ebecd0);position:relative}.dMini>i.d{background:var(--dk,#739552)}.dMini b{position:absolute;inset:0;background-size:100% 100%}.dRow .dInf{display:flex;flex-direction:column;gap:2px}.dInf>b{font-weight:700;overflow:hidden;text-overflow:ellipsis}.dInf>b small{color:var(--mut);font-weight:600}.dInf>small{color:var(--mut);font-size:13px}.dInf>small.me{color:#81b64c;font-weight:700}.dLeft{color:inherit}.dLeft.low{color:#e05a4f}.onRow .sm.dlyB{min-height:40px;padding:0 16px;font-size:15px}.onRow .x.sure{color:#e05a4f}
+.onRow{display:flex;align-items:center;gap:8px;min-height:40px}.onRow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.onRow .sm{min-height:34px;padding:0 10px}.onRow .x{background:transparent;color:var(--mut)}.dRow{gap:10px}.dMini{flex:none;width:52px;height:52px;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:4px;overflow:hidden}.dMini>i{background:var(--lt,#ebecd0);position:relative}.dMini>i.d{background:var(--dk,#739552)}.dMini b{position:absolute;inset:0;background-size:100% 100%}.dRow .dInf{display:flex;flex-direction:column;gap:2px}.dInf>b{font-weight:700;overflow:hidden;text-overflow:ellipsis}.dInf>b small{color:var(--mut);font-weight:600}.dInf>small{color:var(--mut);font-size:13px}.dInf>small.me{color:#81b64c;font-weight:700}.dlGate p{margin:0 0 10px;line-height:1.4}.dlGate button{width:100%;min-height:48px}.dLeft{color:inherit}.dLeft.low{color:#e05a4f}.onRow .sm.dlyB{min-height:40px;padding:0 16px;font-size:15px}.onRow .x.sure{color:#e05a4f}
 /* chess.com's pre-move mark: rgb(244,42,50) at 50% over the square */.pzb .sq.pm,#onBoard .sq.pm{background-image:linear-gradient(rgba(244,42,50,.5),rgba(244,42,50,.5))!important}
 .onDot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}.onDot.on{background:#81b64c}#onFr .e{color:var(--mut);font-size:14px}
 #onAdd{display:flex;gap:6px}#onAdd input{flex:1;min-width:0;background:#1b1a18;color:var(--ink,#eee);border:1px solid var(--line);border-radius:6px;padding:0 10px;min-height:38px;font:inherit}#onAdd button{min-height:38px}
@@ -7878,7 +7878,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         if(hit<0)continue;const u=f[hit],key=d.gameId+' '+bd0;if(condSent.has(key))break;condSent.add(key);NET.move(d.gameId,u).then(()=>{condNext(d.gameId,f.slice(0,hit+1),false);dailyList();}).catch(()=>condSent.delete(key));break;}}}).catch(()=>{});}
   const condSent=new Set();
   setInterval(()=>{if(Object.keys(condAll()).length&&tok())condSweep();},120000);setTimeout(()=>{if(Object.keys(condAll()).length&&tok())condSweep();},4000);
-  function condFire(){if(!G||G.over||G.p2p||G.speed!=='correspondence'||G.pend)return;const mine=G.g.turn()===G.col,u=condNext(G.id,G.moves,mine);if(!u||!mine||G.condAt===G.moves.length)return;
+  function condFire(){if(!G||G.over||G.p2p||G.fd||G.speed!=='correspondence'||G.pend)return;const mine=G.g.turn()===G.col,u=condNext(G.id,G.moves,mine);if(!u||!mine||G.condAt===G.moves.length)return;
     const ms=G.g.moves({verbose:true}).find(x=>x.from===u.slice(0,2)&&x.to===u.slice(2,4)&&(x.promotion||'')===(u[4]||''));if(!ms)return;G.condAt=G.moves.length;
     const prev=G.g.fen(),pl=G.last;G.g.move(ms);G.last=[ms.from,ms.to];G.moves.push(u);try{sfx(ms.captured?'capture':'move');}catch(e){}draw();ui();
     NET.move(G.id,u).then(()=>say(L('Premove played','Premove jugada'))).catch(e=>{if(G.moves[G.moves.length-1]===u){G.moves.pop();G.g=new Chess(prev);G.last=pl;}draw();ui();});}
@@ -8067,7 +8067,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const P2={peer:null,conn:null,host:false,code:null,set:null,S:null,gid:(()=>{try{let g=localStorage.getItem('ot.p2gid');if(!g){g=Math.random().toString(36).slice(2);localStorage.setItem('ot.p2gid',g);}return g;}catch(e){return Math.random().toString(36).slice(2);}})(),guest:null,retry:0};
   const P2CFG=()=>Object.assign({debug:0},window.__P2CFG||{});
   let peerLib=null;const loadPeer=()=>peerLib||(peerLib=new Promise((ok,no)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='lib/peerjs.min.js';sc.onload=()=>ok();sc.onerror=()=>{peerLib=null;no(new Error('load'));};document.head.appendChild(sc);}));
-  const GN=()=>G&&G.bot?BNET:G&&G.p2p?PNET:NET;
+  const GN=()=>G&&G.fd?FNET:G&&G.bot?BNET:G&&G.p2p?PNET:NET;
   const p2Url=()=>location.origin+location.pathname+'?p='+P2.code;
   /* direct/friend games use the app profile only, never the Lichess account */
   const myName=()=>((()=>{try{return localStorage.getItem('ot.handle')||''}catch(e){return ''}})())||prGet().name||(L('Player','Jugador')+' '+((()=>{try{return localStorage.getItem('ot.fid')||''}catch(e){return ''}})()).slice(0,4)).trim();
@@ -8292,6 +8292,91 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     abort:async()=>{botOff(true);G=null;view='bot';draw();ui();lay();},
     draw:async()=>{},
     takeback:async()=>{const n=botTkTo();if(n<0)return;botHush();PM=[];sl=null;vp=null;SND[G.id]=n;botSet(G.moves.slice(0,n));}};
+  /* ---- daily games with friends (Google account needed): kept in the cloud, one document per game (daily/{id}: account.js, firestore.rules),
+     so each player moves whenever they want. G.fd marks one; it is a daily game like the Lichess ones (isDaily) without saved premoves,
+     chat or Elo. DL.rows = your invitations and games, always up to date. ---- */
+  const DL={rows:[],want:null,asked:new Set(),gone:new Set(),busy:new Set(),gate:false,sending:false};
+  const dlMe=()=>window.ACC?.uid?.()||'',dlCol=r=>r.w===dlMe()?'w':'b',dlTurn=r=>r.m.length%2?'b':'w',dlLeft=r=>r.t+r.days*864e5-Date.now(),dlEnd=r=>r.st!=='inv'&&r.st!=='on';
+  const dlOpp=r=>{const c=dlCol(r)==='w'?'b':'w',f=frGet(r[c+'f']);return {uid:r[c],id:r[c+'f'],name:(f&&f.name)||r[c+'n']||'?',pic:f?okPic(f.pic):''};};
+  const dlDays=n=>n+' '+(n>1?L('days per move','días por jugada'):L('day per move','día por jugada'));
+  const dlErr=e=>e?.message==='signin'?L('Sign in with Google first.','Primero entra con Google.'):e?.message==='stale'?L('The game changed. Try again.','La partida ha cambiado. Inténtalo otra vez.'):e?.code==='permission-denied'?L('Not allowed any more. Try again.','Ya no se puede. Inténtalo otra vez.'):L('No connection. Check your internet.','Sin conexión. Revisa tu internet.');
+  /* no Google account: say why it is needed, with the button to sign in */
+  const dlNoAcc=()=>!window.ACC?.google?.()&&(DL.gate||!window.ACC?.checking?.());
+  const dlGate=()=>`<div class="onBox dlGate"><p>${L('Daily games need a Google account: the game is saved there, so you and your friend can each move whenever you want.','Las partidas diarias necesitan una cuenta de Google: la partida se guarda ahí, y tú y tu amigo podéis mover cuando queráis.')}</p><button id="dlSign" class="pri">${L('Sign in with Google','Entrar con Google')}</button></div>`;
+  function dlGateOn(){const b=$('#dlSign');if(b)b.onclick=async()=>{b.disabled=true;let e='';try{e=await window.ACC.signIn();}catch(x){}if(window.ACC?.google?.())DL.gate=false;if(!G&&!ov.hidden)ui();say(e||'');};}
+  async function dlTell(r,k){try{const d=await window.ACC.pushDevices(dlOpp(r).uid);if(d.length)await window.PUSH.send(d,{t:'dly',k,id:frId,name:myName(),gid:r.id,days:r.days});}catch(e){console.warn('Daily notification',e);}}
+  async function dlInvite(days){
+    if(DL.sending)return;
+    if(!window.ACC?.google?.()){DL.gate=true;ui();return;}
+    const f=frInv&&frGet(frInv);if(!f){say(L('First choose a friend above.','Primero elige un amigo arriba.'));return;}
+    if(DL.rows.some(r=>r.st==='inv'&&r.by===dlMe()&&dlOpp(r).id===f.id)){say(L('You already invited them. Waiting for the answer.','Ya le has invitado. Falta que responda.'));return;}
+    DL.sending=true;say(L('Sending invite…','Enviando invitación…'));
+    try{const uid=f.uid||await window.ACC.codeUid(f.id),me0=dlMe();
+      if(!uid||!await window.ACC.linked(uid)){say(L('Your friend has no account in the app yet. Ask them to open the app and accept your friend request.','Tu amigo aún no tiene cuenta en la app. Pídele que la abra y acepte tu solicitud de amistad.'));return;}
+      const mine=sc.col==='white'||(sc.col!=='black'&&Math.random()<.5),A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789',id=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>A[x%A.length]).join('');
+      const a={u:me0,f:frId,n:myName().slice(0,30)},b={u:uid,f:f.id,n:String(f.name||'?').slice(0,30)},w=mine?a:b,k=mine?b:a;
+      const o={w:w.u,b:k.u,wf:w.f,bf:k.f,wn:w.n,bn:k.n,days};
+      await window.ACC.dailyNew(id,o);void dlTell({...o,id},'inv');
+      frInv=null;if(view==='direct'){view='lobby';if(!G)ui();}say(L('Invite sent to ','Invitación enviada a ')+b.n+'.');
+    }catch(e){say(e?.code==='permission-denied'?L('They must accept your friend request first.','Primero tiene que aceptar tu solicitud de amistad.'):dlErr(e));}
+    finally{DL.sending=false;}}
+  function dlAccept(r){
+    if(!window.ACC?.google?.()){DL.gate=true;dlLobby();return;}
+    window.ACC.dailyDo(r.id,x=>x.st==='inv'?{st:'on',t:1}:null).then(x=>{void dlTell(x,'ok');dlOpen(r.id,{...x,t:Date.now()});}).catch(e=>say(dlErr(e)));}
+  function dlDrop(r){DL.gone.add(r.id);window.ACC.dailyDel(r.id).catch(e=>{DL.gone.delete(r.id);say(dlErr(e));});}
+  /* to the list of daily games on the Play screen */
+  function dlLobby(){if(G&&!G.over&&!isDaily())return;AN=null;if(G)stopGame(true);window.closeAllTabs?.();pgCloseAll();const l=$('#landing');if(l&&l.open)l.close();view='lobby';if(ov.hidden)open();else{draw();ui();lay();}}
+  function dlOpen(id,row){const r=row||DL.rows.find(x=>x.id===id);if(!r||r.st==='inv')return;
+    if(G&&!G.over&&!isDaily()){say(L('Finish this game first.','Primero termina esta partida.'));return;}
+    const l=$('#landing');if(l&&l.open)l.close();stopGame(true);PM=[];sl=null;vp=null;AN=null;OMK={a:[],s:[]};msgT='';document.querySelectorAll('.epic').forEach(e=>e.remove());
+    const col=dlCol(r),o=dlOpp(r),me0={name:myName()},it={name:o.name};
+    G={id:r.id,fd:true,speed:'correspondence',days:r.days,col,g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,live:1,chat:[],op:o,w:col==='w'?me0:it,b:col==='w'?it:me0};SND[G.id]=r.m.length;
+    view='lobby';if(ov.hidden)open();clearInterval(tick);tick=setInterval(clockUI,250);dlShow(r);lay();void window.PUSH?.clear('dly');}
+  function dlShow(r){const full=r.days*864e5,left=Math.max(0,dlLeft(r)),k=dlTurn(r),was=G.over;
+    try{applyState({moves:r.m.join(' '),status:r.st==='on'?'started':r.st,winner:r.win==='w'?'white':r.win==='b'?'black':null,wtime:k==='w'?left:full,btime:k==='b'?left:full,wdraw:r.d==='w',bdraw:r.d==='b'});}
+    catch(e){console.warn('Daily game',e);say(L('This game is damaged.','Esta partida está dañada.'));return;}
+    if(G.over&&!was)window.ACC.dailySeen(r.id).catch(()=>{});}
+  function dlTake(rows){
+    if(!rows){DL.rows=[];DL.asked.clear();if(!G&&!ov.hidden)ui();return;}
+    const old=DL.rows;DL.rows=rows;
+    const no=old.find(r=>r.st==='inv'&&r.by===dlMe()&&!DL.gone.has(r.id)&&!rows.some(x=>x.id===r.id));
+    dlLate();
+    /* cancelled, or answered on another device: its notice goes too */
+    if(DL.ask&&!rows.some(r=>r.id===DL.ask&&r.st==='inv')){DL.ask=null;DL.shut?.();}
+    const g=G&&G.fd&&!G.over&&rows.find(r=>r.id===G.id&&r.st!=='inv');if(g){if(!G.wait)dlShow(g);}
+    else if(!G&&!ov.hidden&&view==='lobby')ui();
+    if(no)say(dlOpp(no).name+L(' declined the daily game.',' ha rechazado la partida diaria.'));
+    if(DL.want){const r=rows.find(x=>x.id===DL.want);if(r){DL.want=null;if(r.st==='inv')dlLobby();else dlOpen(r.id);return;}}
+    dlAsk();}
+  /* a new invitation while the app is open (after any other notice on screen) */
+  function dlAsk(){if(!(G&&!G.over)&&!frIncoming&&$('#frToast').hidden){const r=DL.rows.find(x=>x.st==='inv'&&x.by!==dlMe()&&!DL.asked.has(x.id));
+      if(r){DL.asked.add(r.id);const o=dlOpp(r);DL.ask=r.id;DL.shut=toast(`<div class="t" role="status">${esc(o.name)}<small>${L('invites you to a daily game','te invita a una partida diaria')} · ${dlDays(r.days)}</small></div>`,L('Accept','Aceptar'),L('Decline','Rechazar'),()=>{const x=DL.rows.find(y=>y.id===r.id);if(x&&!(G&&!G.over))dlAccept(x);},null,30000,()=>dlDrop(r));}}}
+  /* whoever has the app open notices that the time is up (2 s of margin; the rules check it with the server's clock) */
+  function dlLate(){for(const r of DL.rows)if(r.st==='on'&&dlLeft(r)<-2000&&!DL.busy.has(r.id)){DL.busy.add(r.id);
+    window.ACC.dailyDo(r.id,x=>x.st==='on'&&dlLeft(x)<-2000?(x.m.length<2?{st:'aborted'}:{st:'outoftime',win:dlTurn(x)==='w'?'b':'w'}):null).catch(()=>{}).finally(()=>setTimeout(()=>DL.busy.delete(r.id),30000));}}
+  setInterval(dlLate,20000);setInterval(dlAsk,3000);
+  addEventListener('ot-acc',()=>window.ACC?.dailyWatch?.(dlTake));
+  /* while something is being sent, the list can still hold the game as it was: do not show that (G.wait) */
+  async function dlDo(id,fn,k){const g=G;g.wait=1;let x;
+    try{x=await window.ACC.dailyDo(id,fn);}catch(e){throw new Error(dlErr(e));}finally{g.wait=0;}
+    if(G===g&&!g.over)dlShow({...x,t:DL.rows.find(r=>r.id===id&&r.m.length===x.m.length)?.t||(x.t===1?Date.now():x.t)});if(k)void dlTell(x,dlEnd(x)?'end':k);}
+  const FNET={
+    move:async(id,u)=>{const mv=G.moves.slice(),c=G.col,r=p2Result({moves:mv});
+      await dlDo(id,x=>x.st==='on'&&x.m.length===mv.length-1&&x.m.every((y,i)=>y===mv[i])?{m:mv,st:r?r.status:'on',win:r&&r.winner?c:'',d:x.d===c?c:'',t:1}:null,'mv');},
+    resign:async id=>{const c=G.col;await dlDo(id,x=>x.st==='on'?{st:'resign',win:c==='w'?'b':'w'}:null,'end');},
+    abort:async id=>{await dlDo(id,x=>x.st==='on'&&x.m.length<2?{st:'aborted'}:null,'end');},
+    draw:async(id,yes)=>{const c=G.col;await dlDo(id,x=>x.st!=='on'?null:yes&&x.d&&x.d!==c?{st:'draw',d:''}:{d:yes?c:''},yes?'draw':'');}};
+  /* the rows of the list, and the invitations */
+  function dlRows(mini){const row=(r,pic,sub,btn)=>`<div class="onRow dRow">${pic}<span class="dInf"><b>${esc(dlOpp(r).name)}</b>${sub}</span>${btn}</div>`,me0=dlMe(),face=r=>av(dlOpp(r));
+    const inv=DL.rows.filter(r=>r.st==='inv'&&!DL.gone.has(r.id)).map(r=>r.by===me0?row(r,face(r),`<small>${L('Waiting','Esperando')} · ${dlDays(r.days)}</small>`,`<button class="sm" data-dx="${esc(r.id)}">${L('Cancel','Cancelar')}</button>`)
+      :row(r,face(r),`<small class="me">${L('Invites you','Te invita')} · ${dlDays(r.days)}</small>`,`<button class="sm pri" data-da="${esc(r.id)}">${L('Accept','Aceptar')}</button><button class="sm" data-dx="${esc(r.id)}" aria-label="${L('Decline','Rechazar')}">✕</button>`));
+    const act=DL.rows.filter(r=>r.st!=='inv').map(r=>{const c=dlCol(r),my=r.st==='on'&&dlTurn(r)===c,g=new Chess();try{for(const u of r.m)g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});}catch(e){}
+      const s=Math.max(0,dlLeft(r)/1000),sub=dlEnd(r)?`<small class="me">${r.win?(r.win===c?L('You won','Has ganado'):L('You lost','Has perdido')):r.st==='aborted'?L('Game aborted','Partida anulada'):L('Draw','Tablas')}</small>`
+        :`<small class="${my?'me':''}">${my?L('Your turn','Tu turno'):L('Their turn','Su turno')}${my?` · <b class="dLeft${s<21600?' low':''}">${dayFmt(s)}</b>`:''}</small>`;
+      return {k:dlEnd(r)?0:my?1:2,s,h:row(r,mini(g.fen(),c==='b'?'black':'white'),sub,`<button class="sm pri dlyB" data-df="${esc(r.id)}">${dlEnd(r)?L('See','Ver'):L('Open','Abrir')}</button>`)};}).sort((a,b)=>a.k-b.k||a.s-b.s).map(x=>x.h);
+    return inv.concat(act).join('');}
+  function dlRowsOn(){const by=(a,f)=>side.querySelectorAll(`[data-${a}]`).forEach(b=>b.onclick=()=>{const r=DL.rows.find(x=>x.id===b.getAttribute('data-'+a));if(r)f(r,b);});
+    by('df',r=>dlOpen(r.id));by('da',(r,b)=>{b.disabled=true;dlAccept(r);setTimeout(()=>{b.disabled=false;},4000);});by('dx',r=>{dlDrop(r);ui();});dlGateOn();}
   /* a link with ?p=CODE opens the app straight into that game */
   /* (or a reload during a game you joined: join it again) */
   /* opening the app during a game (closed, reloaded, killed by the phone): go straight back into it */
@@ -8667,6 +8752,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   navigator.serviceWorker?.addEventListener('message',e=>{
     const d=e.data;
     if(d?.t==='ot-fr'){if(G&&!G.over)say(L('Finish this game first.','Primero termina esta partida.'));else window.frOpen();return;}
+    if(d?.t==='ot-dly'){if(G&&!G.over&&!isDaily()){say(L('Finish this game first.','Primero termina esta partida.'));return;}DL.want=d.gid;dlTake(DL.rows);if(DL.want)dlLobby();return;}
     if(d?.t!=='ot-join'||!/^[A-Z0-9]{6}$/.test(d.code||''))return;
     if(G&&!G.over&&!G.bot){say(L('Finish this game first.','Primero termina esta partida.'));return;}
     if(P2.code===d.code&&!P2.host)return;
@@ -8758,7 +8844,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if(G&&!G.over)return;
       window.closeAllTabs?.();pgCloseAll();frInv=id;say('');
       const [,ct]=tcFind(sc.tc);
-      view='direct';open();p2Host(ct.days?[10,0]:ct);
+      view='direct';open();if(!ct.days)p2Host(ct);/* daily: the Play a friend screen, with this friend chosen */
     };
   }
   let fpVisit=0,fpData=null;
@@ -8817,6 +8903,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     }catch(e){if(visit===fpVisit)box.innerHTML=`<p class="prEmpty" role="status">${L('Could not load this profile.','No se pudo cargar este perfil.')}</p>`;}
   }
   function oppProf(){if(!G||G.watch)return;const p=G.col==='w'?G.b:G.w;if(!p||p.aiLevel||!(p.name||p.id))return;
+    if(G.fd){if(frGet(G.op.id))frProf(G.op.id);else{$('#fpActions').replaceChildren();void fpOpen({name:G.op.name,pic:G.op.pic});}return;}
     if(!G.p2p){void liProf(p);return;}
     const f=frAll().find(x=>x.name===p.name);if(f){frProf(f.id);return;}
     $('#fpActions').replaceChildren();void fpOpen({name:p.name,pic:P2.opPic});}
@@ -8827,6 +8914,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   document.querySelectorAll('.pgOv .pgX').forEach(b=>b.onclick=()=>pgBack());
   /* wait under your code whenever the app is open (so friends can find you); a ?f=CODE link opens Friends and sends the request */
   {const q=new URLSearchParams(location.search),u=q.get('u'),f=q.get('f');
+    if(q.get('dly')){history.replaceState(null,'',location.pathname);DL.want=q.get('dly');setTimeout(()=>{if(DL.want&&!G)dlLobby();},500);}
     /* a friend-request notification was tapped */
     if(q.get('fr')){history.replaceState(null,'',location.pathname);setTimeout(()=>window.frOpen(),500);}
     if(u&&/^[A-Za-z0-9_]{3,20}$/.test(u)){
@@ -8857,7 +8945,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     else if(r&&r.S&&r.S.status==='started'&&r.set&&Date.now()-(r.t||0)<3*86400000)setTimeout(()=>{open();p2Resume(r);},400);
     /* a Lichess game left running: open the online screen, Lichess sends the game back */
     /* a game against the computer left running */
-    else if(botKept()&&!window.__imp&&!/[?&](p|f|fr|state|code|u|profile)=/.test(location.search))setTimeout(()=>{if(!drill&&!BOT.on&&!G)botOpen(botKept());},0);
+    else if(botKept()&&!window.__imp&&!/[?&](p|f|fr|dly|state|code|u|profile)=/.test(location.search))setTimeout(()=>{if(!drill&&!BOT.on&&!G)botOpen(botKept());},0);
     else setTimeout(liLive,400);}
   /* started on another device too: any live game of this Lichess account opens when the app does (daily games never do) */
   let liT=0;
@@ -8865,7 +8953,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     NET.playing().then(a=>{const g=a.find(x=>x.speed!=='correspondence');if(!g){try{localStorage.removeItem('ot.onLive')}catch(e){}return;}if(ov.hidden&&!lvBusy())open();}).catch(()=>{if(id&&ov.hidden&&!lvBusy())open();});}
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)liLive();});
   /* ---- game ---- */
-  function clkTake(){if(!G||G.wt==null||G.bt==null)return;const n=G.moves.length;if(!Array.isArray(G.clkH))G.clkH=[];if(n<G.clkH.length)G.clkH.length=n;
+  function clkTake(){if(!G||G.fd||G.wt==null||G.bt==null)return;const n=G.moves.length;if(!Array.isArray(G.clkH))G.clkH=[];if(n<G.clkH.length)G.clkH.length=n;
     if(n){while(G.clkH.length<n-1)G.clkH.push((G.clkH.length?G.clkH[G.clkH.length-1]:[G.wt,G.bt]).slice());G.clkH[n-1]=[Math.round(G.wt),Math.round(G.bt)];}
     try{localStorage.setItem('ot.clkH',JSON.stringify({id:G.id,h:G.clkH}));}catch(e){}}
   function clkMeta(){if(!G||!G.clock)return {t0:null,inc:[0,0]};if(G.clock.w)return {t0:[G.clock.w.t,G.clock.b.t],inc:[(G.clock.w.i||0)*1000,(G.clock.b.i||0)*1000]};
@@ -8930,7 +9018,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const k={ArrowLeft:-1,ArrowRight:1,ArrowUp:'s',ArrowDown:'e',Home:'s',End:'e'}[e.key];if(k!==undefined){e.preventDefault();step(k);}});
   function stopGame(clear){if(gCtl){gCtl.abort();gCtl=null;}clearInterval(tick);if(clear){if(G&&G.bot&&BOT.on)botOff();G=null;}}
   const pl=c=>{if(!G)return null;const p=c==='w'?G.w:G.b;return p?(p.name||p.id||(p.aiLevel?'Stockfish '+p.aiLevel:'?'))+(p.rating?' ('+p.rating+')':''):'…';};
-  function clockUI(){if(!G)return;flipBars();/* a move waiting for Confirm is not sent yet: your clock keeps running */const TC=G.pend?G.col:G.g.turn();const past=!live(),at=past?(vp||0):G.moves.length,meta=clkMeta(),run=!past&&!G.over&&G.moves.length>=2,t=c=>{
+  function clockUI(){if(!G)return;flipBars();/* a move waiting for Confirm is not sent yet: your clock keeps running */const TC=G.pend?G.col:G.g.turn();const past=!live(),at=past?(vp||0):G.moves.length,meta=clkMeta(),run=!past&&!G.over&&(G.fd||G.moves.length>=2),t=c=>{
       if(past&&Array.isArray(G.clkH)&&G.clkH.length){if(!at)return meta.t0?meta.t0[c==='w'?0:1]:null;const row=G.clkH[Math.min(at,G.clkH.length)-1];return row?row[c==='w'?0:1]:null;}
       let v=c==='w'?G.wt:G.bt;if(v==null)return null;if(run&&TC===c)v-=G.p2p?p2Used(c,Date.now()-G.at):Date.now()-G.at;return v;};
     for(const [el,c] of [[$('#onTop'),G.col==='w'?'b':'w'],[$('#onBot'),G.col]]){if(!el)continue;const v=t(c),k=el.querySelector('.onCk');if(k){k.textContent=fmt(v);k.classList.toggle('on',!G.over&&TC===c);k.classList.toggle('low',v!=null&&v<20000);}
@@ -8946,8 +9034,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     for(const u of G.moves){try{san.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}
     if(G.bot){const pic=prGet().pic||'';gmSave({id:'b:'+G.id,t:Date.now(),src:'bot',botPlayed:true,w:G.w.name,b:G.b.name,wPic:G.col==='w'?pic:'',bPic:G.col==='b'?pic:'',res:G.winner==='white'?'1-0':G.winner==='black'?'0-1':'½-½',why:RES[G.status]||G.status,san,col:G.col,tc:L('Level ','Nivel ')+BOT.lv});return;}
     const nm=c=>{const p=c==='w'?G.w:G.b;return p?(p.name||p.id||'?'):'?';},res=G.winner==='white'?'1-0':G.winner==='black'?'0-1':G.status==='aborted'?'*':'½-½';
-    const ck=G.clock&&G.clock.w?((G.clock.w.t===G.clock.b.t&&G.clock.w.i===G.clock.b.i)?mn(G.clock.w.t/60000)+'+'+G.clock.w.i:mn(G.clock.w.t/60000)+'+'+G.clock.w.i+' / '+mn(G.clock.b.t/60000)+'+'+G.clock.b.i):G.clock&&G.clock.initial!=null?mn(G.clock.initial/60000)+'+'+Math.round(G.clock.increment/1000):'';
-    const meta=clkMeta();let clk;if(Array.isArray(G.clkH)&&G.clkH.length){clk=G.clkH.slice();while(clk.length<san.length)clk.push((clk[clk.length-1]||[G.wt,G.bt]).slice());clk=clk.slice(0,san.length);}gmSave({id:(G.p2p?'d:':'l:')+G.id+(G.p2p&&P2.set?':'+P2.set.t0:''),t:Date.now(),src:G.p2p?'direct':'lichess',w:nm('w'),b:nm('b'),wPic:G.p2p?(G.col==='w'?(prGet().pic||''):(P2.opPic||'')):(G.col==='w'?(prGet().pic||''):''),bPic:G.p2p?(G.col==='b'?(prGet().pic||''):(P2.opPic||'')):(G.col==='b'?(prGet().pic||''):''),res,why:RES[G.status]||G.status,san,col:G.col,tc:ck,cat:G.p2p?(P2.set&&P2.set.cat):G.speed,clk,t0:meta.t0||undefined,inc:meta.inc});try{localStorage.removeItem('ot.clkH')}catch(e){}}
+    const ck=G.clock&&G.clock.w?((G.clock.w.t===G.clock.b.t&&G.clock.w.i===G.clock.b.i)?mn(G.clock.w.t/60000)+'+'+G.clock.w.i:mn(G.clock.w.t/60000)+'+'+G.clock.w.i+' / '+mn(G.clock.b.t/60000)+'+'+G.clock.b.i):G.clock&&G.clock.initial!=null?mn(G.clock.initial/60000)+'+'+Math.round(G.clock.increment/1000):G.fd?tcName({days:G.days}):'';
+    const meta=clkMeta();let clk;if(Array.isArray(G.clkH)&&G.clkH.length){clk=G.clkH.slice();while(clk.length<san.length)clk.push((clk[clk.length-1]||[G.wt,G.bt]).slice());clk=clk.slice(0,san.length);}gmSave({id:(G.p2p||G.fd?'d:':'l:')+G.id+(G.p2p&&P2.set?':'+P2.set.t0:''),t:Date.now(),src:G.p2p||G.fd?'direct':'lichess',w:nm('w'),b:nm('b'),wPic:G.p2p?(G.col==='w'?(prGet().pic||''):(P2.opPic||'')):(G.col==='w'?(prGet().pic||''):G.op?.pic||''),bPic:G.p2p?(G.col==='b'?(prGet().pic||''):(P2.opPic||'')):(G.col==='b'?(prGet().pic||''):G.op?.pic||''),res,why:RES[G.status]||G.status,san,col:G.col,tc:ck,cat:G.p2p?(P2.set&&P2.set.cat):G.speed,clk,t0:meta.t0||undefined,inc:meta.inc});try{localStorage.removeItem('ot.clkH')}catch(e){}}
   /* ---- side panel ---- */
   const say=t=>{msgT=t;const m=$('#onMsg');if(m)m.textContent=t;};
   /* ---- end of game: a full-screen VICTORY / DEFEAT / DRAW with confetti and a fanfare; tap to close ---- */
@@ -8982,7 +9070,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     box.innerHTML=a.length?a.map(m=>`<div class="m${m.me?' me':''}"><b>${esc(m.u)}</b>${esc(m.t)}</div>`).join(''):`<div class="e">${L('No messages yet.','Aún no hay mensajes.')}</div>`;
     box.scrollTop=box.scrollHeight;}
   function chatMount(){const box=$('#onChat');if(!box)return;
-    if(!G||G.watch||G.bot){box.hidden=true;if(box.parentNode!==ov)ov.appendChild(box);return;}
+    if(!G||G.watch||G.bot||G.fd){box.hidden=true;if(box.parentNode!==ov)ov.appendChild(box);return;}
     box.hidden=false;if(box.parentNode!==side)side.appendChild(box);
     const i=$('#onChatI'),b=$('#onChatS');
     if(i){i.placeholder=L('Message','Mensaje');if(chatD)i.value=chatD;if(chatF)try{i.focus();}catch(e){}}
@@ -9017,7 +9105,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     ov.classList.toggle('inGame',!!G);ov.classList.toggle('noClk',!!(G&&G.bot));ov.querySelector('.tbar b').textContent=G&&G.watch?`${G.w.name||'?'} – ${G.b.name||'?'}`:L('Play','Jugar');
     /* direct games: the opponent's bar sits above the board and yours below it (picture, name, Elo, taken pieces, clock) */
     {const bw=ov.querySelector('.pzbw'),on=!!G,was=ov.classList.contains('p2bars');bw.querySelectorAll('.pBar').forEach(e=>e.remove());ov.classList.toggle('p2bars',on);
-      if(on){const bar=(c,id)=>{const p=(c==='w'?G.w:G.b)||{},nm=p.name||p.id||(p.aiLevel?'Stockfish '+p.aiLevel:'?'),mine=c===G.col,pic=G.watch?(c==='w'?G.wPic:G.bPic):(mine?prGet().pic:G.p2p?P2.opPic:null);
+      if(on){const bar=(c,id)=>{const p=(c==='w'?G.w:G.b)||{},nm=p.name||p.id||(p.aiLevel?'Stockfish '+p.aiLevel:'?'),mine=c===G.col,pic=G.watch?(c==='w'?G.wPic:G.bPic):(mine?prGet().pic:G.p2p?P2.opPic:G.fd?G.op.pic:null);
           return `<div class="onPl pBar" id="${id}"${!mine&&!G.watch&&!G.bot&&!p.aiLevel?` data-opp role="button" tabindex="0" aria-label="${esc(L('Open the profile of ','Abrir el perfil de ')+nm)}"`:''}><i class="pAv"${pic?` style="background-image:url('${pic}')"`:''}>${pic?'':G.bot&&!mine?botIco(24):esc(nm.trim().charAt(0).toUpperCase())}</i><div class="onNm"><div class="nmR"><span>${esc(nm)}${p.rating?` <small class="pRt">(${p.rating})</small>`:''}</span></div><div class="capr onCap"></div></div><button class="onAcc" data-c="${c}"></button><b class="onCk"></b></div>`;};
         bw.insertAdjacentHTML('afterbegin',bar(G.col==='w'?'b':'w','onTop'));bw.insertAdjacentHTML('beforeend',bar(G.col,'onBot'));}
       if(on!==was)setTimeout(lay,0);}
@@ -9042,7 +9130,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         `${AN?`<div id="onAnB"><div class="anH">${AN.cond&&AN.set!=null?`<button class="anBk" id="onCdB" aria-label="${L('Back','Atrás')}"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${L('Premove','Premove')} ${condSets().findIndex(x=>x.s===AN.set)+1}</b>`:`<b>${AN.cond?L('Premoves','Premoves'):L('Analysis','Análisis')}</b>`}${AN.cond&&!AN.mv.length&&condCloud[G.id]&&condN()?`<small>${L('also with the app closed','también con la app cerrada')}</small>`:''}<span></span>${AN.cond&&!AN.mv.length&&AN.set==null&&condN()?`<small class="cdC">${condN()} ${L('saved','guardadas')}</small>`:''}${AN.cond&&AN.set!=null?`<button class="sm del" id="onCdD">${L('Delete','Borrar')}</button>`:''}</div>${AN.cond&&!AN.mv.length&&AN.set==null?condSets().map((x,i)=>`<div class="cdS"><button class="cdR" data-s="${x.s}"><span class="k">${L('Premove','Premove')} ${i+1}</span><span class="t">${condTxt(x.lines)}</span></button><button class="x" data-dl="${x.s}" aria-label="${L('Delete','Borrar')}">✕</button></div>`).join(''):''}${AN.mv.length?`<div id="onAnL">${anLine()}</div>`:''}</div>`:''}<div id="onRes" class="${G.over?'':'hid'}">${esc(res)}</div>`+(offer?`<div class="onOffer">${L('Draw offered','Te ofrecen tablas')} <button id="onDy" class="pri sm">${L('Accept','Aceptar')}</button><button id="onDn" class="sm">${L('Decline','Rechazar')}</button></div>`:'')+
         
         `<div class="nav onNav" id="onNav"><button data-nv="s" aria-label="Start"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button><button data-nv="-1" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button data-nv="1" aria-label="Forward"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button data-nv="e" aria-label="Now"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l6 6-6 6M16 6v12"/></svg></button><button id="onFlip" aria-label="${L('Flip board','Girar tablero')}" title="${L('Flip board','Girar tablero')}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 4L3 8M7 4l4 4M17 20V4M17 20l-4-4M17 20l4-4"/></svg></button></div><div id="onClkT" hidden></div><div class="onBt">${G.over?`${rematch}${G.bot?`<button id="onAgain" class="pri">${L('Play again','Jugar otra vez')}</button>`:''}<button id="onLobby"${rematch||G.bot?'':' class="pri"'}>${L('Back to lobby','Volver al lobby')}</button><button id="onAna">${L('Analyse','Analizar')}</button>`:
-          (AN?`<button id="onAnX" class="pri">${L('Back to game','Volver a la partida')}</button>${AN.cond&&isDaily()&&!G.pend&&G.g.turn()!==G.col&&!anSame()?`<button id="onCdS"${condCan()?'':' class="off"'}>${L('Save premoves','Guardar premoves')}</button>`:''}`:(isDaily()?`<button id="onAnS">${L('Analyse','Analizar')}</button>${G.g.turn()!==G.col&&live()?`<button id="onCdP">${L('Premoves','Premoves')}</button>`:''}`:'')+(G.p2p&&!G.pend&&(p2TkTo()>=0||p2Tk(P2.S))?(t=>`<button id="onTkB"${t?' disabled':''}>${t&&t.c===G.col?L('Waiting…','Esperando…'):L('Takeback','Deshacer')}</button>`)(p2Tk(P2.S)):'')+(botTkTo()>=0?`<button id="onTkB">${L('Takeback','Deshacer')}</button>`:'')+(G.moves.length<2?`<button id="onAbort">${L('Abort','Anular')}</button>`:`${G.bot?'':`<button id="onDraw">${L('Offer draw','Ofrecer tablas')}</button>`}<button id="onRes2" class="bad">${L('Resign','Rendirse')}</button>`))}</div><div id="onMsg">${esc(msgT)}</div>${G.over?'<div id="onRep"></div>':''}`;
+          (AN?`<button id="onAnX" class="pri">${L('Back to game','Volver a la partida')}</button>${AN.cond&&isDaily()&&!G.pend&&G.g.turn()!==G.col&&!anSame()?`<button id="onCdS"${condCan()?'':' class="off"'}>${L('Save premoves','Guardar premoves')}</button>`:''}`:(isDaily()?`<button id="onAnS">${L('Analyse','Analizar')}</button>${!G.fd&&G.g.turn()!==G.col&&live()?`<button id="onCdP">${L('Premoves','Premoves')}</button>`:''}`:'')+(G.p2p&&!G.pend&&(p2TkTo()>=0||p2Tk(P2.S))?(t=>`<button id="onTkB"${t?' disabled':''}>${t&&t.c===G.col?L('Waiting…','Esperando…'):L('Takeback','Deshacer')}</button>`)(p2Tk(P2.S)):'')+(botTkTo()>=0?`<button id="onTkB">${L('Takeback','Deshacer')}</button>`:'')+(G.moves.length<2?`<button id="onAbort">${L('Abort','Anular')}</button>`:`${G.bot?'':`<button id="onDraw">${L('Offer draw','Ofrecer tablas')}</button>`}<button id="onRes2" class="bad">${L('Resign','Rendirse')}</button>`))}</div><div id="onMsg">${esc(msgT)}</div>${G.over?'<div id="onRep"></div>':''}`;
       onCaps();
       side.querySelectorAll('[data-nv]').forEach(b=>b.onclick=()=>step(/^-?\d+$/.test(b.dataset.nv)?+b.dataset.nv:b.dataset.nv));navUI();
       const on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f;};
@@ -9060,7 +9148,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       on('onCdS',()=>{if(condCan())return condSave();say(AN&&AN.fen0!==G.g.fen()?L('Start the line from the position now','Empieza la línea desde la posición actual'):L('Play their move, then yours','Juega su jugada y luego la tuya'));});
       {const l=$('#onAnL');if(l)l.onclick=e=>{const b=e.target.closest('button[data-p]');if(!b||!AN)return;const c=AN.at;anGo(+b.dataset.p,AN.vars[b.dataset.branch]);ANIM.skip=Math.abs(AN.at-c)>1;draw();ui();};if(l)requestAnimationFrame(()=>{const o=l.querySelector('.on');if(o)l.scrollTop=Math.max(0,o.offsetTop-l.clientHeight/2);});}
       on('onLobby',()=>{if(isDaily())return leaveDaily();const d=G&&G.p2p;if(d)p2Stop();const bt=G&&G.bot;G=null;msgT='';if(d)view='direct';else if(bt)view='bot';draw();ui();lay();});
-      on('onAna',()=>{const g=new Chess(G.fen0),sans=[];for(const u of G.moves){try{sans.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}const col=G.col,id=(G.bot?'b:':G.p2p?'d:':'l:')+G.id+(G.p2p&&P2.set?':'+P2.set.t0:''),r=gmAll().find(x=>x.id===id);close();
+      on('onAna',()=>{const g=new Chess(G.fen0),sans=[];for(const u of G.moves){try{sans.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}const col=G.col,id=(G.bot?'b:':G.p2p||G.fd?'d:':'l:')+G.id+(G.p2p&&P2.set?':'+P2.set.t0:''),r=gmAll().find(x=>x.id===id);close();
         if(r)gmOpen(r);else{stopDrill(false);gmRevSet(null);setLine(sans);orient=col;render();}});
       if(G.over)accUI();clockUI();chatMount();return;}
     const back=t=>`<div class="onBk"><button class="onBkB" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><b>${t}</b></div>`;
@@ -9098,12 +9186,12 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       side.innerHTML=back(L('Play a friend','Jugar con un amigo'))+(wait&&frInv&&frGet(frInv)?(f=>`<div class="onBox p2Wait p2FrW">${av(f,frOn.has(f.id))}<div class="onH">${L('Invite to','Invitación para')} <b>${esc(f.name||'?')}</b></div><div class="p2Row"><button id="p2X">${L('Cancel','Cancelar')}</button></div></div>`)(frGet(frInv)):wait?
         `<div class="onBox p2Wait"><div class="onH">${L('Send this code to your friend','Manda este código a tu amigo')}</div><div class="p2Code">${P2.code||'…'}</div>
           ${P2.code?`<div class="p2Row"><button id="p2CopyC">${L('Copy code','Copiar código')}</button><button id="p2Copy">${L('Copy link','Copiar enlace')}</button>${navigator.share?`<button id="p2Share" class="pri">${L('Share','Compartir')}</button>`:''}</div>`:''}<div class="p2Row"><button id="p2X">${L('Cancel','Cancelar')}</button></div><div class="e">${L('Waiting for friend…','Esperando a tu amigo…')}</div></div>`:
-        tcBtn+`<div class="onOpt p2Col">${colPkH()}</div><button id="p2New" class="onBig pri"${ct.days?' disabled':''}>${L('Create game','Crear partida')}</button>
+        tcBtn+`<div class="onOpt p2Col">${colPkH()}</div>${ct.days&&dlNoAcc()?dlGate():`<button id="p2New" class="onBig pri">${ct.days?L('Choose a friend','Elige un amigo'):L('Create game','Crear partida')}</button>`}
         <form id="p2Join" class="p2Join"><input id="p2In" placeholder="${L('Friend\'s code','Código del amigo')}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button class="pri">${L('Join','Unirse')}</button></form>`)+`<div id="onMsg">${esc(msgT)}</div>`;
       side.querySelector('.onBkB').onclick=()=>{p2Stop();frInv=null;view='lobby';ui();};
       side.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{sc.col=b.dataset.col;ls.set('ot.onCol',sc.col);side.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));});
       if($('#onTcB'))$('#onTcB').onclick=()=>{sc.back='direct';view='tc';ui();};
-      if($('#p2New'))$('#p2New').onclick=()=>{say('');p2Host(ct);};
+      if($('#p2New'))$('#p2New').onclick=()=>{say('');if(ct.days)void dlInvite(ct.days);else p2Host(ct);};dlGateOn();
       if(!wait){const a=frAll().sort((x,y)=>(frOn.has(y.id)-frOn.has(x.id))||String(x.name).localeCompare(String(y.name)));
         side.querySelector('.onBk').insertAdjacentHTML('afterend',`<div class="p2Fr">${a.map(f=>`<button data-pf="${f.id}"${frInv===f.id?' class="on"':''}>${av(f,frOn.has(f.id))}<span>${esc(f.name||'?')}</span></button>`).join('')}<button id="p2AddF">+ ${L('Add friends','Añadir amigos')}</button></div>`);
         side.querySelectorAll('[data-pf]').forEach(b=>b.onclick=()=>{frInv=frInv===b.dataset.pf?null:b.dataset.pf;ui();});$('#p2AddF').onclick=()=>window.frOpen();
@@ -9155,9 +9243,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         for(let r=0;r<8;r++)for(let c=0;c<8;c++){const rr=col==='black'?7-r:r,cc=col==='black'?7-c:c,p=(B[rr]||[])[cc];h+=`<i class="${(rr+cc)%2?'d':''}">${p?`<b class="${p}"></b>`:''}</i>`;}
         return `<i class="dMini" aria-hidden="true">${h}</i>`;};
       const left=d=>d.isMyTurn&&d.secondsLeft!=null?`<b class="dLeft${d.secondsLeft<6*3600?' low':''}">${dayFmt(d.secondsLeft)}</b>`:'';
-      const dRows=daily.length?`<div class="onBox"><div class="onH">${L('Daily games','Partidas diarias')}</div>${daily.map(d=>`<div class="onRow dRow">${mini(d.fen,d.color)}<span class="dInf"><b>${esc(d.opponent&&(d.opponent.username||(d.opponent.ai?'Stockfish '+d.opponent.ai:''))||'?')}${d.opponent&&d.opponent.rating?` <small>${d.opponent.rating}</small>`:''}</b><small class="${d.isMyTurn?'me':''}">${d.isMyTurn?L('Your turn','Tu turno'):L('Their turn','Su turno')}${left(d)?' · ':''}${left(d)}</small></span><button class="sm pri dlyB" data-dly="${esc(d.gameId)}" data-c="${d.color==='black'?'b':'w'}">${L('Open','Abrir')}</button></div>`).join('')}</div>`:'';
-      side.innerHTML=chRows+dRows+liBtn+p2Btn+`<div id="onMsg">${esc(msgT)}</div>`;
-      side.querySelectorAll('[data-dly]').forEach(b=>b.onclick=()=>{msgT='';startGame(b.dataset.dly,null,b.dataset.c);});}
+      const fRows=dlRows(mini),dRows=daily.length||fRows?`<div class="onBox"><div class="onH">${L('Daily games','Partidas diarias')}</div>${fRows}${daily.map(d=>`<div class="onRow dRow">${mini(d.fen,d.color)}<span class="dInf"><b>${esc(d.opponent&&(d.opponent.username||(d.opponent.ai?'Stockfish '+d.opponent.ai:''))||'?')}${d.opponent&&d.opponent.rating?` <small>${d.opponent.rating}</small>`:''}</b><small class="${d.isMyTurn?'me':''}">${d.isMyTurn?L('Your turn','Tu turno'):L('Their turn','Su turno')}${left(d)?' · ':''}${left(d)}</small></span><button class="sm pri dlyB" data-dly="${esc(d.gameId)}" data-c="${d.color==='black'?'b':'w'}">${L('Open','Abrir')}</button></div>`).join('')}</div>`:'';
+      side.innerHTML=(DL.gate&&dlNoAcc()?dlGate():'')+chRows+dRows+liBtn+p2Btn+`<div id="onMsg">${esc(msgT)}</div>`;
+      dlRowsOn();side.querySelectorAll('[data-dly]').forEach(b=>b.onclick=()=>{msgT='';startGame(b.dataset.dly,null,b.dataset.c);});}
     if(side.querySelector('.onBkB'))side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};
     if($('#onTcB'))$('#onTcB').onclick=()=>{sc.back=view==='friends'?'friends':'lobby';view='tc';ui();};
     if($('#liB'))$('#liB').onclick=()=>{view='li';ui();};if($('#p2B'))$('#p2B').onclick=()=>{view='direct';ui();};if($('#botB'))$('#botB').onclick=()=>{view='bot';ui();};
@@ -9195,7 +9283,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   window.addEventListener('resize',()=>{if(!ov.hidden){lay();setTimeout(()=>{if(!ov.hidden)lay();},350);}});
   async function open(){ov.hidden=false;document.body.style.overflow='hidden';
     /* back to a game left running: restart its clock (and its Lichess connection) */
-    if(G&&!G.over){if(G.p2p){clearInterval(tick);tick=setInterval(()=>{clockUI();p2Flag();},250);}else if(!gCtl&&!G.bot){const k=G;G=null;startGame(k.id,k);}}
+    if(G&&!G.over){if(G.p2p){clearInterval(tick);tick=setInterval(()=>{clockUI();p2Flag();},250);}else if(G.fd){clearInterval(tick);tick=setInterval(clockUI,250);}else if(!gCtl&&!G.bot){const k=G;G=null;startGame(k.id,k);}}
     draw();ui();lay();if(!tok())return;
     /* already signed in (e.g. for the opening database): ask Lichess what this login may do, so a full login is not asked twice */
     if(!hasScope()){try{const r=await fetch(API+'/api/token/test',{method:'POST',body:tok()}),j=await r.json(),t=j[tok()];

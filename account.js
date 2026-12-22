@@ -321,6 +321,9 @@ function updateUser(next){
     unsub=null;
     reqUnsub?.();
     reqUnsub=null;
+    dlUnsub?.();
+    dlUnsub=null;
+    dlCb?.(null);
     ready=false;
     syncError='';
   }
@@ -680,7 +683,56 @@ function watchInbox(cb){
     cb(rows);
   },()=>{});
 }
+/* Daily games with friends: one document per game, daily/{id}, that only its two players can read (firestore.rules checks whose turn it is,
+   the time limit and who may end it; whether a move is legal is checked by the apps). st: 'inv' invited, 'on' being played, else how it ended.
+   m = moves (uci), t = when it was accepted or last moved, d = who offers a draw, a = who still has it in their list. */
+let dlUnsub=null;
+const dlRef=id=>fb.doc(db,'daily',id);
+function dlRow(s){
+  const x=s.data({serverTimestamps:'estimate'});
+  if(!x||typeof x.w!=='string'||typeof x.b!=='string'||!Array.isArray(x.m)||!(x.days>0)||typeof x.st!=='string')return null;
+  return {id:s.id,w:x.w,b:x.b,wf:String(x.wf||''),bf:String(x.bf||''),wn:String(x.wn||''),bn:String(x.bn||''),by:x.by,days:x.days,st:x.st,win:x.win||'',d:x.d||'',m:x.m.map(String),t:x.t?.toMillis?.()??Date.now()};
+}
+/* cb(list), again on every change; cb(null) when the account changes */
+let dlCb=null;
+function dailyWatch(cb){
+  dlUnsub?.();dlUnsub=null;dlCb=cb;
+  if(!user||!db)return;
+  const uid=user.uid;
+  dlUnsub=fb.onSnapshot(fb.query(fb.collection(db,'daily'),fb.where('a','array-contains',uid)),s=>{
+    if(user?.uid===uid)cb(s.docs.map(dlRow).filter(Boolean));
+  },e=>console.warn('Daily games',e?.code||''));
+}
+async function dailyNew(id,o){
+  if(!googleOn()||!await waitDb())throw new Error('signin');
+  /* transactions: nothing shows until the server says yes, and offline they fail instead of waiting */
+  await fb.runTransaction(db,async tx=>{tx.set(dlRef(id),{...o,by:user.uid,a:[o.w,o.b],st:'inv',win:'',d:'',m:[],t:fb.serverTimestamp()});});
+}
+/* fn(game as it is now on the server) gives what changes, or null when it cannot be done any more */
+async function dailyDo(id,fn){
+  if(!user||!await waitDb())throw new Error('signin');
+  return fb.runTransaction(db,async tx=>{
+    const s=await tx.get(dlRef(id)),x=s.exists()?dlRow(s):null,c=x&&fn(x);
+    if(!c)throw new Error('stale');
+    tx.update(dlRef(id),c.t?{...c,t:fb.serverTimestamp()}:c);
+    return {...x,...c};
+  });
+}
+const dailyDel=async id=>{if(user&&await waitDb())await fb.runTransaction(db,async tx=>{tx.delete(dlRef(id));});};
+/* a finished game was seen: out of my list; the second player to see it deletes it */
+async function dailySeen(id){
+  if(!user||!await waitDb())return;
+  const uid=user.uid;
+  await fb.runTransaction(db,async tx=>{
+    const s=await tx.get(dlRef(id));if(!s.exists())return;
+    const a=(s.data().a||[]).filter(u=>u!==uid);
+    if(a.length)tx.update(dlRef(id),{a});else tx.delete(dlRef(id));
+  });
+}
 window.ACC={
+  checking:()=>checking,
+  signIn:async()=>{await signIn();return accountError;},
+  dailyWatch,dailyNew,dailyDo,dailyDel,dailySeen,
   signedIn:()=>!!user,
   uid:()=>user&&user.uid||'',
   handle:savedHandle,

@@ -64,12 +64,12 @@
   }
   /* to all of a friend's devices; true if at least one was reached */
   async function send(devices,msg){
-    const text=JSON.stringify(msg),headers=d=>msg.t==='fr'?{'x-endpoint':d.e,'x-ttl':'604800'}:{'x-endpoint':d.e};
+    const text=JSON.stringify(msg),headers=d=>msg.t==='fr'||msg.t==='dly'?/* these can wait 7 days */{'x-endpoint':d.e,'x-ttl':'604800'}:{'x-endpoint':d.e};
     const r=await Promise.allSettled(devices.map(async d=>(await fetch(window.__PUSH_RELAY||RELAY,{method:'POST',headers:headers(d),body:await seal(d,text)})).ok));
     return r.some(x=>x.value===true);
   }
-  /* close the shown ones: the invite, or the friend requests */
-  const clear=async k=>{if(OK)try{for(const n of await (await navigator.serviceWorker.ready).getNotifications())if(n.tag.startsWith(k==='fr'?'ot-fr-':'ot-inv'))n.close();}catch(e){}};
+  /* close the shown ones: the invite, the friend requests ('fr') or the daily games ('dly') */
+  const clear=async k=>{if(OK)try{for(const n of await (await navigator.serviceWorker.ready).getNotifications())if(n.tag.startsWith(k==='fr'?'ot-fr-':k==='dly'?'ot-dly-':'ot-inv'))n.close();}catch(e){}};
   window.PUSH={ok:OK,on,enable,disable,send,clear,device,tell:()=>tell().catch(()=>{})};
   addEventListener('ot-acc',()=>sync().catch(e=>console.warn('Notifications',e)));
 })();

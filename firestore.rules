@@ -100,6 +100,56 @@ service cloud.firestore {
         );
       allow delete: if request.auth != null && (request.auth.uid == toUid || request.auth.uid == fromUid);
     }
+    // Daily games between friends, both signed in with Google (see dailyNew in account.js).
+    // The game's clock is the server's: t is when it was accepted or last moved, and a player has `days` days for each move.
+    match /daily/{id} {
+      function old() { return resource.data; }
+      function neu() { return request.resource.data; }
+      function me() { return request.auth.uid; }
+      function google() { return request.auth != null && 'google.com' in request.auth.token.firebase.identities; }
+      function plays() { return google() && me() in [old().w, old().b]; }
+      function mine() { return old().w == me() ? 'w' : 'b'; }
+      function theirs() { return old().w == me() ? 'b' : 'w'; }
+      function turn() { return old().m.size() % 2 == 0 ? 'w' : 'b'; }
+      function late() { return request.time > old().t + duration.value(old().days, 'd'); }
+      function only(keys) { return neu().diff(old()).affectedKeys().hasOnly(keys); }
+      function ended() { return !(old().st in ['inv', 'on']); }
+      function accept() {
+        return old().st == 'inv' && me() != old().by && only(['st', 't']) && neu().st == 'on' && neu().t == request.time;
+      }
+      function moved() {
+        return !late() && turn() == mine() && only(['m', 't', 'st', 'win', 'd']) && neu().t == request.time
+          && neu().m is list && neu().m.size() == old().m.size() + 1 && neu().m.size() <= 1000
+          && (old().m.size() == 0 || neu().m[0:old().m.size()] == old().m)
+          && neu().m[old().m.size()].matches('^[a-h][1-8][a-h][1-8][qrbn]?$')
+          && neu().d in ['', mine()]
+          && ((neu().st in ['on', 'stalemate', 'draw'] && neu().win == '') || (neu().st == 'mate' && neu().win == mine()));
+      }
+      function draws() {
+        return (only(['d']) && neu().d in ['', mine()])
+          || (old().d == theirs() && only(['st', 'd']) && neu().st == 'draw' && neu().d == '');
+      }
+      function gives() {
+        return only(['st', 'win']) && ((neu().st == 'resign' && neu().win == theirs())
+          || (old().m.size() < 2 && neu().st == 'aborted' && neu().win == ''));
+      }
+      function timeUp() {
+        return late() && only(['st', 'win']) && (old().m.size() < 2 ? (neu().st == 'aborted' && neu().win == '')
+          : (neu().st == 'outoftime' && neu().win == (turn() == 'w' ? 'b' : 'w')));
+      }
+      allow read: if request.auth != null && request.auth.uid in resource.data.a;
+      allow create: if google() && id.matches('^[A-Za-z0-9]{16}$')
+        && neu().keys().hasOnly(['w', 'b', 'wf', 'bf', 'wn', 'bn', 'by', 'days', 'a', 'st', 'win', 'd', 'm', 't'])
+        && neu().w is string && neu().b is string && neu().w != neu().b && me() in [neu().w, neu().b] && neu().by == me()
+        && neu().wf.matches('^[A-Z0-9]{6}$') && neu().bf.matches('^[A-Z0-9]{6}$')
+        && neu().wn is string && neu().wn.size() <= 30 && neu().bn is string && neu().bn.size() <= 30
+        && neu().days in [1, 2, 3, 5, 7, 14] && neu().a == [neu().w, neu().b]
+        && neu().st == 'inv' && neu().win == '' && neu().d == '' && neu().m == [] && neu().t == request.time
+        && (accepted(neu().w, neu().b) || accepted(neu().b, neu().w));
+      allow update: if plays() && (accept() || (old().st == 'on' && (moved() || draws() || gives() || timeUp()))
+        || (ended() && only(['a']) && me() in old().a && neu().a == old().a.removeAll([me()])));
+      allow delete: if request.auth != null && me() in old().a && (old().st == 'inv' || (ended() && old().a == [me()]));
+    }
     // Where to send notifications, one document per device. Readable by accepted friends, and by someone whose friend request
     // is waiting for an answer if the device wants friend-request notifications (f).
     function accepted(to, from) {
