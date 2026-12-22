@@ -75,7 +75,12 @@ function ui(){
   if(setB){
     setB.hidden=checking;
     setB.disabled=signing;
-    setB.textContent=on?L('Signed in through Google','Sesión iniciada con Google'):L('Create account','Crear cuenta');
+    setB.textContent=on?L('See','Ver'):L('Create account','Crear cuenta');
+    setB.classList.toggle('pri',!on);
+    const aT=$('#accT'),aS=$('#accS');
+    aT.textContent=on?L('Signed in through Google','Sesión iniciada con Google'):checking?L('Account','Cuenta'):L('No account','Sin cuenta');
+    aS.textContent=on?mail:checking?'':L('Your lines are only on this device','Tus líneas solo están en este dispositivo');
+    aS.hidden=!aS.textContent;
   }
   t.textContent=on?L('Signed in through Google','Sesión iniciada con Google'):L('Account','Cuenta');
   p.textContent=mail;
