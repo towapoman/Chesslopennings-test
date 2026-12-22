@@ -6380,7 +6380,7 @@ function gmClkUI(){
   gmClkBind(box.querySelector('svg'));gmEvalDraw();gmEvalRun();
 }
 function gmOpen(r){prClose();$('#gmOv').hidden=true;try{for(const o of ['#onOv','#pzOv','#viOv'])if(!$(o).hidden)$(o).querySelector('[id$=Close]')?.click();}catch(e){}
-  stopDrill(false);gmRevSet(r);setLine(r.san.slice());orient=r.col||'w';sel=null;msg('');render();ccPic(r);}
+  stopDrill(false);gmRevSet(r);setLine(r.san.slice());orient=(r.src==='import'&&gmSide(r))||r.col||'w';sel=null;msg('');render();ccPic(r);}
 /* pasted text -> SAN moves: PGN first; else any list of moves (numbers, results, comments and side lines are skipped; e2e4 style works too) */
 function gmMeta(t){const o={},q=x=>x&&!/^[?\-]*$/.test(x)?x:'',el=x=>{const n=parseInt(x,10);return n>0&&n<4500?n:undefined;};
   o.we=el(t.WhiteElo);o.be=el(t.BlackElo);const u=(t.Site||'')+' '+(t.Link||'');o.site=/chess\.com/i.test(u)?'chess.com':/lichess\.org/i.test(u)?'Lichess':undefined;
@@ -6398,7 +6398,7 @@ function gmParse(t){t=String(t||'').trim();if(!t)return null;const g=new Chess()
   return out.length?{san:out,...(gmClkFromPgn(t,out.length,{})||{})}:null;}
 /* imported games: your side is the name of your profile, or the username you said is yours on that site (asked once, in ot.gmMe); null = a game of others */
 const gmMe=()=>{try{const o=JSON.parse(ls.get('ot.gmMe')||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}};
-function gmIs(n,site){n=String(n||'').trim().toLowerCase();return !!n&&(n===String(gmMe()[site||'-']||'').toLowerCase()||n===String(prGet().name||'').trim().toLowerCase());}
+function gmIs(n,site){n=String(n||'').trim().toLowerCase();const m=gmMe();/* no site known (older imports): any of your usernames */return !!n&&((site?[m[site]]:Object.values(m)).some(x=>n===String(x||'').toLowerCase())||n===String(prGet().name||'').trim().toLowerCase());}
 const gmSide=r=>r.src!=='import'?(r.col==='b'?'b':'w'):gmIs(r.w,r.site)?'w':gmIs(r.b,r.site)?'b':null;
 let gmT='p';function gmList(){const a=gmHistory().filter(r=>(r.src==='import')===(gmT==='i')),L=(e,x)=>LANG==='es'?x:e,esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
   const src={direct:L('Direct','Directa'),lichess:'Lichess',import:L('Imported','Importada'),bot:L('Computer','Computadora')};
