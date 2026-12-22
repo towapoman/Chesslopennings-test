@@ -4985,7 +4985,7 @@ function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:!n.up&&base0(n.mv)
   const b=g.board(),o=TR.g[0];let h='';
   for(let r=0;r<8;r++)for(let c=0;c<8;c++){const br=o==='w'?r:7-r,bc=o==='w'?c:7-c,sq='abcdefgh'[bc]+(8-br),p=b[br][bc];
     h+=`<div class="sq${(br+bc)%2?' d':''}${last&&(sq===last.from||sq===last.to)?' last':''}${TR.sel===sq?' sel':''}" data-s="${sq}">${p?`<div class="pc ${p.color}${p.type.toUpperCase()}${p.color===g.turn()?' mv':''}"></div>`:''}</div>`;}
-  {const t=noteAtMv(n.mv.slice(0,k)),e=$('#trNote');e.hidden=!t;e.textContent=t;
+  {const t=noteAtMv(n.mv.slice(0,k)),e=$('#trNote');e.hidden=!t;e.textContent=noteTr(t);window.trNoteTr=()=>{if(e.isConnected)e.textContent=noteTr(t);};
     /* the same note mark as on the main board, in the corner */
     if(t)h+='<div class="trTag" aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3h10l4 4v14H5z" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h8M8 17h5" stroke="#7a5a00" stroke-width="1.6" stroke-linecap="round"/></svg></div>';}
   $('#trBoard').innerHTML=h;trMk();$('#trSave').hidden=!TR.ghost||lines.some(l=>l.side===TR.g[0]&&l.moves.join(' ')===TR.ghost.join(' '));$('#trCut').hidden=!!TR.ghost;if(window.trKeep&&!$('#trPrev').hidden)trKeep();
@@ -5447,13 +5447,38 @@ function notePlace(){const n=$('#posNote'),L=$('#elines'),gr=$('#posGrip');if(!n
   const end=()=>{if(!d)return;const m=d.moved;cancelAnimationFrame(d.raf);d=null;if(m){keep();if(!isTop()&&innerHeight>innerWidth){const o=gr.getBoundingClientRect().bottom-$('#appNav').getBoundingClientRect().top;if(o>0)scrollBy(0,o+4);}/* never left behind the tab bar */}else toggle();};
   gr.addEventListener('pointerup',end);gr.addEventListener('pointercancel',()=>{if(d){cancelAnimationFrame(d.raf);d=null;keep();}});
   gr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();toggle();}};}
+/* app in Spanish: notes written in English are shown in Spanish, with the browser's own translator (on the device: the text is not
+   sent to any site). NOTES keeps the original, which is what you edit. Browsers without it show the original.
+   Kept in ot.noteTr by a short hash of the text, not synced. A row that would lose or change a move stays in English. */
+const TRN={m:{},q:[],t:null,busy:false,off:LANG!=='es'||!('Translator' in self)};
+if(!TRN.off)try{const o=JSON.parse(ls.get('ot.noteTr')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))TRN.m=o;}catch(e){}
+const trnH=t=>{let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*33^c)>>>0;b=(b*31+c)>>>0;}return a.toString(36)+b.toString(36);};
+function trnEn(t){let e=0,s=0;for(const w of t.toLowerCase().match(/[a-záéíóúñü']+/g)||[]){
+    if(/^(the|and|is|are|to|of|in|for|with|this|that|it|its|it's|you|your|on|but|not|if|we|have|has|here|good|bad|best|better|move|moves|white|black|queen|king|knight|bishop|rook|pawn|pawns|attack|then|after|wins|was|by|can|will|very|an)$/.test(w))e++;
+    else if(/^(el|la|los|las|de|del|que|y|en|es|un|una|para|con|por|se|su|no|si|sí|al|lo|más|pero|blancas|negras|dama|rey|caballo|alfil|torre|peón|peon|peones|jugada|ataque|mejor|bien|mal|esto|esta|este)$/.test(w))s++;}
+  return e>s;}
+/* what to show for a note: its translation, or the text itself while there is none */
+function noteTr(t){if(TRN.off||!t||!trnEn(t))return t;const h=trnH(t);if(typeof TRN.m[h]==='string')return TRN.m[h]||t;TRN.q=TRN.q.filter(x=>x!==t).slice(-3);TRN.q.push(t);trnGo();return t;}
+const trnSan=t=>(t.match(/\b(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8])(?:=[QRBN])?|O-O(?:-O)?/g)||[]).sort().join(' ');
+async function trnGo(){if(TRN.busy||TRN.off)return;TRN.busy=true;try{
+    if(!TRN.t){const L={sourceLanguage:'en',targetLanguage:'es'},a=await Translator.availability(L);if(a==='unavailable'){TRN.off=true;return;}
+      /* the first time the browser downloads the language, which it only allows after a tap */
+      if(a!=='available'&&navigator.userActivation&&!navigator.userActivation.isActive){document.addEventListener('click',()=>setTimeout(trnGo,0),{once:true,capture:true});return;}
+      TRN.t=await Translator.create(L);}
+    while(TRN.q.length){const t=TRN.q.pop(),out=[];
+      const one=async x=>{const r=await TRN.t.translate(x);return r&&trnSan(r)===trnSan(x)?r.trim():null;};
+      for(const row of t.split('\n')){const x=row.trim();if(!/[a-z]{3}/i.test(x)||!trnEn(x)&&x.length<4){out.push(row);continue;}
+        let r=await one(x);if(r==null){r='';for(const p of x.match(/.+?(?:[.!?](?=\s+[A-Z])|$)/g)||[x])r+=(r?' ':'')+(await one(p.trim())??p.trim());}out.push(r);}
+      const v=out.join('\n');TRN.m[trnH(t)]=v===t?'':v;const ks=Object.keys(TRN.m);for(const k of ks.slice(0,Math.max(0,ks.length-600)))delete TRN.m[k];
+      ls.set('ot.noteTr',JSON.stringify(TRN.m));noteUI();if(!$('#trPrev').hidden&&window.trNoteTr)trNoteTr();}
+  }catch(e){TRN.off=e.name!=='NotAllowedError';if(!TRN.off)document.addEventListener('click',()=>setTimeout(trnGo,0),{once:true,capture:true});}finally{TRN.busy=false;}}
 const noteKey=()=>cur().fen().split(' ').slice(0,4).join(' ');
 function noteUI(){const t=NOTES[noteKey()],has=!(drill&&!drill.done)&&!!(t&&t.trim());$('#bNote').classList.toggle('has',has);$('#noteTag').hidden=!has;
   /* the note's text under the board (phone: above the actions; PC: above the move list); a tap edits it. After a drill #dNote shows it. */
   {const n=$('#posNote'),on=has&&!drill,k=noteKey();n.hidden=!on;if(!on){$('#posGrip').hidden=true;$('#eng').classList.remove('noted');}if(on){
-    if(n.textContent!==t.trim())n.textContent=t.trim();if(n.dataset.k!==k){n.dataset.k=k;n.scrollTop=0;}notePlace();}}
+    const v=noteTr(t.trim());if(n.textContent!==v)n.textContent=v;if(n.dataset.k!==k){n.dataset.k=k;n.scrollTop=0;}notePlace();}}
   {const w=ply>base0(line)?'On tree':'Tree',b=$('#bFind');if(b.dataset.w!==w){b.dataset.w=w;b.querySelector('span').textContent=w;}}
-  {const n=$('#dNote');if(n){const on=!!(drill&&drill.done&&has);n.hidden=!on;n.textContent=on?t.trim():'';}}
+  {const n=$('#dNote');if(n){const on=!!(drill&&drill.done&&has);n.hidden=!on;n.textContent=on?noteTr(t.trim()):'';}}
 }
 /* the note after a drill grows into the free space (the panel on PC, the page on a phone) and only scrolls when that is full */
 function noteFit(){const n=$('#dNote');if(!n||n.hidden)return;const top=n.scrollTop,page=PORTRAIT.matches,box=document.querySelector('.side-col');
@@ -5544,7 +5569,7 @@ $('#impNo').onclick=()=>{$('#impBox').hidden=true;};
    plus (v2, in "ls") every other ot.* key: puzzle rating, trainings and history, games, drill history, ratings, profile, vision, settings…
    Restoring only adds: lines you already have, and notes/marks you already have for a position, are kept. */
 /* keys that belong to this device or session (tokens, snapshots, live games) or that the fields above already carry */
-const BK_SKIP=new Set(['ot.cond','ot.lines.v1','ot.marks','ot.notes','ot.flags','ot.miss','ot.merges','ot.bsnap','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.p2gid','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId','ot.bootTry','ot.root','ot.pos.v1']);
+const BK_SKIP=new Set(['ot.noteTr','ot.cond','ot.lines.v1','ot.marks','ot.notes','ot.flags','ot.miss','ot.merges','ot.bsnap','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.p2gid','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId','ot.bootTry','ot.root','ot.pos.v1']);
 /* the test app stores its keys as tst.ot.* (same site as the main app): only this app's keys */
 const BK_P=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'tst.':'';
 function bkKeys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(BK_P+'ot.'))continue;const n=k.slice(BK_P.length);if(!BK_SKIP.has(n)&&n.length<80)a.push(n);}}catch(e){}return a;}
