@@ -9,7 +9,7 @@ const CFG={
   appId:'1:282436514220:web:89629e28c0096ebd9cca09'
 };
 const APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
-const SKIP=new Set(['ot.lvEnd','ot.anPart','ot.anOp','ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liCl','ot.liOff','ot.liFr','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
+const SKIP=new Set(['ot.engM','ot.lvEnd','ot.anPart','ot.anOp','ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liCl','ot.liOff','ot.liFr','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
 const PROFILE_KEYS=new Set(['ot.prof','ot.games','ot.rating','ot.pzR','ot.pzHist','ot.fid','ot.handle']);
 const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch(e){return en;}};
 const $=s=>document.querySelector(s);

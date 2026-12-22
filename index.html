@@ -4581,7 +4581,7 @@ function renderOpening(){
 }
 
 /* ---------- explorer ---------- */
-const ENG={mem:new Map(),w:null,ok:false,busy:false,next:null,fen:null,lines:[],raf:0,dead:false};
+const ENG={mem:null,w:null,ok:false,busy:false,next:null,fen:null,lines:[],raf:0,dead:false};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 /* ---------- language (English / Español) ---------- */
 const LANG=ls.get('ot.lang')==='es'?'es':'en';
@@ -4743,8 +4743,8 @@ function drawArrows(rows){
   const g=$('#arrows g');if(!g)return;
   const pos=cur();let mv;
   const best=gmBest(),uci=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
-  /* a best move already known from the game's analysis is drawn at once and stays; the others join it when the engine has finished */
-  if(arrEff()==='eng'){let u=(ENG.fen===pos.fen()?ENG.lines.filter(Boolean):[]).map(l=>l.pv[0]);if(best)u=[best,...(ENG.mem.get(ENG.fen)===ENG.lines?u.filter(x=>x!==best):[])];mv=u.map(uci);}
+  /* a best move already known from the game's analysis is drawn at once and stays; the others are the engine's, live (owner's choice: better at once than exact) */
+  if(arrEff()==='eng'){let u=(ENG.fen===pos.fen()?ENG.lines.filter(Boolean):[]).map(l=>l.pv[0]);if(best)u=[best,...u.filter(x=>x!==best)];mv=u.map(uci);}
   else mv=(rows||[]).map(r=>r[0]);
   /* going through the errors: no hints, only where the bad move went, in the colour of the error, and the best move (green) when asked for */
   let col=null;if(REP.on){mv=[];col=[];const k=REP.list[REP.i];if(gmOnMain()&&ply===k){const l=REP.show&&(best||ENG.fen===pos.fen()&&ENG.lines[0]?.pv[0]);
@@ -5710,7 +5710,7 @@ $('#impNo').onclick=()=>{$('#impBox').hidden=true;};
    plus (v2, in "ls") every other ot.* key: puzzle rating, trainings and history, games, drill history, ratings, profile, vision, settings…
    Restoring adds what is missing and deletes nothing: lines, notes and marks you already have are kept. Only the settings (BK_SET) are the backup's. */
 /* keys that belong to this device or session (tokens, snapshots, live games) or that the fields above already carry */
-const BK_SKIP=new Set(['ot.lvEnd','ot.liFr','ot.botG','ot.noteTr','ot.noteTr2','ot.cond','ot.lines.v1','ot.marks','ot.notes','ot.flags','ot.miss','ot.merges','ot.bsnap','ot.liTok','ot.liCl','ot.liOff','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.p2gid','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId','ot.bootTry','ot.root','ot.pos.v1']);
+const BK_SKIP=new Set(['ot.engM','ot.lvEnd','ot.liFr','ot.botG','ot.noteTr','ot.noteTr2','ot.cond','ot.lines.v1','ot.marks','ot.notes','ot.flags','ot.miss','ot.merges','ot.bsnap','ot.liTok','ot.liCl','ot.liOff','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.p2gid','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId','ot.bootTry','ot.root','ot.pos.v1']);
 /* the test app stores its keys as tst.ot.* (same site as the main app): only this app's keys */
 const BK_P=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'tst.':'';
 function bkKeys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(BK_P+'ot.'))continue;const n=k.slice(BK_P.length);if(!BK_SKIP.has(n)&&n.length<80)a.push(n);}}catch(e){}return a;}
@@ -6263,11 +6263,17 @@ function engInit(){
   ENG.w.postMessage('uci');ENG.w.postMessage('setoption name MultiPV value 3');ENG.w.postMessage('isready');
   $('#eng').hidden=false;blkGap();engDraw();
 }
+/* finished searches are kept (ot.engM, the last 1000, about 150 KB, only on this device): coming back to a position, even another day, shows
+   the same at once, without thinking again. Per position: [key, then value, 1 if mate, depth and moves of each line] */
+const engKey=fen=>fen.split(' ').slice(0,4).join(' ');
+function engMem(){if(!ENG.mem){ENG.mem=new Map();try{for(const [k,...l] of JSON.parse(localStorage.getItem('ot.engM')||'[]')){const a=l.map(x=>({v:x[0],mate:!!x[1],d:x[2],pv:x[3].split(' ')}));if(a.length)ENG.mem.set(k,a);}}catch(e){}}return ENG.mem;}
+function engKeep(fen,lines){const m=engMem(),k=engKey(fen);m.delete(k);m.set(k,lines.filter(Boolean));while(m.size>1000)m.delete(m.keys().next().value);if(!ENG.sv)ENG.sv=setTimeout(engSave,3000);}
+function engSave(){if(!ENG.sv)return;clearTimeout(ENG.sv);ENG.sv=0;try{localStorage.setItem('ot.engM',JSON.stringify([...engMem()].map(([k,a])=>[k,...a.map((l,i)=>[l.v,l.mate?1:0,l.d,l.pv.slice(0,i<2?10:1).join(' ')])])));}catch(e){/* no room: this can be worked out again, the rest cannot */try{localStorage.removeItem('ot.engM');}catch(e){}}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)engSave();});addEventListener('pagehide',engSave);
 function engMsg(t){
   if(t==='readyok'&&!ENG.ok){ENG.ok=true;engPos();return;}
   if(t.startsWith('bestmove')){const end=!ENG.next&&!ENG.drop;if(REP.on&&end)repJudge();ENG.busy=false;ENG.drop=false;
-    /* finished searches are kept: coming back to a position shows the same, without thinking again */
-    if(end&&ENG.fen&&ENG.lines[0]){ENG.mem.set(ENG.fen,ENG.lines);if(ENG.mem.size>300)ENG.mem.delete(ENG.mem.keys().next().value);if(REP.on||arrEff()==='eng')drawArrows(lastRows);}
+    if(end&&ENG.fen&&ENG.lines[0]){engKeep(ENG.fen,ENG.lines);if(REP.on||arrEff()==='eng')drawArrows(lastRows);}
     if(ENG.next){const f=ENG.next;ENG.next=null;engLater(f);}return;}
   if(!t.startsWith('info')||ENG.next||ENG.drop||!ENG.fen||t.indexOf(' pv ')<0)return;
   const m=t.match(/ multipv (\d+)/),sc=t.match(/ score (cp|mate) (-?\d+)/),pv=t.split(' pv ')[1],dp=t.match(/ depth (\d+)/);
@@ -6295,7 +6301,7 @@ function engPos(){
   if(g.isGameOver()){engStop();ENG.fen=fen;ENG.lines=[];engDraw();return;}
   if(engQuiet()){engStop();ENG.fen=null;return;}
   if(window.gmDrag&&gmEvalBar()){engStop();ENG.fen=fen;ENG.lines=[];engDraw();return;}
-  const kept=!REP.on&&ENG.mem.get(fen);if(kept){engStop();ENG.fen=fen;ENG.lines=kept;engDraw();if(arrEff()==='eng')drawArrows(lastRows);return;}
+  const kept=!REP.on&&engMem().get(engKey(fen));if(kept){engStop();ENG.fen=fen;ENG.lines=kept;engDraw();if(arrEff()==='eng')drawArrows(lastRows);return;}
   ENG.at=performance.now()+(gmOnMain()?0:250);
   if(ENG.busy){ENG.next=fen;ENG.w.postMessage('stop');ENG.fen=fen;ENG.lines=[];engDraw();}else{ENG.fen=fen;ENG.lines=[];engDraw();engLater(fen);}
 }
