@@ -111,7 +111,7 @@ h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
 #moves .variation{margin:2px 0 2px calc(10px * var(--depth));padding-left:6px;border-left:2px solid var(--line);background:var(--panel2);border-radius:0 4px 4px 0}
 #moves.one .moveTurn,#moves.one .variation{flex-wrap:nowrap}
 #moves.one .variation{margin:0 2px;padding-right:4px}
-/* game report: both players side by side */.repT{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3px 12px;font-size:13px;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}.repT>span{color:var(--mut)}.repT>b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.repT>.big{font-size:17px}.repT>.z{color:#77736e;font-weight:600}.cI{color:#5fb0f0}.cM{color:#f0a33a}.cB{color:#f0645a}.repBt{width:100%;min-height:40px;margin-top:8px}.repNo{margin:8px 0 0;text-align:center;color:var(--mut);font-size:13px}#onRep{background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:10px}#onRep:empty,#gmRep:empty{display:none}#gmRep:has(.repOp){margin-top:4px;padding:0;border:0}.repOp{width:100%}#gmRep{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}#repOv{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#repOv[hidden]{display:none}.gmAcc.rp{cursor:pointer;display:inline-flex;align-items:baseline;gap:6px}.gmAcc.rp b{font-weight:800}.gmAcc.rp b.z{color:#77736e}.repOn #gmClk svg.gv,.repOn #gmClk .gmClkN,.repOn #gmClk .gmEvalLabel{display:none!important}#repNav{display:flex;align-items:center;gap:6px;height:56px;background:#3a3734;border-radius:6px;padding:0 6px;box-sizing:border-box}#repNav[hidden]{display:none}#repNav>button{flex:none;min-width:40px;min-height:40px;padding:0}#repNav>div{flex:1;min-width:0;text-align:center;line-height:1.25;font-size:13px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#repNav>div b{font-size:15px}
+/* game report: both players side by side */.repPc{font-style:normal;font-variant-numeric:tabular-nums}.repT{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3px 12px;font-size:13px;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}.repT>span{color:var(--mut)}.repT>b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.repT>.big{font-size:17px}.repT>.z{color:#77736e;font-weight:600}.cI{color:#5fb0f0}.cM{color:#f0a33a}.cB{color:#f0645a}.repBt{width:100%;min-height:40px;margin-top:8px}.repNo{margin:8px 0 0;text-align:center;color:var(--mut);font-size:13px}#onRep{background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:10px}#onRep:empty,#gmRep:empty{display:none}#gmRep:has(.repOp){margin-top:4px;padding:0;border:0}.repOp{width:100%}#gmRep{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}#repOv{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#repOv[hidden]{display:none}.gmAcc.rp{cursor:pointer;display:inline-flex;align-items:baseline;gap:6px}.gmAcc.rp b{font-weight:800}.gmAcc.rp b.z{color:#77736e}.repOn #gmClk svg.gv,.repOn #gmClk .gmClkN,.repOn #gmClk .gmEvalLabel{display:none!important}#repNav{display:flex;align-items:center;gap:6px;height:56px;background:#3a3734;border-radius:6px;padding:0 6px;box-sizing:border-box}#repNav[hidden]{display:none}#repNav>button{flex:none;min-width:40px;min-height:40px;padding:0}#repNav>div{flex:1;min-width:0;text-align:center;line-height:1.25;font-size:13px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#repNav>div b{font-size:15px}
 #gmClk{margin:0 0 8px}#gmClk[hidden]{display:none!important}#movesSec #gmClk{margin:8px 0 0}
 #gmClk svg{display:block;width:100%;height:56px;background:#4b4847;border-radius:6px;touch-action:none;cursor:pointer}
 #gmClk .gmClkN{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:6px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut)}
@@ -4156,7 +4156,7 @@ const LI={tok:(()=>{try{return localStorage.getItem('ot.liTok')}catch(e){return 
 let legalOn=(()=>{try{return localStorage.getItem('ot.legal')!=='0'}catch(e){return true}})(),coordOn=(()=>{try{return localStorage.getItem('ot.coords')!=='0'}catch(e){return true}})();
 document.body.classList.toggle('nocoord',!coordOn);
 /* used by the first drawing of the board when a review is open, so they are set before it */
-const ACC={key:'',val:null,rep:null,scores:null,job:null};
+const ACC={key:'',val:null,rep:null,job:null,parts:null,fg:null,w:null,busy:null,t:0,bad:new Set()};
 var CC=(()=>{const o={u:'',list:[],arch:[],got:new Set(),show:50,t:0,busy:false,err:'',edit:false};try{const c=JSON.parse(localStorage.getItem('ot.ccGames')||'null');if(c&&typeof c.u==='string'&&Array.isArray(c.list)){o.u=c.u;o.list=c.list;}}catch(e){}return o;})();
 const REP={on:false,i:0,list:[]};
 let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null,gmRev=null,gmEval=null;
@@ -6244,7 +6244,7 @@ function gmPatch(id,o){const a=gmAll(),x=a.find(y=>y.id===id);if(x){Object.assig
 /* clocks saved with a game: clk[i] = [white ms, black ms] left after ply i+1 */
 function gmRevPut(){try{if(gmRev)localStorage.setItem('ot.gmRev',JSON.stringify(gmRev));else localStorage.removeItem('ot.gmRev');}catch(e){}}
 function gmRevSet(r){
-  gmEval?.worker?.terminate();gmEval=null;repOff();
+  gmEval=null;repOff();
   gmRev=Array.isArray(r?.san)&&r.san.length?{san:r.san.slice()}:null;
   if(gmRev&&Array.isArray(r.clk)&&r.clk.length===r.san.length&&r.clk.every(x=>Array.isArray(x)&&x.length>=2&&Number.isFinite(+x[0])&&Number.isFinite(+x[1]))){
     gmRev.clk=r.clk.map(x=>[+x[0],+x[1]]);
@@ -6285,8 +6285,7 @@ function gmClkBind(svg){if(svg.dataset.drag)return;svg.dataset.drag='1';let pid=
   svg.addEventListener('pointerup',stop);svg.addEventListener('pointercancel',stop);}
 /* ---- accuracy of a finished game, one number per player. chess.com's formula is secret; this is the public Lichess one:
    each move is scored by how much winning chance it lost, then the game takes the mean of a mean weighted by how sharp
-   the position was and a harmonic mean. Our engine looks a short time at each position, so it is an estimate.
-   Kept in the game's record (acc:[white,black]) so the number never changes. ---- */
+   the position was and a harmonic mean. Kept in the game's record (acc:[white,black]). ---- */
 function accOf(scores,from=0,to=scores.length-1){const n=scores.length-1;if(n<4)return null;let last=15;
   const W=scores.map(v=>{if(Number.isFinite(v))last=Math.max(-1000,Math.min(1000,v));return 50+50*(2/(1+Math.exp(-0.00368208*last))-1);});
   const k=Math.max(2,Math.min(8,Math.floor(n/10))),out=[];
@@ -6297,20 +6296,23 @@ function accOf(scores,from=0,to=scores.length-1){const n=scores.length-1;if(n<4)
       sw+=wt;sa+=wt*q;h+=1/Math.max(1,q);m++;}
     out.push(m?Math.round((sa/sw+m/h)/2):null);}
   return out;}
-function accGet(san){const key=san.join(' ');if(ACC.key===key&&ACC.val)return ACC.val;const r=gmAll().find(x=>Array.isArray(x.acc)&&x.san?.length===san.length&&x.san.join(' ')===key)||CC.list.find(x=>x.acc&&x.san?.length===san.length&&x.san.join(' ')===key);return r?r.acc:null;}
+/* the finished analysis of a game, from its record. Reports made before v:2 were hurried and are not used */
+function accLoad(san){const key=san.join(' ');if(ACC.key===key)return true;const f=x=>x.rep?.v===2&&Array.isArray(x.acc)&&x.san?.length===san.length&&x.san.join(' ')===key,r=gmAll().find(f)||CC.list.find(f);
+  if(!r)return false;ACC.key=key;ACC.val=r.acc;ACC.rep=r.rep;return true;}
+const accGet=san=>accLoad(san)?ACC.val:null,repGet=san=>accLoad(san)?ACC.rep:null;
 /* ---- game report (rec.rep): j = one letter per move (. fine, i inaccuracy, m mistake, b blunder: 5, 10 and 15 points of winning chance
-   lost, Lichess's limits), ph = the moves where the middlegame and the endgame start, op/mi/en = accuracy [white,black] in each part.
-   Before judging, the doubtful positions get a longer look (accFix), so that a hurried score does not call a good move an error. ---- */
+   lost, Lichess's limits), ph = the moves where the middlegame and the endgame start, op/mi/en = accuracy [white,black] in each part,
+   s = the evaluation of every position (two characters each, base 36, -1000..1000 centipawns), which is what the graph draws. ---- */
 const accW=v=>50+50*(2/(1+Math.exp(-0.00368208*Math.max(-1000,Math.min(1000,v))))-1);
 const accLost=(s,i)=>{const a=s[i],b=s[i+1];return Number.isFinite(a)&&Number.isFinite(b)?(accW(a)-accW(b))*(i%2?-1:1):0;};
-function accFix(s){const q=new Set();for(let i=0;i<s.length-1;i++)if(accLost(s,i)>=4){q.add(i);q.add(i+1);}return [...q].slice(0,40);}
 /* parts of the game, close to Lichess's: middlegame at 10 pieces or fewer (no kings or pawns) or when a back rank has emptied; endgame at 6 or fewer */
 function repPh(san){const g=new Chess();let m=null,e=null;for(let i=0;i<=san.length;i++){const b=g.board();let n=0;const r=[0,0];
     b.forEach((row,y)=>row.forEach(x=>{if(!x)return;if(!/[kp]/.test(x.type))n++;if(y===7&&x.color==='w')r[0]++;if(y===0&&x.color==='b')r[1]++;}));
     if(m==null&&(n<=10||r[0]<4||r[1]<4))m=i;if(n<=6){e=i;if(m==null)m=i;break;}if(i<san.length)g.move(san[i]);}return [m??san.length,e??san.length];}
 function repMake(san,s){if(s.length!==san.length+1||san.length<4)return null;const ph=repPh(san),n=san.length;
-  return {j:san.map((_,i)=>{const l=accLost(s,i);return l>=15?'b':l>=10?'m':l>=5?'i':'.';}).join(''),ph,op:accOf(s,0,ph[0]),mi:accOf(s,ph[0],ph[1]),en:accOf(s,ph[1],n)};}
-function repGet(san){const key=san.join(' ');if(ACC.key===key&&ACC.rep)return ACC.rep;const f=x=>x.rep&&typeof x.rep.j==='string'&&x.rep.j.length===san.length&&x.san?.length===san.length&&x.san.join(' ')===key,r=gmAll().find(f)||CC.list.find(f);return r?r.rep:null;}
+  return {v:2,s:s.map(v=>Math.round((Math.max(-1000,Math.min(1000,v))+1000)*1295/2000).toString(36).padStart(2,'0')).join(''),j:san.map((_,i)=>{const l=accLost(s,i);return l>=15?'b':l>=10?'m':l>=5?'i':'.';}).join(''),ph,op:accOf(s,0,ph[0]),mi:accOf(s,ph[0],ph[1]),en:accOf(s,ph[1],n)};}
+/* the ends of the scale are drawn as mate only in the last position; elsewhere they mean ten pawns or more */
+const repS=(rep,san)=>(rep.s.match(/../g)||[]).map((x,i)=>{const v=Math.round(parseInt(x,36)*2000/1295-1000);return i===san.length&&Math.abs(v)===1000&&san.at(-1).endsWith('#')?v*3:v;});
 const repN=(rep,c,k)=>[...rep.j].filter((x,i)=>x===k&&i%2===(c==='w'?0:1)).length;
 /* next to a name: accuracy and how many of each */
 const repTag=(rep,acc,s)=>`${acc[s==='w'?0:1]}%${[['i','cI'],['m','cM'],['b','cB']].map(([k,c])=>{const n=repN(rep,s,k);return `<b class="${n?c:'z'}">${n}</b>`;}).join('')}`;
@@ -6320,30 +6322,61 @@ function repHTML({rep,acc,left,me,w,b}){const R=left==='b'?'w':'b',k=c=>c==='w'?
   const row=(t,f,c='')=>`<b class="${c}">${f(left)}</b><span>${t}</span><b class="${c}">${f(R)}</b>`,cnt=(t,x,c)=>{const f=s=>rep?repN(rep,s,x):null,h=s=>{const n=f(s);return `<b class="${n?c:'z'}">${n??'·'}</b>`;};return h(left)+`<span>${t}</span>`+h(R);},
     part=(t,a)=>rep&&a&&(a[0]!=null||a[1]!=null)?row(t,s=>a[k(s)]!=null?a[k(s)]+'%':'–'):'';
   const n=rep?repErrs(rep,me).length:0;
-  return `<div class="repT"><b>${esc((left==='w'?w:b)||L('White','Blancas'))}</b><span>${rep?'':L('Analyzing…','Analizando…')}</span><b>${esc((R==='w'?w:b)||L('Black','Negras'))}</b>`+
+  return `<div class="repT"><b>${esc((left==='w'?w:b)||L('White','Blancas'))}</b><span>${rep?'':L('Analyzing…','Analizando…')+' <i class="repPc">'+accPct()+'</i>'}</span><b>${esc((R==='w'?w:b)||L('Black','Negras'))}</b>`+
     row(L('Accuracy','Precisión'),s=>acc&&rep?acc[k(s)]+'%':'·','big')+cnt(L('Inaccuracies','Imprecisiones'),'i','cI')+cnt(L('Mistakes','Errores'),'m','cM')+cnt(L('Blunders','Errores graves'),'b','cB')+
     (rep?part(L('Opening','Apertura'),rep.op)+part(L('Middlegame','Medio juego'),rep.mi)+part(L('Endgame','Final'),rep.en):'')+'</div>'+
     (!rep||n?`<button class="repBt pri"${rep?'':' disabled'}>${me?L('Review my mistakes','Repasar mis errores'):L('Review the mistakes','Repasar los errores')}</button>`:`<p class="repNo">${me?L('No mistakes of yours. Well played!','No has cometido errores. ¡Bien jugado!'):L('No mistakes in this game.','No hay errores en esta partida.')}</p>`);}
 const accTxt=(a,c)=>a?`${prText('Accuracy','Precisión')} ${a[c==='w'?0:1]}%`:'';
-function accDone(san,scores){const old=accGet(san),oldR=repGet(san),val=old||accOf(scores),rep=oldR||repMake(san,scores);ACC.key=san.join(' ');ACC.val=val;ACC.rep=rep;ACC.scores=scores.slice();
-  if(val&&!(old&&oldR)){const a=gmAll();let hit=0;for(const x of a)if(Array.isArray(x.san)&&x.san.join(' ')===ACC.key){x.acc=val;if(rep)x.rep=rep;hit=1;}if(hit)gmPut(a);ccPatch(x=>x.san?.join(' ')===ACC.key,rep?{acc:val,rep}:{acc:val});}
-  return val;}
-function accStop(){const j=ACC.job;ACC.job=null;j?.worker?.terminate();}
-/* works a finished game out in the background, then calls done([white,black]) */
-/* scores given: only the second look is left to do */
-function accRun(san,done,scores){const key=san.join(' ');if(ACC.job?.key===key){ACC.job.done=done;return;}accStop();if(san.length<4||typeof Worker==='undefined')return;
-  ACC.job={key,san,done,board:new Chess(),scores:scores||[],q:scores?accFix(scores):null,worker:null};accGo();}
-function accGo(){const j=ACC.job;if(!j||j.worker||document.hidden)return;let w,score=null;try{w=j.worker=new Worker('engine/stockfish-19-lite-single.js');}catch(e){ACC.job=null;return;}
-  const end=()=>{accStop();const a=accDone(j.san,j.scores);if(a)j.done(a);};
-  const put=v=>{if(j.q){const i=j.q.shift();if(Number.isFinite(v))j.scores[i]=v;next();return;}
-    j.scores.push(v);if(j.scores.length>j.san.length){j.q=repGet(j.san)?[]:accFix(j.scores);next();return;}try{j.board.move(j.san[j.scores.length-1]);}catch(e){accStop();return;}next();};
-  const next=()=>{if(ACC.job!==j)return;if(j.q&&!j.q.length)return end();if(document.hidden){w.terminate();j.worker=null;return;}if(j.q){j.board=new Chess();for(let i=0;i<j.q[0];i++)j.board.move(j.san[i]);}const g=j.board;if(g.isGameOver())return put(g.isCheckmate()?(g.turn()==='w'?-3000:3000):0);
-    score=null;w.postMessage('position fen '+g.fen());w.postMessage('go movetime '+(j.q?300:80));};
-  w.onerror=()=>{if(ACC.job===j)accStop();};
-  w.onmessage=e=>{if(ACC.job!==j||j.worker!==w)return;const t=String(e.data);if(t==='readyok')return next();if(t.startsWith('bestmove'))return put(score);
-    const m=/^info .* score (cp|mate) (-?\d+)/.exec(t);if(m&&!/\b(?:upperbound|lowerbound)\b/.test(t))score=(m[1]==='mate'?Math.sign(+m[2])*3000:+m[2])*(j.board.turn()==='w'?1:-1);};
-  w.postMessage('uci');w.postMessage('isready');}
-document.addEventListener('visibilitychange',accGo);
+/* ---- the one analysis of a game. There is never a quick result that changes later: the table and the graph wait for this one.
+   Every position is searched for a fixed number of nodes, not for a time, from an empty memory, so a slow phone and a fast computer
+   get the same numbers: AN_N[0] for all, AN_N[1] for the two positions around a move that seems to change the winning chance by 4 points
+   or more. One engine does it all (accTick), one position at a time, and always works on the first of these (accWant):
+   1. a friend game in progress (p2p only: an engine during a Lichess game is against their rules), so it is nearly done at the end;
+      nothing is shown until the game is over. With a Lichess game in progress (not a daily one) the engine stops altogether. 2. the game on screen, finished (ACC.fg): the only one at full speed.
+   3. the saved games without a report, newest first, and those of the chess.com tab. 1 and 3 rest 1.5 times what they worked (40 %).
+   Unfinished work is kept in ot.anPart, so closing the app or taking a move back loses nothing. ---- */
+const AN_N=[1e5,1e6],AN_MAX=60;
+function accParts(){if(!ACC.parts){try{ACC.parts=JSON.parse(localStorage.getItem('ot.anPart')||'[]');}catch(e){}if(!Array.isArray(ACC.parts))ACC.parts=[];}return ACC.parts;}
+function accKeep(){const j=ACC.job;if(j&&j.s.length>1)ACC.parts=[{k:j.key,s:j.s.slice(),d:[...j.d]},...accParts().filter(x=>x.k!==j.key&&!j.key.startsWith(x.k+' '))].slice(0,3);j&&(j.n=0);try{localStorage.setItem('ot.anPart',JSON.stringify(accParts()));}catch(e){}}
+/* takes up a game, from whatever is already known of the same first moves */
+function accTake(t){const key=t.san.join(' ');if(ACC.job?.key===key){ACC.job.id=t.id;return true;}if(ACC.job)accKeep();ACC.job=null;
+  const g=new Chess(),f=[g.fen()],o=[null];try{for(const m of t.san){if(!g.move(m))throw 0;f.push(g.fen());o.push(g.isGameOver()?(g.isCheckmate()?(g.turn()==='w'?-3000:3000):0):null);}}catch(e){ACC.bad.add(key);return false;}
+  let s=[],d=[];for(const x of accParts()){const k=x.k.split(' ');let n=0;while(n<k.length&&n<t.san.length&&k[n]===t.san[n])n++;const l=Math.min(n+1,x.s.length);if(n&&l>s.length){s=x.s.slice(0,l);d=x.d.filter(i=>i<l);}}
+  ACC.job={key,san:t.san,id:t.id,f,o,s,d:new Set(d),n:0};return true;}
+/* what to look at next: [position, how long], or null when there is nothing left */
+function accNext(j){const s=j.s;if(j.d.size<AN_MAX)for(let k=s.length-2;k>=0;k--)if(Math.abs(accW(s[k])-accW(s[k+1]))>=4)for(const q of [k,k+1])if(!j.d.has(q)&&j.o[q]==null)return [q,1];return s.length<j.f.length?[s.length,0]:null;}
+function accDone(j){const val=accOf(j.s),rep=repMake(j.san,j.s);let hit=0;
+  if(val&&rep){const a=gmAll();for(const x of a)if(Array.isArray(x.san)&&x.san.length===j.san.length&&x.san.join(' ')===j.key){x.acc=val;x.rep=rep;hit=1;}if(hit)gmPut(a);
+    const c=CC.list.find(x=>x.id===j.id||x.san?.join(' ')===j.key);if(c){ccPatch(x=>x===c,{acc:val,rep});hit=1;}}
+  const fg=ACC.fg&&ACC.fg.san.join(' ')===j.key?ACC.fg:null;if(fg||!hit){ACC.key=j.key;ACC.val=val;ACC.rep=rep;}
+  if(hit){ACC.job=null;ACC.parts=accParts().filter(x=>x.k!==j.key);}accKeep();ACC.job=null;if(!hit)ACC.bad.add(j.key);if(fg){ACC.fg=null;fg.done();}}
+/* the game someone is waiting for. ok() says whether it is still on screen; if not, it goes back to its place in the queue */
+function accFg(san,ok,done,step){ACC.fg={san,ok,done,step};const j=ACC.busy;if(j&&j.key!==san.join(' ')){ACC.w?.terminate();ACC.w=null;ACC.busy=null;}clearTimeout(ACC.t);ACC.t=0;accTick();}
+const accIsFg=san=>!!ACC.fg&&ACC.fg.san.join(' ')===san.join(' ');
+function accPct(){const f=ACC.fg,j=ACC.job;if(!f)return '';const k=f.san.join(' ');return j?.key===k?Math.floor(100*Math.max(0,j.s.length-1)/j.f.length)+'%':'';}
+function accWant(){if(document.hidden||typeof Worker==='undefined')return null;const on=window.__ON?.now?.()||{};
+  if(on.san)return {san:on.san,slow:true,live:true};if(on.stop)return null;
+  if(ACC.fg&&ACC.fg.ok()&&!ACC.bad.has(ACC.fg.san.join(' ')))return {san:ACC.fg.san};
+  if(on.busy||drill||ENG.busy||(BOT.on&&!endAt(line.length))||!$('#pzOv').hidden||!$('#viOv').hidden)return null;
+  if(ACC.idle&&performance.now()<ACC.idle)return null;
+  const a=[...gmAll(),...CC.list.slice(0,60)].filter(x=>x&&x.rep?.v!==2&&(x.pgn&&!x.san||Array.isArray(x.san)&&x.san.length>3)).sort((x,y)=>(y.t||0)-(x.t||0));
+  for(const x of a){if(ACC.bad.has(x.id))continue;let san=x.san;if(!san){const q=gmParse(x.pgn);san=q&&!q.bad&&q.san;}if(!san||san.length<4||ACC.bad.has(san.join(' '))){ACC.bad.add(x.id);continue;}return {san,id:x.id,slow:true};}
+  ACC.idle=performance.now()+20000;return null;}
+function accTick(){ACC.t=0;if(ACC.busy)return;const again=ms=>{clearTimeout(ACC.t);ACC.t=setTimeout(accTick,ms);};
+  /* a game of the queue is finished before looking for the next one, unless something more urgent comes up */
+  const t=accWant();if(!t){if(ACC.job?.n)accKeep();if(ACC.w){ACC.w.terminate();ACC.w=null;}return again(1500);}
+  if(!accTake(t))return again(50);const j=ACC.job,q=accNext(j);if(!q){if(t.live){if(j.n)accKeep();return again(700);}accDone(j);return again(50);}
+  const [i,deep]=q,put=v=>{j.s[i]=v;if(deep)j.d.add(i);if(++j.n>=4||deep)accKeep();const f=ACC.fg;if(f&&f.san.join(' ')===j.key)f.step?.(accNext(j)?.[1]?null:j.s);};
+  if(j.o[i]!=null){put(j.o[i]);return again(0);}
+  if(!ACC.w){try{ACC.w=new Worker('engine/stockfish-19-lite-single.js');}catch(e){return;}ACC.w.postMessage('uci');}
+  const w=ACC.w,t0=performance.now();let v=0;ACC.busy=j;
+  w.onerror=()=>{w.terminate();if(ACC.w!==w)return;ACC.w=null;ACC.busy=null;again(15000);};
+  w.onmessage=e=>{if(ACC.w!==w||ACC.busy!==j)return;const x=String(e.data);
+    if(x.startsWith('bestmove')){ACC.busy=null;put(v);return again(t.slow?Math.min(8000,(performance.now()-t0)*1.5):0);}
+    const m=/^info .* score (cp|mate) (-?\d+)/.exec(x);if(m&&!/\b(?:upperbound|lowerbound)\b/.test(x))v=(m[1]==='mate'?Math.sign(+m[2])*3000:+m[2])*(j.f[i].split(' ')[1]==='w'?1:-1);};
+  w.postMessage('ucinewgame');w.postMessage('position fen '+j.f[i]);w.postMessage('go nodes '+AN_N[deep]);}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ACC.job)accKeep();ACC.w?.terminate();ACC.w=null;ACC.busy=null;}else if(!ACC.t)accTick();});
+setTimeout(accTick,6000);
 function gmEvalDraw(){
   const L=(en,es)=>LANG==='es'?es:en;
   const box=$('#gmClk'),svg=box.querySelector('svg.gv'),scores=gmEval?.scores||[];
@@ -6367,8 +6400,6 @@ function gmEvalDraw(){
   box.querySelector('.gmEvalStatus').textContent=gmEval?.failed?L('Evaluation unavailable','Evaluación no disponible'):
     gmEval?.done?'':L('Analyzing…','Analizando…');
 }
-/* the graph is done: second look at the doubtful moves, then the report */
-function gmRepRun(){const e=gmEval;if(!e||!e.done||gmRev.san.length<4||e.scores.length!==gmRev.san.length+1||ACC.job?.key===gmRev.san.join(' '))return;accRun(gmRev.san.slice(),()=>{if(e!==gmEval)return;e.scores=ACC.scores.slice();renderCaps();if(gmOnMain()){gmEvalDraw();repUI();}},e.scores.slice());}
 /* going through the errors: the row takes the graph's place; each stop is the position before the error */
 function repOff(){REP.on=false;document.body.classList.remove('repOn');const n=$('#repNav');if(n)n.hidden=true;}
 function repGo(i){if(!gmRev||!REP.list.length)return;REP.i=Math.max(0,Math.min(REP.list.length-1,i));const k=REP.list[REP.i];setLine(gmRev.san.slice(),k);sel=null;render();}
@@ -6388,49 +6419,12 @@ function repUI(){
   const k=REP.list[REP.i],t=repGet(gmRev.san)?.j[k],L=prText,[c,q,n]=t==='b'?['cB','??',L('Blunder','Error grave')]:t==='m'?['cM','?',L('Mistake','Error')]:['cI','?!',L('Inaccuracy','Imprecisión')],sv=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   nav.innerHTML=`<button data-r="-1" aria-label="${L('Previous mistake','Error anterior')}"${REP.i?'':' disabled'}>${sv('M15 6l-6 6 6 6')}</button><div>${gmRev.me?L('You played','Jugaste'):L('Played','Se jugó')} <b class="${c}">${esc(gmRev.san[k])}${q}</b> <br>${n} · ${REP.i+1}/${REP.list.length}</div><button data-r="1" aria-label="${L('Next mistake','Error siguiente')}"${REP.i<REP.list.length-1?'':' disabled'}>${sv('M9 6l6 6-6 6')}</button><button data-r="x" aria-label="${L('Close','Cerrar')}">✕</button>`;}
 function gmEvalRun(){
-  if(engQuiet()||!gmOnMain()||gmEval?.worker||gmEval?.failed)return;
-  if(gmEval?.done){if(!repGet(gmRev.san))gmRepRun();return;}
-  accStop();
-  if(!gmEval&&ACC.scores&&ACC.key===gmRev.san.join(' ')){gmEval={scores:ACC.scores.slice(),worker:null,done:true};gmEvalDraw();if(!repGet(gmRev.san))gmRepRun();return;}
-  if(!gmEval)gmEval={board:new Chess(),scores:[],worker:null,index:0};
-  const state=gmEval;
-  let worker;
-  try{worker=new Worker('engine/stockfish-19-lite-single.js');}catch(e){state.failed=true;gmEvalDraw();return;}
-  state.worker=worker;
-  let score=null;
-  function stop(){worker.terminate();state.worker=null;}
-  function next(){
-    if(state!==gmEval||!gmOnMain()||engQuiet()){stop();return;}
-    const g=state.board;
-    if(g.isGameOver()){
-      finish(g.isCheckmate()?(g.turn()==='w'?-3000:3000):0);return;
-    }
-    score=null;
-    worker.postMessage('position fen '+g.fen());
-    worker.postMessage('go movetime 80');
-  }
-  function finish(value){
-    state.scores.push(value);
-    if(state.index===gmRev.san.length){state.done=true;stop();if(repGet(gmRev.san)){accDone(gmRev.san,state.scores);renderCaps();}else gmRepRun();}
-    else{
-      try{state.board.move(gmRev.san[state.index++]);}catch(e){state.failed=true;stop();}
-    }
-    if(gmOnMain())gmEvalDraw();
-    if(state.worker)next();
-  }
-  worker.onerror=()=>{stop();state.failed=true;if(state===gmEval&&gmOnMain())gmEvalDraw();};
-  worker.onmessage=e=>{
-    if(state!==gmEval)return;
-    const msg=String(e.data);
-    if(msg==='readyok'){next();return;}
-    if(msg.startsWith('bestmove')){finish(score);return;}
-    const m=/^info .* score (cp|mate) (-?\d+)/.exec(msg);
-    if(m&&!/\b(?:upperbound|lowerbound)\b/.test(msg)){
-      const v=Number(m[2]);
-      score=(m[1]==='mate'?Math.sign(v)*3000:v)*(state.board.turn()==='w'?1:-1);
-    }
-  };
-  worker.postMessage('uci');worker.postMessage('isready');
+  if(!gmRev||engQuiet()||!gmOnMain())return;const san=gmRev.san,rep=repGet(san);
+  if(rep){if(!gmEval?.done){gmEval={scores:repS(rep,san),done:true};gmEvalDraw();}return;}
+  if(gmEval?.done||(gmEval&&accIsFg(san)))return;
+  const e=gmEval||(gmEval={scores:[],done:false}),mine=()=>gmEval===e&&gmRev?.san===san;
+  accFg(san,()=>mine()&&gmOnMain()&&!engQuiet(),()=>{if(!mine())return;e.done=true;if(repGet(san))e.scores=repS(repGet(san),san);renderCaps();if(gmOnMain()){gmEvalDraw();repUI();}},
+    s=>{if(!mine())return;if(s){e.scores=s.slice();if(gmOnMain()&&!engQuiet())gmEvalDraw();}document.querySelectorAll('.repPc').forEach(x=>x.textContent=accPct());});
 }
 document.addEventListener('visibilitychange',gmEvalRun);
 $('#landing').addEventListener('close',gmEvalRun);
@@ -8802,11 +8796,11 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     try{if(G.p2p){if(!p2Send({t:'ch',text,name:u}))throw new Error(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'));p2Save();}
       else await NET.chat(G.id,text);}catch(e){say((e&&e.message)||L('Could not send','No se pudo enviar'));}}
   /* accuracy next to each name, once the game is over */
-  function accUI(){if(!G.over){accStop();return;}if(G.fen0!==new Chess().fen()||G.moves.length<4||G.status==='aborted')return;const g=G;
+  function accUI(){if(!G.over)return;if(G.fen0!==new Chess().fen()||G.moves.length<4||G.status==='aborted')return;const g=G;
     if(!g.accS||g.accN!==g.moves.length){const c=new Chess();g.accN=g.moves.length;g.accS=g.moves.map(u=>c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}
     /* the report under the buttons; it fills in when the engine is done */
     const put=a=>{const e=$('#onRep');if(G!==g||!e)return;const nm=p=>p&&(p.name||p.id||(p.aiLevel?'Stockfish '+p.aiLevel:''));e.innerHTML=repHTML({rep:a&&repGet(g.accS),acc:a,left:g.col,me:g.watch?null:g.col,w:nm(g.w),b:nm(g.b)});if(a&&repGet(g.accS))ov.querySelectorAll('.onAcc').forEach(x=>{x.className='onAcc gmAcc rp end';x.innerHTML=repTag(repGet(g.accS),a,x.dataset.c);x.onclick=()=>e.scrollIntoView({behavior:'smooth',block:'end'});});const b=e.querySelector('.repBt');if(b)b.onclick=()=>{$('#onAna').click();if(gmRev){if(g.watch)gmRev.me=null;repStart();}};},a=accGet(g.accS);
-    if(a&&repGet(g.accS))put(a);else{put(null);accRun(g.accS,put);}}
+    if(a&&repGet(g.accS))put(a);else{put(null);if(!accIsFg(g.accS))accFg(g.accS,()=>G===g&&g.over&&!ov.hidden,()=>put(accGet(g.accS)),()=>ov.querySelectorAll('.repPc').forEach(x=>x.textContent=accPct()));}}
   function ui(){chatHold();{const c=bd.parentElement.querySelector('#onCf');if(c&&!(G&&G.pend&&!AN))c.remove();}p2TkUI();const chatBox=$('#onChat');if(chatBox&&chatBox.parentNode===side)ov.appendChild(chatBox);$('#onUser').textContent=me?me.username:'';
     const p2Btn=`<button id="botB" class="onList"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg><b>${L('Play the computer','Jugar contra la computadora')}</b></button><button id="p2B" class="onList"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="7" height="12" rx="1.5"/><rect x="15" y="6" width="7" height="12" rx="1.5"/><path d="M9 10h6M9 14h6"/></svg><b>${L('Play a friend','Jugar con un amigo')}</b></button>`;
     const liBtn=`<button id="liB" class="onList"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h8M9 20c0-3 1.2-4.2 1.2-6.2C8.4 12.6 8 10.8 9.2 9.2 10 8.1 10 6.6 9.2 5.4 11.4 5 13 6.2 13.4 8.2c1.8.3 3.2 1.8 3.2 3.8 0 1.4-.6 2.4-1.6 3.2.8 1.4 1.2 2.8 1.2 4.8"/></svg><b>${L('Play through Lichess','Jugar a través de Lichess')}</b></button>`;
@@ -8815,7 +8809,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     {const bw=ov.querySelector('.pzbw'),on=!!G,was=ov.classList.contains('p2bars');bw.querySelectorAll('.pBar').forEach(e=>e.remove());ov.classList.toggle('p2bars',on);
       if(on){const bar=(c,id)=>{const p=(c==='w'?G.w:G.b)||{},nm=p.name||p.id||(p.aiLevel?'Stockfish '+p.aiLevel:'?'),mine=c===G.col,pic=G.watch?(c==='w'?G.wPic:G.bPic):(mine?prGet().pic:G.p2p?P2.opPic:null);
           return `<div class="onPl pBar" id="${id}"${!mine&&!G.watch&&!p.aiLevel?` data-opp role="button" tabindex="0" aria-label="${esc(L('Open the profile of ','Abrir el perfil de ')+nm)}"`:''}><i class="pAv"${pic?` style="background-image:url('${pic}')"`:''}>${pic?'':esc(nm.trim().charAt(0).toUpperCase())}</i><div class="onNm"><div class="nmR"><span>${esc(nm)}${p.rating?` <small class="pRt">(${p.rating})</small>`:''}</span><small class="onAcc" data-c="${c}"></small></div><div class="capr onCap"></div></div><b class="onCk"></b></div>`;};
-        bw.insertAdjacentHTML('afterbegin',bar(G.col==='w'?'b':'w','onTop'));bw.insertAdjacentHTML('beforeend',bar(G.col,'onBot'));if(!G.over)accStop();}
+        bw.insertAdjacentHTML('afterbegin',bar(G.col==='w'?'b':'w','onTop'));bw.insertAdjacentHTML('beforeend',bar(G.col,'onBot'));}
       if(on!==was)setTimeout(lay,0);}
     if(G&&G.watch){
       const won=G.winner&&G.winner===(G.col==='w'?'white':'black');
@@ -8989,7 +8983,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(!hasScope()){try{const r=await fetch(API+'/api/token/test',{method:'POST',body:tok()}),j=await r.json(),t=j[tok()];
         if(t===null){liSet(null);}else if(t&&/board:play/.test(t.scopes||'')&&/challenge:write/.test(t.scopes||''))ls.set('ot.liScope','play');}catch(e){}ui();if(!tok()||!hasScope())return;}
     try{me=await NET.me();}catch(e){if(e===401){liSet(null);}ui();return;}ui();listen();loadFriends();loadDaily();}
-  function close(){AN=null;accStop();if(G?.watch)G=null;ov.classList.remove('watch','watchNoClk');ov.querySelector('.tbar b').textContent=L('Play','Jugar');if(G?.p2p&&G.over){p2Stop();G=null;}else if(P2.host&&!P2.S){p2Stop();frInv=null;}ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}stopGame(false);view='lobby';
+  function close(){AN=null;if(G?.watch)G=null;ov.classList.remove('watch','watchNoClk');ov.querySelector('.tbar b').textContent=L('Play','Jugar');if(G?.p2p&&G.over){p2Stop();G=null;}else if(P2.host&&!P2.S){p2Stop();frInv=null;}ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}stopGame(false);view='lobby';
     scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);}
   window.onDailyBack=()=>{if(ov.hidden||!isDaily())return false;if(AN&&AN.cond&&(AN.mv.length||AN.set!=null))anList();else if(AN)anStop();else if(G.pend)pendUndo();else leaveDaily();return true;};
   window.onPlayBack=()=>{if(ov.hidden||(G&&!G.over))return false;if(view==='tc'){view=sc.back||'lobby';ui();return true;}if(view==='direct'){p2Stop();frInv=null;view='lobby';ui();return true;}if(view==='li'||view==='friends'){if(seekCtl)seekCtl.abort();seekC=null;seekCtl=null;view='lobby';ui();return true;}return false;};
@@ -9018,11 +9012,14 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     draw();ui();lay();
   }
   /* back from that old game to the running one */
-  function p2Home(){if(!AWAY)return false;const g=AWAY;AWAY=null;AN=null;accStop();stopGame(true);sl=null;vp=null;PM=[];OMK={a:[],s:[]};
+  function p2Home(){if(!AWAY)return false;const g=AWAY;AWAY=null;AN=null;stopGame(true);sl=null;vp=null;PM=[];OMK={a:[],s:[]};
     ov.classList.remove('watch','watchNoClk');G=g;const at=g.at;clearInterval(tick);tick=setInterval(()=>{clockUI();p2Flag();},250);p2Apply();if(G&&!G.over)G.at=at;ui();lay();clockUI();return true;}
   window.gmWatch=watchGame;
   window.gmWatching=()=>!!(G&&G.watch&&!ov.hidden);
-  window.__ON={NET,get G(){return G;}};}
+  /* for the analysis (accWant): a friend game in progress gives its moves; any other game in progress, busy */
+  const now=()=>{const g=AWAY||G;if(!g||g.over)return null;if(!g.p2p||g.watch)return {stop:!isDaily()&&!g.watch,busy:!isDaily()||!ov.hidden};if(g.fen0!==new Chess().fen()||!g.moves.length)return {busy:true};
+    const k=g.moves.join(' ');if(g.anK!==k){const c=new Chess();try{g.anS=g.moves.map(u=>c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){return {busy:true};}g.anK=k;}return {san:g.anS};};
+  window.__ON={NET,now,get G(){return G;}};}
 
 
 

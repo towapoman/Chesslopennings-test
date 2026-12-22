@@ -9,7 +9,7 @@ const CFG={
   appId:'1:282436514220:web:89629e28c0096ebd9cca09'
 };
 const APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
-const SKIP=new Set(['ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
+const SKIP=new Set(['ot.anPart','ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
 const PROFILE_KEYS=new Set(['ot.prof','ot.games','ot.rating','ot.pzR','ot.pzHist','ot.fid','ot.handle']);
 const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch(e){return en;}};
 const $=s=>document.querySelector(s);
@@ -51,7 +51,7 @@ function mergeVal(k,a,b){
   if(k==='ot.games'||k==='ot.pzHist'||k==='ot.friends'||k==='ot.frPend'||k==='ot.ratedG'||k==='ot.pzSeen'||k==='ot.pzRuns'||k==='ot.drills'||k==='ot.drillSets'){
     const A=parse(a),B=parse(b);if(!Array.isArray(A))return b;if(!Array.isArray(B))return a;
     const out=[],seen=new Set();
-    for(const x of A.concat(B)){const id=x&&typeof x==='object'?(x.id||x.gid||JSON.stringify(x)):String(x);if(seen.has(id))continue;seen.add(id);out.push(x);}
+    for(const x of A.concat(B)){const id=x&&typeof x==='object'?(x.id||x.gid||JSON.stringify(x)):String(x);if(seen.has(id)){/* a game analysed on one device only: keep the analysis */if(k==='ot.games'&&x?.rep?.v===2){const y=out.find(o=>o?.id===id);if(y&&y.rep?.v!==2){y.rep=x.rep;y.acc=x.acc;}}continue;}seen.add(id);out.push(x);}
     return JSON.stringify(out);
   }
   if(k==='ot.notes'||k==='ot.flags'||k==='ot.marks'||k==='ot.miss'||k==='ot.fam'||k==='ot.rating'||k==='ot.prof'||k==='ot.groups'){
