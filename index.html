@@ -6148,38 +6148,28 @@ function sfx(kind){
     case 'low3':[0,.13,.26].forEach(d=>tone(t+d,1480,.1,{type:'square',vol:.08}));break;
   }
 }
-/* end of a game: win = "pa-pa-pa PAAA, pa-RAAA" (brass, drums, cymbal, bells, a little hall echo), loss, draw */
+/* end of a game, short and punchy: win = "chicka POW POW" (two ticks, two big hits, the second one higher), loss = two low thuds, draw */
 function winFanfare(c,t,noise){
-  const comp=c.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=4;const out=c.createGain();out.gain.value=.75;comp.connect(out).connect(c.destination);
-  const bus=c.createGain();bus.gain.value=.8;bus.connect(comp);
-  const len=Math.floor(c.sampleRate*1.8),ir=c.createBuffer(2,len,c.sampleRate);
-  for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}
-  const hall=c.createConvolver(),wet=c.createGain();hall.buffer=ir;wet.gain.value=.3;bus.connect(hall).connect(wet).connect(comp);
-  const brass=(at,f,dur,vol,last)=>{const lp=c.createBiquadFilter(),g=c.createGain();lp.type='lowpass';lp.Q.value=.8;
-    lp.frequency.setValueAtTime(f*1.5,at);lp.frequency.linearRampToValueAtTime(f*6,at+.05);lp.frequency.setTargetAtTime(f*3.2,at+.06,last?.5:.12);
-    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.022);g.gain.setTargetAtTime(vol*.75,at+.03,.1);g.gain.setTargetAtTime(0,at+dur,last?.28:.03);
-    lp.connect(g).connect(bus);const end=at+dur+(last?1.6:.25);
-    [-6,6].forEach(ct=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=ct;
-      if(last){const v=c.createOscillator(),vg=c.createGain();v.frequency.value=5.4;vg.gain.setValueAtTime(0,at);vg.gain.linearRampToValueAtTime(9,at+.6);v.connect(vg).connect(o.detune);v.start(at);v.stop(end);}
-      o.connect(lp);o.start(at);o.stop(end);});};
-  const drum=(at,vol)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(125,at);o.frequency.exponentialRampToValueAtTime(62,at+.12);
-    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.004);g.gain.setTargetAtTime(0,at+.02,.13);o.connect(g).connect(bus);o.start(at);o.stop(at+.9);};
-  const hiss=(at,vol,up,tau)=>{const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=noise;n.loop=true;f.type='highpass';f.frequency.value=5200;
-    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+up);g.gain.setTargetAtTime(0,at+up,tau);n.connect(f).connect(g).connect(bus);n.start(at);n.stop(at+up+tau*6);};
-  const bell=(at,f,vol)=>[[1,1],[2.76,.35]].forEach(([k,a])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*k;
-    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*a,at+.004);g.gain.setTargetAtTime(0,at+.01,.22/k);o.connect(g).connect(bus);o.start(at);o.stop(at+1.5);});
-  /* [when, how long, notes low to high] */
-  [[0,.08,[196,330,392]],[.14,.08,[196,330,392]],[.28,.08,[196,330,392]],[.42,.36,[175,349,440,523]],[.86,.13,[196,392,494,587]],[1.04,1.05,[131,262,392,523,659,784]]]
-    .forEach(([d,dur,fs],i)=>fs.forEach((f,j)=>brass(t+d,f,dur,(j===fs.length-1?.17:.1)*(i===5?.9:1),i===5)));
-  drum(t,.35);drum(t+.42,.55);drum(t+.86,.35);drum(t+.95,.35);drum(t+1.04,.85);
-  hiss(t+.55,.09,.48,.05);hiss(t+1.04,.2,.004,.38);
-  [1047,1319,1568,2093,2637].forEach((f,i)=>bell(t+1.2+i*.085,f,.07));
+  const comp=c.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.09;
+  const out=c.createGain();out.gain.value=.58;comp.connect(out).connect(c.destination);
+  const hiss=(at,type,fr,vol,tau)=>{const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=noise;f.type=type;f.frequency.value=fr;
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.002);g.gain.setTargetAtTime(0,at+.004,tau);n.connect(f).connect(g).connect(comp);n.start(at);n.stop(at+.48);};
+  const pow=(at,fs,vol,dur,tau)=>{
+    const k=c.createOscillator(),kg=c.createGain();k.frequency.setValueAtTime(190,at);k.frequency.exponentialRampToValueAtTime(52,at+.09);
+    kg.gain.setValueAtTime(0,at);kg.gain.linearRampToValueAtTime(vol,at+.003);kg.gain.setTargetAtTime(0,at+.05,tau*.8);k.connect(kg).connect(comp);k.start(at);k.stop(at+.9);
+    hiss(at,'bandpass',1900,vol*.75,.045);
+    const lp=c.createBiquadFilter(),g=c.createGain();lp.type='lowpass';lp.Q.value=1;lp.frequency.setValueAtTime(6500,at);lp.frequency.setTargetAtTime(1300,at+.02,.09);
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*.15,at+.005);g.gain.setTargetAtTime(0,at+dur,tau);lp.connect(g).connect(comp);
+    fs.forEach(f=>[-8,8].forEach(ct=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=ct;o.connect(lp);o.start(at);o.stop(at+.95);}));};
+  hiss(t,'highpass',5000,.4,.018);hiss(t+.09,'highpass',7000,.28,.012);
+  pow(t+.18,[98,196,294,392],.8,.07,.025);
+  pow(t+.38,[131,262,392,523,784],1,.16,.1);hiss(t+.38,'highpass',6000,.16,.12);
 }
 function endSound(k){
   if(!SND.on)return;const c=actx();if(!c)return;const t=c.currentTime+.02;
   if(k==='win')return winFanfare(c,t,SND.noise);
-  const N=k==='loss'?[[392,0],[370,.22],[349,.44],[262,.7]]:[[523,0],[523,.2]];
-  N.forEach(([f,d],i)=>tone(t+d,f,i===N.length-1?.9:.22,{type:'triangle',vol:.22}));
+  if(k==='loss')[[196,0,.16],[131,.17,.42]].forEach(([f,d,l])=>{tone(t+d,f,l,{type:'triangle',vol:.4});tone(t+d,f*1.5,l*.7,{type:'triangle',vol:.14});});
+  else [0,.15].forEach(d=>tone(t+d,523,d?.3:.12,{type:'triangle',vol:.22}));
 }
 function buzzer(){ // drill mistake: a short, softer "nope" buzz. Silent when sound is off, like every other sound.
   if(!SND.on)return;const c=actx();if(!c)return;const t=c.currentTime+.005,dur=.32;
