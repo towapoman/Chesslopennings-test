@@ -733,7 +733,8 @@ async function boot(){
     fb={...authM,...fsM};
     const app=appM.initializeApp(CFG);
     auth=authM.getAuth(app);db=fsM.getFirestore(app);
-    try{await authM.setPersistence(auth,authM.browserLocalPersistence);}catch(e){}
+    /* no setPersistence here: getAuth already keeps the session (IndexedDB). Asking for localStorage moved it on every start, deleting it
+       first and writing it after, so a reload at that moment, or a full localStorage, signed the user out. */
     authM.onAuthStateChanged(auth,updateUser);
   }catch(e){
     checking=false;
