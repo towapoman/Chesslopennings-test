@@ -6148,22 +6148,30 @@ function sfx(kind){
     case 'low3':[0,.13,.26].forEach(d=>tone(t+d,1480,.1,{type:'square',vol:.08}));break;
   }
 }
-/* end of a game, short and punchy: win = "chicka POW POW" (two ticks, two big hits, the second one higher), loss = two low thuds, draw */
+/* end of a game, short and punchy: win = a quarter-second rise (drum roll, whoosh, sliding note) into two big hits, loss = two low thuds, draw */
 function winFanfare(c,t,noise){
-  const comp=c.createDynamicsCompressor();comp.threshold.value=-12;comp.ratio.value=4;comp.attack.value=.004;comp.release.value=.09;
-  const out=c.createGain();out.gain.value=.58;comp.connect(out).connect(c.destination);
+  /* soft clipping: loud and fat, and the low hits are heard on a phone speaker too */
+  const drive=c.createWaveShaper(),cv=new Float32Array(1025);for(let i=0;i<1025;i++)cv[i]=Math.tanh((i/512-1)*2.4);drive.curve=cv;drive.oversample='2x';
+  const pre=c.createGain(),out=c.createGain();pre.gain.value=.55;out.gain.value=.8;pre.connect(drive).connect(out).connect(c.destination);
   const hiss=(at,type,fr,vol,tau)=>{const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=noise;f.type=type;f.frequency.value=fr;
-    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.002);g.gain.setTargetAtTime(0,at+.004,tau);n.connect(f).connect(g).connect(comp);n.start(at);n.stop(at+.48);};
-  const pow=(at,fs,vol,dur,tau)=>{
-    const k=c.createOscillator(),kg=c.createGain();k.frequency.setValueAtTime(190,at);k.frequency.exponentialRampToValueAtTime(52,at+.09);
-    kg.gain.setValueAtTime(0,at);kg.gain.linearRampToValueAtTime(vol,at+.003);kg.gain.setTargetAtTime(0,at+.05,tau*.8);k.connect(kg).connect(comp);k.start(at);k.stop(at+.9);
-    hiss(at,'bandpass',1900,vol*.75,.045);
-    const lp=c.createBiquadFilter(),g=c.createGain();lp.type='lowpass';lp.Q.value=1;lp.frequency.setValueAtTime(6500,at);lp.frequency.setTargetAtTime(1300,at+.02,.09);
-    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*.15,at+.005);g.gain.setTargetAtTime(0,at+dur,tau);lp.connect(g).connect(comp);
-    fs.forEach(f=>[-8,8].forEach(ct=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=ct;o.connect(lp);o.start(at);o.stop(at+.95);}));};
-  hiss(t,'highpass',5000,.4,.018);hiss(t+.09,'highpass',7000,.28,.012);
-  pow(t+.18,[98,196,294,392],.8,.07,.025);
-  pow(t+.38,[131,262,392,523,784],1,.16,.1);hiss(t+.38,'highpass',6000,.16,.12);
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.002);g.gain.setTargetAtTime(0,at+.004,tau);n.connect(f).connect(g).connect(pre);n.start(at);n.stop(at+.48);};
+  const pow=(at,fs,vol,dur,tau,low)=>{
+    const k=c.createOscillator(),kg=c.createGain();k.frequency.setValueAtTime(260,at);k.frequency.exponentialRampToValueAtTime(low,at+.08);
+    kg.gain.setValueAtTime(0,at);kg.gain.linearRampToValueAtTime(vol*1.5,at+.002);kg.gain.setTargetAtTime(0,at+.06,tau);k.connect(kg).connect(pre);k.start(at);k.stop(at+.9);
+    hiss(at,'bandpass',1500,vol*.9,.04);hiss(at,'highpass',3500,vol*.35,.012);
+    const lp=c.createBiquadFilter(),g=c.createGain();lp.type='lowpass';lp.Q.value=1;lp.frequency.setValueAtTime(7000,at);lp.frequency.setTargetAtTime(1200,at+.02,.1);
+    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*.17,at+.004);g.gain.setTargetAtTime(0,at+dur,tau);lp.connect(g).connect(pre);
+    fs.forEach(f=>[-9,9].forEach(ct=>{const o=c.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=ct;o.connect(lp);o.start(at);o.stop(at+.95);}));};
+  /* the rise */
+  const R=.25,n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();n.buffer=noise;f.type='bandpass';f.Q.value=1.2;
+  f.frequency.setValueAtTime(500,t);f.frequency.exponentialRampToValueAtTime(7000,t+R);g.gain.setValueAtTime(.02,t);g.gain.exponentialRampToValueAtTime(.7,t+R-.01);g.gain.linearRampToValueAtTime(0,t+R);
+  n.connect(f).connect(g).connect(pre);n.start(t);n.stop(t+R+.02);
+  const s=c.createOscillator(),sg=c.createGain();s.type='sawtooth';s.frequency.setValueAtTime(131,t);s.frequency.exponentialRampToValueAtTime(523,t+R);
+  sg.gain.setValueAtTime(.01,t);sg.gain.exponentialRampToValueAtTime(.2,t+R-.01);sg.gain.linearRampToValueAtTime(0,t+R);s.connect(sg).connect(pre);s.start(t);s.stop(t+R+.02);
+  [0,.075,.135,.18,.215].forEach((d,i)=>hiss(t+d,'bandpass',1300+i*350,.2+i*.12,.014));
+  /* a breath of silence, then POW POW */
+  pow(t+.275,[98,196,294,392],.85,.06,.03,60);
+  pow(t+.44,[65,131,262,392,523,784],1.1,.16,.12,46);hiss(t+.44,'highpass',6000,.25,.11);
 }
 function endSound(k){
   if(!SND.on)return;const c=actx();if(!c)return;const t=c.currentTime+.02;
