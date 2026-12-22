@@ -16,7 +16,10 @@ const $=s=>document.querySelector(s);
 
 let auth=null,db=null,user=null,fb=null,applying=false,pushT=0,unsub=null,ready=false;
 let checking=true,signing=false,accountError='',syncError='',linking=false,keepLocalFriends=false;
-let profileTimer=0,profileWrite=null,publishedProfile='';
+let profileTimer=0,profileDue=0,profileWrite=null,publishedProfile='';
+/* What the cloud has, so only what differs is written (Firestore's free plan: 20,000 writes and 50,000 reads a day).
+   vals = key -> value, from the account's listener and from our own finished writes; known = the server has answered. */
+let cloud={vals:new Map(),known:false,busy:false,again:false},pushFirst=0;
 
 function norm(k){k=String(k||'');return k.startsWith('tst.')?k.slice(4):k;}
 function syncable(k){k=norm(k);return k.startsWith('ot.')&&!SKIP.has(k)&&k.length<80&&!k.includes('/');}
@@ -97,13 +100,18 @@ function ui(){
 function note(k,v){
   if(!ready||applying||!user||!syncable(k))return;
   stamp(k,Date.now());
-  clearTimeout(pushT);pushT=setTimeout(pushDirty,700);
-  if(PROFILE_KEYS.has(norm(k)))scheduleProfile();
+  /* changes that come together go together: 4 s after the last one, 30 s after the first at most, or when the app is hidden */
+  const now=Date.now();if(!pushT)pushFirst=now;
+  clearTimeout(pushT);pushT=setTimeout(pushDirty,Math.max(0,Math.min(4000,pushFirst+30000-now)));
+  k=norm(k);if(PROFILE_KEYS.has(k))scheduleProfile(k==='ot.prof'||k==='ot.fid'||k==='ot.handle'?2000:60000);
 }
 function hook(){
   const S=Storage.prototype,s=S.setItem,r=S.removeItem;
-  S.setItem=function(k,v){s.call(this,k,v);if(this===localStorage)note(k,v);};
+  S.setItem=function(k,v){const same=this===localStorage&&this.getItem(k)===String(v);s.call(this,k,v);if(this===localStorage&&!same)note(k,v);};
   S.removeItem=function(k){r.call(this,k);if(this===localStorage)note(k);};
+  const flush=()=>{if(pushT)void pushDirty();if(profileTimer)void publishProfile();};
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
+  addEventListener('pagehide',flush);
 }
 
 function profileParts(app,uid){return fb.collection(db,'publicProfiles',app,'players',uid,'parts');}
@@ -123,11 +131,13 @@ function profileData(name){
     puzzles:publicRows('ot.pzHist',['id','fen','mv','t','r','th','op','res','elo'],r=>typeof r.mv==='string')
   };
 }
-function scheduleProfile(){
-  clearTimeout(profileTimer);
-  profileTimer=setTimeout(()=>void publishProfile(),700);
+function scheduleProfile(ms=5000){
+  const at=Date.now()+ms;if(profileTimer&&profileDue<=at)return;
+  clearTimeout(profileTimer);profileDue=at;
+  profileTimer=setTimeout(()=>void publishProfile(),ms);
 }
 async function publishProfile(){
+  clearTimeout(profileTimer);profileTimer=0;
   if(profileWrite){await profileWrite;return publishProfile();}
   const uid=user?.uid,name=savedHandle();
   const fid=myFid();
@@ -141,10 +151,12 @@ async function publishProfile(){
     profileWrite=fb.runTransaction(db,async tx=>{
       const prev=(await tx.get(first)).data()?.count||0;
       const owner=(await tx.get(code)).data()?.uid;
+      /* only the parts that changed */
+      const had=await Promise.all(chunks.map(async(c,i)=>i<prev?(await tx.get(fb.doc(parts,String(i)))).data():null));
       if(user?.uid!==uid)return;
       if(!owner)tx.set(code,{uid});
       for(let i=0;i<count;i++){
-        tx.set(fb.doc(parts,String(i)),{data:chunks[i],count});
+        if(had[i]?.data!==chunks[i]||had[i].count!==count)tx.set(fb.doc(parts,String(i)),{data:chunks[i],count});
       }
       for(let i=count;i<prev;i++)tx.delete(fb.doc(parts,String(i)));
     }).then(()=>{if(user?.uid===uid)publishedProfile=data;},e=>{
@@ -173,8 +185,32 @@ async function lookupProfile(name,fid){
 }
 
 function col(uid){return fb.collection(db,'users',uid,'apps',APP,'kv');}
+/* The account's data comes through one listener, which then stays for the changes (reading it first and listening later cost it twice).
+   Resolves with everything there is; without internet, with what there is after a moment. */
+let last=null,onCloud=null;
+function openCloud(uid){
+  unsub?.();last=null;onCloud=null;
+  const c=cloud={vals:new Map(),known:false,busy:false,again:false};
+  return new Promise((ok,no)=>{
+    let t=0;
+    unsub=fb.onSnapshot(col(uid),{includeMetadataChanges:true},snap=>{
+      if(cloud!==c)return;
+      const known=!snap.metadata?.fromCache,news=known&&!c.known,ch=snap.docChanges();
+      last=snap;
+      if(known){
+        const from=news?snap.docs.map(doc=>({type:'added',doc})):ch;
+        for(const x of from){
+          if(x.type==='removed')c.vals.delete(x.doc.id);
+          else if(!x.doc.metadata?.hasPendingWrites)c.vals.set(x.doc.id,x.doc.data()?.v);
+        }
+        c.known=true;clearTimeout(t);ok(snap);
+      }else if(!t)t=setTimeout(()=>ok(last),3000);
+      if(onCloud&&(news||ch.length))onCloud(snap,news);
+    },e=>{clearTimeout(t);no(e);if(cloud===c&&user?.uid===uid)cloudError(e);});
+  });
+}
 async function pull(uid){
-  const snap=await fb.getDocs(col(uid)),remote={};
+  const snap=await openCloud(uid),remote={};
   snap.forEach(d=>{const x=d.data()||{};if(typeof x.v==='string')remote[d.id]={v:x.v,t:+x.t||0};});
   return remote;
 }
@@ -183,15 +219,20 @@ async function pushOne(uid,k,v,t){
   const s=String(v);if(s.length>900000)return;
   await fb.setDoc(fb.doc(db,'users',uid,'apps',APP,'kv',k),{v:s,t:t||Date.now()});
 }
-async function pushDirty(remote={}){
-  if(!ready||!user||!db)return false;
+async function pushDirty(){
+  clearTimeout(pushT);pushT=0;
+  const c=cloud;
+  if(!ready||!user||!db||!c.known)return false;
+  /* one at a time: what changes meanwhile goes in another round */
+  if(c.busy){c.again=true;return false;}
+  c.busy=true;
   const uid=user.uid;
   const st=stamps();
   try{
     for(const k of new Set(localKeys())){
-      if(user?.uid!==uid)return false;
-      const v=localStorage.getItem(k);if(v==null||v===remote[k]?.v)continue;
-      await pushOne(uid,k,v,st[k]||Date.now());
+      if(user?.uid!==uid||cloud!==c)return false;
+      const v=localStorage.getItem(k);if(v==null||v===c.vals.get(k)||v.length>900000)continue;
+      await pushOne(uid,k,v,st[k]||Date.now());c.vals.set(k,v);
     }
     if(user?.uid!==uid)return false;
     syncError='';ui();
@@ -199,6 +240,8 @@ async function pushDirty(remote={}){
   }catch(e){
     if(user?.uid===uid)cloudError(e);
     return false;
+  }finally{
+    c.busy=false;if(c.again){c.again=false;if(cloud===c&&!pushT)pushT=setTimeout(pushDirty,4000);}
   }
 }
 function cloudError(e){
@@ -251,7 +294,8 @@ async function syncNow(uid){
       stamp('ot.prof',Date.now());
     }
     ready=true;
-    await pushDirty(remote);
+    /* writes wait for ever without internet or once the day's quota is gone: go on without them */
+    await Promise.race([pushDirty(),new Promise(r=>setTimeout(r,5000))]);
     if(user?.uid!==uid)return;
     if(changed){
       const tag='acc:'+uid;
@@ -278,13 +322,13 @@ let liSeen=false;
 async function liPut(v){if(!ready||!db||!googleOn())return false;try{await fb.setDoc(fb.doc(col(user.uid),'li.tok'),{v:JSON.stringify(v),t:Date.now()});return true;}catch(e){return false;}}
 function listen(uid){
   gameSeen=false;liSeen=false;
-  unsub=fb.onSnapshot(col(uid),snap=>{
+  onCloud=(snap,news)=>{
     if(!ready||applying||user?.uid!==uid)return;
     let changed=false,live=false,game,li;const st=stamps();applying=true;
     const firstSnap=!gameSeen;gameSeen=true;if(firstSnap)game=null;
     if(!liSeen&&!snap.metadata?.fromCache){liSeen=true;li=null;}
     try{
-      snap.docChanges().forEach(ch=>{
+      (news?snap.docs.map(doc=>({type:'added',doc})):snap.docChanges()).forEach(ch=>{
         if(ch.type==='removed')return;
         const k=ch.doc.id,x=ch.doc.data()||{};
         if(k==='ot.live'){game=parse(x.v);return;}
@@ -313,14 +357,17 @@ function listen(uid){
       return;
     }
     if(changed)softReload();
-  },e=>{if(user?.uid===uid)cloudError(e);});
+    if(news)void pushDirty();/* what was changed without internet */
+  };
+  if(last)onCloud(last,true);
 }
 
 function updateUser(next){
   const startSync=next&&next.uid!==user?.uid;
   if(next?.uid!==user?.uid){
-    clearTimeout(pushT);
-    clearTimeout(profileTimer);
+    clearTimeout(pushT);pushT=0;
+    clearTimeout(profileTimer);profileTimer=0;
+    last=null;onCloud=null;cloud={vals:new Map(),known:false,busy:false,again:false};
     publishedProfile='';
     unsub?.();
     unsub=null;
