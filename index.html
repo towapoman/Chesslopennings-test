@@ -111,13 +111,14 @@ h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
 #moves .variation{margin:2px 0 2px calc(10px * var(--depth));padding-left:6px;border-left:2px solid var(--line);background:var(--panel2);border-radius:0 4px 4px 0}
 #moves.one .moveTurn,#moves.one .variation{flex-wrap:nowrap}
 #moves.one .variation{margin:0 2px;padding-right:4px}
-/* game report: both players side by side */.repPc{font-style:normal;font-variant-numeric:tabular-nums}.repT{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3px 12px;font-size:13px;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}.repT>span{color:var(--mut)}.repT>b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.repT>.big{font-size:17px}.repT>.z{color:#77736e;font-weight:600}.cI{color:#5fb0f0}.cM{color:#f0a33a}.cB{color:#f0645a}.repBt{width:100%;min-height:40px;margin-top:8px}.repNo{margin:8px 0 0;text-align:center;color:var(--mut);font-size:13px}#onRep{background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:10px}#onRep:empty,#gmRep:empty{display:none}#gmRep:has(.repOp){margin-top:4px;padding:0;border:0}.repOp{width:100%}#gmRep{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}#repOv{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#repOv[hidden]{display:none}.gmAcc.rp{position:relative;display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:26px;min-height:0;margin-left:auto;padding:0 5px 0 9px;border:1px solid rgba(129,182,76,.5);border-radius:6px;background:rgba(129,182,76,.13);box-shadow:none;color:#a9d673;font-size:12px;line-height:1;cursor:pointer}.gmAcc.rp:hover,.gmAcc.rp:active{background:rgba(129,182,76,.26)}.gmAcc.rp::before{content:'';position:absolute;inset:-1px -6px}.gmAcc.rp span{color:#d3d1ce;font-weight:600}.gmAcc.rp svg{flex:none}@media(max-width:350px){.gmAcc.rp span{display:none}}.gmAcc.rp b{font-weight:800}.repOn #gmClk svg.gv,.repOn #gmClk .gmClkN,.repOn #gmClk .gmEvalLabel{display:none!important}#repNav{display:flex;align-items:center;gap:6px;height:56px;background:#3a3734;border-radius:6px;padding:0 6px;box-sizing:border-box}#repNav[hidden]{display:none}#repNav>button{flex:none;min-width:40px;min-height:40px;padding:0}#repNav>div{flex:1;min-width:0;text-align:center;line-height:1.25;font-size:13px;color:var(--mut);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#repNav>div b{font-size:15px}
+/* game report: both players side by side */.repPc{font-style:normal;font-variant-numeric:tabular-nums}.repT{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3px 12px;font-size:13px;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}.repT>span{color:var(--mut)}.repT>b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.repT>.big{font-size:17px}.repT>.z{color:#77736e;font-weight:600}.cI{color:#5fb0f0}.cM{color:#f0a33a}.cB{color:#f0645a}.repBt{width:100%;min-height:40px;margin-top:8px}.repNo{margin:8px 0 0;text-align:center;color:var(--mut);font-size:13px}#onRep{background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:10px}#onRep:empty,#gmRep:empty{display:none}#gmRep:has(.repOp){margin-top:4px;padding:0;border:0}.repOp{width:100%}#gmRep{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}#repOv{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#repOv[hidden]{display:none}.gmAcc.rp{position:relative;display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:26px;min-height:0;margin-left:auto;padding:0 5px 0 9px;border:1px solid rgba(129,182,76,.5);border-radius:6px;background:rgba(129,182,76,.13);box-shadow:none;color:#a9d673;font-size:12px;line-height:1;cursor:pointer}.gmAcc.rp:hover,.gmAcc.rp:active{background:rgba(129,182,76,.26)}.gmAcc.rp::before{content:'';position:absolute;inset:-1px -6px}.gmAcc.rp span{color:#d3d1ce;font-weight:600}.gmAcc.rp svg{flex:none}@media(max-width:350px){.gmAcc.rp span{display:none}}.gmAcc.rp b{font-weight:800}body.repOn #gmClk,body.repOn #elines,body.repOn.noEbar #eng{display:none!important}#opening .eco,.op2 .eco{flex:none}:is(.top,.op2):has(#repNav:not([hidden])){padding-right:44px}.op2:has(#repNav:not([hidden]))>span:not(.eco){overflow:hidden;text-overflow:ellipsis}#repNav{flex:none;display:flex;align-items:center;margin:-6px 0}#repNav[hidden],#repMv[hidden]{display:none}#repNav>button{display:grid;place-items:center;width:34px;min-width:0;height:36px;min-height:0;padding:0;background:transparent;border-radius:6px;box-shadow:none;color:var(--ink)}#repNav>button:disabled{opacity:.3}#repNav>button[aria-pressed=true]{color:#f2a93b}#repNav>span{font-size:13px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}.op2 #repNav{align-self:center;margin:-8px 0 -8px auto}
+#repMv{position:absolute;z-index:8;transform:translate(-50%,-30%);pointer-events:none;padding:0 5px;border-radius:5px;font-weight:800;font-size:clamp(11px,3.3cqw,17px);line-height:1.45;color:#fff;background:#d5473d;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)}#repMv.m{background:#c9761a}#repMv.i{background:#2f86c9}
 #gmClk{margin:0 0 8px}#gmClk[hidden]{display:none!important}#movesSec #gmClk{margin:8px 0 0}
 #gmClk svg{display:block;width:100%;height:56px;background:#4b4847;border-radius:6px;touch-action:none;cursor:pointer}
 #gmClk .gmClkN{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:6px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut)}
 #gmClk{position:relative}#gmClk .gmEvalLabel{position:absolute;left:5px;top:5px;z-index:1;padding:1px 6px;border-radius:4px;background:rgba(38,36,33,.8);color:#e8e6e3;font-size:11px;pointer-events:none}#gmClk .gmEvalLabel:empty{display:none}
 #gmClk .gmClkN[hidden]{display:none}#gmClk .gmClkN b{font-weight:800;color:var(--ink)}#gmClk .gmClkN>:last-child{text-align:right}/* time spent on the move: a box like the clock in a game; only its number changes from move to move */#gmClk .gmClkN .u{display:flex;align-items:center;gap:8px}#gmClk .gmClkN .u b,#onClkT b{box-sizing:border-box;display:inline-block;min-width:52px;padding:2px 7px;border-radius:5px;background:#3c3a37;color:#fff;font-size:13px;line-height:1.3;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}/* the clocks are beside the board; only a phone on its side, with no rows there, shows them here */@media not all and (max-height:500px) and (orientation:landscape){#gmClk .gmClkN{grid-template-columns:auto;justify-content:center}#gmClk .gmClkN>:not(.u){display:none}}#onClkT:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px}
-@media(max-height:500px) and (orientation:landscape){#gmClk{margin:0 0 4px}#gmClk svg{height:28px}#gmClk .gmClkN{font-size:11px;margin-top:2px}#gmClk .gmClkN .u b,#onClkT b{padding:0 7px}#repNav{height:36px}#repNav>button{min-height:30px}#repNav>div br{display:none}body:has(#gmClk:not([hidden])) .left .board{width:min(100%,calc(100dvh - 52px));margin:0 auto}}
+@media(max-height:500px) and (orientation:landscape){#gmClk{margin:0 0 4px}#gmClk svg{height:28px}#gmClk .gmClkN{font-size:11px;margin-top:2px}#gmClk .gmClkN .u b,#onClkT b{padding:0 7px}body:has(#gmClk:not([hidden])) .left .board{width:min(100%,calc(100dvh - 52px));margin:0 auto}}
 .empty{color:var(--mut)}
 table{width:100%;border-collapse:collapse}
 #ex tr{cursor:pointer}#ex tr.exMore td{padding:4px 0;border-bottom:0;text-align:center;background:none!important}#ex tr.exMore button{min-height:30px;padding:0 14px;font-size:13px}
@@ -637,7 +638,7 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #gearMenu .gP>label.chk,#gearMenu .xtog,#gearMenu #arrTog,#gearMenu .gmOnly label.chk,#gearMenu [role=menuitem]{min-height:36px;font-size:13.5px}#gearMenu .gP>label.chk,#gearMenu .gmOnly>label.chk{flex-direction:row-reverse;justify-content:space-between}
 #gearMenu .gP>label.chk input,#gearMenu .gmOnly label.chk input{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:34px;height:20px;border-radius:10px;background:#5f5c57;cursor:pointer;transition:background .15s}#gearMenu .gP>label.chk input::after,#gearMenu .gmOnly label.chk input::after{content:'';position:absolute;left:2px;top:2px;width:16px;height:16px;border-radius:50%;background:#efedea;transition:transform .15s}#gearMenu .gP>label.chk input:checked,#gearMenu .gmOnly label.chk input:checked{background:var(--acc)}#gearMenu .gP>label.chk input:checked::after,#gearMenu .gmOnly label.chk input:checked::after{transform:translateX(14px)}
 #gearMenu .gmZr label.chk{display:contents}#gearMenu .gmZr{min-height:36px;font-size:13.5px;font-weight:700;color:var(--ink)}#gearMenu .gmZr input{order:3;margin-left:auto}#gearMenu #gmZenI{order:2}#gearMenu #arrOpts{padding-left:0}#gearMenu #arrOpts .aseg>span{white-space:nowrap}#gearW.inGm #gTabs,#gearW.inGm .gP:not([data-p=b]){display:none!important}#gearW.inGm .gP[data-p=b]{display:block!important}#gearW.inGm #gearMenu{min-height:0}
-/* the evaluation graph can be taken away; going through the errors keeps its row */body.noGrf #gmClk svg.gv,body.noGrf #gmClk .gmEvalLabel{display:none!important}@media(orientation:portrait){body.noGrf.gmPl:not(.repOn) #gmClk{display:none!important}}
+/* the evaluation graph can be taken away */body.noGrf #gmClk svg.gv,body.noGrf #gmClk .gmEvalLabel{display:none!important}@media(orientation:portrait){body.noGrf.gmPl #gmClk{display:none!important}}
 #gearMenu .xtog>span:not(.xsum),#gearMenu label.chk,#gearMenu [role=menuitem],#gearMenu .thmRow>span{white-space:nowrap}
 #gearMenu .xtog>span:not(.xsum){flex:none}
 #gearMenu .xsum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1 1 auto;text-align:right}
@@ -680,11 +681,11 @@ document.addEventListener('DOMContentLoaded',function(){
 <div id="iosHint" hidden><span>For full screen: tap <b>Share</b> <svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 1v9M3.5 4.5 7 1l3.5 3.5M2 7v7.5h10V7"/></svg> then <b>Add to Home Screen</b></span><button id="iosX" aria-label="Dismiss">✕</button></div>
 <div class="wrap">
   <div class="left">
-    <div class="top"><div id="opening"><span class="nm">Starting position</span></div></div>
+    <div class="top"><div id="opening"><span class="nm">Starting position</span></div><div id="repNav" hidden></div></div>
     <div id="topCol"></div>
     <div id="eng" hidden><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><div class="elines" id="elines"></div></div>
-    <div id="gmClk" hidden><div class="gmEvalLabel gmEvalStatus" role="status"></div><svg class="gv" viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"></svg><div id="repNav" hidden></div><div class="gmClkN"></div><div id="gmRep"></div></div>
-    <div class="capr" id="capT" aria-label="Captured pieces"></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><script>/* first frame after opening/refresh: draw the last board (saved in ot.bsnap) so it never shows empty before the app loads */try{var h=localStorage.getItem('ot.bsnap');if(h&&h.length<40000&&/^<div class="sq/.test(h))document.currentScript.insertAdjacentHTML('afterend',h);}catch(e){}</script><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g><g id="mkG"></g></svg><div id="bnote" aria-live="polite"></div><div id="noteTag" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3h10l4 4v14H5z" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h8M8 17h5" stroke="#7a5a00" stroke-width="1.6" stroke-linecap="round"/></svg></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"></div>
+    <div id="gmClk" hidden><div class="gmEvalLabel gmEvalStatus" role="status"></div><svg class="gv" viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"></svg><div class="gmClkN"></div><div id="gmRep"></div></div>
+    <div class="capr" id="capT" aria-label="Captured pieces"></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><script>/* first frame after opening/refresh: draw the last board (saved in ot.bsnap) so it never shows empty before the app loads */try{var h=localStorage.getItem('ot.bsnap');if(h&&h.length<40000&&/^<div class="sq/.test(h))document.currentScript.insertAdjacentHTML('afterend',h);}catch(e){}</script><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g><g id="mkG"></g></svg><div id="bnote" aria-live="polite"></div><div id="repMv" hidden></div><div id="noteTag" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3h10l4 4v14H5z" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h8M8 17h5" stroke="#7a5a00" stroke-width="1.6" stroke-linecap="round"/></svg></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"></div>
   </div>
     <div class="nav" id="nav">
       <button id="bStart" aria-label="Go to start" title="Start (Home)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-6 6 6 6M8 6v12"/></svg></button>
@@ -4168,7 +4169,7 @@ try{document.body.classList.toggle('noEln',localStorage.getItem('ot.eln')==='0')
 const ACC={key:'',val:null,rep:null,job:null,parts:null,fg:null,t:0,bad:new Set(),ws:[],ld:{b:[1e9,1e9,1e9,1e9],x:1},off:false,low:false};
 try{navigator.getBattery?.().then(b=>{const f=()=>{ACC.low=!b.charging&&b.level<=.2;};f();b.onlevelchange=b.onchargingchange=f;}).catch(()=>{});}catch(e){}
 var CC=(()=>{const o={u:'',list:[],arch:[],got:new Set(),show:50,t:0,busy:false,err:'',edit:false};try{const c=JSON.parse(localStorage.getItem('ot.ccGames')||'null');if(c&&typeof c.u==='string'&&Array.isArray(c.list)){o.u=c.u;o.list=c.list;}}catch(e){}return o;})();
-const REP={on:false,i:0,list:[]};
+const REP={on:false,i:0,list:[],show:false};
 let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null,gmRev=null,gmEval=null;
 let memo={k:null,games:null};
 
@@ -4571,7 +4572,7 @@ function openingName(){
 }
 function renderOpening(){
   const n=base0(line)?['',atName(line)]:ply?openingName():null;
-  $('#op2').innerHTML=n?`<span class="eco">${esc(n[0])}</span><span>${esc(n[1])}</span>`:'<span>Starting position</span>';
+  $('#op2').innerHTML=n?`<span class="eco">${esc(n[0])}</span><span>${esc(n[1])}</span>`:'<span>Starting position</span>';if(REP.on)repUI();/* on a phone on its side the controls live in this line */
   $('#opening').innerHTML=n?`<span class="eco">${esc(n[0])}</span><span class="nm">${esc(n[1])}</span>`:'<span class="nm">Starting position</span>';
 }
 
@@ -4697,7 +4698,8 @@ function drawArrows(rows){
   const pos=cur();let mv;
   if(arrEff()==='eng'){const fen=pos.fen();mv=(ENG.fen===fen?ENG.lines.filter(Boolean):[]).map(l=>({from:l.pv[0].slice(0,2),to:l.pv[0].slice(2,4),promotion:l.pv[0][4]}));}
   else mv=(rows||[]).map(r=>r[0]);
-  if(arrEff()==='off'||drill||!mv.length){g.innerHTML='';return;}
+  if(REP.on)mv=REP.show&&gmOnMain()&&ply===REP.list[REP.i]&&ENG.fen===pos.fen()?ENG.lines.filter(Boolean).slice(0,1).map(l=>({from:l.pv[0].slice(0,2),to:l.pv[0].slice(2,4),promotion:l.pv[0][4]})):[];/* going through the errors: no hints, only the best move when asked for */
+  if((arrEff()==='off'&&!REP.on)||drill||!mv.length){g.innerHTML='';return;}
   const xy=s=>{const f='abcdefgh'.indexOf(s[0]),r=+s[1];return orient==='w'?[f+.5,8-r+.5]:[7-f+.5,r-1+.5];};
   const sqpx=boardEl.clientWidth/8||60,k0=Math.max(1,6.5/(.085*sqpx));
   const op=[.95,.75,.6],wd=[.085,.075,.065].map(x=>x*k0);
@@ -6098,16 +6100,16 @@ function engMsg(t){
   const k=m?+m[1]-1:0,turn=ENG.fen.split(' ')[1],sgn=turn==='w'?1:-1;
   ENG.lines[k]={mate:sc[1]==='mate',v:+sc[2]*sgn,pv:pv.trim().split(' ').slice(0,10),d:dp?+dp[1]:0};
   /* the engine sends many updates a second: redraw its lines and arrows at most 5 times a second, so moves stay smooth */
-  if(!ENG.raf)ENG.raf=setTimeout(()=>requestAnimationFrame(()=>{ENG.raf=0;ENG.drawn=performance.now();engDraw();if(arrEff()==='eng')drawArrows(lastRows);}),Math.max(0,(ENG.drawn||0)+200-performance.now()));
+  if(!ENG.raf)ENG.raf=setTimeout(()=>requestAnimationFrame(()=>{ENG.raf=0;ENG.drawn=performance.now();engDraw();if(REP.on||arrEff()==='eng')drawArrows(lastRows);}),Math.max(0,(ENG.drawn||0)+200-performance.now()));
 }
-function engGo(fen){ENG.fen=fen;ENG.lines=[];ENG.busy=true;if(arrEff()==='eng')drawArrows(lastRows);ENG.w.postMessage('position fen '+fen);ENG.w.postMessage('go depth 18 movetime 2500');engDraw();}
+function engGo(fen){ENG.fen=fen;ENG.lines=[];ENG.busy=true;if(REP.on||arrEff()==='eng')drawArrows(lastRows);ENG.w.postMessage('position fen '+fen);ENG.w.postMessage('go depth 18 movetime 2500');engDraw();}
 /* start the search a moment after the move, so the piece's slide and the redraw get the CPU first */
 function engLater(fen){clearTimeout(ENG.t);ENG.pend=fen;ENG.t=setTimeout(()=>{ENG.pend=null;if(ENG.fen===fen&&!ENG.busy&&!engQuiet())engGo(fen);},Math.max(0,(ENG.at||0)-performance.now()));}
 /* no searching while the menu covers the board or the app is in the background */
 const engQuiet=()=>document.hidden||!!document.querySelector('#landing[open]');
 function engStop(){clearTimeout(ENG.t);ENG.pend=null;if(ENG.busy){ENG.next=null;ENG.drop=true;ENG.w.postMessage('stop');}}
 /* is anything of the engine on show? If not, it does not run */
-const engUse=()=>arrMe==='eng'||arrThem==='eng'||!document.body.classList.contains('noEln')||!document.body.classList.contains('noEbar');
+const engUse=()=>REP.on||arrMe==='eng'||arrThem==='eng'||!document.body.classList.contains('noEln')||!document.body.classList.contains('noEbar');
 function engPos(){
   if(!ENG.w||ENG.dead)return;
   if(!engUse()){if(ENG.fen){engStop();ENG.fen=null;ENG.lines=[];}return;}
@@ -6436,9 +6438,10 @@ function gmEvalDraw(){
   box.querySelector('.gmEvalStatus').textContent=gmEval?.failed?L('Evaluation unavailable','Evaluación no disponible'):
     gmEval?.done?'':L('Analyzing…','Analizando…');
 }
-/* going through the errors: the row takes the graph's place; each stop is the position before the error */
-function repOff(){REP.on=false;document.body.classList.remove('repOn');const n=$('#repNav');if(n)n.hidden=true;}
-function repGo(i){if(!gmRev||!REP.list.length)return;REP.i=Math.max(0,Math.min(REP.list.length-1,i));const k=REP.list[REP.i];setLine(gmRev.san.slice(),k);sel=null;render();}
+/* going through the errors: each stop is the position before one, with the bad move on a label over its piece. The controls sit in the title line, so nothing takes more room */
+const repNav=$('#repNav');
+function repOff(){REP.on=REP.show=false;document.body.classList.remove('repOn');repNav.hidden=true;$('.left .top').append(repNav);$('#repMv').hidden=true;}
+function repGo(i){if(!gmRev||!REP.list.length)return;REP.show=false;REP.i=Math.max(0,Math.min(REP.list.length-1,i));const k=REP.list[REP.i];setLine(gmRev.san.slice(),k);sel=null;$('#bnote').classList.remove('on');render();}
 function repStart(){const rep=gmRev&&repGet(gmRev.san);if(!rep)return;$('#repOv').hidden=true;REP.list=repErrs(rep,gmRev.me);if(!REP.list.length)return;REP.on=true;document.body.classList.add('repOn');repGo(0);scrollTo(0,0);}
 const repArgs=()=>({rep:repGet(gmRev.san),acc:accGet(gmRev.san),left:gmRev.me||orient,me:gmRev.me,w:gmRev.w,b:gmRev.b});
 function repOpen(){if(!gmRev||gmRev.san.length<4)return;$('#repOv .noteHd b').textContent=prText('Game report','Informe de la partida');$('#repB').innerHTML=repHTML(repArgs());$('#repOv').hidden=false;}
@@ -6446,14 +6449,19 @@ $('#repX').onclick=()=>{$('#repOv').hidden=true;};
 $('#repOv').addEventListener('click',e=>{if(e.target.id==='repOv')$('#repX').click();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#repOv').hidden){e.stopPropagation();$('#repX').click();}},true);
 document.addEventListener('click',e=>{if(e.target.closest('.gmAcc.rp:not(.end),.repOp'))repOpen();else if(e.target.closest('#repB .repBt,#gmRep .repBt'))repStart();
-  else{const b=e.target.closest('#repNav button');if(b){if(b.dataset.r==='x'){repOff();render();}else repGo(REP.i+(+b.dataset.r));}}});
+  else{const b=e.target.closest('#repNav button');if(b){if(b.dataset.r==='x'){repOff();render();}else if(b.dataset.r==='s'){const on=!REP.show;repGo(REP.i);REP.show=on;repUI();drawArrows(lastRows);}else repGo(REP.i+(+b.dataset.r));}}});
 function repUI(){
   /* computer: the table is always there, under the graph. Phone: tap the numbers next to a name */
   const box=$('#gmRep'),pc=!PORTRAIT.matches&&!LAND.matches,can=!REP.on&&gmOnMain()&&gmRev.san.length>=4,h=!can?'':pc?repHTML(repArgs()):LAND.matches?`<button class="repOp sm">${prText('Game report','Informe de la partida')}</button>`:'';/* phone on its side: no names on screen, so a button */if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h;}
   if(!$('#repOv').hidden)$('#repB').innerHTML=repHTML(repArgs());
-  const nav=$('#repNav');nav.hidden=!REP.on;if(!REP.on)return;
-  const k=REP.list[REP.i],t=repGet(gmRev.san)?.j[k],L=prText,[c,q,n]=t==='b'?['cB','??',L('Blunder','Error grave')]:t==='m'?['cM','?',L('Mistake','Error')]:['cI','?!',L('Inaccuracy','Imprecisión')],sv=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  nav.innerHTML=`<button data-r="-1" aria-label="${L('Previous mistake','Error anterior')}"${REP.i?'':' disabled'}>${sv('M15 6l-6 6 6 6')}</button><div>${gmRev.me?L('You played','Jugaste'):L('Played','Se jugó')} <b class="${c}">${esc(gmRev.san[k])}${q}</b> <br>${n} · ${REP.i+1}/${REP.list.length}</div><button data-r="1" aria-label="${L('Next mistake','Error siguiente')}"${REP.i<REP.list.length-1?'':' disabled'}>${sv('M9 6l6 6-6 6')}</button><button data-r="x" aria-label="${L('Close','Cerrar')}">✕</button>`;}
+  repNav.hidden=!REP.on;const tag=$('#repMv');if(!REP.on){tag.hidden=true;return;}
+  const k=REP.list[REP.i],t=repGet(gmRev.san)?.j[k],L=prText,sv=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  (LAND.matches?$('#op2'):$('.left .top')).append(repNav);
+  repNav.innerHTML=`<button data-r="-1" aria-label="${L('Previous mistake','Error anterior')}"${REP.i?'':' disabled'}>${sv('M15 6l-6 6 6 6')}</button><span>${REP.i+1}/${REP.list.length}</span><button data-r="1" aria-label="${L('Next mistake','Error siguiente')}"${REP.i<REP.list.length-1?'':' disabled'}>${sv('M9 6l6 6-6 6')}</button><button data-r="s" aria-pressed="${REP.show}" title="${L('Show the best move','Ver la mejor jugada')}" aria-label="${L('Show the best move','Ver la mejor jugada')}">${sv('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2h5.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z')}</button><button data-r="x" aria-label="${L('Close','Cerrar')}">${sv('M6 6l12 12M18 6L6 18')}</button>`;
+  /* the label: over the piece, before the move or once it is played */
+  const at=gmOnMain()?ply-k:-1;let sq='';if(at===0){try{sq=new Chess(cur().fen()).move(gmRev.san[k]).from;}catch(e){}}else if(at===1)sq=games().hist[ply-1].to;
+  tag.hidden=!sq;if(!sq)return;const f='abcdefgh'.indexOf(sq[0]),r=+sq[1],x=orient==='w'?f:7-f,y=orient==='w'?8-r:r-1;
+  tag.textContent=gmRev.san[k]+(t==='b'?'??':t==='m'?'?':'?!');tag.className=t||'';const half=tag.offsetWidth/2/(boardEl.clientWidth||1)*100;tag.style.left=Math.min(100-half,(x+1)*12.5-2)+'%';tag.style.top=Math.max(y*12.5,1.6)+'%';}
 function gmEvalRun(){
   if(!gmRev||engQuiet()||!gmOnMain())return;const san=gmRev.san,rep=repGet(san);
   if(rep){if(!gmEval?.done){gmEval={scores:repS(rep,san),done:true};gmEvalDraw();}return;}
@@ -6466,7 +6474,7 @@ document.addEventListener('visibilitychange',gmEvalRun);
 $('#landing').addEventListener('close',gmEvalRun);
 function gmClkUI(){
   const L=(en,es)=>LANG==='es'?es:en;
-  const box=$('#gmClk');if(!box)return;gmClkPlace();{const m=gmOnMain();if(REP.on&&(!gmRev||drill||window.BOT_ON||base0(line)))repOff();box.hidden=!m&&!REP.on;document.body.classList.toggle('gmOn',!box.hidden);
+  const box=$('#gmClk');if(!box)return;gmClkPlace();{const m=gmOnMain();if(REP.on&&(!gmRev||drill||window.BOT_ON||base0(line)))repOff();box.hidden=!m&&!REP.on;/* css hides it while going through the errors */document.body.classList.toggle('gmOn',!box.hidden);
   if(box.hidden){$('#gmRep').dataset.h=$('#gmRep').innerHTML='';return;}repUI();if(!m)return;}
   gmEvalBar();
   const times=box.querySelector('.gmClkN'),cur=gmRev.clk&&(ply?gmRev.clk[ply-1]:gmRev.t0);
