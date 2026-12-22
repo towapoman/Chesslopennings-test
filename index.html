@@ -4807,7 +4807,7 @@ function liveFetch(fen){
     try{
       const u='https://explorer.lichess.ovh/lichess?variant=standard&speeds='+spdB.join(',')+'&ratings='+eloFor(fen).join(',')+'&moves=30&topGames=0&recentGames=0&fen='+encodeURIComponent(fen);
       const res=await fetch(u,{headers:{Authorization:'Bearer '+LI.tok},signal:ctl.signal});
-      if(res.status===401){liSet(null);if(cur().fen()===fen)renderExplorer();boardNote('Lichess sign-in expired.<br><small>Connect again in ⚙</small>');return;}
+      if(res.status===401){liSet(null);LI.dead=true;dispatchEvent(new Event('ot-litok'));if(cur().fen()===fen)renderExplorer();boardNote('Lichess sign-in expired.<br><small>Connect again in ⚙</small>');return;}
       if(res.status===429){LI.until=Date.now()+60000;if(cur().fen()===fen&&!liBack(fen)&&exOpen)$('#exSrc').textContent='Lichess says slow down. Try again in a minute.';return;}
       if(!res.ok)throw 0;
       const j=await res.json();
@@ -4817,12 +4817,13 @@ function liveFetch(fen){
     }catch(e){if(e&&e.name==='AbortError')return;if(cur().fen()===fen&&!liBack(fen)&&exOpen)$('#exSrc').textContent='Could not reach Lichess.';}
   },250);
 }
-function liSet(t){const old=LI.tok;LI.tok=t||null;try{if(t!==old)localStorage.removeItem('ot.liFr');t?localStorage.setItem('ot.liTok',t):localStorage.removeItem('ot.liTok');localStorage.removeItem('ot.liCl');if(t)localStorage.removeItem('ot.liOff');else if(old)localStorage.setItem('ot.liOff',old);}catch(e){}liLbl();if(LIC.seen)liCloud(LIC.c);}
+function liSet(t){const old=LI.tok;LI.tok=t||null;LI.dead=false;try{if(t!==old)localStorage.removeItem('ot.liFr');t?localStorage.setItem('ot.liTok',t):localStorage.removeItem('ot.liTok');localStorage.removeItem('ot.liCl');if(t)localStorage.removeItem('ot.liOff');else if(old)localStorage.setItem('ot.liOff',old);}catch(e){}liLbl();if(LIC.seen)liCloud(LIC.c);}
 /* The Lichess login goes with the Google account: connect on one device and the others have it (and the daily games) too.
    Cloud copy {tok,scope}, or {off:token} once that login is disconnected or expired. ot.liCl = account the login here is shared with,
    ot.liOff = login that ended here, until the cloud knows. Signing out of Google takes a shared login off this device. */
 const LIC={seen:false,c:null,busy:false};
-function liUse(t,scope){if(t!==LI.tok)try{localStorage.removeItem('ot.liFr');}catch(e){}LI.tok=t||null;LI.cache.clear();try{if(t){localStorage.setItem('ot.liTok',t);localStorage.setItem('ot.liCl',window.ACC.uid());localStorage.removeItem('ot.liOff');}else for(const k of ['ot.liTok','ot.liCl'])localStorage.removeItem(k);
+/* LI.dead = the login expired (Lichess answered 401), so the Play screen says so and offers to connect again */
+function liUse(t,scope,dead){if(t!==LI.tok)try{localStorage.removeItem('ot.liFr');}catch(e){}LI.tok=t||null;LI.dead=!t&&!!dead;LI.cache.clear();try{if(t){localStorage.setItem('ot.liTok',t);localStorage.setItem('ot.liCl',window.ACC.uid());localStorage.removeItem('ot.liOff');}else for(const k of ['ot.liTok','ot.liCl'])localStorage.removeItem(k);
     if(t&&scope==='play')localStorage.setItem('ot.liScope','play');else localStorage.removeItem('ot.liScope');}catch(e){}
   liLbl();renderExplorer();dispatchEvent(new Event('ot-litok'));}
 async function liCloud(c){LIC.seen=true;LIC.c=c;const uid=window.ACC?.uid?.();if(!uid)return;const off=ls.get('ot.liOff'),mark=ls.get('ot.liCl');
@@ -4837,7 +4838,7 @@ async function liCloud(c){LIC.seen=true;LIC.c=c;const uid=window.ACC?.uid?.();if
   try{const r=await fetch('https://lichess.org/api/token/test',{method:'POST',body:t});if(r.ok)v=(await r.json())[t];}catch(e){}
   LIC.busy=false;if(LI.tok!==t||window.ACC.uid()!==uid){if(window.ACC.uid()===uid)liCloud(LIC.c);return;}
   if(v===undefined)return;c=LIC.c;const play=!!v&&/board:play/.test(v.scopes||'')&&/challenge:write/.test(v.scopes||'');
-  if(!v||(!play&&c&&c.tok)){liUse(c&&c.tok,c&&c.scope);return;}
+  if(!v||(!play&&c&&c.tok)){liUse(c&&c.tok,c&&c.scope,!v);return;}
   if(await window.ACC.liPut({tok:t,scope:play?'play':''})&&LI.tok===t)ls.set('ot.liCl',uid);}
 addEventListener('ot-licloud',e=>void liCloud(e.detail));
 addEventListener('ot-liout',()=>{LIC.seen=false;LIC.c=null;if(ls.get('ot.liCl'))liUse(null);});
@@ -4862,10 +4863,10 @@ async function liReturn(){
     liSet(j.access_token);ls.set('ot.liScope','play');LI.cache.clear();if(ls.get('ot.liAfter')==='online'){try{localStorage.removeItem('ot.liAfter')}catch(e){}setTimeout(()=>$('#bOnline').click(),300);}renderExplorer();boardNote('Lichess connected ✓'+(liOn()?'<br><small>Popular moves now come from Lichess</small>':''));
   }catch(e){boardNote('Could not connect Lichess.<br><small>Try again from ⚙</small>');}
 }
-async function liDisconnect(){const t=LI.tok;liSet(null);try{localStorage.removeItem('ot.liScope')}catch(e){}LI.cache.clear();renderExplorer();boardNote('Lichess disconnected');window.frLiForget?.();
+async function liDisconnect(){const t=LI.tok;liSet(null);try{localStorage.removeItem('ot.liScope')}catch(e){}LI.cache.clear();renderExplorer();dispatchEvent(new Event('ot-litok'));boardNote('Lichess disconnected');window.frLiForget?.();
   if(t)try{await fetch('https://lichess.org/api/token',{method:'DELETE',headers:{Authorization:'Bearer '+t}});}catch(e){}}
-addEventListener('storage',e=>{if(e.key==='ot.popSrc'){popUI();renderExplorer();}if(e.key==='ot.liTok'){LI.tok=e.newValue;liLbl();renderExplorer();}});
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const t=ls.get('ot.liTok');if(t!==LI.tok){LI.tok=t;liLbl();renderExplorer();}}});
+addEventListener('storage',e=>{if(e.key==='ot.popSrc'){popUI();renderExplorer();}if(e.key==='ot.liTok'&&e.newValue!==LI.tok){LI.tok=e.newValue;LI.dead=false;liLbl();renderExplorer();dispatchEvent(new Event('ot-litok'));}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const t=ls.get('ot.liTok');if(t!==LI.tok){LI.tok=t;LI.dead=false;liLbl();renderExplorer();dispatchEvent(new Event('ot-litok'));}}});
 $('#ex').addEventListener('click',e=>{if(e.target.closest('.exMore')){exMore=exMore?null:key(cur().fen());drawRows(lastRows,lastNote);return;}const tr=e.target.closest('tr');if(!tr||drill)return;try{const m=new Chess(cur().fen()).move(tr.dataset.san);if(m)play(m.san);}catch(err){}});
 
 /* ---------- saved lines ---------- */
@@ -7885,14 +7886,19 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
    cancel) and swap it in: the screen below does not change. */
 {const L=(e,x)=>LANG==='es'?x:e,API='https://lichess.org';
   const tok=()=>LI.tok,H=()=>({Authorization:'Bearer '+tok()});
-  async function nd(url,opt,on,sig,beat){const r=await fetch(API+url,{...(opt||{}),headers:{...H(),...((opt||{}).headers||{})},signal:sig});if(!r.ok){if(r.status===401)throw 401;let m='';try{const j=await r.json();m=j.error||(j.global||[])[0]||'';}catch(e){}throw m||r.status;}
+  /* every call made with the login goes through here: a 401 means it expired. After the caller's own error handling, a Lichess game on
+     screen closes and the Play screen offers to connect again (liGate). An answer to an older login is ignored. */
+  const lf=async(url,opt)=>{const t=tok(),r=await fetch(API+url,opt);if(r.status===401&&t===tok())setTimeout(()=>{if(t===tok())liDead();});return r;};
+  function liDead(){if(tok()){liSet(null);LI.dead=true;}if(G&&!G.over&&!G.p2p&&!G.fd&&!G.bot&&!G.watch){AN=null;stopGame(true);view='li';}
+    seekC=null;chOut=null;msgT='';dispatchEvent(new Event('ot-litok'));if(!ov.hidden&&!G){draw();ui();chatMount();lay();}}
+  async function nd(url,opt,on,sig,beat){const r=await lf(url,{...(opt||{}),headers:{...H(),...((opt||{}).headers||{})},signal:sig});if(!r.ok){if(r.status===401)throw 401;let m='';try{const j=await r.json();m=j.error||(j.global||[])[0]||'';}catch(e){}throw m||r.status;}
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await rd.read();if(done)break;if(beat)beat();buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(l)try{on(JSON.parse(l));}catch(e){}}}}
-  const post=async(url,body)=>{const r=await fetch(API+url,{method:'POST',headers:{...H(),...(body?{'Content-Type':'application/x-www-form-urlencoded'}:{})},body:body?new URLSearchParams(body):undefined});
+  const post=async(url,body)=>{const r=await lf(url,{method:'POST',headers:{...H(),...(body?{'Content-Type':'application/x-www-form-urlencoded'}:{})},body:body?new URLSearchParams(body):undefined});
     if(!r.ok){let m='';try{const j=await r.json();m=j.error||(j.global||[])[0]||'';}catch(e){}throw new Error(m||String(r.status));}try{return await r.json();}catch(e){return {};}};
   const NET={
-    me:async()=>{const r=await fetch(API+'/api/account',{headers:H()});if(!r.ok)throw r.status;return r.json();},
-    events:(on,sig,beat)=>nd('/api/stream/event',null,on,sig,beat),playing:async()=>{const r=await fetch(API+'/api/account/playing?nb=50',{headers:H()});if(!r.ok)throw r.status;return (await r.json()).nowPlaying||[];},chShow:id=>fetch(API+'/api/challenge/'+id+'/show',{headers:H()}).then(r=>r.ok?r.json():null),
+    me:async()=>{const r=await lf('/api/account',{headers:H()});if(!r.ok)throw r.status;return r.json();},
+    events:(on,sig,beat)=>nd('/api/stream/event',null,on,sig,beat),playing:async()=>{const r=await lf('/api/account/playing?nb=50',{headers:H()});if(!r.ok)throw r.status;return (await r.json()).nowPlaying||[];},chShow:id=>lf('/api/challenge/'+id+'/show',{headers:H()}).then(r=>r.ok?r.json():null),
     seek:(c,sig)=>nd('/api/board/seek',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(c.days?{days:String(c.days),rated:String(!!c.rated)}:{time:String(c.t),increment:String(c.inc),rated:String(!!c.rated)})},()=>{},sig),
     game:(id,on,sig,beat)=>nd('/api/board/game/stream/'+id,null,on,sig,beat),
     move:(id,u)=>post(`/api/board/game/${id}/move/${u}`),resign:id=>post(`/api/board/game/${id}/resign`),abort:id=>post(`/api/board/game/${id}/abort`),
@@ -7901,7 +7907,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     status:async ids=>{if(!ids.length)return [];const r=await fetch(API+'/api/users/status?ids='+ids.slice(0,100).join(','));return r.ok?r.json():[];},
     follow:u=>post('/api/rel/follow/'+encodeURIComponent(u)),unfollow:u=>post('/api/rel/unfollow/'+encodeURIComponent(u)),
     challenge:(u,c)=>post('/api/challenge/'+encodeURIComponent(u),c.days?{days:String(c.days),rated:String(!!c.rated),color:c.col||'random'}:{'clock.limit':String(c.t*60),'clock.increment':String(c.inc),rated:String(!!c.rated),color:c.col||'random'}),
-    chat:(id,text)=>post(`/api/board/game/${id}/chat`,{room:'player',text}),chatGet:async id=>{const r=await fetch(API+'/api/board/game/'+id+'/chat',{headers:H()});if(!r.ok)return [];try{return await r.json();}catch(e){return [];}},addTime:(id,sec)=>post(`/api/round/${id}/add-time/${sec}`),accept:id=>post(`/api/challenge/${id}/accept`),decline:id=>post(`/api/challenge/${id}/decline`),cancel:id=>post(`/api/challenge/${id}/cancel`)};
+    chat:(id,text)=>post(`/api/board/game/${id}/chat`,{room:'player',text}),chatGet:async id=>{const r=await lf('/api/board/game/'+id+'/chat',{headers:H()});if(!r.ok)return [];try{return await r.json();}catch(e){return [];}},addTime:(id,sec)=>post(`/api/round/${id}/add-time/${sec}`),accept:id=>post(`/api/challenge/${id}/accept`),decline:id=>post(`/api/challenge/${id}/decline`),cancel:id=>post(`/api/challenge/${id}/cancel`)};
   const ov=$('#onOv'),bd=$('#onBoard'),side=$('#onSide');
   /* time controls, grouped like a chess site's picker; [minutes, increment] or {days} */
   const IC={bullet:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#e3b341" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4c3 0 6 3 6 6l-7 7-6-6z" fill="#e3b34144"/><path d="M7 11l-3 3M9 15l-4 4M11 17l-3 3"/></svg>',
@@ -8404,6 +8410,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* no Google account: say why it is needed, with the button to sign in */
   const dlNoAcc=()=>!window.ACC?.google?.()&&(DL.gate||!window.ACC?.checking?.());
   const dlGate=()=>`<div class="onBox dlGate"><p>${L('Daily games need a Google account: the game is saved there, so you and your friend can each move whenever you want.','Las partidas diarias necesitan una cuenta de Google: la partida se guarda ahí, y tú y tu amigo podéis mover cuando queráis.')}</p><button id="dlSign" class="pri">${L('Sign in with Google','Entrar con Google')}</button></div>`;
+  /* Lichess not connected, or its login expired: say so, with the button to connect */
+  const liGate=()=>`<div class="onBox"><p>${LI.dead?L('Your Lichess login has expired. Connect again to see your games and play.','Tu sesión de Lichess ha caducado. Conéctate otra vez para ver tus partidas y jugar.'):tok()?L('Your Lichess login is from before online play. Approve it once more on Lichess to play.','Tu sesión de Lichess es de antes del juego online. Apruébala una vez más en Lichess para jugar.'):L('Play online with your Lichess account.','Juega online con tu cuenta de Lichess.')}</p><button id="onCon" class="pri">${tok()?L('Reconnect Lichess','Reconectar Lichess'):L('Connect Lichess','Conectar Lichess')}</button></div>`;
+  function liGateOn(){const b=$('#onCon');if(b)b.onclick=()=>{ls.set('ot.liAfter','online');liConnect(true);};}
   function dlGateOn(){const b=$('#dlSign');if(b)b.onclick=async()=>{b.disabled=true;let e='';try{e=await window.ACC.signIn();}catch(x){}if(window.ACC?.google?.())DL.gate=false;if(!G&&!ov.hidden)ui();say(e||'');};}
   async function dlTell(r,k){try{const d=await window.ACC.pushDevices(dlOpp(r).uid);if(d.length)await window.PUSH.send(d,{t:'dly',k,id:frId,name:myName(),gid:r.id,days:r.days});}catch(e){console.warn('Daily notification',e);}}
   async function dlInvite(days){
@@ -9340,8 +9349,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if($('#p2Share'))$('#p2Share').onclick=()=>navigator.share({url:p2Url()}).catch(()=>{});
       return;}
     if(view==='li'){let [lg,lt]=tcFindLi(sc.liTc);if(!lt.x){const k=tcKey(lt);if(k!==sc.liTc){sc.liTc=k;ls.set('ot.liTc',k);}}const cx=lt.days?{t:10,i:0}:lt.x?lt.x.me:{t:lt[0],i:lt[1]},liG=(TCG_LI.find(([, ,a,b])=>a.concat(b).some(t=>tcKey(t)===sc.liTc))||['custom'])[0]/* the section of the chosen time */;
-      if(!tok()||!hasScope()){side.innerHTML=back(L('Play through Lichess','Jugar a través de Lichess'))+`<div class="onBox"><p>${tok()?L('Your Lichess login is from before online play. Approve it once more on Lichess to play.','Tu sesión de Lichess es de antes del juego online. Apruébala una vez más en Lichess para jugar.'):L('Play online with your Lichess account.','Juega online con tu cuenta de Lichess.')}</p><button id="onCon" class="pri">${tok()?L('Reconnect Lichess','Reconectar Lichess'):L('Connect Lichess','Conectar Lichess')}</button></div><div id="onMsg">${esc(msgT)}</div>`;
-        side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};$('#onCon').onclick=()=>{ls.set('ot.liAfter','online');liConnect(true);};return;}
+      if(!tok()||!hasScope()){side.innerHTML=back(L('Play through Lichess','Jugar a través de Lichess'))+liGate()+`<div id="onMsg">${esc(msgT)}</div>`;
+        side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};liGateOn();return;}
       side.innerHTML=back(L('Play through Lichess','Jugar a través de Lichess'))+`<div class="onH">${L('Game mode and time','Modo de juego y tiempo')}</div>`+
         /* one row for each kind; a tap opens its times and closes the others, so all of it fits on the screen */
         `<div class="tcS">`+TCG_LI.concat([['custom',L('Custom','Personalizado'),[],[]]]).map(([g,n,a,b])=>{const o=liOpen===g;return `<button class="tcRw${g===liG?' on':''}" data-g="${g}" aria-expanded="${o}">${IC[g]||'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9a9792" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-4M10 2h4"/></svg>'}<b>${n}</b><small>${g==='rapid'?'8–25 min':g==='classical'?'25 min+':g==='daily'?L('time per move','por jugada'):''}</small><i>${g===liG?tcName(lt):''}</i><svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`+
@@ -9379,8 +9388,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         return `<i class="dMini" aria-hidden="true">${h}</i>`;};
       const left=d=>d.isMyTurn&&d.secondsLeft!=null?`<b class="dLeft${d.secondsLeft<6*3600?' low':''}">${dayFmt(d.secondsLeft)}</b>`:'';
       const fRows=dlRows(mini),dRows=daily.length||fRows?`<div class="onBox"><div class="onH">${L('Daily games','Partidas diarias')}</div>${fRows}${daily.map(d=>`<div class="onRow dRow">${mini(d.fen,d.color)}<span class="dInf"><b>${esc(d.opponent&&(d.opponent.username||(d.opponent.ai?'Stockfish '+d.opponent.ai:''))||'?')}${d.opponent&&d.opponent.rating?` <small>${d.opponent.rating}</small>`:''}</b><small class="${d.isMyTurn?'me':''}">${d.isMyTurn?L('Your turn','Tu turno'):L('Their turn','Su turno')}${left(d)?' · ':''}${left(d)}</small></span><button class="sm pri dlyB" data-dly="${esc(d.gameId)}" data-c="${d.color==='black'?'b':'w'}">${L('Open','Abrir')}</button></div>`).join('')}</div>`:'';
-      side.innerHTML=(DL.gate&&dlNoAcc()?dlGate():'')+chRows+dRows+liBtn+p2Btn+`<div id="onMsg">${esc(msgT)}</div>`;
-      dlRowsOn();side.querySelectorAll('[data-dly]').forEach(b=>b.onclick=()=>{msgT='';startGame(b.dataset.dly,null,b.dataset.c);});}
+      side.innerHTML=(DL.gate&&dlNoAcc()?dlGate():'')+(LI.dead?liGate():'')+chRows+dRows+liBtn+p2Btn+`<div id="onMsg">${esc(msgT)}</div>`;
+      liGateOn();dlRowsOn();side.querySelectorAll('[data-dly]').forEach(b=>b.onclick=()=>{msgT='';startGame(b.dataset.dly,null,b.dataset.c);});}
     if(side.querySelector('.onBkB'))side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};
     if($('#onTcB'))$('#onTcB').onclick=()=>{sc.back=view==='friends'?'friends':'lobby';view='tc';ui();};
     if($('#liB'))$('#liB').onclick=()=>{view='li';ui();};if($('#p2B'))$('#p2B').onclick=()=>{view='direct';ui();};if($('#botB'))$('#botB').onclick=()=>{view='bot';ui();};
@@ -9413,7 +9422,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       else if(o.type==='gameFinish'){/* the game stream ends it */loadDaily();}
       else if(o.type==='challenge'&&o.challenge){const c=o.challenge;if(c.challenger&&me&&c.challenger.id===me.id)return;if(!chIn.some(x=>x.id===c.id))chIn.push(c);if(!G)ui();}
       else if((o.type==='challengeCanceled'||o.type==='challengeDeclined')&&o.challenge){chIn=chIn.filter(x=>x.id!==o.challenge.id);if(chOut&&chOut.id===o.challenge.id){chOut=null;say(L('Challenge declined','Desafío rechazado'));}if(!G)ui();}},s,()=>{evBeat=Date.now();})
-      .catch(e=>{if(e===401){liSet(null);ui();}}).finally(()=>{if(evCtl&&evCtl.signal===s){evCtl=null;if(!ov.hidden)setTimeout(()=>{if(!ov.hidden)listen();},3000);}});}
+      .catch(()=>{}).finally(()=>{if(evCtl&&evCtl.signal===s){evCtl=null;if(!ov.hidden&&tok())setTimeout(()=>{if(!ov.hidden&&tok())listen();},3000);}});}
   function lay(){if(G)ovLay(ov);else{ov.classList.remove('pzPc','pzLand');for(const e of [ov.querySelector('.tbar'),ov.querySelector('.pzbw'),ov.querySelector('.pzside')])e.removeAttribute('style');}if(G)chatSee();}
   window.addEventListener('resize',()=>{if(!ov.hidden){lay();setTimeout(()=>{if(!ov.hidden)lay();},350);}});
   async function open(){ov.hidden=false;document.body.style.overflow='hidden';
@@ -9422,8 +9431,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     draw();ui();lay();if(!tok())return;
     /* already signed in (e.g. for the opening database): ask Lichess what this login may do, so a full login is not asked twice */
     if(!hasScope()){try{const r=await fetch(API+'/api/token/test',{method:'POST',body:tok()}),j=await r.json(),t=j[tok()];
-        if(t===null){liSet(null);}else if(t&&/board:play/.test(t.scopes||'')&&/challenge:write/.test(t.scopes||''))ls.set('ot.liScope','play');}catch(e){}ui();if(!tok()||!hasScope())return;}
-    try{me=await NET.me();}catch(e){if(e===401){liSet(null);}ui();return;}ui();listen();loadFriends();loadDaily();}
+        if(t===null){liDead();return;}else if(t&&/board:play/.test(t.scopes||'')&&/challenge:write/.test(t.scopes||''))ls.set('ot.liScope','play');}catch(e){}ui();if(!tok()||!hasScope())return;}
+    try{me=await NET.me();}catch(e){ui();return;}ui();listen();loadFriends();loadDaily();}
   function close(){AN=null;if(G?.watch)G=null;ov.classList.remove('watch','watchNoClk');ov.querySelector('.tbar b').textContent=L('Play','Jugar');if(G?.bot&&G.over)G=null;if(G?.p2p&&G.over){p2Stop();G=null;}else if(P2.host&&!P2.S){p2Stop();frInv=null;}ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}stopGame(false);view='lobby';
     scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);}
   window.onDailyBack=()=>{if(ov.hidden||!isDaily())return false;if(AN&&AN.cond&&(AN.mv.length||AN.set!=null))anList();else if(AN)anStop();else if(G.pend)pendUndo();else leaveDaily();return true;};
@@ -9432,7 +9441,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&p2Home());else if(e.key==='Escape'&&!ov.hidden&&isDaily()){close();G=null;}else if(e.key==='Escape'&&!ov.hidden&&!(G&&!G.over))close();});
   if(ls.get('ot.liAfter')==='online'&&hasScope()&&tok()){try{localStorage.removeItem('ot.liAfter')}catch(e){}setTimeout(()=>{view='li';open();},300);}
   /* the Lichess login came from, or left with, the Google account: show it if the Play screen is open */
-  addEventListener('ot-litok',()=>{me=null;if(evCtl){evCtl.abort();evCtl=null;}if(!tok()){daily=[];friends=[];}if(!ov.hidden&&!G){if(tok())open();else ui();}});
+  addEventListener('ot-litok',()=>{me=null;if(evCtl){evCtl.abort();evCtl=null;}if(!tok()){daily=[];friends=[];chIn=[];}if(!ov.hidden&&!G){if(tok())open();else ui();}});
   {const f=$('#onChatF');if(f)f.onsubmit=e=>{e.preventDefault();chatSend();};}
 
   function watchGame(r,ctx){
