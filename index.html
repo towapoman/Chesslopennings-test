@@ -5668,9 +5668,13 @@ const LI2=(e,x)=>LANG==='es'?x:e;
 /* a Lichess study link (lichess.org/study/ID, or a chapter: /study/ID/CHAPTER) is fetched as PGN: every chapter, with its side lines.
    Private ones are asked for again with the connected account (scope study:read; accounts connected before v332 must reconnect). Also reached by sharing the link to the app (manifest share_target -> ?imp=1&text=…) */
 const STUDY_RE=/lichess\.org\/study\/([A-Za-z0-9]{8})(?:\/([A-Za-z0-9]{8}))?/g;
-async function studyExpand(txt){const ms=[...txt.matchAll(STUDY_RE)];if(!ms.length)return {txt,n:0,bad:0};let out=txt.replace(STUDY_RE,' ').replace(/https?:\/\/\S*/g,' '),n=0,bad=0,why='';
+async function studyExpand(txt){
+  /* a PGN that is already here: the links in its tags and comments ([Site "https://lichess.org/study/…"]) are not asked for */
+  const PG=[],raw0=txt;if(/\[[A-Z]\w*\s+"/.test(txt))txt=txt.replace(/\[[A-Z]\w*\s+"[^"\n]*"\s*\]|\{[^}]*\}/g,m=>{PG.push(m);return `\u0003${PG.length-1}\u0003`;});
+  const ms=[...txt.matchAll(STUDY_RE)];if(!ms.length)txt=raw0;if(!ms.length)return {txt,n:0,bad:0};let out=txt.replace(STUDY_RE,' ').replace(/https?:\/\/\S*/g,' '),n=0,bad=0,why='';
   boardNote(LI2('Loading the Lichess study…','Cargando el estudio de Lichess…'),30000);
   /* orientation=true: Lichess leaves [Orientation] (the chapter's side) out unless asked */
+  out=out.replace(/\u0003(\d+)\u0003/g,(_,i)=>PG[i]);
   for(const m of ms){const u=`https://lichess.org/api/study/${m[1]}${m[2]?'/'+m[2]:''}.pgn?orientation=true`;let r=null;try{r=await fetch(u);
     /* private: ask again as the connected Lichess account */
     if([401,403,404].includes(r.status)&&LI.tok)r=await fetch(u,{headers:{Authorization:'Bearer '+LI.tok}});const t=r.ok?await r.text():'';if(r.ok&&t.trim()){out+='\n\n'+t;n++;continue;}}catch(e){r=null;}
@@ -5735,7 +5739,16 @@ function pgnLift(txt,why={}){why.fen=why.empty=0;const C=[],SAN=/(^|[\s.(])([KQR
     if(!at&&!SAN.test(own)&&/\u0001/.test(g)&&M.test(un(g,c=>' '+c+' ')))return un(g,c=>{const x=c.match(/\[[A-Z]\w*\s+"/)||c.match(M);if(!M.test(c))return ' ';return ' '+c.slice(x.index).replace(/\s+/g,' ')+' ';});
     if(!at&&/^\s*\[Event\s/.test(g)&&!SAN.test(own)&&!/\u0001/.test(g)){why.empty++;return '';}
     return un(g,c=>'{'+c.replace(/\s+/g,' ')+'}');}).join('');}
-async function importText(raw){const PW={fen:0,empty:0},ex=await studyExpand(raw);
+/* a game from chess.com ("Export PGN", pasted or shared to the app) is a game, not opening lines: it goes to Games and opens to be analysed */
+const CC_LINK=/chess\.com\/(?:[a-z]{2}\/)?(?:analysis\/)?(?:game\/)?(?:live|daily|computer|share|game)\/[\w-]+/i;
+const ccLinkMsg=()=>LI2('A chess.com link does not bring the moves','Un enlace de chess.com no trae las jugadas')+`<br><small>${LI2('In chess.com open the game, export the PGN and share it here or paste it.','En chess.com abre la partida, exporta el PGN y compártelo aquí o pégalo.')}</small>`;
+function ccGames(raw){if(!/\[Site\s+"(?:https?:\/\/)?(?:www\.)?chess\.com/i.test(raw)&&!/\[Link\s+"https?:\/\/(?:www\.)?chess\.com/i.test(raw))return [];
+  return movesTidy(raw).split(/(?=\[Event\s+")/).filter(x=>/\[(?:Site|Link)\s+"[^"]*chess\.com/i.test(x)).map(x=>gmParse(x.replace(/\n\s*https?:\/\/\S+\s*$/,'\n'))).filter(p=>p&&!p.bad&&p.san.length);}
+async function importText(raw){
+  {const G=ccGames(raw);if(G.length){gearClose();$('#impTxt').value='';const rs=G.reverse().map(gmAdd),r=rs[rs.length-1];
+      if(rs.length===1)gmOpen(r);boardNote(rs.length===1?LI2('Game imported','Partida importada')+`<br><small>${esc((r.w||'?')+' – '+(r.b||'?'))}</small>`:LI2(`${rs.length} games imported`,`${rs.length} partidas importadas`)+`<br><small>${LI2('Profile → Games → Imported','Perfil → Partidas → Importadas')}</small>`,3000);return;}
+    if(CC_LINK.test(raw)&&!/\b1\s*\./.test(raw)){gearClose();boardNote(ccLinkMsg(),5000);return;}}
+const PW={fen:0,empty:0},ex=await studyExpand(raw);
   if(ex.txt.length>10000){boardNote(LI2('Importing…','Importando…'),30000);await new Promise(r=>setTimeout(r,60));}/* seen before the work starts */
   ex.txt=movesTidy(/^\s*[\[{]\s*["{]/.test(ex.txt)?ex.txt:pgnLift(ex.txt,PW));gearClose();/* the menu would cover the result */
   if(ex.bad&&!ex.n){boardNote(LI2('Could not import the study.','No se pudo importar el estudio.')+`<br><small>${studyWhy(ex.why)}</small>`,5000);return;}
@@ -6868,9 +6881,13 @@ $('#gmOv').addEventListener('pointerdown',e=>{if(e.target.id==='gmOv')$('#gmOv')
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#gmOv').hidden)$('#gmOv').hidden=true;});
 $('#gmFileB').onclick=()=>$('#gmFile').click();
 $('#gmFile').onchange=()=>{const f=$('#gmFile').files&&$('#gmFile').files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('#gmTx').value=String(rd.result||'');$('#gmImp').click();};rd.readAsText(f);$('#gmFile').value='';};
+/* an imported game goes to Games (once), seen from your side if one of the names is yours */
+let gmAddN=0;function gmAdd(p){const k=p.san.join(' '),old=gmAll().find(x=>x.src==='import'&&x.w===(p.w||'')&&x.b===(p.b||'')&&x.san?.join(' ')===k);if(old)return old;
+  const me=String(prGet().name||'').toLowerCase(),r={id:'imp'+Date.now()+(gmAddN++||''),t:Date.now(),src:'import',w:p.w||'',b:p.b||'',res:p.res||'*',san:p.san,col:me&&String(p.b||'').toLowerCase()===me?'b':'w',clk:p.clk,t0:p.t0,inc:p.inc};gmSave(r);return r;}
 $('#gmImp').onclick=()=>{const L=(e,x)=>LANG==='es'?x:e,p=gmParse($('#gmTx').value);
+  if(!p&&CC_LINK.test($('#gmTx').value)){$('#gmMsg').innerHTML=ccLinkMsg();return;}
   if(!p){$('#gmMsg').textContent=L('No moves found.','No se encontraron jugadas.');return;}
-  const r={id:'imp'+Date.now(),t:Date.now(),src:'import',w:p.w||'',b:p.b||'',res:p.res||'*',san:p.san,col:'w',clk:p.clk,t0:p.t0,inc:p.inc};gmSave(r);$('#gmTx').value='';
+  const r=gmAdd(p);$('#gmTx').value='';
   if(p.bad){gmList();$('#gmMsg').textContent=L('Stopped at ','Se detuvo en ')+p.bad+' ('+p.san.length+' '+L('moves','jugadas')+')';setTimeout(()=>gmOpen(r),1200);}else gmOpen(r);};
 
 {const gm=$('#gearMenu'),gb=$('#gear'),put=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
