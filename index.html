@@ -4581,7 +4581,7 @@ function renderOpening(){
 }
 
 /* ---------- explorer ---------- */
-const ENG={w:null,ok:false,busy:false,next:null,fen:null,lines:[],raf:0,dead:false};
+const ENG={mem:new Map(),w:null,ok:false,busy:false,next:null,fen:null,lines:[],raf:0,dead:false};
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 /* ---------- language (English / Español) ---------- */
 const LANG=ls.get('ot.lang')==='es'?'es':'en';
@@ -4742,11 +4742,13 @@ let lastRows=[],lastNote='',exMore=null;
 function drawArrows(rows){
   const g=$('#arrows g');if(!g)return;
   const pos=cur();let mv;
-  if(arrEff()==='eng'){const fen=pos.fen();mv=(ENG.fen===fen?ENG.lines.filter(Boolean):[]).map(l=>({from:l.pv[0].slice(0,2),to:l.pv[0].slice(2,4),promotion:l.pv[0][4]}));}
+  const best=gmBest(),uci=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
+  /* a best move already known from the game's analysis is drawn at once and stays; the others join it when the engine has finished */
+  if(arrEff()==='eng'){let u=(ENG.fen===pos.fen()?ENG.lines.filter(Boolean):[]).map(l=>l.pv[0]);if(best)u=[best,...(ENG.busy?[]:u.filter(x=>x!==best))];mv=u.map(uci);}
   else mv=(rows||[]).map(r=>r[0]);
   /* going through the errors: no hints, only where the bad move went, in the colour of the error, and the best move (green) when asked for */
-  let col=null;if(REP.on){mv=[];col=[];const k=REP.list[REP.i];if(gmOnMain()&&ply===k){const l=REP.show&&ENG.fen===pos.fen()&&ENG.lines[0];
-    /* no arrows, only the best move when the bulb asks for it */if(l){mv.push({from:l.pv[0].slice(0,2),to:l.pv[0].slice(2,4),promotion:l.pv[0][4]});col.push('#22b14c');}}}
+  let col=null;if(REP.on){mv=[];col=[];const k=REP.list[REP.i];if(gmOnMain()&&ply===k){const l=REP.show&&(best||ENG.fen===pos.fen()&&ENG.lines[0]?.pv[0]);
+    /* no arrows, only the best move when the bulb asks for it */if(l){mv.push(uci(l));col.push('#22b14c');}}}
   if((arrEff()==='off'&&!REP.on)||drill||!mv.length){g.innerHTML='';return;}
   const xy=s=>{const f='abcdefgh'.indexOf(s[0]),r=+s[1];return orient==='w'?[f+.5,8-r+.5]:[7-f+.5,r-1+.5];};
   const sqpx=boardEl.clientWidth/8||60,k0=Math.max(1,6.5/(.085*sqpx));
@@ -5725,7 +5727,7 @@ function bkMerge(k,loc,bak){
     const id=x=>x&&typeof x==='object'?(x.id||x.gid||x.t?(x.id||x.gid||'')+'|'+(x.t||''):JSON.stringify(x)):String(x),at=new Map(A.map((x,i)=>[id(x),i]));let fix=false;
     const out0=A.slice();for(const x of B){const i=id(x),j=at.get(i);if(j===undefined){at.set(i,out0.length);out0.push(x);continue;}
       const y=out0[j];if(!x||typeof x!=='object'||Array.isArray(x)||!y)continue;
-      const z=+x.upd>+y.upd||+x.u>+y.u?{...y,...x}:{...x,...y};if(x.rep?.v===2&&y.rep?.v!==2){z.rep=x.rep;z.acc=x.acc;}if(x.mastered)z.mastered=true;
+      const z=+x.upd>+y.upd||+x.u>+y.u?{...y,...x}:{...x,...y};if(x.rep?.v===2&&(y.rep?.v!==2||x.rep.b&&!y.rep.b)){z.rep=x.rep;z.acc=x.acc;}else if(y.rep?.b&&!z.rep?.b){z.rep=y.rep;z.acc=y.acc;}if(x.mastered)z.mastered=true;
       if(Object.keys(z).some(q=>JSON.stringify(z[q])!==JSON.stringify(y[q]))){out0[j]=z;fix=true;}}
     let out=out0;if(out.length===A.length&&!fix)return null;
     const ts=out.every(x=>x&&typeof x==='object'&&typeof x.t==='number');let desc=false;
@@ -6263,7 +6265,10 @@ function engInit(){
 }
 function engMsg(t){
   if(t==='readyok'&&!ENG.ok){ENG.ok=true;engPos();return;}
-  if(t.startsWith('bestmove')){if(REP.on&&!ENG.next&&!ENG.drop)repJudge();ENG.busy=false;ENG.drop=false;if(ENG.next){const f=ENG.next;ENG.next=null;engLater(f);}return;}
+  if(t.startsWith('bestmove')){const end=!ENG.next&&!ENG.drop;if(REP.on&&end)repJudge();ENG.busy=false;ENG.drop=false;
+    /* finished searches are kept: coming back to a position shows the same, without thinking again */
+    if(end&&ENG.fen&&ENG.lines[0]){ENG.mem.set(ENG.fen,ENG.lines);if(ENG.mem.size>300)ENG.mem.delete(ENG.mem.keys().next().value);if(REP.on||arrEff()==='eng')drawArrows(lastRows);}
+    if(ENG.next){const f=ENG.next;ENG.next=null;engLater(f);}return;}
   if(!t.startsWith('info')||ENG.next||ENG.drop||!ENG.fen||t.indexOf(' pv ')<0)return;
   const m=t.match(/ multipv (\d+)/),sc=t.match(/ score (cp|mate) (-?\d+)/),pv=t.split(' pv ')[1],dp=t.match(/ depth (\d+)/);
   if(!sc||!pv)return;
@@ -6290,6 +6295,7 @@ function engPos(){
   if(g.isGameOver()){engStop();ENG.fen=fen;ENG.lines=[];engDraw();return;}
   if(engQuiet()){engStop();ENG.fen=null;return;}
   if(window.gmDrag&&gmEvalBar()){engStop();ENG.fen=fen;ENG.lines=[];engDraw();return;}
+  const kept=!REP.on&&ENG.mem.get(fen);if(kept){engStop();ENG.fen=fen;ENG.lines=kept;engDraw();if(arrEff()==='eng')drawArrows(lastRows);return;}
   ENG.at=performance.now()+(gmOnMain()?0:250);
   if(ENG.busy){ENG.next=fen;ENG.w.postMessage('stop');ENG.fen=fen;ENG.lines=[];engDraw();}else{ENG.fen=fen;ENG.lines=[];engDraw();engLater(fen);}
 }
@@ -6496,8 +6502,13 @@ const accLost=(s,i)=>{const a=s[i],b=s[i+1];return Number.isFinite(a)&&Number.is
 function repPh(san){const g=new Chess();let m=null,e=null;for(let i=0;i<=san.length;i++){const b=g.board();let n=0;const r=[0,0];
     b.forEach((row,y)=>row.forEach(x=>{if(!x)return;if(!/[kp]/.test(x.type))n++;if(y===7&&x.color==='w')r[0]++;if(y===0&&x.color==='b')r[1]++;}));
     if(m==null&&(n<=10||r[0]<4||r[1]<4))m=i;if(n<=6){e=i;if(m==null)m=i;break;}if(i<san.length)g.move(san[i]);}return [m??san.length,e??san.length];}
-function repMake(san,s){if(s.length!==san.length+1||san.length<4)return null;const ph=repPh(san),n=san.length;
-  return {v:2,s:s.map(v=>Math.round((Math.max(-1000,Math.min(1000,v))+1000)*1295/2000).toString(36).padStart(2,'0')).join(''),j:san.map((_,i)=>{const l=accLost(s,i);return l>=15?'b':l>=10?'m':l>=5?'i':'.';}).join(''),ph,op:accOf(s,0,ph[0]),mi:accOf(s,ph[0],ph[1]),en:accOf(s,ph[1],n)};}
+/* b = the best move of each position, two characters each (from and to, a1 = '0'; blank if none; a promotion is to a queen) */
+const repB=(m,n)=>Array.from({length:n},(_,i)=>{const u=m[i];if(!u||u[4]&&u[4]!=='q')return '  ';const c=x=>String.fromCharCode(48+'abcdefgh'.indexOf(x[0])+8*(x[1]-1));return c(u)+c(u.slice(2));}).join('');
+/* the best move of the position on the board, if it belongs to a game already analysed */
+function gmBest(){if(!gmRev||!gmOnMain())return '';const b=repGet(gmRev.san)?.b,c=b&&b.slice(ply*2,ply*2+2);if(!c||c.length<2||c[0]===' ')return '';
+  const q=i=>{const n=c.charCodeAt(i)-48;return 'abcdefgh'[n&7]+((n>>3)+1);},f=q(0),t=q(1);return f+t+(cur().get(f)?.type==='p'&&/[18]/.test(t[1])?'q':'');}
+function repMake(san,s,m){if(s.length!==san.length+1||san.length<4)return null;const ph=repPh(san),n=san.length;
+  return {v:2,b:repB(m,s.length),s:s.map(v=>Math.round((Math.max(-1000,Math.min(1000,v))+1000)*1295/2000).toString(36).padStart(2,'0')).join(''),j:san.map((_,i)=>{const l=accLost(s,i);return l>=15?'b':l>=10?'m':l>=5?'i':'.';}).join(''),ph,op:accOf(s,0,ph[0]),mi:accOf(s,ph[0],ph[1]),en:accOf(s,ph[1],n)};}
 /* the ends of the scale are drawn as mate only in the last position; elsewhere they mean ten pawns or more */
 const repS=(rep,san)=>(rep.s.match(/../g)||[]).map((x,i)=>{const v=Math.round(parseInt(x,36)*2000/1295-1000);return i===san.length&&Math.abs(v)===1000&&san.at(-1).endsWith('#')?v*3:v;});
 const repN=(rep,c,k)=>[...rep.j].filter((x,i)=>x===k&&i%2===(c==='w'?0:1)).length;
@@ -6524,29 +6535,30 @@ const AN_N=[1e5,1e6],AN_MAX=60;
 /* openings repeat: what was found in the first AN_OP moves is kept by position (ot.anOp, newest last, 4000 at most) and used again in
    any other game that gets there, also by another order of moves. That is why those positions are searched without their move counters */
 const AN_OP=30;let anOp=null;
-function accOp(){if(!anOp){let a=null;try{a=JSON.parse(localStorage.getItem('ot.anOp')||'[]');}catch(e){}anOp=new Map(Array.isArray(a)?a:[]);}return anOp;}
+function accOp(){if(!anOp){let a=null;try{a=JSON.parse(localStorage.getItem('ot.anOp')||'[]');}catch(e){}anOp=new Map(Array.isArray(a)?a.filter(x=>x[2]).map(x=>[x[0],[x[1],x[2]]]):[]);}return anOp;}/* [value, best move]; stored flat; those from before, without the move, are done again */
 function accHash(t){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36);}
-function accParts(){if(!ACC.parts){try{ACC.parts=JSON.parse(localStorage.getItem('ot.anPart')||'[]');}catch(e){}if(!Array.isArray(ACC.parts))ACC.parts=[];}return ACC.parts;}
-function accKeep(){const j=ACC.job;if(j&&j.s.length>1)ACC.parts=[{k:j.key,s:j.s.slice(),d:[...j.d]},...accParts().filter(x=>x.k!==j.key&&!j.key.startsWith(x.k+' '))].slice(0,3);j&&(j.n=0);if(anOp)try{localStorage.setItem('ot.anOp',JSON.stringify([...anOp]));}catch(e){}try{localStorage.setItem('ot.anPart',JSON.stringify(accParts()));}catch(e){}}
+function accParts(){if(!ACC.parts){try{ACC.parts=JSON.parse(localStorage.getItem('ot.anPart')||'[]');}catch(e){}ACC.parts=Array.isArray(ACC.parts)?ACC.parts.filter(x=>x?.m):[];}return ACC.parts;}
+function accKeep(){const j=ACC.job;if(j&&j.s.length>1)ACC.parts=[{k:j.key,m:j.m.slice(),s:j.s.slice(),d:[...j.d]},...accParts().filter(x=>x.k!==j.key&&!j.key.startsWith(x.k+' '))].slice(0,3);j&&(j.n=0);if(anOp)try{localStorage.setItem('ot.anOp',JSON.stringify([...anOp].map(([k,v])=>[k,...v])));}catch(e){}try{localStorage.setItem('ot.anPart',JSON.stringify(accParts()));}catch(e){}}
 /* takes up a game, from whatever is already known of the same first moves */
 function accTake(t){const key=t.san.join(' ');if(ACC.job?.key===key){ACC.job.id=t.id;return true;}if(ACC.job)accKeep();ACC.job=null;
   const g=new Chess(),f=[g.fen()],o=[null],h=[];try{for(const m of t.san){if(!g.move(m))throw 0;f.push(g.fen());o.push(g.isGameOver()?(g.isCheckmate()?(g.turn()==='w'?-3000:3000):0):null);}}catch(e){ACC.bad.add(key);return false;}
-  let s=[],d=[];for(const x of accParts()){const k=x.k.split(' ');let n=0;while(n<k.length&&n<t.san.length&&k[n]===t.san[n])n++;const l=Math.min(n+1,x.s.length);if(n&&l>s.length){s=x.s.slice(0,l);d=x.d.filter(i=>i<l);}}
+  let s=[],d=[],b=[];for(const x of accParts()){const k=x.k.split(' ');let n=0;while(n<k.length&&n<t.san.length&&k[n]===t.san[n])n++;const l=Math.min(n+1,x.s.length);if(n&&l>s.length){s=x.s.slice(0,l);b=x.m.slice(0,l);d=x.d.filter(i=>i<l);}}
   for(let i=0;i<f.length&&i<=AN_OP;i++){f[i]=f[i].split(' ').slice(0,4).join(' ')+' 0 1';h[i]=accHash(f[i]);}
-  ACC.job={key,san:t.san,id:t.id,h,f,o,s,d:new Set(d),n:0,c:new Map()};return true;}
+  ACC.job={key,san:t.san,id:t.id,h,f,o,s,m:b,d:new Set(d),n:0,c:new Map()};return true;}
 /* what to look at next: [position, how long], or null when there is nothing left */
 function accNext(j){const s=j.s;if(j.d.size<AN_MAX)for(let k=s.length-2;k>=0;k--)if(Math.abs(accW(s[k])-accW(s[k+1]))>=4)for(const q of [k,k+1])if(!j.d.has(q)&&j.o[q]==null)return [q,1];return s.length<j.f.length?[s.length,0]:null;}
-const accV=(j,q)=>j.o[q[0]]??j.c.get(q.join())??(j.h[q[0]]?accOp().get(j.h[q[0]]+q[1]):null);
+/* [value, best move] */
+const accV=(j,q)=>(j.o[q[0]]!=null?[j.o[q[0]],'']:null)??j.c.get(q.join())??(j.h[q[0]]?accOp().get(j.h[q[0]]+q[1]):null);
 /* uses the results that are in, in order */
-function accSettle(j){let q,v;while((q=accNext(j))&&(v=accV(j,q))!=null){j.s[q[0]]=v;if(q[1])j.d.add(q[0]);if(++j.n>=4||q[1])accKeep();}const f=ACC.fg;if(f&&f.san.join(' ')===j.key)f.step?.(q?.[1]?null:j.s);return q;}
+function accSettle(j){let q,v;while((q=accNext(j))&&(v=accV(j,q))!=null){j.s[q[0]]=v[0];j.m[q[0]]=v[1];if(q[1])j.d.add(q[0]);if(++j.n>=4||q[1])accKeep();}const f=ACC.fg;if(f&&f.san.join(' ')===j.key)f.step?.(q?.[1]?null:j.s);return q;}
 /* the next n searches: those without a result yet are assumed to change nothing */
-function accPlan(j,n){const k={s:j.s.slice(),d:new Set(j.d),o:j.o,f:j.f},out=[];let q;while(out.length<n&&(q=accNext(k))){let v=accV(j,q);if(v==null){out.push(q);v=q[1]?k.s[q[0]]:k.s[q[0]-1]??0;}k.s[q[0]]=v;if(q[1])k.d.add(q[0]);}return out;}
+function accPlan(j,n){const k={s:j.s.slice(),d:new Set(j.d),o:j.o,f:j.f},out=[];let q;while(out.length<n&&(q=accNext(k))){let v=accV(j,q)?.[0];if(v==null){out.push(q);v=q[1]?k.s[q[0]]:k.s[q[0]-1]??0;}k.s[q[0]]=v;if(q[1])k.d.add(q[0]);}return out;}
 /* stops the engines: all, or only those with nothing to do */
 function accKill(all){ACC.ws=ACC.ws.filter(e=>{if(!all&&e.q)return true;e.w.terminate();return false;});}
-function accDone(j){const val=accOf(j.s),rep=repMake(j.san,j.s);let hit=0;
+function accDone(j){const val=accOf(j.s),rep=repMake(j.san,j.s,j.m);let hit=0;
   if(val&&rep){const a=gmAll();for(const x of a)if(Array.isArray(x.san)&&x.san.length===j.san.length&&x.san.join(' ')===j.key){x.acc=val;x.rep=rep;hit=1;}if(hit)gmPut(a);
     const c=CC.list.find(x=>x.id===j.id||x.san?.join(' ')===j.key);if(c){ccPatch(x=>x===c,{acc:val,rep});hit=1;}}
-  const fg=ACC.fg&&ACC.fg.san.join(' ')===j.key?ACC.fg:null;if(fg||!hit){ACC.key=j.key;ACC.val=val;ACC.rep=rep;}
+  const fg=ACC.fg&&ACC.fg.san.join(' ')===j.key?ACC.fg:null;if(fg||!hit||ACC.key===j.key){ACC.key=j.key;ACC.val=val;ACC.rep=rep;}if(gmRev&&gmRev.san.join(' ')===j.key)drawArrows(lastRows);
   if(hit){ACC.job=null;ACC.parts=accParts().filter(x=>x.k!==j.key);}accKeep();ACC.job=null;if(!hit)ACC.bad.add(j.key);if(fg){ACC.fg=null;fg.done();}}
 /* the game someone is waiting for. ok() says whether it is still on screen; if not, it goes back to its place in the queue */
 function accFg(san,ok,done,step){ACC.fg={san,ok,done,step};if(ACC.ws.some(e=>e.q&&e.j.key!==san.join(' ')))accKill(true);clearTimeout(ACC.t);ACC.t=0;accTick();}
@@ -6557,7 +6569,9 @@ function accWant(){const bg=document.hidden;if(typeof Worker==='undefined'||(bg&
   if(ACC.fg&&(bg||ACC.fg.ok())&&!ACC.bad.has(ACC.fg.san.join(' ')))return {san:ACC.fg.san,n:bg?1:Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)>>1))};
   if(ACC.low/* 20 % of battery or less, not charging */||on.busy||(!bg&&(drill||ENG.busy||BOT.on||!$('#pzOv').hidden||!$('#viOv').hidden)))return null;
   if(ACC.idle&&performance.now()<ACC.idle)return null;
-  const a=[...gmAll(),...CC.list.slice(0,60)].filter(x=>x&&x.rep?.v!==2&&(x.pgn&&!x.san||Array.isArray(x.san)&&x.san.length>3)).sort((x,y)=>(y.t||0)-(x.t||0));
+  const a=[...gmAll(),...CC.list.slice(0,60)].filter(x=>x&&(x.rep?.v!==2||x.rep.b==null)&&(x.pgn&&!x.san||Array.isArray(x.san)&&x.san.length>3)),
+    /* reports without the best moves (from before) are completed too: the one on screen first, the rest last. Their numbers do not change */
+    now=gmRev?.san.join(' '),pr=new Map(a.map(x=>[x,x.rep?.v!==2?1:now&&x.san?.join(' ')===now?0:2]));a.sort((x,y)=>pr.get(x)-pr.get(y)||(y.t||0)-(x.t||0));
   for(const x of a){if(ACC.bad.has(x.id))continue;let san=x.san;if(!san){const q=gmParse(x.pgn);san=q&&!q.bad&&q.san;}if(!san||san.length<4||ACC.bad.has(san.join(' '))){ACC.bad.add(x.id);continue;}return {san,id:x.id};}
   ACC.idle=performance.now()+20000;return null;}
 /* how long to rest after a search of the background. A page cannot see what else the device is doing, but every search is the same amount of
@@ -6573,7 +6587,7 @@ function accTick(){clearTimeout(ACC.t);ACC.t=0;const again=ms=>{clearTimeout(ACC
     const w=e.w,t0=performance.now();let v=0;e.q=k;e.j=j;
     w.onerror=()=>{w.terminate();ACC.ws=ACC.ws.filter(x=>x!==e);again(15000);};
     w.onmessage=m=>{if(!e.q||!ACC.ws.includes(e))return;const x=String(m.data);
-      if(x.startsWith('bestmove')){e.q=null;j.c.set(k,v);if(j.h[q[0]]){const m=accOp();m.set(j.h[q[0]]+q[1],v);if(m.size>4000)m.delete(m.keys().next().value);}if(ACC.job===j)accSettle(j);if(n>1)accTick();else again(accRest(q[1],performance.now()-t0));return;}
+      if(x.startsWith('bestmove')){e.q=null;const r=[v,x.split(' ')[1]||''];j.c.set(k,r);if(j.h[q[0]]){const m=accOp();m.set(j.h[q[0]]+q[1],r);if(m.size>4000)m.delete(m.keys().next().value);}if(ACC.job===j)accSettle(j);if(n>1)accTick();else again(accRest(q[1],performance.now()-t0));return;}
       const r=/^info .* score (cp|mate) (-?\d+)/.exec(x);if(r&&!/\b(?:upperbound|lowerbound)\b/.test(x))v=(r[1]==='mate'?Math.sign(+r[2])*3000:+r[2])*(j.f[q[0]].split(' ')[1]==='w'?1:-1);};
     w.postMessage('ucinewgame');w.postMessage('position fen '+j.f[q[0]]);w.postMessage('go nodes '+AN_N[q[1]]);}
   if(n===1)accKill();}
@@ -6617,6 +6631,7 @@ function repStart(){const rep=gmRev&&repGet(gmRev.san);if(!rep)return;if(!GRV.on
 /* a move made by hand at the stop: known at once if it is the bad one again or the engine's first choice; if not, repJudge says when the search ends */
 function repTry(san){const k=repK();if(ply!==k||!repBase())return;REP.hand=k+1;const id=k+san,l=ENG.lines[0],fen=cur().fen();if(REP.res[id])return;
   if(san===gmRev.san[k])REP.res[id]='bad';
+  else if(gmBest()&&(()=>{const u=gmBest();try{return new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san===san;}catch(e){}})())REP.res[id]='ok';
   else if(ENG.fen===fen&&l&&l.d>=14){try{const u=l.pv[0];if(new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san===san)REP.res[id]='ok';}catch(e){}}}
 function repJudge(){const k=repK(),san=line[k],id=k+san,g=cur(),rep=gmRev&&repGet(gmRev.san);if(!rep||ply!==k+1||!repBase()||san===gmRev.san[k]||REP.res[id])return;
   let v;if(g.isGameOver())v=g.isCheckmate()?(k%2?-1000:1000):0;else{const l=ENG.lines[0];if(!l||ENG.fen!==g.fen())return;v=l.mate?(l.v>0?1000:-1000):l.v;}
