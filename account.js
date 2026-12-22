@@ -9,7 +9,7 @@ const CFG={
   appId:'1:282436514220:web:89629e28c0096ebd9cca09'
 };
 const APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
-const SKIP=new Set(['ot.anPart','ot.anOp','ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
+const SKIP=new Set(['ot.anPart','ot.anOp','ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liCl','ot.liOff','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
 const PROFILE_KEYS=new Set(['ot.prof','ot.games','ot.rating','ot.pzR','ot.pzHist','ot.fid','ot.handle']);
 const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch(e){return en;}};
 const $=s=>document.querySelector(s);
@@ -267,17 +267,23 @@ async function syncNow(uid){
 /* the game being played now, shared by your devices (see LV in index.html): one small document of its own */
 let gameSeen=false;
 async function liveSet(v){if(!ready||!db||!googleOn())return;try{await fb.setDoc(fb.doc(col(user.uid),'ot.live'),{v,t:Date.now()});}catch(e){}}
+/* the Lichess login, shared by your devices (liCloud in index.html): one owner-only document of its own, outside the ot.* keys so it never
+   goes through the normal sync, the backup or the public profile */
+let liSeen=false;
+async function liPut(v){if(!ready||!db||!googleOn())return false;try{await fb.setDoc(fb.doc(col(user.uid),'li.tok'),{v:JSON.stringify(v),t:Date.now()});return true;}catch(e){return false;}}
 function listen(uid){
-  gameSeen=false;
+  gameSeen=false;liSeen=false;
   unsub=fb.onSnapshot(col(uid),snap=>{
     if(!ready||applying||user?.uid!==uid)return;
-    let changed=false,live=false,game;const st=stamps();applying=true;
+    let changed=false,live=false,game,li;const st=stamps();applying=true;
     const firstSnap=!gameSeen;gameSeen=true;if(firstSnap)game=null;
+    if(!liSeen&&!snap.metadata?.fromCache){liSeen=true;li=null;}
     try{
       snap.docChanges().forEach(ch=>{
         if(ch.type==='removed')return;
         const k=ch.doc.id,x=ch.doc.data()||{};
         if(k==='ot.live'){game=parse(x.v);return;}
+        if(k==='li.tok'){li=parse(x.v);return;}
         if(!syncable(k)||typeof x.v!=='string')return;
         const loc=localStorage.getItem(k);
         if(keepLocalFriends&&(k==='ot.friends'||k==='ot.frPend'||k==='ot.fid')){
@@ -294,6 +300,7 @@ function listen(uid){
     }finally{applying=false;}
     if(live)window.dispatchEvent(new Event('ot-live'));
     if(game!==undefined)window.dispatchEvent(new CustomEvent('ot-livegame',{detail:game}));
+    if(li!==undefined&&googleOn())window.dispatchEvent(new CustomEvent('ot-licloud',{detail:li}));
     if(keepLocalFriends){
       keepLocalFriends=false;
       try{sessionStorage.removeItem('ot.accKeepFr');}catch(e){}
@@ -368,6 +375,7 @@ async function signOut(){
     try{localStorage.removeItem('ot.accUid');sessionStorage.removeItem('ot.accKeepFr');}catch(e){}
     if(window.PUSH?.on())await pushDrop(window.PUSH.device()).catch(()=>{});
     await fb.signOut(auth);
+    window.dispatchEvent(new Event('ot-liout'));
   }catch(e){
     accountError=L('Could not sign out.','No se pudo cerrar sesión.');
     ui();
@@ -694,6 +702,7 @@ window.ACC={
   },
   google:googleOn,
   liveSet,
+  liPut,
   profile:lookupProfile,
   claim:claimName,
   sendReq,
