@@ -112,7 +112,7 @@ h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
 #moves.one .moveTurn,#moves.one .variation{flex-wrap:nowrap}
 #moves.one .variation{margin:0 2px;padding-right:4px}
 /* game report: both players side by side */.repPc{font-style:normal;font-variant-numeric:tabular-nums}.repT{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3px 12px;font-size:13px;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}.repT>span{color:var(--mut)}.repT>b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.repT>.big{font-size:17px}.repT>.z{color:#77736e;font-weight:600}.cI{color:#5fb0f0}.cM{color:#f0a33a}.cB{color:#f0645a}.repBt{width:100%;min-height:40px;margin-top:8px}.repNo{margin:8px 0 0;text-align:center;color:var(--mut);font-size:13px}#onRep{background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:10px}#onRep:empty,#gmRep:empty{display:none}#gmRep:has(.repOp){margin-top:4px;padding:0;border:0}.repOp{width:100%}#gmRep{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}#repOv{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#repOv[hidden]{display:none}.gmAcc.rp{position:relative;display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:26px;min-height:0;margin-left:auto;padding:0 5px 0 9px;border:1px solid rgba(129,182,76,.5);border-radius:6px;background:rgba(129,182,76,.13);box-shadow:none;color:#a9d673;font-size:12px;line-height:1;cursor:pointer}.gmAcc.rp:hover,.gmAcc.rp:active{background:rgba(129,182,76,.26)}.gmAcc.rp::before{content:'';position:absolute;inset:-1px -6px}.gmAcc.rp span{color:#d3d1ce;font-weight:600}.gmAcc.rp svg{flex:none}@media(max-width:350px){.gmAcc.rp span{display:none}}.gmAcc.rp b{font-weight:800}body.repOn #gmClk,body.repOn #elines,body.repOn.noEbar #eng{display:none!important}#opening .eco,.op2 .eco{flex:none}:is(.top,.op2):has(#repNav:not([hidden])){padding-right:44px}.op2:has(#repNav:not([hidden]))>span:not(.eco){overflow:hidden;text-overflow:ellipsis}#repNav{flex:none;display:flex;align-items:center;margin:-6px 0}#repNav[hidden],#repMv[hidden]{display:none}#repNav>button{display:grid;place-items:center;width:34px;min-width:0;height:36px;min-height:0;padding:0;background:transparent;border-radius:6px;box-shadow:none;color:var(--ink)}#repNav>button:disabled{opacity:.3}#repNav>button[aria-pressed=true]{color:#f2a93b}#repNav>span{font-size:13px;font-weight:700;color:var(--mut);font-variant-numeric:tabular-nums}.op2 #repNav{align-self:center;margin:-8px 0 -8px auto}
-#repMv{position:absolute;z-index:8;transform:translate(-50%,-30%);pointer-events:none;padding:0 5px;border-radius:5px;font-weight:800;font-size:clamp(11px,3.3cqw,17px);line-height:1.45;color:#fff;background:#d5473d;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)}#repMv.m{background:#c9761a}#repMv.i{background:#2f86c9}
+#repMv{position:absolute;z-index:8;transform:translate(-50%,-30%);pointer-events:none;padding:0 5px;border-radius:5px;font-weight:800;font-size:clamp(11px,3.3cqw,17px);line-height:1.45;color:#fff;background:#d5473d;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)}#repMv.m{background:#c9761a}#repMv.i{background:#2f86c9}#repMv.own{display:grid;place-items:center;box-sizing:border-box;width:max(20px,5.6cqw);height:max(20px,5.6cqw);padding:0;border-radius:50%;font-size:max(11px,2.9cqw);line-height:1}#repMv.own[hidden]{display:none}#repMv.own svg{width:78%;height:78%;stroke-width:3.4}#repMv.ok{background:#5f9e34}#repMv.bad{background:#d5473d}#repMv.mid{background:#c9761a}#repMv.wait{background:#6b6864}.sq.rBad{background:#e2675c}.sq.d.rBad{background:#c94f45}.sq.rOk{background:#a5d86c}.sq.d.rOk{background:#7fb93f}
 #gmClk{margin:0 0 8px}#gmClk[hidden]{display:none!important}#movesSec #gmClk{margin:8px 0 0}
 #gmClk svg{display:block;width:100%;height:56px;background:#4b4847;border-radius:6px;touch-action:none;cursor:pointer}
 #gmClk .gmClkN{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-top:6px;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--mut)}
@@ -4169,7 +4169,7 @@ try{document.body.classList.toggle('noEln',localStorage.getItem('ot.eln')==='0')
 const ACC={key:'',val:null,rep:null,job:null,parts:null,fg:null,t:0,bad:new Set(),ws:[],ld:{b:[1e9,1e9,1e9,1e9],x:1},off:false,low:false};
 try{navigator.getBattery?.().then(b=>{const f=()=>{ACC.low=!b.charging&&b.level<=.2;};f();b.onlevelchange=b.onchargingchange=f;}).catch(()=>{});}catch(e){}
 var CC=(()=>{const o={u:'',list:[],arch:[],got:new Set(),show:50,t:0,busy:false,err:'',edit:false};try{const c=JSON.parse(localStorage.getItem('ot.ccGames')||'null');if(c&&typeof c.u==='string'&&Array.isArray(c.list)){o.u=c.u;o.list=c.list;}}catch(e){}return o;})();
-const REP={on:false,i:0,list:[],show:false};
+const REP={on:false,i:0,list:[],show:false,hand:0,res:{},t:0};
 let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null,gmRev=null,gmEval=null;
 let memo={k:null,games:null};
 
@@ -4427,6 +4427,7 @@ function setLine(moves,n=moves.length){line=moves;ply=Math.max(n,base0(moves));v
 function play(san){
   sel=null;
   if(drill){drillUser(san);return;}
+  if(REP.on)repTry(san);
   if(line[ply]===san)ply++;
   else if(window.BOT_ON){line.splice(ply,line.length-ply,san);ply++;}
   else if(ply===line.length){line.push(san);ply++;}
@@ -4442,7 +4443,7 @@ function play(san){
 }
 function go(n){
   if(drill&&!drill.done)return;
-  navMove=true;
+  navMove=true;REP.hand=0;
   ply=Math.max(base0(line),Math.min(line.length,n));
   // At a fork, continue on the first path that reaches this position.
   line=preferredPath(line,ply);
@@ -6093,7 +6094,7 @@ function engInit(){
 }
 function engMsg(t){
   if(t==='readyok'&&!ENG.ok){ENG.ok=true;engPos();return;}
-  if(t.startsWith('bestmove')){ENG.busy=false;ENG.drop=false;if(ENG.next){const f=ENG.next;ENG.next=null;engLater(f);}return;}
+  if(t.startsWith('bestmove')){if(REP.on&&!ENG.next&&!ENG.drop)repJudge();ENG.busy=false;ENG.drop=false;if(ENG.next){const f=ENG.next;ENG.next=null;engLater(f);}return;}
   if(!t.startsWith('info')||ENG.next||ENG.drop||!ENG.fen||t.indexOf(' pv ')<0)return;
   const m=t.match(/ multipv (\d+)/),sc=t.match(/ score (cp|mate) (-?\d+)/),pv=t.split(' pv ')[1],dp=t.match(/ depth (\d+)/);
   if(!sc||!pv)return;
@@ -6438,30 +6439,47 @@ function gmEvalDraw(){
   box.querySelector('.gmEvalStatus').textContent=gmEval?.failed?L('Evaluation unavailable','Evaluación no disponible'):
     gmEval?.done?'':L('Analyzing…','Analizando…');
 }
-/* going through the errors: each stop is the position before one, with the bad move on a label over its piece. The controls sit in the title line, so nothing takes more room */
+/* going through the errors: each stop plays the bad move, with a label over its piece. The player goes back and tries another: the engine judges it
+   once, with the report's own limits: green tick (loses under 5 points of winning chance), red cross (as bad as the one played, or 10 or more), ?! in between.
+   The controls sit in the title line, so nothing takes more room */
 const repNav=$('#repNav');
-function repOff(){REP.on=REP.show=false;document.body.classList.remove('repOn');repNav.hidden=true;$('.left .top').append(repNav);$('#repMv').hidden=true;}
-function repGo(i){if(!gmRev||!REP.list.length)return;REP.show=false;REP.i=Math.max(0,Math.min(REP.list.length-1,i));const k=REP.list[REP.i];setLine(gmRev.san.slice(),k);sel=null;$('#bnote').classList.remove('on');render();}
-function repStart(){const rep=gmRev&&repGet(gmRev.san);if(!rep)return;$('#repOv').hidden=true;REP.list=repErrs(rep,gmRev.me);if(!REP.list.length)return;REP.on=true;document.body.classList.add('repOn');repGo(0);scrollTo(0,0);}
+const repK=()=>REP.list[REP.i],repBase=()=>!!gmRev&&ply>=repK()&&line.length>=repK()&&gmRev.san.slice(0,repK()).every((m,i)=>line[i]===m);
+function repOff(){REP.on=REP.show=false;clearTimeout(REP.t);document.body.classList.remove('repOn');repNav.hidden=true;$('.left .top').append(repNav);$('#repMv').hidden=true;}
+function repAt(){clearTimeout(REP.t);REP.hand=0;setLine(gmRev.san.slice(),repK());sel=null;$('#bnote').classList.remove('on');render();}
+function repGo(i){if(!gmRev||!REP.list.length)return;REP.show=false;REP.i=Math.max(0,Math.min(REP.list.length-1,i));repAt();const k=repK();
+  REP.t=setTimeout(()=>{if(REP.on&&repK()===k&&ply===k&&!sel&&!REP.show&&gmOnMain())go(k+1);},450);}
+function repStart(){const rep=gmRev&&repGet(gmRev.san);if(!rep)return;$('#repOv').hidden=true;REP.list=repErrs(rep,gmRev.me);if(!REP.list.length)return;REP.on=true;REP.res={};document.body.classList.add('repOn');repGo(0);scrollTo(0,0);}
+/* a move made by hand at the stop: known at once if it is the bad one again or the engine's first choice; if not, repJudge says when the search ends */
+function repTry(san){clearTimeout(REP.t);const k=repK();if(ply!==k||!repBase())return;REP.hand=k+1;const id=k+san,l=ENG.lines[0],fen=cur().fen();if(REP.res[id])return;
+  if(san===gmRev.san[k])REP.res[id]='bad';
+  else if(ENG.fen===fen&&l&&l.d>=14){try{const u=l.pv[0];if(new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san===san)REP.res[id]='ok';}catch(e){}}}
+function repJudge(){const k=repK(),san=line[k],id=k+san,g=cur(),rep=gmRev&&repGet(gmRev.san);if(!rep||ply!==k+1||!repBase()||san===gmRev.san[k]||REP.res[id])return;
+  let v;if(g.isGameOver())v=g.isCheckmate()?(k%2?-1000:1000):0;else{const l=ENG.lines[0];if(!l||ENG.fen!==g.fen())return;v=l.mate?(l.v>0?1000:-1000):l.v;}
+  const s=repS(rep,gmRev.san),lost=(accW(s[k])-accW(v))*(k%2?-1:1);REP.res[id]=lost>=10||lost>=accLost(s,k)-1?'bad':lost>=5?'mid':'ok';repUI();}
 const repArgs=()=>({rep:repGet(gmRev.san),acc:accGet(gmRev.san),left:gmRev.me||orient,me:gmRev.me,w:gmRev.w,b:gmRev.b});
 function repOpen(){if(!gmRev||gmRev.san.length<4)return;$('#repOv .noteHd b').textContent=prText('Game report','Informe de la partida');$('#repB').innerHTML=repHTML(repArgs());$('#repOv').hidden=false;}
 $('#repX').onclick=()=>{$('#repOv').hidden=true;};
 $('#repOv').addEventListener('click',e=>{if(e.target.id==='repOv')$('#repX').click();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#repOv').hidden){e.stopPropagation();$('#repX').click();}},true);
 document.addEventListener('click',e=>{if(e.target.closest('.gmAcc.rp:not(.end),.repOp'))repOpen();else if(e.target.closest('#repB .repBt,#gmRep .repBt'))repStart();
-  else{const b=e.target.closest('#repNav button');if(b){if(b.dataset.r==='x'){repOff();render();}else if(b.dataset.r==='s'){const on=!REP.show;repGo(REP.i);REP.show=on;repUI();drawArrows(lastRows);}else repGo(REP.i+(+b.dataset.r));}}});
+  else{const b=e.target.closest('#repNav button');if(b){if(b.dataset.r==='x'){repOff();render();}else if(b.dataset.r==='s'){REP.show=!(REP.show&&gmOnMain()&&ply===repK());repAt();}else repGo(REP.i+(+b.dataset.r));}}});
 function repUI(){
   /* computer: the table is always there, under the graph. Phone: tap the numbers next to a name */
   const box=$('#gmRep'),pc=!PORTRAIT.matches&&!LAND.matches,can=!REP.on&&gmOnMain()&&gmRev.san.length>=4,h=!can?'':pc?repHTML(repArgs()):LAND.matches?`<button class="repOp sm">${prText('Game report','Informe de la partida')}</button>`:'';/* phone on its side: no names on screen, so a button */if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h;}
   if(!$('#repOv').hidden)$('#repB').innerHTML=repHTML(repArgs());
-  repNav.hidden=!REP.on;const tag=$('#repMv');if(!REP.on){tag.hidden=true;return;}
+  repNav.hidden=!REP.on;const tag=$('#repMv');boardEl.querySelectorAll('.rOk,.rBad').forEach(e=>e.classList.remove('rOk','rBad'));if(!REP.on){tag.hidden=true;return;}
   const k=REP.list[REP.i],t=repGet(gmRev.san)?.j[k],L=prText,sv=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
   (LAND.matches?$('#op2'):$('.left .top')).append(repNav);
   repNav.innerHTML=`<button data-r="-1" aria-label="${L('Previous mistake','Error anterior')}"${REP.i?'':' disabled'}>${sv('M15 6l-6 6 6 6')}</button><span>${REP.i+1}/${REP.list.length}</span><button data-r="1" aria-label="${L('Next mistake','Error siguiente')}"${REP.i<REP.list.length-1?'':' disabled'}>${sv('M9 6l6 6-6 6')}</button><button data-r="s" aria-pressed="${REP.show}" title="${L('Show the best move','Ver la mejor jugada')}" aria-label="${L('Show the best move','Ver la mejor jugada')}">${sv('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2h5.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z')}</button><button data-r="x" aria-label="${L('Close','Cerrar')}">${sv('M6 6l12 12M18 6L6 18')}</button>`;
-  /* the label: over the piece, before the move or once it is played */
-  const at=gmOnMain()?ply-k:-1;let sq='';if(at===0){try{sq=new Chess(cur().fen()).move(gmRev.san[k]).from;}catch(e){}}else if(at===1)sq=games().hist[ply-1].to;
-  tag.hidden=!sq;if(!sq)return;const f='abcdefgh'.indexOf(sq[0]),r=+sq[1],x=orient==='w'?f:7-f,y=orient==='w'?8-r:r-1;
-  tag.textContent=gmRev.san[k]+(t==='b'?'??':t==='m'?'?':'?!');tag.className=t||'';const half=tag.offsetWidth/2/(boardEl.clientWidth||1)*100;tag.style.left=Math.min(100-half,(x+1)*12.5-2)+'%';tag.style.top=Math.max(y*12.5,1.6)+'%';}
+  /* over the piece just moved: the label of the bad move or, on a move made by hand, how good it is */
+  if(ply!==k+1||!repBase()){tag.hidden=true;return;}
+  const mv=line[k],own=mv!==gmRev.san[k]||REP.hand===ply;if(own&&!REP.res[k+mv]&&cur().isGameOver()){repJudge();return;}
+  const q=own?REP.res[k+mv]||(ENG.dead?'':'wait'):'mv',sq=games().hist[k].to,f='abcdefgh'.indexOf(sq[0]),r=+sq[1],x=orient==='w'?f:7-f,y=orient==='w'?8-r:r-1;
+  tag.hidden=!q;if(!q)return;tag.className=own?'own '+q:t||'';
+  if(own)tag.innerHTML=q==='ok'?sv('M5 13l4.5 4.5L19 7.5'):q==='bad'?sv('M7 7l10 10M17 7L7 17'):q==='mid'?'?!':'…';else tag.textContent=mv+(t==='b'?'??':t==='m'?'?':'?!');
+  tag.setAttribute('aria-label',own?{ok:L('Good move','Buena jugada'),bad:L('Bad move','Mala jugada'),mid:L('Better, but not the best','Mejor, pero no del todo'),wait:''}[q]:mv);
+  if(q==='ok'||q==='bad')boardEl.querySelector(`.sq[data-s="${sq}"]`)?.classList.add(q==='ok'?'rOk':'rBad');
+  const half=tag.offsetWidth/2/(boardEl.clientWidth||1)*100;tag.style.left=Math.min(100-half,(x+1)*12.5-(own?1:2))+'%';tag.style.top=Math.max(y*12.5,own?2:1.6)+'%';}
 function gmEvalRun(){
   if(!gmRev||engQuiet()||!gmOnMain())return;const san=gmRev.san,rep=repGet(san);
   if(rep){if(!gmEval?.done){gmEval={scores:repS(rep,san),done:true};gmEvalDraw();}return;}
