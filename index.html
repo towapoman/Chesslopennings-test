@@ -641,11 +641,13 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #gearMenu .gmZr label.chk{display:contents}#gearMenu .gmZr{min-height:36px;font-size:13.5px;font-weight:700;color:var(--ink)}#gearMenu .gmZr input{order:3;margin-left:auto}#gearMenu #gmZenI{order:2}#gearMenu #arrOpts{padding-left:0}#gearMenu #arrOpts .aseg>span{white-space:nowrap}#gearW.inGm #gTabs,#gearW.inGm .gP:not([data-p=b]){display:none!important}#gearW.inGm .gP[data-p=b]{display:block!important}#gearW.inGm #gearMenu{min-height:0}
 /* game review: its own screen, with only what belongs to the game (see GRV) */
 #grvX,.grvGo{flex:none}#grvX{display:grid;place-items:center;width:34px;min-width:0;height:36px;min-height:0;margin:-6px 0 -6px -8px;padding:0;background:transparent;box-shadow:none;color:var(--ink)}#grvX[hidden],#grvB[hidden]{display:none}.top #grvX+#opening{min-width:0;flex:1}
-#grvB{display:flex;gap:8px}#grvB button{flex:1;min-width:0;min-height:44px;padding:0 8px;font-size:15px}#grvB button[hidden]{display:none}#grvB button:not(.pri){background:#3c3a37;box-shadow:none}
-body.grv :is(#acts,#exSec,#nav #bFlag,#nav #bReset,#nav #bFs,#nav #bInst,#nav .sp,#posNote,#posGrip,#noteTag,#movesSec>.hd,.repBt){display:none!important}body.grv #topCol:not(:has(#movesSec)){display:none}body.grv #moves[hidden]{display:flex!important}body.grv #eng.noted #elines{visibility:visible}body.grv #movesSec{border-top:0;margin-top:0;padding-top:0}
+#grvB{display:flex;gap:8px}#grvB button{flex:1;min-width:0;min-height:44px;padding:2px 6px;font-size:14px;line-height:1.15}#grvB button[hidden]{display:none}#grvB button:not(.pri){background:#3c3a37;box-shadow:none}
+body.grv :is(#acts,#exSec,#nav #bFlag,#nav #bReset,#nav #bFs,#nav #bInst,#nav .sp,#posNote,#posGrip,#noteTag,#movesOne,#movesSec>.hd>.grip,.repBt){display:none!important}body.grv #topCol:not(:has(#movesSec)){display:none}body.grv #movesSec>.hd{margin:0}body.grv #movesTog{flex:1;justify-content:flex-start;min-height:32px}
+body.grv #moves{max-height:196px;overflow-y:auto;overscroll-behavior:contain;margin-top:4px}body.grv #moves:not(.branched){display:grid;grid-template-columns:repeat(2,auto minmax(0,1fr) minmax(0,1fr));align-items:center;white-space:normal}body.grv #moves:not(.branched) button{justify-self:start;grid-column:auto}body.grv #moves .n{text-align:right}body.grv #moves .n[style]{grid-column:1/-1;text-align:left}
+body.grv #eng.noted #elines{visibility:visible}body.grv #movesSec{border-top:0;margin-top:0;padding-top:0}
 .grvGo{display:inline-flex;align-items:center;gap:3px;height:26px;min-height:0;margin-left:auto;padding:0 6px 0 10px;border:1px solid rgba(129,182,76,.5);border-radius:6px;background:rgba(129,182,76,.13);box-shadow:none;color:#a9d673;font-size:12px;line-height:1}.capr:has(.grvGo):not(.hasPl){height:28px}.op2 .grvGo{margin-right:44px}
 @media(orientation:landscape) and (min-height:501px) and (min-width:561px){#grvB{grid-column:2;grid-row:3;align-self:start}}
-@media(max-height:500px) and (orientation:landscape){body.grv .wrap{grid-template-rows:minmax(0,1fr) auto auto}body.grv .left{grid-row:1/4}#grvB{grid-column:2;grid-row:3;margin-bottom:6px}#grvB button{min-height:36px;font-size:13.5px}body.grv #gmRep .repOp{min-height:34px}}
+@media(max-height:500px) and (orientation:landscape){body.grv .wrap{grid-template-rows:minmax(0,1fr) auto auto}body.grv .left{grid-row:1/4}#grvB{grid-column:2;grid-row:3;margin-bottom:6px}#grvB button{min-height:36px;font-size:13.5px}}
 @media(orientation:portrait),(max-width:560px){#grvB{position:fixed;left:0;right:0;bottom:0;z-index:250;padding:8px 11px calc(8px + env(safe-area-inset-bottom));background:#211f1c;border-top:1px solid #34312d}body.grv .wrap{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
 @media(orientation:portrait) and (max-height:780px){body.grv #elines>:nth-child(n+2){display:none}body.grv #elines{min-height:0}}
 @media(max-width:560px) and (min-height:700px){body.grv #nav{position:fixed;left:0;right:0;bottom:calc(60px + env(safe-area-inset-bottom));z-index:251;margin:0;padding:8px 11px 0;background:#211f1c;border-top:1px solid #34312d}body.grv #grvB{border-top:0}body.grv #nav button{min-height:40px}body.grv .wrap{padding-bottom:calc(122px + env(safe-area-inset-bottom))}}
@@ -695,7 +697,7 @@ document.addEventListener('DOMContentLoaded',function(){
     <div class="top"><button id="grvX" hidden><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div id="opening"><span class="nm">Starting position</span></div><div id="repNav" hidden></div></div>
     <div id="topCol"></div>
     <div id="eng" hidden><div class="ebar"><div id="ebarW"></div><span id="ebarT"></span></div><div class="elines" id="elines"></div></div>
-    <div id="gmClk" hidden><div class="gmEvalLabel gmEvalStatus" role="status"></div><svg class="gv" viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"></svg><div class="gmClkN"></div><div id="gmRep"></div></div>
+    <div id="gmClk" hidden><div class="gmEvalLabel gmEvalStatus" role="status"></div><svg class="gv" viewBox="0 0 320 56" preserveAspectRatio="none" aria-hidden="true"></svg><div class="gmClkN"></div></div>
     <div class="capr" id="capT" aria-label="Captured pieces"></div><div class="bw"><div class="ranks" id="ranks"></div><div class="board" id="board" aria-label="Chess board"><script>/* first frame after opening/refresh: draw the last board (saved in ot.bsnap) so it never shows empty before the app loads */try{var h=localStorage.getItem('ot.bsnap');if(h&&h.length<40000&&/^<div class="sq/.test(h))document.currentScript.insertAdjacentHTML('afterend',h);}catch(e){}</script><div id="promo"><div></div></div><svg id="arrows" viewBox="0 0 8 8" aria-hidden="true"><g></g><g id="mkG"></g></svg><div id="bnote" aria-live="polite"></div><div id="repMv" hidden></div><div id="noteTag" hidden aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3h10l4 4v14H5z" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h8M8 17h5" stroke="#7a5a00" stroke-width="1.6" stroke-linecap="round"/></svg></div><div id="roast" aria-hidden="true"><span>STUPID<br>AHH</span></div></div><div class="files" id="files"></div></div><div class="capr" id="capB" aria-label="Captured pieces"></div>
   </div>
     <div class="nav" id="nav">
@@ -710,7 +712,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <span class="sp"></span>
       <button id="bReset" title="Clear the board and start over">New</button>
     </div>
-    <div id="grvB" hidden><button id="grvO"></button><button id="grvE" class="pri"></button></div>
+    <div id="grvB" hidden><button id="grvP"></button><button id="grvO"></button><button id="grvE" class="pri"></button></div>
   <div class="side-col">
     <div id="op2" class="op2"></div>
     <section id="drill" aria-live="polite">
@@ -4183,7 +4185,7 @@ try{navigator.getBattery?.().then(b=>{const f=()=>{ACC.low=!b.charging&&b.level<
 var CC=(()=>{const o={u:'',list:[],arch:[],got:new Set(),show:50,t:0,busy:false,err:'',edit:false};try{const c=JSON.parse(localStorage.getItem('ot.ccGames')||'null');if(c&&typeof c.u==='string'&&Array.isArray(c.list)){o.u=c.u;o.list=c.list;}}catch(e){}return o;})();
 /* The game review is its own screen: on = showing; from = where it was opened (pages under it, the Play screen or the board);
    back = the board was opened from it, so Back returns to it. Off, the board shows the position and the players, nothing else of the game. */
-const GRV={on:false,from:null,back:false};
+const GRV={on:false,from:null,back:false,mv:(()=>{try{return localStorage.getItem('ot.rvMoves')==='1'}catch(e){return false}})()};/* mv = move list unfolded in the review */
 const REP={on:false,i:0,list:[],show:false,hand:0,res:{}};
 let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null,gmRev=null,gmEval=null;
 let memo={k:null,games:null};
@@ -4250,8 +4252,8 @@ function capsHTML(b,o){const N={p:8,n:2,b:2,r:2,q:1},V={p:1,n:3,b:3,r:5,q:9},c={
 /* reviewing a game with clocks: each player's time sits in a box at the right of the captured-pieces row, above and below the board */
 function renderCaps(){const [t,b]=base0(line)?['','']/* a set-up board: what is missing was not captured */:capsHTML(cur().board(),orient),c=GRV.on&&gmOnMain()&&gmRev.clk&&(ply?gmRev.clk[ply-1]:gmRev.t0);
   const ck=s=>c?`<b class="gmCk${ply<gmRev.san.length&&ply%2===(s==='w'?0:1)?' on':''}" data-side="${s}" aria-label="${s==='w'?prText('White clock','Reloj de blancas'):prText('Black clock','Reloj de negras')}">${gmFmt(c[s==='w'?0:1])}</b>`:'';
-  const av=GRV.on&&gmOnMain()&&!base0(line)?accGet(gmRev.san):null,rp=av&&repGet(gmRev.san),ac=s=>!GRV.on?(s===orient&&!!gmRev&&!drill&&(pl||gmOnMain())?grvGo():''):av&&rp?`<button class="gmAcc rp">${repTag(av,s)}</button>`:av?`<small class="gmAcc">${accTxt(av,s)}</small>`:'';
-  /* a game with names: picture, name, Elo, result and accuracy, with the taken pieces under them, as in the game screen */
+  const ac=s=>!GRV.on&&s===orient&&!!gmRev&&!drill&&(pl||gmOnMain())?grvGo():'';
+  /* a game with names: picture, name and Elo, with the taken pieces under them, as in the game screen */
   const pl=!!gmRev&&!drill&&!!(gmRev.w||gmRev.b)&&(gmOnMain()||variations.some(p=>p.length>=gmRev.san.length&&gmRev.san.every((m,i)=>m===p[i])))/* also in a side line of the game */,row=(s,h)=>{if(!pl)return h+ac(s)+ck(s);const n=String(gmRev[s]||'?'),e=gmRev[s+'e'],pic=gmRev[s+'Pic'];
     return `<i class="pAv">${esc(n.trim().charAt(0).toUpperCase())}${pic&&/^(https:|data:image\/)/.test(pic)?`<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</i><div class="gmP"><div class="nmR"><span>${esc(n)}${e?` <small class="pRt">(${+e})</small>`:''}</span></div><div class="gmCp">${h}</div></div>${ac(s)}${ck(s)}`;};
   $('#capT').innerHTML=row(orient==='w'?'b':'w',t);$('#capB').innerHTML=row(orient,b);
@@ -4513,9 +4515,9 @@ $('#moves').addEventListener('click',e=>{
 
 function moveButton(path,n,active,branch){
   const classes=[active&&n===ply?'on':'',FLAGS[flKey(orient,path.slice(0,n))]?'fl':'',!mvN(path,n-1).w?'blackMove':''].filter(Boolean).join(' ');
-  const clk=GRV.on&&gmOnMain()&&!branch&&gmRev.clk&&n<=gmRev.clk.length?`<small class="mt">${gmFmt(gmRev.clk[n-1][(n-1)%2])}</small>`:'';
-  const nt=!(drill&&!drill.done)&&noteAtMv(path.slice(0,n))?' nt':'';/* a yellow dot: this move has a note */
-  return `<button data-p="${n}" data-branch="${branch}" class="${classes}${nt}"${active&&n===ply?' aria-current="true"':''}>${esc(path[n-1])}${clk}</button>`;
+  /* no time on every move: the clocks beside the names say it */
+  const nt=!GRV.on&&!(drill&&!drill.done)&&noteAtMv(path.slice(0,n))?' nt':'';/* a yellow dot: this move has a note */
+  return `<button data-p="${n}" data-branch="${branch}" class="${classes}${nt}"${active&&n===ply?' aria-current="true"':''}>${esc(path[n-1])}</button>`;
 }
 
 function renderVariations(){
@@ -4697,11 +4699,14 @@ $('#exTog').setAttribute('aria-expanded',exOpen);
 const AV=['eng','pop','off'];let arrMe=ls.get('ot.arrMe'),arrThem=ls.get('ot.arrThem');
 if(!AV.includes(arrMe)||!AV.includes(arrThem)){const o=ls.get('ot.arrSrc');if(!arrOn)arrMe=arrThem='off';else if(o==='pop')arrMe=arrThem='pop';else if(o==='mix'){arrMe='eng';arrThem='pop';}else arrMe=arrThem='eng';}
 /* Mixed: engine arrows when it's the bottom side's move, popular-move arrows on the opponent's move. */
-const arrEff=()=>cur().turn()===orient?arrMe:arrThem;
+/* the review keeps its own arrows (engine unless changed there), apart from the board's */
+const arrRv={me:ls.get('ot.rvArrMe'),them:ls.get('ot.rvArrThem')};for(const k in arrRv)if(!AV.includes(arrRv[k]))arrRv[k]='eng';
+const arrNow=()=>GRV.on?arrRv:{me:arrMe,them:arrThem};
+const arrEff=()=>arrNow()[cur().turn()===orient?'me':'them'];
 const AN={eng:'Engine',pop:'Popular',off:'Off'};
-function arrUI(){document.querySelectorAll('#arrOpts .seg').forEach(g=>{const v=g.dataset.s==='me'?arrMe:arrThem;g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));});
-  $('#arrSum').textContent=arrMe===arrThem?AN[arrMe]:`Me ${AN[arrMe]} · Them ${AN[arrThem]}`;}
-function arrPick(side,v){if(side==='me')arrMe=v;else arrThem=v;ls.set('ot.arrMe',arrMe);ls.set('ot.arrThem',arrThem);arrUI();engPos();drawArrows(lastRows);}
+function arrUI(){const {me,them}=arrNow();document.querySelectorAll('#arrOpts .seg').forEach(g=>{const v=g.dataset.s==='me'?me:them;g.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));});
+  $('#arrSum').textContent=me===them?AN[me]:`Me ${AN[me]} · Them ${AN[them]}`;}
+function arrPick(side,v){if(GRV.on){arrRv[side]=v;ls.set(side==='me'?'ot.rvArrMe':'ot.rvArrThem',v);}else{if(side==='me')arrMe=v;else arrThem=v;ls.set('ot.arrMe',arrMe);ls.set('ot.arrThem',arrThem);}arrUI();engPos();drawArrows(lastRows);}
 document.querySelectorAll('#arrOpts .seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(b)arrPick(g.dataset.s,b.dataset.v);}));
 $('#langSum').textContent=LANG==='es'?'Español':'English';$('#langEn').checked=LANG==='en';$('#langEs').checked=LANG==='es';
 $('#pcsTog').onclick=e=>{e.stopPropagation();const o=$('#pcsOpts');o.hidden=!o.hidden;e.currentTarget.setAttribute('aria-expanded',!o.hidden);};
@@ -4929,8 +4934,10 @@ let linesOpen=(()=>{try{return localStorage.getItem('ot.linesOpen')==='1'}catch(
 function setLinesOpen(v){linesOpen=v;$('#linesSec').classList.toggle('open',!!v);$('#linesBody').hidden=!v;$('#linesTog').setAttribute('aria-expanded',v);try{localStorage.setItem('ot.linesOpen',v?'1':'0')}catch(e){}}
 $('#linesTog').onclick=()=>setLinesOpen(!linesOpen);
 let movesOpen=(()=>{try{return localStorage.getItem('ot.movesOpen')!=='0'}catch(e){return true}})();
-function setMovesOpen(v){movesOpen=v;$('#moves').hidden=!v;$('#movesTog').setAttribute('aria-expanded',v);try{localStorage.setItem('ot.movesOpen',v?'1':'0')}catch(e){}}
-$('#movesTog').onclick=()=>setMovesOpen(!movesOpen);setMovesOpen(movesOpen);
+function setMovesOpen(v){if(GRV.on)GRV.mv=v;else movesOpen=v;mvShow();try{localStorage.setItem(GRV.on?'ot.rvMoves':'ot.movesOpen',v?'1':'0')}catch(e){}}
+/* the board and the review each remember whether the moves are folded */
+function mvShow(){const v=GRV.on?GRV.mv:movesOpen;$('#moves').hidden=!v;$('#movesTog').setAttribute('aria-expanded',v);}
+$('#movesTog').onclick=()=>{setMovesOpen(!(GRV.on?GRV.mv:movesOpen));if(GRV.on)renderMoves();};setMovesOpen(movesOpen);
 /* One-line move list (separate from hiding the moves): scrolls sideways, keeps the current move in view. */
 function setMovesOne(v){$('#moves').classList.toggle('one',v);$('#movesOne').setAttribute('aria-pressed',v);const t=v?'Show all moves':'Moves on one line';$('#movesOne').title=t;$('#movesOne').setAttribute('aria-label',t);ls.set('ot.movesOne',v?'1':'0');renderMoves();}
 $('#movesOne').onclick=e=>{e.stopPropagation();setMovesOne(!$('#moves').classList.contains('one'));};
@@ -6262,7 +6269,7 @@ function engLater(fen){clearTimeout(ENG.t);ENG.pend=fen;ENG.t=setTimeout(()=>{EN
 const engQuiet=()=>document.hidden||!!document.querySelector('#landing[open]');
 function engStop(){clearTimeout(ENG.t);ENG.pend=null;if(ENG.busy){ENG.next=null;ENG.drop=true;ENG.w.postMessage('stop');}}
 /* is anything of the engine on show? If not, it does not run */
-const engUse=()=>REP.on||arrMe==='eng'||arrThem==='eng'||!document.body.classList.contains('noEln')||!document.body.classList.contains('noEbar');
+const engUse=()=>REP.on||Object.values(arrNow()).includes('eng')||!document.body.classList.contains('noEln')||!document.body.classList.contains('noEbar');
 function engPos(){
   if(!ENG.w||ENG.dead)return;
   if(!engUse()){if(ENG.fen){engStop();ENG.fen=null;ENG.lines=[];}return;}
@@ -6484,8 +6491,6 @@ function repMake(san,s){if(s.length!==san.length+1||san.length<4)return null;con
 /* the ends of the scale are drawn as mate only in the last position; elsewhere they mean ten pawns or more */
 const repS=(rep,san)=>(rep.s.match(/../g)||[]).map((x,i)=>{const v=Math.round(parseInt(x,36)*2000/1295-1000);return i===san.length&&Math.abs(v)===1000&&san.at(-1).endsWith('#')?v*3:v;});
 const repN=(rep,c,k)=>[...rep.j].filter((x,i)=>x===k&&i%2===(c==='w'?0:1)).length;
-/* beside a name: a button with the accuracy that opens the report */
-const repTag=(acc,s)=>`<span>${prText('Accuracy','Precisión')}</span> <b>${acc[s==='w'?0:1]}%</b><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>`;
 const repErrs=(rep,me)=>[...rep.j].map((x,i)=>x!=='.'&&(!me||i%2===(me==='w'?0:1))?i:-1).filter(i=>i>=0);
 /* left = the side shown first; me = whose errors the button goes through (none: both) */
 function repHTML({rep,acc,left,me,w,b}){const R=left==='b'?'w':'b',k=c=>c==='w'?0:1,L=prText,pc=a=>a&&a[k(left)]!=null?1:0;
@@ -6496,7 +6501,6 @@ function repHTML({rep,acc,left,me,w,b}){const R=left==='b'?'w':'b',k=c=>c==='w'?
     row(L('Accuracy','Precisión'),s=>acc&&rep?acc[k(s)]+'%':'·','big')+cnt(L('Inaccuracies','Imprecisiones'),'i','cI')+cnt(L('Mistakes','Errores'),'m','cM')+cnt(L('Blunders','Errores graves'),'b','cB')+
     (rep?part(L('Opening','Apertura'),rep.op)+part(L('Middlegame','Medio juego'),rep.mi)+part(L('Endgame','Final'),rep.en):'')+'</div>'+
     (!rep||n?`<button class="repBt pri"${rep?'':' disabled'}>${me?L('Review my mistakes','Repasar mis errores'):L('Review the mistakes','Repasar los errores')}</button>`:`<p class="repNo">${me?L('No mistakes of yours. Well played!','No has cometido errores. ¡Bien jugado!'):L('No mistakes in this game.','No hay errores en esta partida.')}</p>`);}
-const accTxt=(a,c)=>a?`${prText('Accuracy','Precisión')} ${a[c==='w'?0:1]}%`:'';
 /* ---- the one analysis of a game. There is never a quick result that changes later: the table and the graph wait for this one.
    Every position is searched for a fixed number of nodes, not for a time, from an empty memory, so a slow phone and a fast computer
    get the same numbers: AN_N[0] for all, AN_N[1] for the two positions around a move that seems to change the winning chance by 4 points
@@ -6612,11 +6616,9 @@ function repOpen(){if(!gmRev||gmRev.san.length<4)return;$('#repOv .noteHd b').te
 $('#repX').onclick=()=>{$('#repOv').hidden=true;};
 $('#repOv').addEventListener('click',e=>{if(e.target.id==='repOv')$('#repX').click();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#repOv').hidden){e.stopPropagation();$('#repX').click();}},true);
-document.addEventListener('click',e=>{if(e.target.closest('.gmAcc.rp:not(.end),.repOp'))repOpen();else if(e.target.closest('#repB .repBt,#gmRep .repBt'))repStart();
+document.addEventListener('click',e=>{if(e.target.closest('#grvP'))repOpen();else if(e.target.closest('#repB .repBt'))repStart();
   else{const b=e.target.closest('#repNav button');if(b){if(b.dataset.r==='x'){repOff();render();}else if(b.dataset.r==='s'){REP.show=!(REP.show&&gmOnMain()&&ply===repK());repAt();}else repGo(REP.i+(+b.dataset.r));}}});
 function repUI(){
-  /* computer: the table is always there, under the graph. Phone: tap the numbers next to a name */
-  const box=$('#gmRep'),pc=!PORTRAIT.matches&&!LAND.matches,can=GRV.on&&!REP.on&&!!gmRev&&gmRev.san.length>=4,h=!can?'':pc?repHTML(repArgs()):LAND.matches?`<button class="repOp sm">${prText('Game report','Informe de la partida')}</button>`:'';/* phone on its side: no names on screen, so a button */if(box.dataset.h!==h){box.dataset.h=h;box.innerHTML=h;}
   if(!$('#repOv').hidden)$('#repB').innerHTML=repHTML(repArgs());grvBtn();
   repNav.hidden=!REP.on;const tag=$('#repMv');boardEl.querySelectorAll('.rOk,.rBad').forEach(e=>e.classList.remove('rOk','rBad'));if(!REP.on){tag.hidden=true;return;}
   const k=REP.list[REP.i],t=repGet(gmRev.san)?.j[k],L=prText,sv=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
@@ -6644,7 +6646,7 @@ $('#landing').addEventListener('close',gmEvalRun);
 function gmClkUI(){
   const L=(en,es)=>LANG==='es'?es:en;
   const box=$('#gmClk');if(!box)return;gmClkPlace();{const m=gmOnMain();if(!gmRev||drill||base0(line)){if(REP.on)repOff();if(GRV.on)grvSet(false);}box.hidden=!GRV.on;/* css hides it while going through the errors; in a side line it stays as it was */document.body.classList.toggle('gmOn',!box.hidden);
-  if(box.hidden){$('#gmRep').dataset.h=$('#gmRep').innerHTML='';return;}repUI();if(!m)return;}
+  if(box.hidden)return;repUI();if(!m)return;}
   gmEvalBar();
   const times=box.querySelector('.gmClkN'),cur=gmRev.clk&&(ply?gmRev.clk[ply-1]:gmRev.t0);
   times.hidden=!cur;
@@ -6658,9 +6660,9 @@ function grvGo(){return `<button class="grvGo">${prText('Review','Análisis')}<s
 function grvTop(){const x=GRV.x||=$('#grvX')/* #op2 is emptied on every drawing, with the button in it */,o=$('#op2'),l=LAND.matches;x.hidden=!GRV.on;x.setAttribute('aria-label',prText('Back','Atrás'));if(l)o.prepend(x);else $('.left .top').prepend(x);
   o.querySelector('.grvGo')?.remove();if(l&&!GRV.on&&gmRev&&!drill&&gmOnMain())o.insertAdjacentHTML('beforeend',grvGo());}
 function grvBtn(){const b=$('#grvE'),rep=gmRev&&repGet(gmRev.san);$('#grvB').hidden=!GRV.on;if(!GRV.on)return;
-  $('#grvO').textContent=prText('Open on board','Abrir en el tablero');b.textContent=gmRev.me?prText('Review my mistakes','Repasar mis errores'):prText('Review the mistakes','Repasar los errores');
+  $('#grvP').textContent=prText('Accuracy','Precisión');$('#grvP').hidden=REP.on||gmRev.san.length<4;$('#grvO').textContent=prText('Open on board','Abrir en el tablero');b.textContent=gmRev.me?prText('Review my mistakes','Repasar mis errores'):prText('Review the mistakes','Repasar los errores');
   b.disabled=!rep;b.hidden=REP.on||gmRev.san.length<4||!!rep&&!repErrs(rep,gmRev.me).length;}
-function grvSet(on){GRV.on=on;if(!on&&REP.on)repOff();document.body.classList.toggle('grv',on);try{if(on)sessionStorage.setItem('ot.rv','1');else sessionStorage.removeItem('ot.rv');}catch(e){}window.navSync?.();grvBtn();if(on)scrollTo(0,0);}
+function grvSet(on){GRV.on=on;if(!on&&REP.on)repOff();document.body.classList.toggle('grv',on);mvShow();arrUI();try{if(on)sessionStorage.setItem('ot.rv','1');else sessionStorage.removeItem('ot.rv');}catch(e){}window.navSync?.();grvBtn();if(on)scrollTo(0,0);}
 function grvOn(from){if(!gmRev||GRV.on)return;GRV.from=from||null;GRV.back=false;grvSet(true);render();}
 function grvOff(back){if(!GRV.on)return;$('#repOv').hidden=true;GRV.back=!!back&&!GRV.from?.board;grvSet(false);render();}
 /* Back: errors -> review -> where it was opened; from the board opened in it -> review. false = nothing to do here */
@@ -9142,11 +9144,11 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const u=G.p2p?myName():(me&&(me.username||me.id)||L('You','Tú'));G.chat=G.chat||[];G.chat.push({u,t:text,me:true});G.chatWait=text;chatPaint();
     try{if(G.p2p){if(!p2Send({t:'ch',text,name:u}))throw new Error(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'));p2Save();}
       else await NET.chat(G.id,text);}catch(e){say((e&&e.message)||L('Could not send','No se pudo enviar'));}}
-  /* accuracy next to each name, once the game is over */
+  /* the report, once the game is over */
   function accUI(){if(!G.over)return;if(G.fen0!==new Chess().fen()||G.moves.length<4||G.status==='aborted')return;const g=G;
     if(!g.accS||g.accN!==g.moves.length){const c=new Chess();g.accN=g.moves.length;g.accS=g.moves.map(u=>c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}
     /* the report under the buttons; it fills in when the engine is done */
-    const put=a=>{const e=$('#onRep');if(G!==g||!e)return;const nm=p=>p&&(p.name||p.id||(p.aiLevel?'Stockfish '+p.aiLevel:''));e.innerHTML=repHTML({rep:a&&repGet(g.accS),acc:a,left:g.col,me:g.watch?null:g.col,w:nm(g.w),b:nm(g.b)});if(a&&repGet(g.accS))ov.querySelectorAll('.onAcc').forEach(x=>{x.className='onAcc gmAcc rp end';x.innerHTML=repTag(a,x.dataset.c);x.onclick=()=>e.scrollIntoView({behavior:'smooth',block:'end'});});const b=e.querySelector('.repBt');if(b)b.onclick=()=>{$('#onAna').click();if(gmRev){if(g.watch)gmRev.me=null;repStart();}};},a=accGet(g.accS);
+    const put=a=>{const e=$('#onRep');if(G!==g||!e)return;const nm=p=>p&&(p.name||p.id||(p.aiLevel?'Stockfish '+p.aiLevel:''));e.innerHTML=repHTML({rep:a&&repGet(g.accS),acc:a,left:g.col,me:g.watch?null:g.col,w:nm(g.w),b:nm(g.b)});const b=e.querySelector('.repBt');if(b)b.onclick=()=>{$('#onAna').click();if(gmRev){if(g.watch)gmRev.me=null;repStart();}};},a=accGet(g.accS);
     if(a&&repGet(g.accS))put(a);else{put(null);if(!accIsFg(g.accS))accFg(g.accS,()=>G===g&&g.over&&!ov.hidden,()=>put(accGet(g.accS)),()=>ov.querySelectorAll('.repPc').forEach(x=>x.textContent=accPct()));}}
   function ui(){chatHold();{const c=bd.parentElement.querySelector('#onCf');if(c&&!(G&&G.pend&&!AN))c.remove();}p2TkUI();const chatBox=$('#onChat');if(chatBox&&chatBox.parentNode===side)ov.appendChild(chatBox);$('#onUser').textContent=me?me.username:'';
     const p2Btn=`<button id="botB" class="onList"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="8" width="14" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/></svg><b>${L('Play the computer','Jugar contra la computadora')}</b></button><button id="p2B" class="onList"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#81b64c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="7" height="12" rx="1.5"/><rect x="15" y="6" width="7" height="12" rx="1.5"/><path d="M9 10h6M9 14h6"/></svg><b>${L('Play a friend','Jugar con un amigo')}</b></button>`;
@@ -9155,7 +9157,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     /* direct games: the opponent's bar sits above the board and yours below it (picture, name, Elo, taken pieces, clock) */
     {const bw=ov.querySelector('.pzbw'),on=!!G,was=ov.classList.contains('p2bars');bw.querySelectorAll('.pBar').forEach(e=>e.remove());ov.classList.toggle('p2bars',on);
       if(on){const bar=(c,id)=>{const p=(c==='w'?G.w:G.b)||{},nm=p.name||p.id||(p.aiLevel?'Stockfish '+p.aiLevel:'?'),mine=c===G.col,pic=G.watch?(c==='w'?G.wPic:G.bPic):(mine?prGet().pic:G.p2p?P2.opPic:G.fd?G.op.pic:null);
-          return `<div class="onPl pBar" id="${id}"${!mine&&!G.watch&&!G.bot&&!p.aiLevel?` data-opp role="button" tabindex="0" aria-label="${esc(L('Open the profile of ','Abrir el perfil de ')+nm)}"`:''}><i class="pAv"${pic?` style="background-image:url('${pic}')"`:''}>${pic?'':G.bot&&!mine?botIco(24):esc(nm.trim().charAt(0).toUpperCase())}</i><div class="onNm"><div class="nmR"><span>${esc(nm)}${p.rating?` <small class="pRt">(${p.rating})</small>`:''}</span></div><div class="capr onCap"></div></div><button class="onAcc" data-c="${c}"></button><b class="onCk"></b></div>`;};
+          return `<div class="onPl pBar" id="${id}"${!mine&&!G.watch&&!G.bot&&!p.aiLevel?` data-opp role="button" tabindex="0" aria-label="${esc(L('Open the profile of ','Abrir el perfil de ')+nm)}"`:''}><i class="pAv"${pic?` style="background-image:url('${pic}')"`:''}>${pic?'':G.bot&&!mine?botIco(24):esc(nm.trim().charAt(0).toUpperCase())}</i><div class="onNm"><div class="nmR"><span>${esc(nm)}${p.rating?` <small class="pRt">(${p.rating})</small>`:''}</span></div><div class="capr onCap"></div></div><b class="onCk"></b></div>`;};
         bw.insertAdjacentHTML('afterbegin',bar(G.col==='w'?'b':'w','onTop'));bw.insertAdjacentHTML('beforeend',bar(G.col,'onBot'));}
       if(on!==was)setTimeout(lay,0);}
     if(G&&G.watch){
