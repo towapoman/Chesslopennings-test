@@ -4582,6 +4582,51 @@ const ENG={w:null,ok:false,busy:false,next:null,fen:null,lines:[],raf:0,dead:fal
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 /* ---------- language (English / Español) ---------- */
 const LANG=ls.get('ot.lang')==='es'?'es':'en';
+/* ---------- opening names in Spanish ----------
+   Only what is shown: inside (saved lines, groups, merges, exports) names stay in English, which is what everything is matched by.
+   OP(name) gives the Spanish name of a known opening and leaves any other text alone. A name is put together from its words: the kind of
+   opening first (Defensa, Gambito…), then the rest in Spanish order. People's names, and words with no usual Spanish form, stay as they are. */
+var opD=null;
+function opInit(){
+  const map=(s,f)=>new Map(s.split('|').map(x=>{const i=x.indexOf('=');return [x.slice(0,i),f?f(x.slice(i+1)):x.slice(i+1)];}));
+  /* whole parts */
+  const E=map("Ruy Lopez=Apertura Española|Anti-Queen's Indian System=Sistema Anti-India de Dama|Berlin Wall Defense=Defensa del Muro de Berlín|Closed Berlin Defense=Defensa Berlinesa Cerrada|Open Berlin Defense=Defensa Berlinesa Abierta|Bishop Check Line=Línea del Jaque de Alfil|Black Mustang Defense=Defensa del Mustang Negro|Blackmar's Second Gambit=Segundo Gambito Blackmar|Center Holding Variation=Variante de Mantener el Centro|Central Storming Variation=Variante del Asalto Central|First Jaenisch Variation=Primera Variante Jaenisch|Italian Four Knights Variation=Variante Italiana de los Cuatro Caballos|King David's Opening=Apertura del Rey David|King March Line=Línea de la Marcha del Rey|King's Head Opening=Apertura King's Head|Kling and Horwitz Counterattack=Contraataque Kling y Horwitz|Knight's Tour Variation=Variante del Recorrido del Caballo|Lion Claw Gambit=Gambito de la Garra del León|Long Whip Defense=Defensa del Látigo Largo|Modern Bishop's Opening=Apertura del Alfil Moderna|Monkey's Bum=Monkey's Bum|New England Variation=Variante Nueva Inglaterra|Pawn Grab Line=Línea de la Captura de Peón|Pawn Push Variation=Variante del Avance de Peón|Pawn Return Variation=Variante de la Devolución del Peón|Prickly Pawn Pass System=Sistema Prickly Pawn Pass|Rooks Swap Line=Línea del Cambio de Torres|Spike Lee Gambit=Gambito Spike Lee|Swiss Cheese Variation=Variante del Queso Suizo|Three Pawn Attack=Ataque de los Tres Peones|West Indian Defense=Defensa India Occidental|Drunken Knight Variation=Variante del Caballo Borracho|Bouncing Bishop Variation=Variante del Alfil Saltarín|Austriadactylus Western=Austriadactylus Occidental|Delayed .. Nc6=.. Nc6 Diferido|Steinitz Deferred=Steinitz Diferida|Sämisch Deferred=Sämisch Diferida|Fully Accepted Variation=Variante Totalmente Aceptada|Double Fianchetto=Doble Fianchetto|Double Fianchetto Attack=Ataque del Doble Fianchetto|Double Gambit=Doble Gambito|Bishop Attack=Ataque del Alfil|Knight Attack=Ataque del Caballo|Knight Defense=Defensa del Caballo|Knight Variation=Variante del Caballo|Wayward Queen Attack=Ataque de la Dama Rebelde|Pawn Center Variation=Variante del Centro de Peones|Pawn Storm Variation=Variante de la Tormenta de Peones|Myers Spike Attack=Ataque Spike Myers|Anti-Fried Liver Defense=Defensa Anti-Hígado Frito|Inner Doll Defense=Defensa Inner Doll|Pseudo Queen's Indian Defense=Defensa Pseudo India de Dama|Pseudo Queens Indian Defense=Defensa Pseudo India de Dama|Russian Game=Defensa Rusa|Queen's Pawn=Peón de Dama|King's Pawn=Peón de Rey|Kings Pawn=Peón de Rey|Lasker Simul Special=Especial Lasker de Simultáneas|Giuoco Piano=Giuoco Piano|Giuoco Pianissimo=Giuoco Pianissimo|Berlin Wall=Muro de Berlín|French Connection=Conexión Francesa|Pirc Connection=Conexión Pirc|Lion's Cave=Cueva del León|Lion's Claw=Garra del León|Lion's Jaw=Mandíbula del León|The Goblin=El Duende|The Potato=La Patata|The Squirrel=La Ardilla|The Walrus=La Morsa|The Whale=La Ballena|Maltese Falcon=Halcón Maltés|Fool's Mate=Mate del Loco|Sea-Cadet Mate=Mate de Légal|Maróczy Bind=Atadura Maróczy|Queen's Gambit Invitation=Invitación al Gambito de Dama|Full Symmetry=Simetría Total|Correspondence Refutation=Refutación por Correspondencia|Endgame Offer=Oferta de Final|Early Deviations=Desvíos Tempranos|Rare Defenses=Defensas Raras|Modern Variations=Variantes Modernas|Standard Development=Desarrollo Estándar|Extended Bishop Swap=Cambio de Alfiles Ampliado|Christiansen's Dream=Sueño de Christiansen|Central Break=Ruptura Central|Queen Attack Deferred=Ataque de Dama Diferido|Poisoned Pawn Accepted=Peón Envenenado Aceptado|Slav Indian=India Eslava|English Orangutan=Orangután Inglés|Queen's Indian Accelerated=India de Dama Acelerada|Queens Indian Accelerated=India de Dama Acelerada|Queen's Knight=Caballo de Dama|Early b3=b3 Temprana|Main Line=Línea Principal|Three Knights Opening=Apertura de los Tres Caballos|Bishop's Opening=Apertura del Alfil|Bishops Opening=Apertura del Alfil|Hedgehog=Erizo|Fried Fox Defense=Defensa del Zorro Frito|Englund Gambit Complex=Complejo del Gambito Englund|Englund Gambit Complex Declined=Complejo del Gambito Englund Rehusado|Gedults Opening=Apertura Gedult|Crab Opening=Apertura del Cangrejo|Sicilian Two Knights=Siciliana de los Dos Caballos|King's English=Inglesa de Rey|Döry Indian=India Döry|Dory Defense=Defensa Döry|English Rat=Rata Inglesa|Spielmann-Indian=India Spielmann|Tartakower-Indian=India Tartakower|Czech-Indian=India Checa|Sicilian Invitation=Invitación a la Siciliana|Slav Invitation=Invitación a la Eslava|Scotch Invitation Declined=Invitación a la Escocesa Rehusada|Dubov Italian=Italiana Dubov|Budapest Gambit Accepted=Gambito Budapest Aceptado|Old Benoni=Benoni Antigua|Anti-Queen's Gambit=Anti-Gambito de Dama|Smith-Morra Declined=Smith-Morra Rehusado|Berlin Defense=Defensa Berlinesa|Fried Liver Attack=Ataque del Hígado Frito|Lesser Simagin (Spassky)=Simagin Menor (Spassky)");
+  /* the kind of opening: last word (or two) of the name */
+  const H=map("Variation=fVariante|Gambit=mGambito|Defense=fDefensa|Attack=mAtaque|Line=fLínea|Sideline=fLínea Secundaria|System=mSistema|System3=mSistema|Countergambit=mContragambito|Formation=fFormación|Counterattack=mContraataque|Counterthrust=mContragolpe|Trap=fTrampa|Opening=fApertura|Game=fApertura|Sacrifice=mSacrificio|Invitation=fInvitación|Transfer=fTransposición|Hybrid=mHíbrido|Move Order=mOrden de Jugadas|Mate=mMate|Plan=mPlan|Unpin=fDesclavada|Extension=fExtensión|Folly=fLocura|Pterodactyl=mPterodáctilo|Pteranodon=mPteranodonte|Fianchetto=mFianchetto|Bind=fAtadura|Whip=mLátigo|Spanish=fEspañola|Dragon=mDragón|Wall=mMuro|Retreat=fRetirada|Push=mAvance|Blockade=mBloqueo");
+  /* what goes after it as it is */
+  const N=map("Two Knights=de los Dos Caballos|Three Knights=de los Tres Caballos|Four Knights=de los Cuatro Caballos|Three Pawns=de los Tres Peones|Four Pawns=de los Cuatro Peones|Two Pawn=de los Dos Peones|Two Pawns=de los Dos Peones|Six Pawns=de los Seis Peones|Five Pawns=de los Cinco Peones|Five Knights=de los Cinco Caballos|Two Bishops=de los Dos Alfiles|Two Queens=de las Dos Damas|Four Rooks=de las Cuatro Torres|Poisoned Pawn=del Peón Envenenado|Double Pawn=de los Dos Peones|King's Knight=del Caballo de Rey|Queen's Knight=del Caballo de Dama|Kings Knight=del Caballo de Rey|King's Pawn=de Peón de Rey|Queen's Pawn=de Peón de Dama|Kings Pawn=de Peón de Rey|Queens Pawn=de Peón de Dama|King's Bishop=del Alfil de Rey|Queen's Bishop=del Alfil de Dama|Bishop's=del Alfil|Knight's=del Caballo|King's=de Rey|Queen's=de Dama|Kings=de Rey|Queens=de Dama|King=de Rey|Queen=de Dama|Bishop=de Alfil|Knight=de Caballo|Rook=de Torre|Rooks=de Torres|Pawn=de Peón|Pawns=de Peones|Knights=de Caballos|Kingside=del Flanco de Rey|Queenside=del Flanco de Dama|Exchange=del Cambio|Advance=del Avance|Center=del Centro|Wing=de Flanco|Flank=de Flanco|Outflank=del Flanqueo|Blockade=del Bloqueo|Counterthrust=del Contragolpe|Check=del Jaque|Push=del Avance|Development=de Desarrollo|Millennium=del Milenio|Cobra=de la Cobra|Dodo=del Dodo|Woodchuck=de la Marmota|Horsefly=del Tábano|Clam=de la Almeja|Cracow=Cracovia|Nürnberg=Núremberg|Tashkent=Taskent|Anti-Moscow=Anti-Moscú|Anti-Berlin=Anti-Berlín|Anti-Leningrad=Anti-Leningrado|Semi-Leningrad=Semi-Leningrado|St. Patrick's=de San Patricio|Dragon=del Dragón|Hedgehog=del Erizo|Move Order=de Orden de Jugadas|Long Castling=de Enroque Largo|Castling=del Enroque|King Walk=del Paseo del Rey|Endgame=del Final|Pin=de la Clavada|Retreat=de la Retirada|Sacrifice=del Sacrificio|Fianchetto=del Fianchetto|Lion's=del León|Lion=del León|Rat=de la Rata|Snake=de la Serpiente|Crocodile=del Cocodrilo|Hippopotamus=del Hipopótamo|Kangaroo=del Canguro|Elephant=del Elefante|Vulture=del Buitre|Tortoise=de la Tortuga|Porcupine=del Puercoespín|Walrus=de la Morsa|Mustang=del Mustang|Mongoose=de la Mangosta|Lobster=de la Langosta|Penguin=del Pingüino|Lizard=del Lagarto|Snail=del Caracol|Wasp=de la Avispa|Duck=del Pato|Giraffe=de la Jirafa|Unicorn=del Unicornio|Mosquito=del Mosquito|Whale=de la Ballena|Crab=del Cangrejo|Hawk=del Halcón|Kingfisher=del Martín Pescador|Chameleon=del Camaleón|Cormorant=del Cormorán|Scorpion=del Escorpión|Mad Dog=del Perro Loco|Big Clamp=de la Gran Pinza|Clamp=de la Pinza|Storm=de la Tormenta|Fishing Pole=de la Caña de Pescar|Noah's Ark=del Arca de Noé|Apocalypse=del Apocalipsis|Fried Liver=del Hígado Frito|Monster=del Monstruo|Pterodactyl=del Pterodáctilo|Pteranodon=del Pteranodonte|Quetzalcoatlus=del Quetzalcóatlus|Rhamphorhynchus=del Rhamphorhynchus|Raptor=del Raptor|Banker=del Banquero|Beginner's=del Principiante|Correspondence=por Correspondencia|Symmetry=de Simetría|New York=de Nueva York|St. Petersburg=de San Petersburgo|St. George=San Jorge|St George=San Jorge|Spike=Spike|Gambit=del Gambito|Bayonet=de la Bayoneta|Battery=de la Batería|Cavalry=de la Caballería|Drill=del Taladro|Hammer=del Martillo|Corkscrew=del Sacacorchos|Banana=del Plátano|Toilet=del Retrete|Dream=del Sueño|Alien=Alien|Berlin=Berlín|Moscow=Moscú|London=Londres|Paris=París|Leningrad=Leningrado|Warsaw=Varsovia|Prague=Praga|Cologne=Colonia|Venice=Venecia|Belgrade=Belgrado|Copenhagen=Copenhague|Brussels=Bruselas|Edinburgh=Edimburgo|Frankfurt=Fráncfort|Lisbon=Lisboa|Seville=Sevilla|Saragossa=Zaragoza|Dresden=Dresde|Stockholm=Estocolmo|Napoleon=Napoleón|Goteborg=Gotemburgo|Zurich=Zúrich|Bremen=Bremen|Munich=Múnich|Haiti=de Haití|Budapest=Budapest|Amsterdam=Ámsterdam|Yerevan=Ereván|Crimean=de Crimea|Netherlands=de los Países Bajos|Pyrenees=de los Pirineos|Sodium=de Sodio|Fegatello=Fegatello|Reti=Réti|Grunfeld=Grünfeld|Neo-Grunfeld=Neo-Grünfeld|Kadas=Kádas|Petrovs=Petrov|Anderssens=Anderssen|Vant Kruijs=Van't Kruijs|and=y|Mengarinis=Mengarini");
+  /* words that agree: masculine, or masculine/feminine */
+  const A=map("Accepted=Aceptado|Declined=Rehusado|Deferred=Diferido|Delayed=Diferido|Reversed=Invertido|Inverted=Invertido|Accelerated=Acelerado|Hyperaccelerated=Hiperacelerado|Modern=Moderno|Neo-Modern=Neomoderno|Anti-Modern=Antimoderno|Old=Antiguo|New=Nuevo|Classical=Clásico|Neo-Classical=Neoclásico|Semi-Classical=Semiclásico|Anti-Classical=Anticlásico|Closed=Cerrado|Open=Abierto|Central=Central|Double=Doble|Triple=Triple|Main=Principal|Normal=Normal|Traditional=Tradicional|Symmetrical=Simétrico|Symmetric=Simétrico|Ultra-Symmetrical=Ultrasimétrico|Orthodox=Ortodoxo|Neo-Orthodox=Neoortodoxo|Standard=Estándar|Flexible=Flexible|Sharp=Agudo|Quiet=Tranquilo|Slow=Lento|Early=Temprano|Immediate=Inmediato|Improved=Mejorado|Original=Original|Positional=Posicional|Transpositional=Transpositivo|Defensive=Defensivo|Dynamic=Dinámico|Fluid=Fluido|Forcing=Forzado|Forgotten=Olvidado|Primitive=Primitivo|Compromised=Comprometido|Rare=Raro|Long=Largo|Short=Corto|Small=Pequeño|Big=Grande|Great=Grande|Lesser=Menor|Wild=Salvaje|Full=Completo|Fully=Completamente|Extended=Ampliado|Inner=Interior|First=Primero|Second=Segundo|Drunken=Borracho|Shy=Tímido|Wayward=Rebelde|Prickly=Espinoso|Storming=Asaltante|Bouncing=Saltarín|Ultra-Delayed=Muy Diferido|Eastern=Oriental|East=Oriental|Western=Occidental|Northern=Norteño|Mediterranean=Mediterráneo|Arctic=Ártico|Indian=Indio|Nimzo-Indian=Nimzoindio|Bogo-Indian=Bogoindio|Anglo-Indian=Angloindio|Benoni-Indian=Benoni-Indio|Anti-Nimzo-Indian=Antinimzoindio|Dzindzi-Indian=Dzindzi-Indio|English=Inglés/Inglesa|Anti-English=Antiinglés/Antiinglesa|Spanish=Español/Española|Pseudo-Spanish=Pseudoespañol/Pseudoespañola|French=Francés/Francesa|Sicilian=Siciliano|Anti-Sicilian=Antisiciliano|Franco-Sicilian=Franco-Siciliano|Italian=Italiano|Scotch=Escocés/Escocesa|Slav=Eslavo|Semi-Slav=Semieslavo|Pseudo-Slav=Pseudoeslavo|Anglo-Slav=Angloeslavo|Scandinavian=Escandinavo|Anglo-Scandinavian=Angloescandinavo|Pseudo-Scandinavian=Pseudoescandinavo|Catalan=Catalán/Catalana|Neo-Catalan=Neocatalán/Neocatalana|Pseudo-Catalan=Pseudocatalán/Pseudocatalana|Dutch=Holandés/Holandesa|Anglo-Dutch=Angloholandés/Angloholandesa|Double-Dutch=Doble Holandés/Doble Holandesa|Nimzo-Dutch=Nimzoholandés/Nimzoholandesa|Nimzo-English=Nimzoinglés/Nimzoinglesa|Danish=Danés/Danesa|Latvian=Letón/Letona|Hungarian=Húngaro|Polish=Polaco|Portuguese=Portugués/Portuguesa|Norwegian=Noruego|Swedish=Sueco|Finnish=Finlandés/Finlandesa|Icelandic=Islandés/Islandesa|Irish=Irlandés/Irlandesa|German=Alemán/Alemana|Austrian=Austriaco|Pseudo-Austrian=Pseudoaustriaco|Viennese=Vienés/Vienesa|Vienna=Vienés/Vienesa|Swiss=Suizo|Russian=Ruso|Ukrainian=Ucraniano|Lithuanian=Lituano|Anglo-Lithuanian=Anglolituano|Baltic=Báltico|Czech=Checo|Yugoslav=Yugoslavo|Bulgarian=Búlgaro|Romanian=Rumano|Armenian=Armenio|Kazakh=Kazajo|Siberian=Siberiano|American=Americano|Mexican=Mexicano|Argentine=Argentino|Argentinian=Argentino|Chinese=Chino|Australian=Australiano|Basque=Vasco|Valencian=Valenciano|Bavarian=Bávaro|Florentine=Florentino|Calabrese=Calabrés/Calabresa|Westphalian=Westfaliano|Martian=Marciano|Batavo=Bátavo|Symmetric=Simétrico");
+  const fem=w=>w.includes('/')?w.split('/')[1]:w.replace(/o$/,'a').replace(/^(Benoni-Indi|Dzindzi-Indi|Franco-Sicilian)o$/,'$1a').replace(/^Muy Diferido$/,'Muy Diferida'),
+    masc=w=>w.split('/')[0],adj=(w,g)=>g==='f'?fem(A.get(w)):masc(A.get(w));
+  const gN=t=>/^de las? /.test(t)||/ ?(Dama|Torre)$/.test(t)?'f':'m',bare=t=>t.replace(/^(del|de las|de los|de la|de|por) /,'');
+  const own=w=>w.replace(/[’']s$/,'').replace(/s['’]$/,'s'),san=/^(?:\.\.|\d+\.|O-O(-O)?|[KQRBN]?[a-h]?x?[a-h][1-8][+#]?|[KQRBN][a-h]?x?[a-h][1-8][+#]?)$/;
+  /* one part (what is between commas) */
+  function part(s){s=s.trim();if(!s)return s;if(E.has(s))return E.get(s);
+    let m=/^with (.+)$/.exec(s);if(m)return 'con '+m[1].split(' and ').map(x=>x.split(' ').some(w=>!san.test(w)&&w!=='..')?part(x):x).join(' y ');
+    m=/^(.+?) with (.+)$/.exec(s);if(m)return part(m[1])+' '+part('with '+m[2]);
+    let w=s.split(' '),end=[];
+    while(w.length>1&&/^(Accepted|Declined|Deferred|Reversed)$/.test(w.at(-1)))end.unshift(w.pop());
+    if(E.has(w.join(' '))&&end.length){const b=E.get(w.join(' '));return b+' '+end.map(x=>adj(x,/^(Gambito|Peón|Ataque|Complejo|Erizo|Smith)/.test(b)?'m':'f')).join(' ');}
+    let g='',head='';const two=w.slice(-2).join(' ');
+    if(w.length>=2&&H.has(two)){head=H.get(two);w.splice(-2);}else if(H.has(w.at(-1))){head=H.get(w.at(-1));w.pop();}
+    if(head){g=head[0];head=head.slice(1);}
+    /* the rest, in pieces: phrases and words that agree each on their own, names in a row together */
+    const c=[];
+    for(let i=0;i<w.length;){let k=Math.min(3,w.length-i),hit=null;for(;k>0;k--){const t=w.slice(i,i+k).join(' ');if(N.has(t)){hit={n:N.get(t)};break;}if(k===1&&A.has(t))hit={a:t};if(hit)break;}
+      if(hit){c.push(hit);i+=k;}else{const q=san.test(w[i]),l=c.at(-1);if(l&&l.p!=null&&l.q===q)l.p+=' '+(q?w[i]:own(w[i]));else c.push({p:q?w[i]:own(w[i]),q});i++;}}
+    if(!head){/* no kind: the last piece leads */const l=c.pop();if(l.n){head=bare(l.n);g=/^(Berlín|Moscú|Londres|París|Leningrado)$/.test(l.n)?'f':gN(l.n);}else if(l.a){g=end.length?'m':'f';head=adj(l.a,g);}else{head=l.p;g=end.length&&!/Benoni/.test(l.p)?'m':'f';}}
+    /* an adjective just before a noun goes with that noun */
+    for(let i=0;i<c.length;i++)if(c[i].a)c[i].t=adj(c[i].a,c[i+1]&&c[i+1].n&&/^(del|de la|de los|de las) /.test(c[i+1].n)?gN(c[i+1].n):g);
+    return [head,...c.reverse().map(x=>x.n||x.t||x.p),...end.map(x=>adj(x,g))].join(' ');}
+  const full=n=>{const i=n.indexOf(':');return (i<0?[n]:[n.slice(0,i),n.slice(i+1)]).map(x=>x.split(',').map(part).join(', ')).join(': ');};
+  const d=new Map();for(const k in window.NAMES||{}){const n=window.NAMES[k][1];const f=n.split(':')[0].trim(),q=f.replace(/['’.,]/g,'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');for(const x of [n,f,q/* as the puzzles write it */])if(x.includes(' ')&&!d.has(x))d.set(x,'');}
+  for(const x of 'Borg Opening|Bronstein Gambit|Crab Opening|Englund Gambit Complex|Englund Gambit Complex Declined|Gedults Opening|Guatemala Defense|Kings Pawn|Norwegian Defense|Russian Game'.split('|'))d.set(x,'');/* only in the puzzles */
+  opD={d,full,part};return opD;}
+function OP(s){
+  if(LANG!=='es'||typeof s!=='string'||s.length<5||!/[A-Z]/.test(s))return s;const {d,full}=opD||opInit();
+  const one=x=>{const m=/^(.*?)((?: \((?:\d+|White|Black|Blancas|Negras)\))*)$/s.exec(x),k=m[1];let v=d.get(k);if(v===undefined)return x;if(!v)d.set(k,v=full(k));return v+m[2];};
+  const r=one(s);return r!==s||!/ [+·] /.test(s)?r:s.split(/( [+·] )/).map(one).join('');}
 {
 const SIDE={White:'Blancas',Black:'Negras'};
 const D={
@@ -4609,21 +4654,21 @@ const D={
 'Back (←)':'Atrás (←)','Forward (→)':'Adelante (→)','Start (Home)':'Inicio (Inicio)','End (End)':'Final (Fin)','Flip board (F)':'Girar tablero (F)','Clear the board and start over':'Limpiar el tablero y empezar de nuevo','Counts as a miss':'Cuenta como fallo',
 'Load this line':'Cargar esta línea','Resize the note':'Cambiar el tamaño de la nota','Connect your Lichess account to get much more opening line data: live moves from millions of Lichess games once the built-in book runs out.':'Conecta tu cuenta de Lichess para tener muchos más datos de aperturas: jugadas en vivo de millones de partidas de Lichess cuando se acaba el libro integrado.','Popular moves from 8.2 billion Lichess games instead of the built-in 18M, plus Elo and game mode filters.':'Movimientos populares de 8.200 millones de partidas de Lichess en vez de los 18M del libro, más filtros de Elo y modo de juego.','Show more':'Ver más','Show less':'Ver menos','Free and read-only. You can disconnect anytime.':'Gratis y solo de lectura. Puedes desconectarlo cuando quieras.','Continue to Lichess':'Continuar a Lichess','Cancel':'Cancelar','Import':'Importar','Paste lines here':'Pega las líneas aquí','Paste lines, a PGN or a Lichess study link':'Pega líneas, un PGN o un enlace de estudio de Lichess','Select all and copy this text.':'Selecciona todo y copia este texto.','Nothing to import.':'Nada que importar.','Paste lines or a PGN first.':'Primero pega líneas o un PGN.','Imported line':'Línea importada','Drill all lines of this opening':'Entrenar todas las líneas de esta apertura','Live moves from Lichess once the built-in book runs out':'Jugadas en vivo de Lichess cuando se acaba el libro integrado'};
 const P=[[/^You (.+) · Opp (.+)$/,(m,a,b)=>`Tú ${a.replace('All','Todos')} · Rival ${b.replace('All','Todos')}`],
-[/^Delete (\d+)\?$/,(m,a)=>`¿Borrar ${a}?`],[/^Deleted (\d+) lines?$/,(m,a)=>`Borrada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}`],[/^Deleted (\d+) lines of (.+)\.$/,(m,a,b)=>`Borradas ${a} líneas de ${b}.`],
+[/^Delete (\d+)\?$/,(m,a)=>`¿Borrar ${a}?`],[/^Deleted (\d+) lines?$/,(m,a)=>`Borrada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}`],[/^Deleted (\d+) lines of (.+)\.$/,(m,a,b)=>`Borradas ${a} líneas de ${OP(b)}.`],
 [/^Drill selected \((\d+)\)$/,(m,a)=>`Entrenar selección (${a})`],
 [/^Drill (\d+)\/(\d+) · you play (White|Black)$/,(m,a,b,c)=>`Entrenar ${a}/${b} · juegas con ${SIDE[c].toLowerCase()}`],
 [/^All lines \((\d+)\)$/,(m,a)=>`Todas las líneas (${a})`],[/^Missed lines \((\d+)\)$/,(m,a)=>`Líneas falladas (${a})`],
 [/^A saved move here: (.+)\.$/,(m,a)=>`Una jugada guardada aquí: ${a}.`],[/^Move one of the (\d+) highlighted pieces\.$/,(m,a)=>`Mueve una de las ${a} piezas resaltadas.`],
 [/^Line complete with (\d+) mistakes?\.(.*)$/,(m,a,r)=>`Línea completa con ${a} ${a==='1'?'error':'errores'}.${r}`],[/^Line complete \(with a hint\)\.(.*)$/,(m,r)=>`Línea completa (con pista).${r}`],[/^Line complete\. No mistakes\.(.*)$/,(m,r)=>`Línea completa. Sin errores.${r}`],
 [/^Round complete\. (\d+) of (\d+) lines? with no mistakes\.$/,(m,a,b)=>`Ronda completa. ${a} de ${b} sin errores.`],
-[/^Red will be deleted: (\d+) lines?, including any branch under a picked box\. Tap Confirm delete, or Cancel\.$/,(m,a)=>`En rojo se borrará: ${a} línea${a==='1'?'':'s'}, incluidas las ramas bajo una casilla elegida. Toca Confirmar borrado o Cancelar.`],[/^Red will be deleted: (\d+) moves?(?: in (\d+) branches)?\. Tap Confirm cut, or Cancel\.$/,(m,a,b)=>`En rojo se borrará: ${a} jugada${a==='1'?'':'s'}${b?` en ${b} ramas`:''}. Toca Confirmar corte o Cancelar.`],[/^Source: Lichess, rated games, Elo (.+), live\.$/,(m,a)=>`Fuente: Lichess, partidas con Elo ${a}, en vivo.`],[/^Me (.+) · Them (.+)$/,(m,a,b)=>{const t=x=>({All:'Todas',Engine:'Motor',Popular:'Populares',Off:'No'})[x]||x;return `Yo ${t(a)} · Rival ${t(b)}`;}],[/^(\d+) ranges$/,(m,a)=>`${a} rangos`],[/^(\d+) modes$/,(m,a)=>`${a} modos`],[/^Cut after (.+)$/,(m,a)=>`Cortado después de ${a}`],[/^Saved as “(.+)” \((White|Black)\)\.$/,(m,a,b)=>`Guardada como “${a}” (${SIDE[b]}).`],[/^Already saved as “(.+)”\.$/,(m,a)=>`Ya guardada como “${a}”.`],
+[/^Red will be deleted: (\d+) lines?, including any branch under a picked box\. Tap Confirm delete, or Cancel\.$/,(m,a)=>`En rojo se borrará: ${a} línea${a==='1'?'':'s'}, incluidas las ramas bajo una casilla elegida. Toca Confirmar borrado o Cancelar.`],[/^Red will be deleted: (\d+) moves?(?: in (\d+) branches)?\. Tap Confirm cut, or Cancel\.$/,(m,a,b)=>`En rojo se borrará: ${a} jugada${a==='1'?'':'s'}${b?` en ${b} ramas`:''}. Toca Confirmar corte o Cancelar.`],[/^Source: Lichess, rated games, Elo (.+), live\.$/,(m,a)=>`Fuente: Lichess, partidas con Elo ${a}, en vivo.`],[/^Me (.+) · Them (.+)$/,(m,a,b)=>{const t=x=>({All:'Todas',Engine:'Motor',Popular:'Populares',Off:'No'})[x]||x;return `Yo ${t(a)} · Rival ${t(b)}`;}],[/^(\d+) ranges$/,(m,a)=>`${a} rangos`],[/^(\d+) modes$/,(m,a)=>`${a} modos`],[/^Cut after (.+)$/,(m,a)=>`Cortado después de ${a}`],[/^Saved as “(.+)” \((White|Black)\)\.$/,(m,a,b)=>`Guardada como “${OP(a)}” (${SIDE[b]}).`],[/^Already saved as “(.+)”\.$/,(m,a)=>`Ya guardada como “${OP(a)}”.`],
 [/^Exported (\d+) lines?\.$/,(m,a)=>`Exportada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}.`],
 [/^Imported (\d+) lines?(?:, skipped (\d+) already saved or invalid)?\.$/,(m,a,b)=>`Importada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}${b?`, ${b} omitidas (ya guardadas o no válidas)`:''}.`],
 [/^(\S+) games from here\. Bars: White wins, draws, Black wins\. ?(.*)$/,(m,a,n)=>`${a} partidas desde aquí. Barras: ganan blancas, tablas, ganan negras. ${D[n]||((q=>q?`Fuente: Lichess, partidas con Elo ${q[1]==='all'?'todos':q[1].replace('(your move)','(tu jugada)').replace('(their move)','(jugada del rival)')}, ${q[2]==='all modes'?'todos los modos':q[2]}, en vivo.`:n)(n.match(/^Source: Lichess, rated games, Elo (.+?), (.+), live\.$/)))}`],
 [/^White (\S+) · Draw (\S+) · Black (\S+)$/,(m,a,b,c)=>`Blancas ${a} · Tablas ${b} · Negras ${c}`],
-[/^Copied ✓$/,()=>'Copiado ✓'],[/^(\d+) lines?\. Paste them anywhere\.$/,(m,a)=>`${a} línea${a==='1'?'':'s'}. Pégalas donde quieras.`],[/^Imported (\d+) lines?$/,(m,a)=>`Importada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}`],[/^(\d+) skipped \(already saved or not valid\)$/,(m,a)=>`${a} omitidas (ya guardadas o no válidas)`],[/^Delete (.+)$/,(m,a)=>`Borrar ${a}`],[/^Play (\S+)$/,(m,a)=>`Jugar ${a}`],
+[/^Copied ✓$/,()=>'Copiado ✓'],[/^(\d+) lines?\. Paste them anywhere\.$/,(m,a)=>`${a} línea${a==='1'?'':'s'}. Pégalas donde quieras.`],[/^Imported (\d+) lines?$/,(m,a)=>`Importada${a==='1'?'':'s'} ${a} línea${a==='1'?'':'s'}`],[/^(\d+) skipped \(already saved or not valid\)$/,(m,a)=>`${a} omitidas (ya guardadas o no válidas)`],[/^Delete (.+)$/,(m,a)=>`Borrar ${OP(a)}`],[/^under (.+)$/,(m,a)=>`en ${OP(a)}`],[/^Play (\S+)$/,(m,a)=>`Jugar ${a}`],
 [/^Promote to (queen|rook|bishop|knight)$/,(m,a)=>`Coronar a ${({queen:'dama',rook:'torre',bishop:'alfil',knight:'caballo'})[a]}`]];
-const tr=t=>{const k=t.trim();if(!k)return null;if(D[k])return t.replace(k,D[k]);for(const [re,f] of P){if(re.test(k))return t.replace(k,k.replace(re,f));}return null;};
+const tr=t=>{const k=t.trim();if(!k)return null;if(D[k])return t.replace(k,D[k]);for(const [re,f] of P){if(re.test(k))return t.replace(k,k.replace(re,f));}const o=OP(k);return o===k?null:t.replace(k,()=>o);};
 const ATT=['title','aria-label','placeholder'];
 const doNode=n=>{if(n.nodeType===3){const p=n.parentNode;if(p&&(p.closest&&p.closest('#roast,script,style')))return;const v=tr(n.nodeValue);if(v!==null&&v!==n.nodeValue)n.nodeValue=v;return;}
   if(n.nodeType!==1)return;if(n.id==='roast'||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;
@@ -4812,7 +4857,10 @@ function valid(l){
 function dedupe(arr){const seen=new Set(),keep=[],drop=[];for(const l of arr.slice().sort((a,b)=>(a.created||0)-(b.created||0))){const k=l.side+'|'+l.moves.join(' ');if(seen.has(k))drop.push(l.id);else{seen.add(k);keep.push(l);}}return [keep,drop];}
 function loadCache(){try{const a=JSON.parse(localStorage.getItem(CACHE)||'[]');if(!Array.isArray(a))return [];
   /* checked move by move when they were saved: at start only their shape is looked at */
+  const ids=new Set();
   return a.filter(l=>{if(!l||typeof l!=='object'||!Array.isArray(l.moves)||!l.moves.length||!['w','b'].includes(l.side))return false;
+    /* a damaged line is mended, not lost: without a name or an id of its own it would stop the app from opening, or be deleted together with another */
+    if(typeof l.name!=='string'||!l.name.trim())l.name='Custom line';if(typeof l.id!=='string'||!l.id||ids.has(l.id))l.id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);ids.add(l.id);
     if(!l.moves.every(m=>typeof m==='string'&&SAN1.test(m)))return valid(l);VOK.add(l.moves.join(' '));return true;});}catch(e){return [];}}
 function saveCache(){const t=JSON.stringify(lines);try{localStorage.setItem(CACHE,t);return true;}catch(e){}
   /* full: the names' cache can be made again, the lines cannot */
@@ -4859,7 +4907,7 @@ function groupsOf(){
 }
 let selMode=false,picked=new Set(),lpDone=false;
 function rowHtml(l,sub,fam){
-  let nm=l.name;if(sub&&nm.startsWith(fam+':'))nm=nm.slice(fam.length+1).trim();else if(sub&&nm===fam)nm='Main';
+  let nm=l.name;if(sub&&nm.startsWith(fam+':')){const o=OP(nm);nm=o.slice((o===nm?fam.length:o.indexOf(':'))+1).trim();}else if(sub&&nm===fam)nm='Main';
   return `<li data-id="${esc(l.id)}"${sub?' class="sub"':''}><button class="ln" data-a="load"${selMode?` aria-pressed="${picked.has(l.id)}"`:' title="Load this line"'}><b>${selMode?`<span class="ck${picked.has(l.id)?' on':''}"></span>`:''}${sub?'':`<span class="side ${l.side}"></span>`}<span class="nm">${esc(nm)}</span>${lineFlagged(l)?`<span class="lnFl"><svg viewBox="0 0 24 24" width="12" height="12" fill="#f0883e" stroke="#f0883e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg></span>`:''}</b><small>${esc(preview(l.moves))}</small></button><button data-a="drill">Drill</button><button class="x" data-a="del" aria-label="Delete ${esc(l.name)}">✕</button></li>`;
 }
 function svUI(){try{svUI0();}catch(e){}}
@@ -4954,7 +5002,7 @@ function trRegSvg(){let h='';TR.regs=[];TR.fcol=new Map();
     const paint=n=>{TR.fcol.set(n.id,c);n.kids.forEach(paint);};r.ks.forEach(paint);
     /* under it, its name in small muted text (up to two lines), no line */
     const x0=r.x0+5,x1=r.x1-5,by=r.y1-8+12,n=Math.max(4,Math.floor((x1-x0)/6.2));
-    const rows=[];let cur='';for(const w of r.f.split(' ')){if(cur&&(cur+' '+w).length>n){rows.push(cur);cur=w;}else cur=cur?cur+' '+w:w;}if(cur)rows.push(cur);
+    const rows=[];let cur='';for(const w of OP(r.f).split(' ')){if(cur&&(cur+' '+w).length>n){rows.push(cur);cur=w;}else cur=cur?cur+' '+w:w;}if(cur)rows.push(cur);
     const t=rows.slice(0,2).map(x=>x.length>n?x.slice(0,n-1)+'…':x);if(rows.length>2)t[1]=(t[1].length>=n?t[1].slice(0,n-1):t[1])+'…';
     r.y1=by+6+t.length*13;TR.regs.push(r);
     h+=`<g class="treg" style="--fc:${c}">${t.map((x,i)=>`<text x="${(x0+x1)/2}" y="${by+8+i*13}" text-anchor="middle">${esc(x)}</text>`).join('')}</g>`;}
@@ -5101,7 +5149,7 @@ function tpBarUI(){const bar=$('#tpBar');if(!bar)return;const L2=(e,x)=>LANG==='
   document.querySelectorAll('#tpOv .tpC').forEach(c=>{const on=tpSel.has(c.dataset.g);c.classList.toggle('on',on);c.setAttribute('aria-pressed',on);});
   $('#tpOv').classList.toggle('picking',!!n);bar.hidden=!n;bar.classList.toggle('pick',!tpNaming);if(!n){tpNaming=null;bar.innerHTML='';return;}
   const ks=[...tpSel],sides=new Set(ks.map(keySide)),mixed=sides.size>1,fams=new Set(ks.flatMap(keyFams)),oneM=n===1&&mgOf(ks[0]);
-  if(tpNaming){const def=tpNaming.rename?mgOf(tpNaming.rename).name:[...fams].join(' + ').slice(0,40);
+  if(tpNaming){const def=tpNaming.rename?OP(mgOf(tpNaming.rename).name).slice(0,40):[...fams].map(OP).join(' + ').slice(0,40);
     bar.innerHTML=`<input id="tpNm" maxlength="40" autocomplete="off" spellcheck="false" placeholder="${L2('Name','Nombre')}" value="${esc(def)}"><button id="tpSave" class="pri sm">${L2('Save','Guardar')}</button>${tpNaming.rename?'':`<button id="tpView" class="sm">${L2('Just view','Solo ver')}</button>`}<button id="tpClr" class="sm" aria-label="${L2('Cancel','Cancelar')}">✕</button>`;
     const inp=$('#tpNm');setTimeout(()=>{inp.focus();inp.select();},30);inp.onkeydown=e=>{if(e.key==='Enter')$('#tpSave').click();else if(e.key==='Escape'){e.stopPropagation();tpNaming=null;tpBarUI();}};return;}
   const allM=ks.every(k=>mgOf(k));
@@ -5567,7 +5615,7 @@ function updDrillBtn(){const n=lines.length;/* same answer as prune(lines).lengt
 let dGrp=null;
 function drillPopUI(){const es=LANG==='es',T=(e,x)=>es?x:e,G=groupsOf(),keys=[...G.keys()];
   const fams=new Map();for(const k of keys){const f=k.slice(2);fams.set(f,(fams.get(f)||0)+1);}
-  const name=k=>k.slice(2)+(fams.get(k.slice(2))>1?(k[0]==='w'?T(' (White)',' (Blancas)'):T(' (Black)',' (Negras)')):'');
+  const name=k=>OP(k.slice(2))+(fams.get(k.slice(2))>1?(k[0]==='w'?T(' (White)',' (Blancas)'):T(' (Black)',' (Negras)')):'');
   if(!dGrp||!G.has(dGrp)){let best=null;for(const l of lines)if(!best||(l.created||0)>=(best.created||0))best=l;dGrp=best?best.side+'|'+family(best):null;}
   const gl=dGrp?prune(G.get(dGrp)||[]):[],gm=gl.filter(isMissed);
   const mv=line.slice(0,ply),exact=ply?lines.find(l=>l.side===orient&&l.moves.join(' ')===mv.join(' ')):null;
@@ -6240,7 +6288,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)engStop();e
 $('#landing').addEventListener('close',()=>setTimeout(engPos,0));
 /* ---------- Games: history of games played in the app (online and direct), and importing games from pasted moves or PGN.
    Opening one puts it on the main board at its last move, to go through and analyse. Stored in ot.games (newest first, 300 max). ---------- */
-function gmAll(){try{const a=JSON.parse(localStorage.getItem('ot.games')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function gmAll(){try{const a=JSON.parse(localStorage.getItem('ot.games')||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r==='object'):[];}catch(e){return [];}}
 /* Old versions could copy a reviewed online checkmate into computer history.
    Keep the stored records and hide only matching copies saved shortly afterwards. */
 function gmHistory(games=gmAll()){
@@ -6525,7 +6573,7 @@ const gmSide=r=>r.src!=='import'?(r.col==='b'?'b':'w'):gmIs(r.w,r.site)?'w':gmIs
 const gmEsc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
 /* one game of the lists; c = your side (null: a game of others): won / lost / draw badge and score from your side, you first */
 function gmRow(r,i,c,del){const L=prText,esc=gmEsc,src={direct:L('Direct','Directa'),lichess:'Lichess',import:L('Imported','Importada'),bot:L('Computer','Computadora')},f=c||'w',o=f==='w'?'b':'w',k=c?prGameResult({...r,col:c}):'n',res=r.res&&r.res!=='*'?(f==='b'?({'1-0':'0-1','0-1':'1-0'})[r.res]||r.res:r.res):'',n=r.n||Math.ceil(r.san.length/2),cl=c==='w'?L('Played White','Jugó con blancas'):L('Played Black','Jugó con negras');
-  return `<div class="gmR"><i class="gmW ${k}">${({win:'+',loss:'−',draw:'='})[k]||''}</i><button data-gi="${i}"><span class="prRowText"><b>${r.w||r.b?esc(r[f]||'?')+' – '+esc(r[o]||'?'):L('Imported game','Partida importada')}${res?' · '+esc(res):''}</b><small>${new Date(r.dt||r.t).toLocaleDateString()} · ${esc(r.site||src[r.src]||'')}${r.tc?' · '+esc(r.tc):''} · ${n} ${n===1?L('move','jugada'):L('moves','jugadas')}${r.why?' · '+esc(r.why):''}${r.rd?' · '+esc(r.rd):''}</small></span>${c?`<span class="prGameSides" role="img" aria-label="${cl}" title="${cl}"><i class="${c}K"></i></span>`:''}</button>${del?`<button class="x" data-gx="${i}" aria-label="Delete">✕</button>`:''}</div>`;}
+  return `<div class="gmR"><i class="gmW ${k}">${({win:'+',loss:'−',draw:'='})[k]||''}</i><button data-gi="${i}"><span class="prRowText"><b>${r.w||r.b?esc(r[f]||'?')+' – '+esc(r[o]||'?'):L('Imported game','Partida importada')}${res?' · '+esc(res):''}</b><small>${dayTx(r.dt||r.t)} · ${esc(r.site||src[r.src]||'')}${r.tc?' · '+esc(r.tc):''} · ${n} ${n===1?L('move','jugada'):L('moves','jugadas')}${r.why?' · '+esc(r.why):''}${r.rd?' · '+esc(r.rd):''}</small></span>${c?`<span class="prGameSides" role="img" aria-label="${cl}" title="${cl}"><i class="${c}K"></i></span>`:''}</button>${del?`<button class="x" data-gx="${i}" aria-label="Delete">✕</button>`:''}</div>`;}
 /* your username on a site; the imported games of that site open from your side */
 function gmMeSet(site,name){ls.set('ot.gmMe',JSON.stringify({...gmMe(),[site]:name}));gmPut(gmAll().map(x=>{const d=x.src==='import'&&gmSide(x);return d?{...x,col:d}:x;}));}
 let gmT='p';function gmList(){const L=prText,esc=gmEsc;
@@ -6570,16 +6618,18 @@ $('#prGm').onclick=()=>{CC.edit=false;CC.err='';if(gmT==='c')setTimeout(ccLoad);
 $('#gmX').onclick=()=>{$('#gmOv').hidden=true;};
 /* ---------- Profile: your app account for direct games. Name, picture, start date, our own Elo, direct game history by speed.
    Stored in ot.prof {name,pic(dataURL 128px),t}. Lichess games keep the Lichess account. ---------- */
-function prGet(){let o={};try{o=JSON.parse(localStorage.getItem('ot.prof')||'{}')||{};}catch(e){}return o;}
+function prGet(){let o={};try{o=JSON.parse(localStorage.getItem('ot.prof')||'{}');}catch(e){}return o&&typeof o==='object'?o:{};}
 function prPut(o){try{localStorage.setItem('ot.prof',JSON.stringify(o));}catch(e){}}
 function gmCat(r){if(r.cat)return r.cat;const m=/^([\d.½¼¾]+)\+(\d+)/.exec(r.tc||'');if(!m)return '';const b=parseFloat(m[1].replace('½','.5').replace('¼','.25').replace('¾','.75'))*60+40*+m[2];return b<180?'bullet':b<600?'blitz':'rapid';}
 const prModes=['bullet','blitz','rapid','puzzles'];
 /* a function, not a const: the first render, above, already uses it */
 function prText(en,es){return LANG==='es'?es:en;}
+/* a date, always day/month/year, in both languages */
+function dayTx(t){const d=new Date(t);return isNaN(d)?'':[d.getDate(),d.getMonth()+1].map(n=>String(n).padStart(2,'0')).join('/')+'/'+d.getFullYear();}
 const prModeName=k=>({bullet:prText('Bullet','Bala'),blitz:'Blitz',rapid:prText('Rapid','Rápida'),puzzles:prText('Puzzles','Puzles')})[k];
 let prReplayPuzzle;
 function prPuzzleHistory(){
-  try{const a=JSON.parse(ls.get('ot.pzHist')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}
+  try{const a=JSON.parse(ls.get('ot.pzHist')||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r==='object'):[];}catch(e){return [];}
 }
 function prShow(){const L=prText,o=prGet();
   if(!o.t){const g=gmAll().map(r=>r.t).filter(Boolean);o.t=Math.min(Date.now(),...g);prPut(o);}
@@ -6592,7 +6642,7 @@ function prShow(){const L=prText,o=prGet();
   $('#prGm').insertAdjacentHTML('afterbegin',icon('M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18'));
   $('#prRatings').textContent=L('Ratings','Puntuaciones');
   $('#prHistory').textContent=L('Game history','Historial de partidas');
-  $('#prSince').textContent=L('Joined ','Desde ')+new Date(o.t).toLocaleDateString();
+  $('#prSince').textContent=L('Joined ','Desde ')+dayTx(o.t);
   prShare();
   prDetails($('#prRt'),$('#prList'),{
     name:o.name,games:gmAll().filter(r=>r.src!=='import'),puzzles:prPuzzleHistory()
@@ -6651,7 +6701,7 @@ function prChart(points,mini=false,markT){
   if(mini)return `<svg class="prTrend" viewBox="0 0 120 30" preserveAspectRatio="none" aria-hidden="true">
     ${points.length>1?`<path class="prShade" d="${line}V${base}H${x(first.t)}Z"/><path class="prLine" d="${line}"/>`:''}
     ${points.length===1?`<circle cx="${x(last.t)}" cy="${y(last.r)}" r="2" fill="currentColor"/>`:''}</svg>`;
-  const date=t=>new Date(t).toLocaleDateString(LANG,{month:'short',day:'numeric',year:'numeric'});
+  const date=t=>new Date(t).toLocaleDateString(LANG==='es'?'es-ES':'en-GB',{month:'short',day:'numeric',year:'numeric'});
   const span=date(first.t)!==date(last.t);
   const ticks=Array.from({length:Math.round((hi-lo)/step)+1},(_,i)=>lo+i*step);
   return `<svg class="prChart" viewBox="0 0 360 137" role="img" aria-label="${prText('Elo over time','Evolución del Elo')} · ${esc(date(first.t))} · ${first.r}${points.length>1?' → '+esc(date(last.t))+' · '+last.r:''}">
@@ -6692,7 +6742,7 @@ function prGameRows(list,games,empty,data){
     return {
       result:prGameResult(r),sides,
       title:`${player} – ${opponent}${score&&score!=='*'?' · '+score:''}`,
-      meta:[new Date(r.t).toLocaleDateString(),r.src==='lichess'?'Lichess':r.src==='bot'?prText('Computer','Computadora'):'',clocks,r.why,r.rd]
+      meta:[dayTx(r.t),r.src==='lichess'?'Lichess':r.src==='bot'?prText('Computer','Computadora'):'',clocks,r.why,r.rd]
     };
   });
   prRenderRows(list,rows,empty||prText('No games yet.','Aún no hay partidas.'),i=>open(games[i]));
@@ -6739,7 +6789,7 @@ function prOpenMode(k,data,keepSide){
     const outcomes={ok:L('Solved','Resuelto'),no:L('Failed','Fallado'),sk:L('Skipped','Saltado')};
     const rows=entries.map(r=>({
       result:puzzleResult[r.res]||'n',title:`${outcomes[r.res]||''} · ${L('Puzzle rating','Puntuación del puzle')} ${r.r}`,
-      meta:[new Date(r.t).toLocaleDateString(),r.op,Number.isFinite(r.elo)?r.elo+' Elo':'']
+      meta:[dayTx(r.t),r.op,Number.isFinite(r.elo)?r.elo+' Elo':'']
     }));
     prRenderRows(list,rows,L('No puzzles yet.','Aún no hay puzles.'),i=>prReplayPuzzle(entries[i],!!data.ratings));
   }else prGameRows(list,entries,prSide==='w'?L('No games as White yet.','Aún no hay partidas con blancas.'):prSide==='b'?L('No games as Black yet.','Aún no hay partidas con negras.'):undefined,data);
@@ -7200,7 +7250,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const base=Math.round(pzR/100)*100;lo.value=cfg.lo||Math.max(400,base-200);hi.value=cfg.hi||Math.min(3200,base+200);
     const th=PZ.ix.themes.map((t,i)=>[nice(t),i]).sort((a,b)=>a[0].localeCompare(b[0]));
     $('#pzTh').innerHTML='<option value="">All themes</option>'+th.map(([n,i])=>`<option value="${i}">${esc(n)}</option>`).join('');
-    const op=PZ.ix.openings.map((t,i)=>[t,i]).sort((a,b)=>a[0].localeCompare(b[0]));
+    const op=PZ.ix.openings.map((t,i)=>[OP(t),i]).sort((a,b)=>a[0].localeCompare(b[0]));
     $('#pzOp').innerHTML='<option value="">All openings</option>'+op.map(([n,i])=>`<option value="${i}">${esc(n)}</option>`).join('');
     if(cfg.th!=null)$('#pzTh').value=cfg.th;if(cfg.op!=null)$('#pzOp').value=cfg.op;return PZ.ix;}
   async function chunk(b,k){const key=b+'/'+k;if(PZ.cache.has(key))return PZ.cache.get(key);
@@ -7357,7 +7407,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   $('#pzNext').onclick=()=>{if(PZ.busy)return;if(review)advanceReview();else next();};
   /* Progress mode: save slots like a game. Each clean solve moves the level up, a miss (help, skip) moves it down the same amount, so it settles where you solve about half.
      All themes and openings, puzzles picked close to the current level. */
-  let runs=(()=>{try{const a=JSON.parse(ls.get('ot.pzRuns')||'[]');return Array.isArray(a)?a:[]}catch(e){return []}})(),runId=ls.get('ot.pzRun')||'';
+  let runs=(()=>{try{const a=JSON.parse(ls.get('ot.pzRuns')||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r==='object'):[]}catch(e){return []}})(),runId=ls.get('ot.pzRun')||'';
   const saveRuns=()=>{ls.set('ot.pzRuns',JSON.stringify(runs));ls.set('ot.pzRun',runId);};
   runs.forEach(r=>{if(r.th==null)r.th='';if(r.op==null)r.op='';});
   let review=null;
@@ -7366,7 +7416,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function runResult(ok){const r=run();PZ.counted=true;if(!r||!PZ.p)return;
     const e0=r.elo;if(ok){r.elo+=STEP;r.solved++;r.streak++;r.bestStreak=Math.max(r.bestStreak,r.streak);r.best=Math.max(r.best,r.elo);}else{r.elo=Math.max(400,r.elo-STEP);r.failed++;r.streak=0;}r.d=r.elo-e0;
     r.log.push([PZ.p.id,PZ.p.r,ok?1:0]);if(r.log.length>200)r.log.splice(0,r.log.length-200);r.upd=Date.now();saveRuns();progUI();}
-  const runName=(r,i)=>{const ix=PZ.ix,t=[];if(ix&&r.th!=='')t.push(nice(ix.themes[+r.th]||''));if(ix&&r.op!=='')t.push(ix.openings[+r.op]||'');return `${L('Progress','Progreso')} ${i+1}: ${t.length?t.join(', '):L('All themes','Todos los temas')} · ${L('level','nivel')} ${r.elo}`;};
+  const runName=(r,i)=>{const ix=PZ.ix,t=[];if(ix&&r.th!=='')t.push(nice(ix.themes[+r.th]||''));if(ix&&r.op!=='')t.push(OP(ix.openings[+r.op]||''));return `${L('Progress','Progreso')} ${i+1}: ${t.length?t.join(', '):L('All themes','Todos los temas')} · ${L('level','nivel')} ${r.elo}`;};
   function progUI(){const r=run(),el=$('#pzProg');el.hidden=!r;if(!r)return;const n=r.solved+r.failed,pc=n?Math.round(r.solved/n*100):0,span=Math.max(1,r.best-r.start);
     el.innerHTML=`<div><span class="lv">${r.elo}</span>${r.d?` <b style="color:${r.d>0?'#81b64c':'#e05a4a'}">${r.d>0?'+':'−'}${Math.abs(r.d)}</b>`:''} ${L('level · started at','nivel · empezaste en')} ${r.start}</div><div class="bar"><i style="width:${Math.max(0,Math.min(100,(r.elo-r.start)/Math.max(span,300)*100))}%"></i></div>`+
       `${L('Solved','Resueltos')} <b>${r.solved}</b> · ${L('Failed','Fallados')} <b>${r.failed}</b> · ${pc}%<br>${L('Streak','Racha')} <b>${r.streak}</b> (${L('best','mejor')} ${r.bestStreak}) · ${L('Best level','Mejor nivel')} <b>${r.best}</b>`;
@@ -7544,8 +7594,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     {const F=[];
       const mm=new Map();for(const x of done)for(const [p,san] of x.e||[]){const k=(x.f||x.nm)+'|'+x.s+'|'+p+'|'+san;const o=mm.get(k)||{f:x.f||x.nm,p,san,n:0};o.n++;mm.set(k,o);}
       const nem=[...mm.values()].sort((a,b)=>b.n-a.n)[0];
-      if(nem&&nem.n>=2)F.push(L(`Arch-enemy move: <b>${mvNo(nem.p)} ${esc(nem.san)}</b> in ${esc(nem.f)}. Missed it ${nem.n} times. It’s personal now.`,`Jugada archienemiga: <b>${mvNo(nem.p)} ${esc(nem.san)}</b> en ${esc(nem.f)}. Fallada ${nem.n} veces. Ya es algo personal.`));
-      else if(nem)F.push(L(`Only slip-up so far: <b>${mvNo(nem.p)} ${esc(nem.san)}</b> in ${esc(nem.f)}.`,`Único despiste hasta ahora: <b>${mvNo(nem.p)} ${esc(nem.san)}</b> en ${esc(nem.f)}.`));
+      if(nem&&nem.n>=2)F.push(L(`Arch-enemy move: <b>${mvNo(nem.p)} ${esc(nem.san)}</b> in ${esc(OP(nem.f))}. Missed it ${nem.n} times. It’s personal now.`,`Jugada archienemiga: <b>${mvNo(nem.p)} ${esc(nem.san)}</b> en ${esc(OP(nem.f))}. Fallada ${nem.n} veces. Ya es algo personal.`));
+      else if(nem)F.push(L(`Only slip-up so far: <b>${mvNo(nem.p)} ${esc(nem.san)}</b> in ${esc(OP(nem.f))}.`,`Único despiste hasta ahora: <b>${mvNo(nem.p)} ${esc(nem.san)}</b> en ${esc(OP(nem.f))}.`));
       const hl=done.filter(x=>x.h).length,hp=pct(hl,N);
       if(N)F.push(hl===0?L('Hints used: <b>zero</b>. Show-off.','Pistas usadas: <b>cero</b>. Fanfarrón.'):hp>=30?L(`Hints on <b>${hp}%</b> of lines. That button is getting a workout.`,`Pistas en el <b>${hp}%</b> de las líneas. Ese botón está haciendo gimnasio.`):L(`Hints on <b>${hp}%</b> of lines. Respectable.`,`Pistas en el <b>${hp}%</b> de las líneas. Respetable.`));
       const sk=all.filter(x=>x.sk).length,q=all.filter(x=>x.q).length;
@@ -7554,7 +7604,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if(W.length>=3&&B.length>=3){const a=pct(W.filter(dClean).length,W.length),b=pct(B.filter(dClean).length,B.length);
         F.push(Math.abs(a-b)<8?L(`White ${a}%, Black ${b}%. Equally (un)prepared on both sides.`,`Blancas ${a}%, negras ${b}%. Igual de (des)preparado con las dos.`):a>b?L(`Better with White (${a}%) than Black (${b}%). Black lines need love.`,`Mejor con blancas (${a}%) que con negras (${b}%). Las negras piden cariño.`):L(`Better with Black (${b}%) than White (${a}%). A counter-puncher.`,`Mejor con negras (${b}%) que con blancas (${a}%). Lo tuyo es contraatacar.`));}
       const lc=done.filter(dClean).sort((a,b)=>b.len-a.len)[0];
-      if(lc)F.push(L(`Longest clean line: <b>${Math.ceil(lc.len/2)} moves</b> (${esc(lc.nm)}).`,`Línea limpia más larga: <b>${Math.ceil(lc.len/2)} jugadas</b> (${esc(lc.nm)}).`));
+      if(lc)F.push(L(`Longest clean line: <b>${Math.ceil(lc.len/2)} moves</b> (${esc(OP(lc.nm))}).`,`Línea limpia más larga: <b>${Math.ceil(lc.len/2)} jugadas</b> (${esc(OP(lc.nm))}).`));
       if(all.length>=5){const hr=[0,0,0,0];for(const x of all){const t=new Date(x.t).getHours();hr[t<5?3:t<12?0:t<18?1:t<22?2:3]++;}const i=hr.indexOf(Math.max(...hr));
         F.push([L('Mostly drills in the <b>morning</b>. Theory with breakfast.','Entrenas sobre todo por la <b>mañana</b>. Teoría con el desayuno.'),L('Mostly drills in the <b>afternoon</b>. Productive procrastination.','Entrenas sobre todo por la <b>tarde</b>. Procrastinación productiva.'),L('Mostly drills in the <b>evening</b>. Classic.','Entrenas sobre todo por la <b>noche</b>. Un clásico.'),L('Mostly drills <b>after midnight</b>. Go to sleep.','Entrenas sobre todo <b>de madrugada</b>. Vete a dormir.')][i]);}
       const tm=done.filter(x=>x.dur>0);if(tm.length>=3){const av=Math.round(tm.reduce((s,x)=>s+x.dur,0)/tm.length);F.push(L(`Average line takes <b>${dur(av)}</b>.`,`Cada línea te lleva de media <b>${dur(av)}</b>.`));}
@@ -7630,7 +7680,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
 
 /* ---------- vision: find squares (coordinates) and play notation moves (one piece on an empty board), 30 s per round ---------- */
 {const ov=$('#viOv'),bd=$('#viBoard'),F='abcdefgh',T=30000,L=(e,x)=>LANG==='es'?x:e;
-  const st=(()=>{try{return JSON.parse(ls.get('ot.vision')||'null')||{}}catch(e){return {}}})();
+  const st=(()=>{try{const o=JSON.parse(ls.get('ot.vision')||'null');return o&&typeof o==='object'?o:{}}catch(e){return {}}})();
   st.hs=st.hs&&typeof st.hs==='object'?st.hs:{};if(!['c','m','cm'].includes(st.mode))st.mode='c';if(!['w','b','r'].includes(st.side))st.side='w';if(st.lab==null)st.lab=true;
   const save=()=>ls.set('ot.vision',JSON.stringify(st)),key=()=>st.mode+'|'+st.side;
   let G=null,fl={},raf=0;
@@ -8609,7 +8659,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function fpHeader(f,id){
     const pic=okPic(f.pic);
     $('#fpT').textContent=f.name||'?';
-    $('#fpBody').innerHTML=`<div class="fpTop">${av({...f,pic},frOn.has(id))}<div class="fpWho"><b>${esc(f.name||'?')}</b>${id?`<small>${frOn.has(id)?L('Online','Conectado'):L('Offline','Desconectado')}</small>`:''}${f.since?`<small>${L('Joined ','Desde ')}${new Date(f.since).toLocaleDateString()}</small>`:''}${f.t?`<small>${L('Friends since ','Amigos desde ')}${new Date(f.t).toLocaleDateString()}</small>`:''}</div>${id&&!inGm()?`<button type="button" id="fpPlay" class="pri">${L('Challenge','Desafiar')}</button>`:''}</div>`;
+    $('#fpBody').innerHTML=`<div class="fpTop">${av({...f,pic},frOn.has(id))}<div class="fpWho"><b>${esc(f.name||'?')}</b>${id?`<small>${frOn.has(id)?L('Online','Conectado'):L('Offline','Desconectado')}</small>`:''}${f.since?`<small>${L('Joined ','Desde ')}${dayTx(f.since)}</small>`:''}${f.t?`<small>${L('Friends since ','Amigos desde ')}${dayTx(f.t)}</small>`:''}</div>${id&&!inGm()?`<button type="button" id="fpPlay" class="pri">${L('Challenge','Desafiar')}</button>`:''}</div>`;
     const play=$('#fpPlay');
     if(play)play.onclick=()=>{
       if(G&&!G.over)return;
