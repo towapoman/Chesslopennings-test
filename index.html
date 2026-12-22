@@ -8267,7 +8267,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function lvSend(){clearTimeout(LV.t);LV.t=0;if(!LV.next)return;const r=LV.next();LV.next=null;if(r)window.ACC?.liveSet?.(JSON.stringify({...r,dev:LV.dev,c:LV.c,t:Date.now()}));}
   function lvPut(){const g=AWAY||G;if(!LV.c||!g||!g.p2p||g.over)return;LV.next=()=>{const g=AWAY||G;return g&&g.p2p&&!g.over&&P2.set?{k:'p2',id:P2.set.id,...p2Rec()}:null;};if(!LV.t)LV.t=setTimeout(lvSend,1000);}
   function lvEnd(id){if(LV.quiet||!id)return;LV.next=()=>({k:'',id});lvSend();}
-  window.lvBot=(r,id)=>{if(G&&G.p2p&&!G.over)return;if(!r){lvEnd(id);return;}if(LV.bot!==r.id){LV.bot=r.id;lvClaim();}LV.next=()=>r;if(!LV.t)LV.t=setTimeout(lvSend,1000);};
+  window.lvBot=(r,id)=>{if(G&&G.p2p&&!G.over)return;if(!r){lvEnd(id);return;}if(LV.bot!==r.id){LV.bot=r.id;lvClaim();}LV.next=()=>r;if(!LV.t)LV.t=setTimeout(lvSend,5000);};
   function lvPill(){let e=$('#lvPill');const r=LV.rec;if(!r){if(e)e.remove();return;}
     if(!e){e=document.createElement('div');e.id='lvPill';e.className='updPill';e.append(document.createElement('span'),document.createElement('button'));}
     e.firstChild.textContent=L('Game on another device','Partida en otro dispositivo');e.lastChild.textContent=L('Open here','Abrir aquí');e.lastChild.onclick=()=>lvEnter(LV.rec);
@@ -8472,8 +8472,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function frUpd(d,add){const a=frAll(),i=a.findIndex(f=>f.id===d.id);if(i<0&&!add)return false;
     const rt={};for(const k of ['bullet','blitz','rapid'])if(d.rt&&d.rt[k]&&typeof d.rt[k].r==='number')rt[k]={r:Math.round(d.rt[k].r),n:+d.rt[k].n||0};
     const f=Object.assign(i<0?{id:d.id,t:Date.now()}:a[i],{name:String(d.name||'').slice(0,30),pic:okPic(d.pic),rt,since:+d.since||0,seen:Date.now()});if(d.uid)f.uid=String(d.uid);if(i<0)a.push(f);else a[i]=f;frPut(a);return true;}
+  let frPruneT=0;
   async function frPruneGone(){
-    if(!window.ACC?.codeUid)return;
+    if(!window.ACC?.codeUid||Date.now()-frPruneT<6e5)return;/* each friend is a read: every 10 minutes is plenty */
+    if(frAll().length)frPruneT=Date.now();
     const keep=[];let changed=false;
     for(const f of frAll()){
       try{
@@ -8748,7 +8750,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   async function frSyncReq(){
     const uid=window.ACC?.uid?.();
     if(!uid||frSyncing)return;
-    frSyncing=true;
+    frSyncing=true;frSyncT=Date.now();
     try{
       const [inbox,outbox]=await Promise.allSettled([window.ACC.listInbox(),window.ACC.listOutbox(frReqOut())]);
       if(window.ACC.uid()!==uid)return;
@@ -8896,8 +8898,12 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(code.length===6){await frAdd(code);return;}
     say2(L('Type a username.','Escribe un usuario.'));}
   /* friends' online dots and pending adds stay fresh while the app is open */
-  setInterval(()=>{if(document.visibilityState==='visible'&&(frAll().length||frPend().length||frReqOut().length||frReqIn().length)){frPing();void frSyncReq();void frPruneGone();}},20000);
-  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(frAll().length||frPend().length||frReqOut().length||frReqIn().length)){frPing();void frSyncReq();void frPruneGone();}});
+  /* requests to me arrive by themselves (watchInbox); asking is for answers to mine, so once a minute if I wait for one, else every 10 */
+  let frSyncT=0;
+  const frSoon=()=>{if(document.visibilityState!=='visible'||!(frAll().length||frPend().length||frReqOut().length||frReqIn().length))return;
+    frPing();if(Date.now()-frSyncT<(frReqOut().length?55000:6e5))return;void frSyncReq();};
+  setInterval(frSoon,20000);
+  document.addEventListener('visibilitychange',frSoon);
   const av=(f,on)=>`<i class="pAv${on?' on':''}"${f.pic?` style="background-image:url('${f.pic}')"`:''}>${f.pic?'':esc(String(f.name||'?').trim().charAt(0).toUpperCase())}</i>`;
   const RN={bullet:L('Bullet','Bala'),blitz:'Blitz',rapid:L('Rapid','Rápida')};
   function frRefresh(){if(!$('#frOv').hidden)frList();if(!$('#fpOv').hidden&&$('#fpOv').dataset.id)frProf($('#fpOv').dataset.id,true);if(!$('#prOv').hidden&&typeof prShow==='function')prShow();if(!ov.hidden&&view==='direct'&&!G&&!(document.activeElement&&document.activeElement.id==='p2In'))ui();}
