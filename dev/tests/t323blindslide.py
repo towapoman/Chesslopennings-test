@@ -1,3 +1,4 @@
+# (run with the system's animations off: only the app's setting counts)
 # With the "Blind" set a piece is seen while it slides, then it is gone; not with animations off. python t323blindslide.py <port> phone|pc
 import sys
 from playwright.sync_api import sync_playwright
@@ -5,10 +6,10 @@ port,m=sys.argv[1],sys.argv[2];out=sys.argv[3] if len(sys.argv)>3 else None;F=0
 def ok(v,t):
     global F;print(('ok   ' if v else 'FAIL ')+m+' '+t);F+=not v
 with sync_playwright() as pw:
-    b=pw.chromium.launch();c=b.new_context(**({'viewport':{'width':1366,'height':768}} if m=='pc' else pw.devices['Pixel 5']),service_workers='block')
+    b=pw.chromium.launch();c=b.new_context(**({'viewport':{'width':1366,'height':768}} if m=='pc' else pw.devices['Pixel 5']),service_workers='block',reduced_motion='reduce')
     c.add_init_script("if(!localStorage.getItem('ot.pieces'))localStorage.setItem('ot.pieces','blind')")
     # every slide: which piece, for how long it lasts, and if it is seen; slowed down so a picture can be taken
-    c.add_init_script("""window.SL=[];const A=Element.prototype.animate;Element.prototype.animate=function(k,o){const a=A.call(this,k,o);if(this.classList.contains('pc')){const e=this;
+    c.add_init_script("""window.SL=[];const A=Element.prototype.animate;Element.prototype.animate=function(k,o){const a=A.call(this,k,o);if(!window.RAW&&this.classList.contains('pc')){const e=this;
       setTimeout(()=>SL.push([e.className.match(/[wb][PNBRQK]/)[0],o.duration,getComputedStyle(e).backgroundImage!=='none']));if(window.SLOW)a.playbackRate=SLOW;}return a}""")
     p=c.new_page();er=[];p.on('pageerror',lambda e:er.append(str(e)));p.set_default_timeout(30000)
     p.goto(f'http://localhost:{port}/');p.wait_for_timeout(1500);p.evaluate("()=>{const l=document.querySelector('#landing');if(l.open)l.close()}");p.wait_for_timeout(400)
@@ -21,6 +22,12 @@ with sync_playwright() as pw:
     p.evaluate('window.SLOW=.1');tap('e2','e4');p.wait_for_timeout(250);ok(vis()==1,'only the moving piece is seen on its way')
     if out:p.screenshot(path=f'{out}/{m}_slide.png')
     p.wait_for_timeout(3000);p.evaluate('window.SLOW=0');ok(vis()==0 and p.evaluate('SL')==[['wP',260,True]],'and gone when it arrives '+str(p.evaluate('SL')))
+    # drawn again halfway (a tap on a piece draws the board): the piece goes on, it does not vanish
+    p.keyboard.press('ArrowLeft');got()
+    x=p.evaluate("""async()=>{window.RAW=1;const el=document.querySelector('#board'),pc=()=>el.querySelector('[data-s=e4] .pc'),seen=()=>!!pc()&&getComputedStyle(pc()).backgroundImage!=='none';
+      document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}));await new Promise(r=>setTimeout(r,60));const e0=pc(),a=seen(),q=el.querySelector('[data-s=g8]'),z=q.getBoundingClientRect(),o={bubbles:true,button:0,pointerId:1,isPrimary:true,clientX:z.x+z.width/2,clientY:z.y+z.height/2};
+      q.dispatchEvent(new PointerEvent('pointerdown',o));const b=seen(),fresh=pc()!==e0;el.dispatchEvent(new PointerEvent('pointerup',o));await new Promise(r=>setTimeout(r,500));window.RAW=0;return [a,fresh,b,seen()]}""")
+    ok(x==[True,True,True,False],'drawn again halfway: it goes on '+str(x));p.mouse.click(*xy('g8'));p.wait_for_timeout(300)
     drag('e7','e5');ok(got()==[['bP',260,True]] and vis()==0,'a dragged move too')
     tap('g1','f3');got();tap('b8','c6');got();tap('f1','c4');got();tap('g8','f6');got()
     tap('e1','g1');g=got();ok(sorted(x[0] for x in g)==['wK','wR'] and all(x[2] for x in g) and vis()==0,'castling: king and rook '+str(g))

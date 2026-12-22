@@ -4246,16 +4246,20 @@ function renderCaps(){const [t,b]=base0(line)?['','']/* a set-up board: what is 
    animates in reverse). Skipped after a drag-and-drop and for jumps of many moves. Setting ot.anim. */
 const ANIM={on:(()=>{try{return localStorage.getItem('ot.anim')!=='0'}catch(e){return true}})(),skip:false};
 function pcMap(el){const m={};el.querySelectorAll(':scope>.sq').forEach(q=>{const p=q.querySelector('.pc');if(p){const k=p.className.match(/\b[wb][PNBRQK]\b/);if(k)m[q.dataset.s]=k[0];}});return m;}
-function animBoard(el,before){const blind=document.documentElement.classList.contains('ps-blind'),skip=ANIM.skip&&!(blind&&ANIM.skip==='drag')/* a dragged piece was not seen on its way, so with Blind it slides too */;ANIM.skip=false;if(!ANIM.on||skip||!before||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-  const after=pcMap(el),came=Object.keys(after).filter(q=>after[q]!==before[q]);if(!came.length||came.length>3)return;
+function animBoard(el,before){const blind=document.documentElement.classList.contains('ps-blind'),skip=ANIM.skip&&!(blind&&ANIM.skip==='drag')/* a dragged piece was not seen on its way, so with Blind it slides too */;ANIM.skip=false;const now=performance.now(),run=(el._slides||[]).filter(x=>now-x.at<x.ms);el._slides=[];if(!ANIM.on||!before)return;/* only the app's own setting decides: a computer with its animations off (Windows, battery) must not override it in silence */
+  const s0=el.querySelector(':scope>.sq'),sg=s0&&s0.dataset.s==='h1'?-1:s0?1:orient==='w'?1:-1,after=pcMap(el);
+  const slide=x=>{const te=el.querySelector(`:scope>[data-s="${x.t}"]`),pc=te&&te.querySelector('.pc');if(!pc)return;te.style.zIndex=5;el._slides.push(x);
+    const an=pc.animate([{transform:`translate(${x.ox}%,${x.oy}%)`},{transform:'none'}],{duration:x.ms,easing:'ease-out'});if(now>x.at)an.currentTime=now-x.at;pc.classList.toggle('mvg',blind);an.onfinish=an.oncancel=()=>{te.style.zIndex='';pc.classList.remove('mvg');};};
+  /* the board was drawn again halfway (the server's answer, a click, the opponent's reply): the slide goes on from where it was */
+  for(const x of run)if(x.sg===sg&&before[x.t]===x.k&&after[x.t]===x.k)slide(x);
+  if(skip)return;const came=Object.keys(after).filter(q=>after[q]!==before[q]);if(!came.length||came.length>3)return;
   const gone=Object.keys(before).filter(q=>before[q]!==after[q]),used=new Set(),dist=(a,b)=>Math.abs(a.charCodeAt(0)-b.charCodeAt(0))+Math.abs(a[1]-b[1]);
   for(const t of came){const k=after[t];let best=null,bd=99;
     for(const pass of [k,k[0]+'P'])if(!best)for(const f of gone){if(used.has(f)||before[f]!==pass&&!(k[1]==='P'&&before[f][0]===k[0]&&t[1]===(k[0]==='w'?'7':'2')&&f[1]===(k[0]==='w'?'8':'1'))/* taking back a promotion */)continue;const d=dist(f,t);if(d<bd){bd=d;best=f;}}
-    if(!best)continue;used.add(best);const fe=el.querySelector(`:scope>[data-s="${best}"]`),te=el.querySelector(`:scope>[data-s="${t}"]`),pc=te&&te.querySelector('.pc');if(!fe||!pc)continue;
+    if(!best)continue;used.add(best);
     /* the offset in squares (a piece is as big as its square), so no layout is forced right after the redraw.
-       Which way the board is turned comes from the board itself (its first square is a8 or h1): the play and puzzle boards turn on their own. */
-    const s0=el.querySelector(':scope>.sq'),sg=s0&&s0.dataset.s==='h1'?-1:s0?1:orient==='w'?1:-1,ox=(best.charCodeAt(0)-t.charCodeAt(0))*sg*100,oy=(t[1]-best[1])*sg*100;te.style.zIndex=5;
-    const an=pc.animate([{transform:`translate(${ox}%,${oy}%)`},{transform:'none'}],{duration:blind?260:170,easing:'ease-out'});pc.classList.toggle('mvg',blind);an.onfinish=an.oncancel=()=>{te.style.zIndex='';pc.classList.remove('mvg');};}}
+       Which way the board is turned (sg) comes from the board itself (its first square is a8 or h1): the play and puzzle boards turn on their own. */
+    slide({t,k,sg,at:now,ms:blind?260:170,ox:(best.charCodeAt(0)-t.charCodeAt(0))*sg*100,oy:(t[1]-best[1])*sg*100});}}
 function renderBoard(){renderCaps();const _pm=pcMap(boardEl);
   const g=cur(),b=g.board(),last=ply?games().hist[ply-1]:null;
   const targets=new Map();
