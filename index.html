@@ -459,7 +459,7 @@ html,body{overscroll-behavior-y:none}
 .prRows .gmR>button[data-gi]{background:transparent;min-width:0;overflow-wrap:anywhere;flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
 .prRowText{display:flex;flex-direction:column;gap:4px;min-width:0}
 .prGameSides{display:flex;align-items:center;gap:5px;flex:none}
-.prGameSides .side{margin:0}
+.prGameSides i{width:26px;height:26px;background-size:contain;background-position:center;background-repeat:no-repeat}.prGameSides i{filter:drop-shadow(0 0 .6px #fff) drop-shadow(0 0 .8px rgba(255,255,255,.7))}
 .prRows .gmR>button[data-gi]:hover{background:var(--line)}
 .prEmpty{color:var(--mut);margin:8px 0;font-size:14px}
 #prSum{display:flex;margin:16px 0;flex-wrap:wrap;justify-content:space-between;gap:6px;color:var(--mut);font-size:13px}
@@ -6404,7 +6404,7 @@ let gmT='p';function gmList(){const a=gmHistory().filter(r=>(r.src==='import')==
   const src={direct:L('Direct','Directa'),lichess:'Lichess',import:L('Imported','Importada'),bot:L('Computer','Computadora')};
   /* won / lost / draw badge, from your side */
   const rows=a.map((r,i)=>{const c=gmSide(r),f=c||'w',o=f==='w'?'b':'w',k=c?prGameResult({...r,col:c}):'n',res=r.res&&r.res!=='*'?(f==='b'?({'1-0':'0-1','0-1':'1-0'})[r.res]||r.res:r.res):'',n=Math.ceil(r.san.length/2),cl=c==='w'?L('Played White','Jugó con blancas'):L('Played Black','Jugó con negras');
-    return `<div class="gmR"><i class="gmW ${k}">${({win:'+',loss:'−',draw:'='})[k]||''}</i><button data-gi="${i}"><span class="prRowText"><b>${r.w||r.b?esc(r[f]||'?')+' – '+esc(r[o]||'?'):L('Imported game','Partida importada')}${res?' · '+esc(res):''}</b><small>${new Date(r.dt||r.t).toLocaleDateString()} · ${esc(r.site||src[r.src]||'')}${r.tc?' · '+esc(r.tc):''} · ${n} ${n===1?L('move','jugada'):L('moves','jugadas')}${r.why?' · '+esc(r.why):''}${r.rd?' · '+esc(r.rd):''}</small></span>${c?`<span class="prGameSides" role="img" aria-label="${cl}" title="${cl}"><i class="side ${c}"></i></span>`:''}</button><button class="x" data-gx="${i}" aria-label="Delete">✕</button></div>`;});
+    return `<div class="gmR"><i class="gmW ${k}">${({win:'+',loss:'−',draw:'='})[k]||''}</i><button data-gi="${i}"><span class="prRowText"><b>${r.w||r.b?esc(r[f]||'?')+' – '+esc(r[o]||'?'):L('Imported game','Partida importada')}${res?' · '+esc(res):''}</b><small>${new Date(r.dt||r.t).toLocaleDateString()} · ${esc(r.site||src[r.src]||'')}${r.tc?' · '+esc(r.tc):''} · ${n} ${n===1?L('move','jugada'):L('moves','jugadas')}${r.why?' · '+esc(r.why):''}${r.rd?' · '+esc(r.rd):''}</small></span>${c?`<span class="prGameSides" role="img" aria-label="${cl}" title="${cl}"><i class="${c}K"></i></span>`:''}</button><button class="x" data-gx="${i}" aria-label="Delete">✕</button></div>`;});
   /* a chess.com or Lichess game and your username there is not known: ask once */
   const q=gmT==='i'&&a.find(r=>r.site&&r.w&&r.b&&!r.noMe&&!gmMe()[r.site]&&!gmSide(r)&&!a.some(x=>x.site===r.site&&gmSide(x)));
   $('#gmList').innerHTML=(q?`<div class="gmWho"><b>${L('Which one is you?','¿Cuál eres tú?')}</b><div>${['w','b'].map(c=>`<button class="sm" data-me="${c}">${esc(q[c])}</button>`).join('')}<button class="sm" data-me="">${L('Neither','Ninguno')}</button></div></div>`:'')+(rows.join('')||`<div class="e">${L('No games yet.','Aún no hay partidas.')}</div>`);
@@ -6534,7 +6534,7 @@ function prGameRows(list,games,empty,data){
     const clocks=first==='b'&&typeof r.tc==='string'?r.tc.split(' / ').reverse().join(' / '):r.tc;
     /* one colour only: the one this profile's player had */
     const colors=first==='w'?prText('Played White','Jugó con blancas'):prText('Played Black','Jugó con negras');
-    const sides=`<span class="prGameSides" role="img" aria-label="${esc(colors)}" title="${esc(colors)}"><i class="side ${first}" aria-hidden="true"></i></span>`;
+    const sides=`<span class="prGameSides" role="img" aria-label="${esc(colors)}" title="${esc(colors)}"><i class="${first}K" aria-hidden="true"></i></span>`;
     return {
       result:prGameResult(r),sides,
       title:`${player} – ${opponent}${score&&score!=='*'?' · '+score:''}`,
