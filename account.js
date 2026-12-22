@@ -9,7 +9,7 @@ const CFG={
   appId:'1:282436514220:web:89629e28c0096ebd9cca09'
 };
 const APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
-const SKIP=new Set(['ot.anPart','ot.anOp','ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liCl','ot.liOff','ot.liFr','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
+const SKIP=new Set(['ot.lvEnd','ot.anPart','ot.anOp','ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liCl','ot.liOff','ot.liFr','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
 const PROFILE_KEYS=new Set(['ot.prof','ot.games','ot.rating','ot.pzR','ot.pzHist','ot.fid','ot.handle']);
 const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch(e){return en;}};
 const $=s=>document.querySelector(s);
@@ -316,6 +316,11 @@ async function syncNow(uid){
 /* the game being played now, shared by your devices (see LV in index.html): one small document of its own */
 let gameSeen=false;
 async function liveSet(v){if(!ready||!db||!googleOn())return;try{await fb.setDoc(fb.doc(col(user.uid),'ot.live'),{v,t:Date.now()});}catch(e){}}
+/* what the server has now; undefined when it cannot say */
+async function liveGet(){
+  if(!ready||!db||!googleOn())return;
+  try{return await Promise.race([fb.getDocFromServer(fb.doc(col(user.uid),'ot.live')).then(s=>parse(s.data()?.v)),new Promise(r=>setTimeout(r,5000))]);}catch(e){}
+}
 /* the Lichess login, shared by your devices (liCloud in index.html): one owner-only document of its own, outside the ot.* keys so it never
    goes through the normal sync, the backup or the public profile */
 let liSeen=false;
@@ -325,7 +330,7 @@ function listen(uid){
   onCloud=(snap,news)=>{
     if(!ready||applying||user?.uid!==uid)return;
     let changed=false,live=false,game,li;const st=stamps();applying=true;
-    const firstSnap=!gameSeen;gameSeen=true;if(firstSnap)game=null;
+    if(!gameSeen&&!snap.metadata?.fromCache){gameSeen=true;game=null;}
     if(!liSeen&&!snap.metadata?.fromCache){liSeen=true;li=null;}
     try{
       (news?snap.docs.map(doc=>({type:'added',doc})):snap.docChanges()).forEach(ch=>{
@@ -808,6 +813,7 @@ window.ACC={
   },
   google:googleOn,
   liveSet,
+  liveGet,
   liPut,
   profile:lookupProfile,
   claim:claimName,

@@ -5710,7 +5710,7 @@ $('#impNo').onclick=()=>{$('#impBox').hidden=true;};
    plus (v2, in "ls") every other ot.* key: puzzle rating, trainings and history, games, drill history, ratings, profile, vision, settings…
    Restoring adds what is missing and deletes nothing: lines, notes and marks you already have are kept. Only the settings (BK_SET) are the backup's. */
 /* keys that belong to this device or session (tokens, snapshots, live games) or that the fields above already carry */
-const BK_SKIP=new Set(['ot.liFr','ot.botG','ot.noteTr','ot.noteTr2','ot.cond','ot.lines.v1','ot.marks','ot.notes','ot.flags','ot.miss','ot.merges','ot.bsnap','ot.liTok','ot.liCl','ot.liOff','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.p2gid','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId','ot.bootTry','ot.root','ot.pos.v1']);
+const BK_SKIP=new Set(['ot.lvEnd','ot.liFr','ot.botG','ot.noteTr','ot.noteTr2','ot.cond','ot.lines.v1','ot.marks','ot.notes','ot.flags','ot.miss','ot.merges','ot.bsnap','ot.liTok','ot.liCl','ot.liOff','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.p2gid','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId','ot.bootTry','ot.root','ot.pos.v1']);
 /* the test app stores its keys as tst.ot.* (same site as the main app): only this app's keys */
 const BK_P=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'tst.':'';
 function bkKeys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(BK_P+'ot.'))continue;const n=k.slice(BK_P.length);if(!BK_SKIP.has(n)&&n.length<80)a.push(n);}}catch(e){}return a;}
@@ -6959,7 +6959,12 @@ $('#prX').onclick=pgBack;
 $('#prModeBack').onclick=pgBack;
 $('#prPuzzlePlay').onclick=()=>{prClose();$('#bPuzzles').click();};
 /* the game against the computer you left running (ot.botG: level, your side, moves), so opening the app goes back into it */
-function botKept(){try{const r=JSON.parse(localStorage.getItem('ot.botG')||'null');return r&&Array.isArray(r.san)&&r.san.length&&Date.now()-r.t<3*86400000?r:null;}catch(e){return null;}}
+/* games that ended, so an old copy of one (another device, a write that did not arrive) never comes back as running: the last ids, kept here
+   and sent along in ot.live, and also the game history, which goes to every device */
+function lvEnded(){try{const a=JSON.parse(localStorage.getItem('ot.lvEnd')||'[]');return Array.isArray(a)?a:[];}catch(e){return [];}}
+function lvEndAdd(ids){const a=lvEnded(),n=[...new Set(ids)].filter(x=>typeof x==='string'&&x&&!a.includes(x));if(n.length)try{localStorage.setItem('ot.lvEnd',JSON.stringify(a.concat(n).slice(-30)));}catch(e){}}
+function lvGone(id){return !!id&&(lvEnded().includes(id)||gmAll().some(x=>typeof x.id==='string'&&(x.id==='b:'+id||x.id.startsWith('d:'+id+':'))));}
+function botKept(){try{const r=JSON.parse(localStorage.getItem('ot.botG')||'null');if(r&&lvGone(r.id)){localStorage.removeItem('ot.botG');return null;}return r&&Array.isArray(r.san)&&r.san.length&&Date.now()-r.t<3*86400000?r:null;}catch(e){return null;}}
 /* Start menu. Invitations, sign-in callbacks and resumed games take priority. */
 
 const unhide=()=>{};
@@ -8126,7 +8131,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
      Each move sends the whole game state (moves, both clocks, result), so the two phones always agree. ---- */
   /* AWAY: your running direct game while you look at an old game from your opponent's profile; its moves keep arriving in P2.S */
   let AWAY=null;
-  const LV={dev:Math.random().toString(36).slice(2),c:0,rec:null,t:0,since:Date.now(),ready:false,quiet:false};
+  const LV={dev:Math.random().toString(36).slice(2),c:0,rec:null,t:0,since:Date.now(),ready:false,quiet:false,touch:false};
+  for(const t of ['pointerdown','keydown'])addEventListener(t,()=>{LV.touch=true;},true);
   const P2={peer:null,conn:null,host:false,code:null,set:null,S:null,gid:(()=>{try{let g=localStorage.getItem('ot.p2gid');if(!g){g=Math.random().toString(36).slice(2);localStorage.setItem('ot.p2gid',g);}return g;}catch(e){return Math.random().toString(36).slice(2);}})(),guest:null,retry:0};
   const P2CFG=()=>Object.assign({debug:0},window.__P2CFG||{});
   let peerLib=null;const loadPeer=()=>peerLib||(peerLib=new Promise((ok,no)=>{if(window.Peer)return ok();const sc=document.createElement('script');sc.src='lib/peerjs.min.js';sc.onload=()=>ok();sc.onerror=()=>{peerLib=null;no(new Error('load'));};document.head.appendChild(sc);}));
@@ -8279,16 +8285,21 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
      k: 'p2' direct game, 'bot' computer, '' finished. ---- */
   const lvId=()=>{const g=AWAY||G;return g&&g.p2p&&!g.over?g.id:BOT.on?BOT.id:null;};
   const lvClaim=()=>{LV.c=Math.max(Date.now(),(LV.rec&&LV.rec.c||0)+1);LV.rec=null;lvPill();};
-  function lvSend(){clearTimeout(LV.t);LV.t=0;if(!LV.next)return;const r=LV.next();LV.next=null;if(r)window.ACC?.liveSet?.(JSON.stringify({...r,dev:LV.dev,c:LV.c,t:Date.now()}));}
+  /* nothing is written before the cloud was read (it may say that the game ended) */
+  function lvSend(){clearTimeout(LV.t);LV.t=0;if(!LV.next||!LV.ready)return;const r=LV.next();LV.next=null;if(r)window.ACC?.liveSet?.(JSON.stringify({...r,done:lvEnded(),dev:LV.dev,c:LV.c,t:Date.now()}));}
   function lvPut(){const g=AWAY||G;if(!LV.c||!g||!g.p2p||g.over)return;LV.next=()=>{const g=AWAY||G;return g&&g.p2p&&!g.over&&P2.set?{k:'p2',id:P2.set.id,...p2Rec()}:null;};if(!LV.t)LV.t=setTimeout(lvSend,1000);}
-  function lvEnd(id){if(LV.quiet||!id)return;LV.next=()=>({k:'',id});lvSend();}
+  function lvEnd(id){if(LV.quiet||!id)return;lvEndAdd([id]);LV.next=()=>({k:'',id});lvSend();}
   window.lvBot=(r,id)=>{if(G&&G.p2p&&!G.over)return;if(!r){lvEnd(id);return;}if(LV.bot!==r.id){LV.bot=r.id;lvClaim();}LV.next=()=>r;if(!LV.t)LV.t=setTimeout(lvSend,5000);};
   function lvPill(){let e=$('#lvPill');const r=LV.rec;if(!r){if(e)e.remove();return;}
     if(!e){e=document.createElement('div');e.id='lvPill';e.className='updPill';e.append(document.createElement('span'),document.createElement('button'));}
-    e.firstChild.textContent=L('Game on another device','Partida en otro dispositivo');e.lastChild.textContent=L('Open here','Abrir aquí');e.lastChild.onclick=()=>lvEnter(LV.rec);
+    e.firstChild.textContent=L('Game on another device','Partida en otro dispositivo');e.lastChild.textContent=L('Open here','Abrir aquí');e.lastChild.onclick=()=>lvAsk(true);
     const m=$('#landing'),to=m.open?m:document.body;if(e.parentNode!==to)to.append(e);}
   new MutationObserver(()=>lvPill()).observe($('#landing'),{attributes:true,attributeFilter:['open']});
   const lvBusy=()=>!!(P2.code||AWAY||(G&&!G.over)||BOT.on||drill||['#pzOv','#viOv','#noteOv','#treeOv','#tpOv','#cropOv'].some(q=>{const e=$(q);return e&&!e.hidden;}));
+  /* the copy here may be old (the app was asleep): ask the server first. tap: without an answer, open it anyway */
+  async function lvAsk(tap){const k=LV.rec;if(!k)return;const r=await window.ACC?.liveGet?.();if(!LV.rec||LV.rec.id!==k.id)return;
+    if(r&&(r.id!==k.id||!r.k)){if(r.id===k.id)lvEndAdd([k.id]);LV.rec=null;lvPill();return;}
+    if(tap||r&&!document.hidden&&!LV.touch&&!lvBusy())lvEnter(LV.rec);}
   function lvEnter(r){if(!r||(G&&!G.over)||AWAY)return;
     if(r.k==='bot'){if(drill)return;window.closeAllTabs?.();pgCloseAll();botOpen(r);return;}
     window.closeAllTabs?.();pgCloseAll();if(G)close();G=null;p2Stop();if(ov.hidden)open();p2Resume(r);}
@@ -8296,7 +8307,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(BOT.on){botOff(true);stopGame(true);pgCloseAll();close();}
     else{AWAY=null;stopGame(true);p2Stop();pgCloseAll();close();G=null;}
     LV.quiet=false;}
-  addEventListener('ot-livegame',e=>{const r=e.detail,first=!LV.ready,mine=lvId();LV.ready=true;P2.hold=0;
+  addEventListener('ot-livegame',e=>{let r=e.detail,mine=lvId(),fix=false;const first=!LV.ready;LV.ready=true;P2.hold=0;if(first){LV.next=null;clearTimeout(LV.t);LV.t=0;}
+    if(r){if(Array.isArray(r.done))lvEndAdd(r.done);if(!r.k)lvEndAdd([r.id]);else if(lvGone(r.id)){r={...r,k:''};fix=true;}}
+    if(mine&&mine!==(r&&r.id)&&lvGone(mine)){lvDrop();mine=null;}
+    if(fix&&(!mine||mine===r.id))lvEnd(r.id);/* the cloud still had it as running */
     if(G&&G.p2p&&G.over){if(r&&r.id===G.id&&!r.k&&r.dev!==LV.dev)P2.noRate=G.id;p2Rate();if(G.rd)ui();}
     if(!r||!r.id||r.dev===LV.dev){if(first&&mine){lvPut();botKeep();}return;}
     if(mine===r.id){
@@ -8307,10 +8321,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       return;}
     if(mine){if(first){lvPut();botKeep();}return;}
     LV.rec=r.k&&Date.now()-r.t<3*86400000&&(r.k==='bot'?Array.isArray(r.san):r.set&&r.S&&r.S.status==='started')?r:null;
-    if(LV.rec&&!document.hidden&&Date.now()-LV.since<25000&&!lvBusy())lvEnter(LV.rec);else lvPill();});
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(LV.t)lvSend();return;}LV.since=Date.now();
-    /* a moment for the newest copy to arrive */
-    if(LV.rec)setTimeout(()=>{if(LV.rec&&!document.hidden&&!lvBusy())lvEnter(LV.rec);},1200);});
+    if(LV.rec&&!document.hidden&&Date.now()-LV.since<25000&&!LV.touch&&!lvBusy())lvEnter(LV.rec);else lvPill();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(LV.t)lvSend();return;}LV.since=Date.now();LV.touch=false;if(LV.rec)lvAsk();});
   /* who ran out of time: the side to move, once its clock is empty (the other phone waits 2 s more, in case of delay) */
   /* delay: the first d seconds of each turn are free (a countdown shows), then the main clock runs */
   const p2Used=(c,el)=>Math.max(0,el-((P2.set&&P2.set.clk[c].d)||0)*1000);
@@ -9048,7 +9060,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     }
     else if(f&&/^[A-Z0-9]{6}$/i.test(f)){history.replaceState(null,'',location.pathname);setTimeout(()=>{window.frOpen();frAdd(f.toUpperCase());},500);}
     else setTimeout(()=>{frStart().then(()=>{if(frAll().length)frPing();});frWatch();},1500);}
-  {const q=new URLSearchParams(location.search).get('p');let r=null;try{r=JSON.parse(localStorage.getItem('ot.p2g')||'null');}catch(e){}
+  {const q=new URLSearchParams(location.search).get('p');let r=null;try{r=JSON.parse(localStorage.getItem('ot.p2g')||'null');if(r&&r.set&&lvGone(r.set.id)){localStorage.removeItem('ot.p2g');r=null;}}catch(e){}
     if(q&&/^[A-Z0-9]{4,12}$/i.test(q)){history.replaceState(null,'',location.pathname);
       if(r&&r.code===q.toUpperCase()&&r.S&&r.S.status==='started')setTimeout(()=>{open();p2Resume(r);},400);
       else setTimeout(()=>{view='direct';open();p2Join(q.toUpperCase());},400);}
@@ -9142,7 +9154,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* a finished game goes to the game history (menu: Games) */
   function onSaveGame(){if(!G||G.saved||!G.moves.length)return;G.saved=1;const g=new Chess(G.fen0),san=[];if(G.fen0!==new Chess().fen())return;
     for(const u of G.moves){try{san.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}
-    if(G.bot){const pic=prGet().pic||'';gmSave({id:'b:'+G.id,t:Date.now(),src:'bot',botPlayed:true,w:G.w.name,b:G.b.name,wPic:G.col==='w'?pic:'',bPic:G.col==='b'?pic:'',res:G.winner==='white'?'1-0':G.winner==='black'?'0-1':'½-½',why:RES[G.status]||G.status,san,col:G.col,tc:L('Level ','Nivel ')+BOT.lv});return;}
+    if(G.bot){const pic=prGet().pic||'';if(gmAll().some(x=>x.id==='b:'+G.id))return;gmSave({id:'b:'+G.id,t:Date.now(),src:'bot',botPlayed:true,w:G.w.name,b:G.b.name,wPic:G.col==='w'?pic:'',bPic:G.col==='b'?pic:'',res:G.winner==='white'?'1-0':G.winner==='black'?'0-1':'½-½',why:RES[G.status]||G.status,san,col:G.col,tc:L('Level ','Nivel ')+BOT.lv});return;}
     const nm=c=>{const p=c==='w'?G.w:G.b;return p?(p.name||p.id||'?'):'?';},res=G.winner==='white'?'1-0':G.winner==='black'?'0-1':G.status==='aborted'?'*':'½-½';
     const ck=G.clock&&G.clock.w?((G.clock.w.t===G.clock.b.t&&G.clock.w.i===G.clock.b.i)?mn(G.clock.w.t/60000)+'+'+G.clock.w.i:mn(G.clock.w.t/60000)+'+'+G.clock.w.i+' / '+mn(G.clock.b.t/60000)+'+'+G.clock.b.i):G.clock&&G.clock.initial!=null?mn(G.clock.initial/60000)+'+'+Math.round(G.clock.increment/1000):G.fd?tcName({days:G.days}):'';
     const meta=clkMeta();let clk;if(Array.isArray(G.clkH)&&G.clkH.length){clk=G.clkH.slice();while(clk.length<san.length)clk.push((clk[clk.length-1]||[G.wt,G.bt]).slice());clk=clk.slice(0,san.length);}gmSave({id:(G.p2p||G.fd?'d:':'l:')+G.id+(G.p2p&&P2.set?':'+P2.set.t0:''),t:Date.now(),src:G.p2p||G.fd?'direct':'lichess',w:nm('w'),b:nm('b'),wPic:G.p2p?(G.col==='w'?(prGet().pic||''):(P2.opPic||'')):(G.col==='w'?(prGet().pic||''):G.op?.pic||''),bPic:G.p2p?(G.col==='b'?(prGet().pic||''):(P2.opPic||'')):(G.col==='b'?(prGet().pic||''):G.op?.pic||''),res,why:RES[G.status]||G.status,san,col:G.col,tc:ck,cat:G.p2p?(P2.set&&P2.set.cat):G.speed,clk,t0:meta.t0||undefined,inc:meta.inc});try{localStorage.removeItem('ot.clkH')}catch(e){}}
