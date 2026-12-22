@@ -4156,7 +4156,8 @@ const LI={tok:(()=>{try{return localStorage.getItem('ot.liTok')}catch(e){return 
 let legalOn=(()=>{try{return localStorage.getItem('ot.legal')!=='0'}catch(e){return true}})(),coordOn=(()=>{try{return localStorage.getItem('ot.coords')!=='0'}catch(e){return true}})();
 document.body.classList.toggle('nocoord',!coordOn);
 /* used by the first drawing of the board when a review is open, so they are set before it */
-const ACC={key:'',val:null,rep:null,job:null,parts:null,fg:null,w:null,busy:null,t:0,bad:new Set()};
+const ACC={key:'',val:null,rep:null,job:null,parts:null,fg:null,t:0,bad:new Set(),ws:[],ld:{b:[1e9,1e9],x:1},low:false};
+try{navigator.getBattery?.().then(b=>{const f=()=>{ACC.low=!b.charging&&b.level<=.2;};f();b.onlevelchange=b.onchargingchange=f;}).catch(()=>{});}catch(e){}
 var CC=(()=>{const o={u:'',list:[],arch:[],got:new Set(),show:50,t:0,busy:false,err:'',edit:false};try{const c=JSON.parse(localStorage.getItem('ot.ccGames')||'null');if(c&&typeof c.u==='string'&&Array.isArray(c.list)){o.u=c.u;o.list=c.list;}}catch(e){}return o;})();
 const REP={on:false,i:0,list:[]};
 let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null,gmRev=null,gmEval=null;
@@ -6330,52 +6331,70 @@ const accTxt=(a,c)=>a?`${prText('Accuracy','Precisión')} ${a[c==='w'?0:1]}%`:''
 /* ---- the one analysis of a game. There is never a quick result that changes later: the table and the graph wait for this one.
    Every position is searched for a fixed number of nodes, not for a time, from an empty memory, so a slow phone and a fast computer
    get the same numbers: AN_N[0] for all, AN_N[1] for the two positions around a move that seems to change the winning chance by 4 points
-   or more. One engine does it all (accTick), one position at a time, and always works on the first of these (accWant):
+   or more. It always works on the first of these (accWant):
    1. a friend game in progress (p2p only: an engine during a Lichess game is against their rules), so it is nearly done at the end;
-      nothing is shown until the game is over. With a Lichess game in progress (not a daily one) the engine stops altogether. 2. the game on screen, finished (ACC.fg): the only one at full speed.
-   3. the saved games without a report, newest first, and those of the chess.com tab. 1 and 3 rest 1.5 times what they worked (40 %).
+      nothing is shown until the game is over. With a Lichess game in progress (not a daily one) the engine stops altogether. 2. the game on screen, finished (ACC.fg).
+   3. the saved games without a report, newest first, and those of the chess.com tab. 1 and 3 must go unnoticed: one core, and they give way (accRest). 2, with someone waiting, takes half of the cores, 4 at most:
+   accPlan guesses the searches that will be needed next; they are used in the same order as with one core, so the result is the same.
    Unfinished work is kept in ot.anPart, so closing the app or taking a move back loses nothing. ---- */
 const AN_N=[1e5,1e6],AN_MAX=60;
+/* openings repeat: what was found in the first AN_OP moves is kept by position (ot.anOp, newest last, 4000 at most) and used again in
+   any other game that gets there, also by another order of moves. That is why those positions are searched without their move counters */
+const AN_OP=30;let anOp=null;
+function accOp(){if(!anOp){let a=null;try{a=JSON.parse(localStorage.getItem('ot.anOp')||'[]');}catch(e){}anOp=new Map(Array.isArray(a)?a:[]);}return anOp;}
+function accHash(t){let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677);}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return (4294967296*(2097151&b)+(a>>>0)).toString(36);}
 function accParts(){if(!ACC.parts){try{ACC.parts=JSON.parse(localStorage.getItem('ot.anPart')||'[]');}catch(e){}if(!Array.isArray(ACC.parts))ACC.parts=[];}return ACC.parts;}
-function accKeep(){const j=ACC.job;if(j&&j.s.length>1)ACC.parts=[{k:j.key,s:j.s.slice(),d:[...j.d]},...accParts().filter(x=>x.k!==j.key&&!j.key.startsWith(x.k+' '))].slice(0,3);j&&(j.n=0);try{localStorage.setItem('ot.anPart',JSON.stringify(accParts()));}catch(e){}}
+function accKeep(){const j=ACC.job;if(j&&j.s.length>1)ACC.parts=[{k:j.key,s:j.s.slice(),d:[...j.d]},...accParts().filter(x=>x.k!==j.key&&!j.key.startsWith(x.k+' '))].slice(0,3);j&&(j.n=0);if(anOp)try{localStorage.setItem('ot.anOp',JSON.stringify([...anOp]));}catch(e){}try{localStorage.setItem('ot.anPart',JSON.stringify(accParts()));}catch(e){}}
 /* takes up a game, from whatever is already known of the same first moves */
 function accTake(t){const key=t.san.join(' ');if(ACC.job?.key===key){ACC.job.id=t.id;return true;}if(ACC.job)accKeep();ACC.job=null;
-  const g=new Chess(),f=[g.fen()],o=[null];try{for(const m of t.san){if(!g.move(m))throw 0;f.push(g.fen());o.push(g.isGameOver()?(g.isCheckmate()?(g.turn()==='w'?-3000:3000):0):null);}}catch(e){ACC.bad.add(key);return false;}
+  const g=new Chess(),f=[g.fen()],o=[null],h=[];try{for(const m of t.san){if(!g.move(m))throw 0;f.push(g.fen());o.push(g.isGameOver()?(g.isCheckmate()?(g.turn()==='w'?-3000:3000):0):null);}}catch(e){ACC.bad.add(key);return false;}
   let s=[],d=[];for(const x of accParts()){const k=x.k.split(' ');let n=0;while(n<k.length&&n<t.san.length&&k[n]===t.san[n])n++;const l=Math.min(n+1,x.s.length);if(n&&l>s.length){s=x.s.slice(0,l);d=x.d.filter(i=>i<l);}}
-  ACC.job={key,san:t.san,id:t.id,f,o,s,d:new Set(d),n:0};return true;}
+  for(let i=0;i<f.length&&i<=AN_OP;i++){f[i]=f[i].split(' ').slice(0,4).join(' ')+' 0 1';h[i]=accHash(f[i]);}
+  ACC.job={key,san:t.san,id:t.id,h,f,o,s,d:new Set(d),n:0,c:new Map()};return true;}
 /* what to look at next: [position, how long], or null when there is nothing left */
 function accNext(j){const s=j.s;if(j.d.size<AN_MAX)for(let k=s.length-2;k>=0;k--)if(Math.abs(accW(s[k])-accW(s[k+1]))>=4)for(const q of [k,k+1])if(!j.d.has(q)&&j.o[q]==null)return [q,1];return s.length<j.f.length?[s.length,0]:null;}
+const accV=(j,q)=>j.o[q[0]]??j.c.get(q.join())??(j.h[q[0]]?accOp().get(j.h[q[0]]+q[1]):null);
+/* uses the results that are in, in order */
+function accSettle(j){let q,v;while((q=accNext(j))&&(v=accV(j,q))!=null){j.s[q[0]]=v;if(q[1])j.d.add(q[0]);if(++j.n>=4||q[1])accKeep();}const f=ACC.fg;if(f&&f.san.join(' ')===j.key)f.step?.(q?.[1]?null:j.s);return q;}
+/* the next n searches: those without a result yet are assumed to change nothing */
+function accPlan(j,n){const k={s:j.s.slice(),d:new Set(j.d),o:j.o,f:j.f},out=[];let q;while(out.length<n&&(q=accNext(k))){let v=accV(j,q);if(v==null){out.push(q);v=q[1]?k.s[q[0]]:k.s[q[0]-1]??0;}k.s[q[0]]=v;if(q[1])k.d.add(q[0]);}return out;}
+/* stops the engines: all, or only those with nothing to do */
+function accKill(all){ACC.ws=ACC.ws.filter(e=>{if(!all&&e.q)return true;e.w.terminate();return false;});}
 function accDone(j){const val=accOf(j.s),rep=repMake(j.san,j.s);let hit=0;
   if(val&&rep){const a=gmAll();for(const x of a)if(Array.isArray(x.san)&&x.san.length===j.san.length&&x.san.join(' ')===j.key){x.acc=val;x.rep=rep;hit=1;}if(hit)gmPut(a);
     const c=CC.list.find(x=>x.id===j.id||x.san?.join(' ')===j.key);if(c){ccPatch(x=>x===c,{acc:val,rep});hit=1;}}
   const fg=ACC.fg&&ACC.fg.san.join(' ')===j.key?ACC.fg:null;if(fg||!hit){ACC.key=j.key;ACC.val=val;ACC.rep=rep;}
   if(hit){ACC.job=null;ACC.parts=accParts().filter(x=>x.k!==j.key);}accKeep();ACC.job=null;if(!hit)ACC.bad.add(j.key);if(fg){ACC.fg=null;fg.done();}}
 /* the game someone is waiting for. ok() says whether it is still on screen; if not, it goes back to its place in the queue */
-function accFg(san,ok,done,step){ACC.fg={san,ok,done,step};const j=ACC.busy;if(j&&j.key!==san.join(' ')){ACC.w?.terminate();ACC.w=null;ACC.busy=null;}clearTimeout(ACC.t);ACC.t=0;accTick();}
+function accFg(san,ok,done,step){ACC.fg={san,ok,done,step};if(ACC.ws.some(e=>e.q&&e.j.key!==san.join(' ')))accKill(true);clearTimeout(ACC.t);ACC.t=0;accTick();}
 const accIsFg=san=>!!ACC.fg&&ACC.fg.san.join(' ')===san.join(' ');
 function accPct(){const f=ACC.fg,j=ACC.job;if(!f)return '';const k=f.san.join(' ');return j?.key===k?Math.floor(100*Math.max(0,j.s.length-1)/j.f.length)+'%':'';}
 function accWant(){if(document.hidden||typeof Worker==='undefined')return null;const on=window.__ON?.now?.()||{};
-  if(on.san)return {san:on.san,slow:true,live:true};if(on.stop)return null;
-  if(ACC.fg&&ACC.fg.ok()&&!ACC.bad.has(ACC.fg.san.join(' ')))return {san:ACC.fg.san};
-  if(on.busy||drill||ENG.busy||(BOT.on&&!endAt(line.length))||!$('#pzOv').hidden||!$('#viOv').hidden)return null;
+  if(on.san)return {san:on.san,live:true};if(on.stop)return null;
+  if(ACC.fg&&ACC.fg.ok()&&!ACC.bad.has(ACC.fg.san.join(' ')))return {san:ACC.fg.san,n:Math.max(1,Math.min(4,(navigator.hardwareConcurrency||2)>>1))};
+  if(ACC.low/* 20 % of battery or less, not charging */||on.busy||drill||ENG.busy||(BOT.on&&!endAt(line.length))||!$('#pzOv').hidden||!$('#viOv').hidden)return null;
   if(ACC.idle&&performance.now()<ACC.idle)return null;
   const a=[...gmAll(),...CC.list.slice(0,60)].filter(x=>x&&x.rep?.v!==2&&(x.pgn&&!x.san||Array.isArray(x.san)&&x.san.length>3)).sort((x,y)=>(y.t||0)-(x.t||0));
-  for(const x of a){if(ACC.bad.has(x.id))continue;let san=x.san;if(!san){const q=gmParse(x.pgn);san=q&&!q.bad&&q.san;}if(!san||san.length<4||ACC.bad.has(san.join(' '))){ACC.bad.add(x.id);continue;}return {san,id:x.id,slow:true};}
+  for(const x of a){if(ACC.bad.has(x.id))continue;let san=x.san;if(!san){const q=gmParse(x.pgn);san=q&&!q.bad&&q.san;}if(!san||san.length<4||ACC.bad.has(san.join(' '))){ACC.bad.add(x.id);continue;}return {san,id:x.id};}
   ACC.idle=performance.now()+20000;return null;}
-function accTick(){ACC.t=0;if(ACC.busy)return;const again=ms=>{clearTimeout(ACC.t);ACC.t=setTimeout(accTick,ms);};
-  /* a game of the queue is finished before looking for the next one, unless something more urgent comes up */
-  const t=accWant();if(!t){if(ACC.job?.n)accKeep();if(ACC.w){ACC.w.terminate();ACC.w=null;}return again(1500);}
-  if(!accTake(t))return again(50);const j=ACC.job,q=accNext(j);if(!q){if(t.live){if(j.n)accKeep();return again(700);}accDone(j);return again(50);}
-  const [i,deep]=q,put=v=>{j.s[i]=v;if(deep)j.d.add(i);if(++j.n>=4||deep)accKeep();const f=ACC.fg;if(f&&f.san.join(' ')===j.key)f.step?.(accNext(j)?.[1]?null:j.s);};
-  if(j.o[i]!=null){put(j.o[i]);return again(0);}
-  if(!ACC.w){try{ACC.w=new Worker('engine/stockfish-19-lite-single.js');}catch(e){return;}ACC.w.postMessage('uci');}
-  const w=ACC.w,t0=performance.now();let v=0;ACC.busy=j;
-  w.onerror=()=>{w.terminate();if(ACC.w!==w)return;ACC.w=null;ACC.busy=null;again(15000);};
-  w.onmessage=e=>{if(ACC.w!==w||ACC.busy!==j)return;const x=String(e.data);
-    if(x.startsWith('bestmove')){ACC.busy=null;put(v);return again(t.slow?Math.min(8000,(performance.now()-t0)*1.5):0);}
-    const m=/^info .* score (cp|mate) (-?\d+)/.exec(x);if(m&&!/\b(?:upperbound|lowerbound)\b/.test(x))v=(m[1]==='mate'?Math.sign(+m[2])*3000:+m[2])*(j.f[i].split(' ')[1]==='w'?1:-1);};
-  w.postMessage('ucinewgame');w.postMessage('position fen '+j.f[i]);w.postMessage('go nodes '+AN_N[deep]);}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ACC.job)accKeep();ACC.w?.terminate();ACC.w=null;ACC.busy=null;}else if(!ACC.t)accTick();});
+/* how long to rest after a search of the background. A page cannot see what else the device is doing, but every search is the same amount of
+   work, so when they take longer than they usually do the device is busy or hot: rest much more then, and hardly at all when it is free */
+function accRest(deep,ms){const L=ACC.ld,b=L.b[deep]=Math.min(L.b[deep]*1.01,ms);L.x=L.x*.6+Math.min(6,ms/b)*.4;return Math.min(15000,ms*(L.x<1.6?.15:L.x<2.2?1:3));}
+function accTick(){clearTimeout(ACC.t);ACC.t=0;const again=ms=>{clearTimeout(ACC.t);ACC.t=setTimeout(accTick,ms);},t=accWant(),n=t?.n||1,on=()=>ACC.ws.filter(e=>e.q);
+  if(n===1&&on().length)return;
+  if(!t){if(ACC.job?.n)accKeep();accKill(true);return again(1500);}
+  if(!accTake(t))return again(50);const j=ACC.job;
+  if(!accSettle(j)){if(t.live){if(j.n)accKeep();return again(700);}accKill();if(on().length)accKill(true);accDone(j);return again(50);}
+  for(const q of accPlan(j,n)){if(on().length>=n)break;const k=q.join();if(ACC.ws.some(e=>e.q===k&&e.j===j))continue;
+    let e=ACC.ws.find(e=>!e.q);if(!e){try{e={w:new Worker('engine/stockfish-19-lite-single.js')};}catch(x){return;}e.w.postMessage('uci');ACC.ws.push(e);}
+    const w=e.w,t0=performance.now();let v=0;e.q=k;e.j=j;
+    w.onerror=()=>{w.terminate();ACC.ws=ACC.ws.filter(x=>x!==e);again(15000);};
+    w.onmessage=m=>{if(!e.q||!ACC.ws.includes(e))return;const x=String(m.data);
+      if(x.startsWith('bestmove')){e.q=null;j.c.set(k,v);if(j.h[q[0]]){const m=accOp();m.set(j.h[q[0]]+q[1],v);if(m.size>4000)m.delete(m.keys().next().value);}if(ACC.job===j)accSettle(j);if(n>1)accTick();else again(accRest(q[1],performance.now()-t0));return;}
+      const r=/^info .* score (cp|mate) (-?\d+)/.exec(x);if(r&&!/\b(?:upperbound|lowerbound)\b/.test(x))v=(r[1]==='mate'?Math.sign(+r[2])*3000:+r[2])*(j.f[q[0]].split(' ')[1]==='w'?1:-1);};
+    w.postMessage('ucinewgame');w.postMessage('position fen '+j.f[q[0]]);w.postMessage('go nodes '+AN_N[q[1]]);}
+  if(n===1)accKill();}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ACC.job)accKeep();accKill(true);}else if(!ACC.t)accTick();});
 setTimeout(accTick,6000);
 function gmEvalDraw(){
   const L=(en,es)=>LANG==='es'?es:en;
