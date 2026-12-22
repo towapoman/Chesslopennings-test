@@ -8067,7 +8067,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const p2Url=()=>location.origin+location.pathname+'?p='+P2.code;
   /* direct/friend games use the app profile only, never the Lichess account */
   const myName=()=>((()=>{try{return localStorage.getItem('ot.handle')||''}catch(e){return ''}})())||prGet().name||(L('Player','Jugador')+' '+((()=>{try{return localStorage.getItem('ot.fid')||''}catch(e){return ''}})()).slice(0,4)).trim();
-  function p2Stop(){frClearOutgoing();try{localStorage.removeItem('ot.p2g')}catch(e){}const conn=P2.conn;P2.conn=null;try{conn?.close();}catch(e){}try{if(P2.peer)P2.peer.destroy();}catch(e){}Object.assign(P2,{peer:null,conn:null,host:false,code:null,set:null,S:null,guest:null,retry:0,opPic:null,rematchReady:false,rematchRank:null,rd:null});}
+  function p2Stop(){frClearOutgoing();try{localStorage.removeItem('ot.p2g')}catch(e){}const conn=P2.conn;P2.conn=null;try{conn?.close();}catch(e){}try{if(P2.peer)P2.peer.destroy();}catch(e){}Object.assign(P2,{peer:null,conn:null,host:false,code:null,set:null,S:null,guest:null,retry:0,opPic:null,rematchReady:false,rematchRank:null,rd:null,here:null,gone:0});}
   function p2Send(o){try{if(P2.conn&&P2.conn.open){P2.conn.send(o.t==='st'?{...o,id:P2.set?.id}:o);return true;}}catch(e){}return false;}
   const p2Err=e=>{const t=e&&e.type;say(t==='peer-unavailable'?L('No game with that code.','No hay partida con ese código.'):t==='network'||t==='server-error'||t==='socket-error'?L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'):L('Connection problem','Problema de conexión')+(t?' ('+t+')':''));};
   async function p2Host(ct){p2Stop();try{await loadPeer();}catch(e){say(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'));return;}
@@ -8131,9 +8131,22 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     o[cat]={r:nr,n:mine.n+1};try{localStorage.setItem('ot.rating',JSON.stringify(o));done.push(id);localStorage.setItem('ot.ratedG',JSON.stringify(done.slice(-50)));}catch(e){}
     G.rd=P2.rd=nr+' ('+(dif>=0?'+':'')+dif+')';gmPatch('d:'+G.id+':'+P2.set.t0,{rd:G.rd});}
   /* heartbeat: both phones ping every 2 s; a link silent for 6 s is dead (the other app was closed), so drop it and reconnect */
-  setInterval(()=>{if(!P2.conn||!P2.conn.open)return;p2Send({t:'pg'});if(Date.now()-(P2.seen||0)>6000){const c=P2.conn;P2.conn=null;try{c.close();}catch(e){}
+  setInterval(()=>{p2Gone();if(!P2.conn||!P2.conn.open)return;p2Send({t:'pg'});if(Date.now()-(P2.seen||0)>6000){const c=P2.conn;P2.conn=null;try{c.close();}catch(e){}
     p2LinkLost();}},2000);
-  function p2On(c,d){if(!d||typeof d!=='object')return;if(c===P2.conn)P2.seen=Date.now();if(d.t==='pg')return;
+  /* friend gone: the link was alive on this screen and then stayed down for 30 s while we are online and looking.
+     Then the game ends: aborted if they had not played a move yet, else they lose by resignation.
+     A phone that was itself closed or offline never counts (it would be the one that left). */
+  const P2GONE=()=>window.__P2GONE||30000;
+  function p2Gone(){const g=G,live=g&&g.p2p&&!g.over&&!AWAY&&P2.S&&P2.S.status==='started'&&P2.set&&g.id===P2.set.id;
+    if(!live||(P2.conn&&P2.conn.open)||P2.here!==P2.set.id||document.hidden||navigator.onLine===false||!P2.peer||P2.peer.destroyed||P2.peer.disconnected){
+      if(P2.gone){P2.gone=0;if(live&&P2.conn&&P2.conn.open)say('');}return;}
+    if(!P2.gone)P2.gone=Date.now();const s=Math.ceil((P2.gone+P2GONE()-Date.now())/1000);
+    if(s>0){say(L(`Friend disconnected. If they are not back in ${s} s, the game ends.`,`Tu amigo se desconectó. Si no vuelve en ${s} s, la partida termina.`));return;}
+    P2.gone=0;const op=g.col==='w'?'b':'w',n=P2.S.moves.length,theirs=op==='w'?Math.ceil(n/2):Math.floor(n/2);
+    P2.S=Object.assign({},P2.S,theirs?{status:'resign',winner:g.col==='w'?'white':'black'}:{status:'aborted',winner:null},{tk:null});
+    p2Apply();say(theirs?L('Your friend left the game: they resigned.','Tu amigo se fue de la partida: abandonó.'):L('Your friend left before moving: game aborted.','Tu amigo se fue sin jugar: partida anulada.'));ui();}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)P2.gone=0;});
+  function p2On(c,d){if(!d||typeof d!=='object')return;if(c===P2.conn){P2.seen=Date.now();if(P2.set)P2.here=P2.set.id;}if(d.t==='pg')return;
     if(d.t==='ch'&&c===P2.conn&&(AWAY||G&&G.p2p)){chatP2(d);return;}
     if(d.t==='pf'){const v=typeof d.pic==='string'&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d.pic)&&d.pic.length<300000?d.pic:'';if(v!==(P2.opPic||'')){P2.opPic=v;if(G&&G.p2p)ui();}return;}
     if(d.t==='hello'&&P2.host){if(P2.guest&&P2.guest!==d.gid){try{c.close();}catch(e){}return;}P2.guest=d.gid;if(P2.conn&&P2.conn!==c)try{P2.conn.close();}catch(e){}P2.conn=c;P2.seen=Date.now();
@@ -8164,7 +8177,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     }
   }
   /* which of the two phones' games counts: a finished one, else the one with more takebacks (tb), else the longer one */
-  function p2Newer(a,b,more){if(a.status!=='started')return !more||b.status==='started';const x=(a.tb|0)-(b.tb|0);return x?x>0:more?a.moves.length>b.moves.length:a.moves.length>=b.moves.length;}
+  function p2Newer(a,b,more){if(a.status==='started'&&b&&b.status!=='started')return false;if(a.status!=='started')return !more||b.status==='started';const x=(a.tb|0)-(b.tb|0);return x?x>0:more?a.moves.length>b.moves.length:a.moves.length>=b.moves.length;}
   /* takeback (friend games only): S.tk = {c: who asks, to: moves that stay, n: moves when asked}; any move makes it void */
   const p2Tk=S=>S&&S.status==='started'&&S.tk&&S.tk.n===S.moves.length?S.tk:null;
   function p2TkTo(){if(!G||!G.p2p||G.over||G.pend||!P2.S)return -1;const n=P2.S.moves.length,mine=n%2===(G.col==='w'?0:1);return n-(mine?2:1);}
