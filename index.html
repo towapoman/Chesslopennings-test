@@ -643,7 +643,7 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 #grvX,.grvGo{flex:none}#grvX{display:grid;place-items:center;width:34px;min-width:0;height:36px;min-height:0;margin:-6px 0 -6px -8px;padding:0;background:transparent;box-shadow:none;color:var(--ink)}#grvX[hidden],#grvB[hidden]{display:none}.top #grvX+#opening{min-width:0;flex:1}
 #grvB{display:flex;gap:8px}#grvB button{flex:1;min-width:0;min-height:44px;padding:2px 6px;font-size:14px;line-height:1.15}#grvB button[hidden]{display:none}#grvB button:not(.pri){background:#3c3a37;box-shadow:none}
 body.grv :is(#acts,#exSec,#nav #bFlag,#nav #bReset,#nav #bFs,#nav #bInst,#nav .sp,#posNote,#posGrip,#noteTag,#movesOne,#movesSec>.hd>.grip,.repBt){display:none!important}body.grv #topCol:not(:has(#movesSec)){display:none}body.grv #movesSec>.hd{margin:0}body.grv #movesTog{flex:1;justify-content:flex-start;min-height:32px}
-body.grv #moves{max-height:196px;overflow-y:auto;overscroll-behavior:contain;margin-top:4px}body.grv #moves:not(.branched){display:grid;grid-template-columns:repeat(2,auto minmax(0,1fr) minmax(0,1fr));align-items:center;white-space:normal}body.grv #moves:not(.branched) button{justify-self:start;grid-column:auto}body.grv #moves .n{text-align:right}body.grv #moves .n[style]{grid-column:1/-1;text-align:left}
+body.grv #moves,body.grv #moves.branched:not(.one){max-height:min(232px,40dvh);overflow-y:auto;overscroll-behavior:contain;margin-top:4px}body.grv #moves:not(.branched){display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;white-space:normal}body.grv #moves :is(.moveTurn button,button:not(.variation button)){justify-self:stretch;display:flex;align-items:center;text-align:left}body.grv #moves .mvS{flex:none;min-width:58px}#moves .mvT{flex:1;min-width:0;height:3px;margin-right:8px}#moves .mvT i{display:block;height:100%;min-width:2px;border-radius:2px;background:#8b8987}#moves .on .mvT i{background:var(--acc)}#moves .variation:not(:has(>.moveTurn)) .mvT{display:none}body.grv #moves .n{text-align:right}body.grv #moves .n[style]{grid-column:1/-1;text-align:left}
 body.grv #eng.noted #elines{visibility:visible}body.grv #movesSec{border-top:0;margin-top:0;padding-top:0}
 .grvGo{display:inline-flex;align-items:center;gap:3px;height:26px;min-height:0;margin-left:auto;padding:0 6px 0 10px;border:1px solid rgba(129,182,76,.5);border-radius:6px;background:rgba(129,182,76,.13);box-shadow:none;color:#a9d673;font-size:12px;line-height:1}.capr:has(.grvGo):not(.hasPl){height:28px}.op2 .grvGo{margin-right:44px}
 @media(orientation:landscape) and (min-height:501px) and (min-width:561px){#grvB{grid-column:2;grid-row:3;align-self:start}}
@@ -4513,11 +4513,16 @@ $('#moves').addEventListener('click',e=>{
   go(n);
 });
 
+/* time spent on a move of the game under review; null in a side line or without clocks */
+function mvUsed(path,n){const a=gmRev?.san;return gmRev?.clk&&n<=a.length&&path[n-1]===a[n-1]&&a.slice(0,n).every((m,i)=>path[i]===m)?gmUsed(n-1):null;}
+/* the time that fills a bar: the longest but for the top 5%, so one very long think does not flatten the rest */
+function mvCap(){if(mvCap.k!==gmRev.clk){const t=gmRev.clk.map((x,i)=>gmUsed(i)).sort((a,b)=>a-b);mvCap.k=gmRev.clk;mvCap.v=Math.max(1000,t[Math.floor((t.length-1)*.95)]);}return mvCap.v;}
 function moveButton(path,n,active,branch){
   const classes=[active&&n===ply?'on':'',FLAGS[flKey(orient,path.slice(0,n))]?'fl':'',!mvN(path,n-1).w?'blackMove':''].filter(Boolean).join(' ');
   /* no time on every move: the clocks beside the names say it */
   const nt=!GRV.on&&!(drill&&!drill.done)&&noteAtMv(path.slice(0,n))?' nt':'';/* a yellow dot: this move has a note */
-  return `<button data-p="${n}" data-branch="${branch}" class="${classes}${nt}"${active&&n===ply?' aria-current="true"':''}>${esc(path[n-1])}</button>`;
+  const u=GRV.on?mvUsed(path,n):null,t=u==null?'':gmMoveFmt(u);/* in the review: a thin bar as long as the time the move took */
+  return `<button data-p="${n}" data-branch="${branch}" class="${classes}${nt}"${active&&n===ply?' aria-current="true"':''}${t?` title="${t}" aria-label="${esc(path[n-1])}, ${t}"`:''}>${GRV.on?`<span class="mvS">${esc(path[n-1])}</span>${t?`<span class="mvT"><i style="width:${Math.round(100*Math.min(1,u/mvCap()))}%"></i></span>`:''}`:esc(path[n-1])}</button>`;
 }
 
 function renderVariations(){
@@ -4936,7 +4941,7 @@ $('#linesTog').onclick=()=>setLinesOpen(!linesOpen);
 let movesOpen=(()=>{try{return localStorage.getItem('ot.movesOpen')!=='0'}catch(e){return true}})();
 function setMovesOpen(v){if(GRV.on)GRV.mv=v;else movesOpen=v;mvShow();try{localStorage.setItem(GRV.on?'ot.rvMoves':'ot.movesOpen',v?'1':'0')}catch(e){}}
 /* the board and the review each remember whether the moves are folded */
-function mvShow(){const v=GRV.on?GRV.mv:movesOpen;$('#moves').hidden=!v;$('#movesTog').setAttribute('aria-expanded',v);}
+function mvShow(){const v=GRV.on?GRV.mv:movesOpen;$('#moves').hidden=!v;$('#moves').classList.toggle('one',!GRV.on&&ls.get('ot.movesOne')==='1');$('#movesTog').setAttribute('aria-expanded',v);}
 $('#movesTog').onclick=()=>{setMovesOpen(!(GRV.on?GRV.mv:movesOpen));if(GRV.on)renderMoves();};setMovesOpen(movesOpen);
 /* One-line move list (separate from hiding the moves): scrolls sideways, keeps the current move in view. */
 function setMovesOne(v){$('#moves').classList.toggle('one',v);$('#movesOne').setAttribute('aria-pressed',v);const t=v?'Show all moves':'Moves on one line';$('#movesOne').title=t;$('#movesOne').setAttribute('aria-label',t);ls.set('ot.movesOne',v?'1':'0');renderMoves();}
