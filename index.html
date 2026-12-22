@@ -4744,7 +4744,7 @@ function drawArrows(rows){
   const pos=cur();let mv;
   const best=gmBest(),uci=u=>({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
   /* a best move already known from the game's analysis is drawn at once and stays; the others join it when the engine has finished */
-  if(arrEff()==='eng'){let u=(ENG.fen===pos.fen()?ENG.lines.filter(Boolean):[]).map(l=>l.pv[0]);if(best)u=[best,...(ENG.busy?[]:u.filter(x=>x!==best))];mv=u.map(uci);}
+  if(arrEff()==='eng'){let u=(ENG.fen===pos.fen()?ENG.lines.filter(Boolean):[]).map(l=>l.pv[0]);if(best)u=[best,...(ENG.mem.get(ENG.fen)===ENG.lines?u.filter(x=>x!==best):[])];mv=u.map(uci);}
   else mv=(rows||[]).map(r=>r[0]);
   /* going through the errors: no hints, only where the bad move went, in the colour of the error, and the best move (green) when asked for */
   let col=null;if(REP.on){mv=[];col=[];const k=REP.list[REP.i];if(gmOnMain()&&ply===k){const l=REP.show&&(best||ENG.fen===pos.fen()&&ENG.lines[0]?.pv[0]);
