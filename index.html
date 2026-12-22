@@ -4831,12 +4831,12 @@ function liveFetch(fen){
     }catch(e){if(e&&e.name==='AbortError')return;if(cur().fen()===fen&&!liBack(fen)&&exOpen)$('#exSrc').textContent='Could not reach Lichess.';}
   },250);
 }
-function liSet(t){const old=LI.tok;LI.tok=t||null;try{t?localStorage.setItem('ot.liTok',t):localStorage.removeItem('ot.liTok');localStorage.removeItem('ot.liCl');if(t)localStorage.removeItem('ot.liOff');else if(old)localStorage.setItem('ot.liOff',old);}catch(e){}liLbl();if(LIC.seen)liCloud(LIC.c);}
+function liSet(t){const old=LI.tok;LI.tok=t||null;try{if(t!==old)localStorage.removeItem('ot.liFr');t?localStorage.setItem('ot.liTok',t):localStorage.removeItem('ot.liTok');localStorage.removeItem('ot.liCl');if(t)localStorage.removeItem('ot.liOff');else if(old)localStorage.setItem('ot.liOff',old);}catch(e){}liLbl();if(LIC.seen)liCloud(LIC.c);}
 /* The Lichess login goes with the Google account: connect on one device and the others have it (and the daily games) too.
    Cloud copy {tok,scope}, or {off:token} once that login is disconnected or expired. ot.liCl = account the login here is shared with,
    ot.liOff = login that ended here, until the cloud knows. Signing out of Google takes a shared login off this device. */
 const LIC={seen:false,c:null,busy:false};
-function liUse(t,scope){LI.tok=t||null;LI.cache.clear();try{if(t){localStorage.setItem('ot.liTok',t);localStorage.setItem('ot.liCl',window.ACC.uid());localStorage.removeItem('ot.liOff');}else for(const k of ['ot.liTok','ot.liCl'])localStorage.removeItem(k);
+function liUse(t,scope){if(t!==LI.tok)try{localStorage.removeItem('ot.liFr');}catch(e){}LI.tok=t||null;LI.cache.clear();try{if(t){localStorage.setItem('ot.liTok',t);localStorage.setItem('ot.liCl',window.ACC.uid());localStorage.removeItem('ot.liOff');}else for(const k of ['ot.liTok','ot.liCl'])localStorage.removeItem(k);
     if(t&&scope==='play')localStorage.setItem('ot.liScope','play');else localStorage.removeItem('ot.liScope');}catch(e){}
   liLbl();renderExplorer();dispatchEvent(new Event('ot-litok'));}
 async function liCloud(c){LIC.seen=true;LIC.c=c;const uid=window.ACC?.uid?.();if(!uid)return;const off=ls.get('ot.liOff'),mark=ls.get('ot.liCl');
@@ -4876,7 +4876,7 @@ async function liReturn(){
     liSet(j.access_token);ls.set('ot.liScope','play');LI.cache.clear();if(ls.get('ot.liAfter')==='online'){try{localStorage.removeItem('ot.liAfter')}catch(e){}setTimeout(()=>$('#bOnline').click(),300);}renderExplorer();boardNote('Lichess connected ✓<br><small>Live moves after the book ends</small>');
   }catch(e){boardNote('Could not connect Lichess.<br><small>Try again from ⚙</small>');}
 }
-async function liDisconnect(){const t=LI.tok;liSet(null);try{localStorage.removeItem('ot.liScope')}catch(e){}LI.cache.clear();renderExplorer();boardNote('Lichess disconnected');
+async function liDisconnect(){const t=LI.tok;liSet(null);try{localStorage.removeItem('ot.liScope')}catch(e){}LI.cache.clear();renderExplorer();boardNote('Lichess disconnected');window.frLiForget?.();
   if(t)try{await fetch('https://lichess.org/api/token',{method:'DELETE',headers:{Authorization:'Bearer '+t}});}catch(e){}}
 addEventListener('storage',e=>{if(e.key==='ot.liTok'){LI.tok=e.newValue;liLbl();renderExplorer();}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){const t=ls.get('ot.liTok');if(t!==LI.tok){LI.tok=t;liLbl();renderExplorer();}}});
@@ -5729,7 +5729,7 @@ $('#impNo').onclick=()=>{$('#impBox').hidden=true;};
    plus (v2, in "ls") every other ot.* key: puzzle rating, trainings and history, games, drill history, ratings, profile, vision, settings…
    Restoring only adds: lines you already have, and notes/marks you already have for a position, are kept. */
 /* keys that belong to this device or session (tokens, snapshots, live games) or that the fields above already carry */
-const BK_SKIP=new Set(['ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.cond','ot.lines.v1','ot.marks','ot.notes','ot.flags','ot.miss','ot.merges','ot.bsnap','ot.liTok','ot.liCl','ot.liOff','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.p2gid','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId','ot.bootTry','ot.root','ot.pos.v1']);
+const BK_SKIP=new Set(['ot.liFr','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.cond','ot.lines.v1','ot.marks','ot.notes','ot.flags','ot.miss','ot.merges','ot.bsnap','ot.liTok','ot.liCl','ot.liOff','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.p2gid','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId','ot.bootTry','ot.root','ot.pos.v1']);
 /* the test app stores its keys as tst.ot.* (same site as the main app): only this app's keys */
 const BK_P=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'tst.':'';
 function bkKeys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(BK_P+'ot.'))continue;const n=k.slice(BK_P.length);if(!BK_SKIP.has(n)&&n.length<80)a.push(n);}}catch(e){}return a;}
@@ -8668,6 +8668,32 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     frReqInPut(a);frRefresh();
     if(!frIncoming&&$('#frOv').hidden)frAsk(row);
   }
+  /* From Lichess: people you follow there who also have this app (lifriends/worker.js knows who; both need Lichess connected).
+     Asking also notes that you have it, so it is done once in a while even if Friends is not opened.
+     ot.liFr = {k: your account and username, t, rows}, or {off:1} while the server still has to forget you. */
+  const LFW=()=>window.__LF_RELAY||'https://openings-lifriends.towapoman.workers.dev';
+  const liFr=()=>{try{return JSON.parse(localStorage.getItem('ot.liFr')||'null')||{};}catch(e){return {};}};
+  const liFrPut=o=>{try{o?localStorage.setItem('ot.liFr',JSON.stringify(o)):localStorage.removeItem('ot.liFr');}catch(e){}};
+  const liFrKey=()=>[window.ACC?.uid?.(),window.ACC?.handle?.(),frId].join(' ');
+  const liFrAsk=async(path,o)=>{const id=await window.ACC.token();return fetch(LFW()+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({id,app:window.ACC.app,...o})});};
+  let liFrBusy=false;
+  async function liFrSync(age){
+    if(liFrBusy||!window.ACC?.uid?.()||!window.ACC.handle())return;
+    const t=LI.tok,k=liFrKey(),old=liFr();if(!t&&!old.off)return;
+    if(t&&old.k===k&&Date.now()-old.t<age)return;
+    liFrBusy=true;
+    try{
+      if(!t){if((await liFrAsk('/forget')).ok&&!LI.tok)liFrPut(null);return;}
+      const r=await liFrAsk('/match',{tok:t});if(!r.ok)return;
+      /* the username may have changed hands, or the account be gone */
+      const rows=(await Promise.all(((await r.json()).rows||[]).slice(0,50).map(async x=>{try{const h=await window.ACC.lookup(x.user);return h&&h.uid===x.uid?{...h,li:String(x.li||'')}:null;}catch(e){return null;}}))).filter(Boolean);
+      if(LI.tok===t&&liFrKey()===k){liFrPut({k,t:Date.now(),rows});frRefresh();}
+    }catch(e){}finally{liFrBusy=false;}
+  }
+  window.frLiForget=()=>{liFrPut({off:1});void liFrSync(0);};
+  const liFrRows=()=>{const o=liFr();if(!LI.tok||o.k!==liFrKey())return [];const no=new Set([...frIgnored(),...frReqIn().map(x=>x.fromFid),...frReqOut().map(x=>x.fid)]);
+    return (o.rows||[]).filter(x=>x.fid!==frId&&!no.has(x.fid)&&!frAll().some(f=>f.id===x.fid||f.uid===x.uid));};
+  for(const ev of ['ot-acc','ot-handle','ot-litok'])addEventListener(ev,()=>setTimeout(()=>void liFrSync(12*3600e3),3000));
   let frRequestNotice=null;
   function frAsk(row,message=L('wants to be your friend','quiere ser tu amigo')){
     /* nobody answered: it stays in Friends, only the button declines */
@@ -8874,13 +8900,14 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function frList(){const a=frAll().sort((x,y)=>(frOn.has(y.id)-frOn.has(x.id))||String(x.name).localeCompare(String(y.name)));
     const keep=$('#frIn')?$('#frIn').value:'',msg=$('#frMsg')?$('#frMsg').textContent:'';
     const mine=window.ACC?.handle?.()||'';
-    const inn=frReqIn(),out=frReqOut().filter(x=>!frGet(x.fid));
+    const inn=frReqIn(),out=frReqOut().filter(x=>!frGet(x.fid)),sug=liFrRows();
     $('#frBody').innerHTML=`<div class="frMe"><small>${mine?L('Your username','Tu usuario'):L('Your friend code','Tu código de amigo')}</small><div class="frCode">${esc(mine||frId)}</div><div class="frRow">${mine?'':`<button id="frCc">${L('Copy code','Copiar código')}</button>`}<button id="frCl">${mine?L('Copy username','Copiar usuario'):L('Copy link','Copiar enlace')}</button>${navigator.share?`<button id="frSh" class="pri">${L('Share','Compartir')}</button>`:''}</div>${mine?'':`<small>${L('Sign in with Google to send and receive requests while friends are away.','Entra con Google para enviar y recibir solicitudes aunque tus amigos estén desconectados.')}</small>`}</div>
       ${mine?`<button id="frCodeLink">${L('Copy friend link','Copiar enlace de amigo')}</button>`:''}
       <form class="frAdd" id="frF"><input id="frIn" placeholder="${L('Friend\'s username','Usuario del amigo')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="pri">${L('Add','Añadir')}</button></form><div id="frMsg"></div>
       ${inn.length?`<div class="frH">${L('Requests','Solicitudes')}</div>`+inn.map(f=>`<div class="frP">${av({name:f.fromUser,pic:f.pic},false)}<span class="nm"><b>${esc(f.fromUser||'?')}</b><small>${L('Wants to be your friend','Quiere ser tu amigo')}</small></span><button class="pri" data-acc="${esc(f.fromFid)}">${L('Accept','Aceptar')}</button><button data-dec="${esc(f.fromFid)}">${L('Decline','Rechazar')}</button></div>`).join(''):''}
       ${out.length?`<div class="frH">${L('Pending','Pendiente')}</div>`+out.map(f=>`<div class="frP"><span class="nm"><b>${esc(f.user||'?')}</b><small>${L('Waiting for them to accept','Esperando a que acepte')}</small></span><button data-can="${esc(f.uid)}">${L('Cancel','Cancelar')}</button></div>`).join(''):''}
-      <div class="frL">${a.length?a.map(f=>`<button class="frI" data-fid="${f.id}">${av(f,frOn.has(f.id))}<span class="nm"><b>${esc(f.name||'?')}</b><small>${['bullet','blitz','rapid'].map(k=>RN[k]+' '+(f.rt&&f.rt[k]?f.rt[k].r:1200)).join(' · ')}</small></span></button>`).join(''):(inn.length||out.length?'':`<div class="frE">${L('No friends yet. Add someone by username.','Aún no tienes amigos. Añade a alguien por su usuario.')}</div>`)}</div>`;
+      <div class="frL">${a.length?a.map(f=>`<button class="frI" data-fid="${f.id}">${av(f,frOn.has(f.id))}<span class="nm"><b>${esc(f.name||'?')}</b><small>${['bullet','blitz','rapid'].map(k=>RN[k]+' '+(f.rt&&f.rt[k]?f.rt[k].r:1200)).join(' · ')}</small></span></button>`).join(''):(inn.length||out.length?'':`<div class="frE">${L('No friends yet. Add someone by username.','Aún no tienes amigos. Añade a alguien por su usuario.')}</div>`)}</div>
+      ${sug.length?`<div class="frH">${L('From Lichess','De Lichess')}</div>`+sug.map(f=>`<div class="frP">${av({name:f.user},false)}<span class="nm"><b>${esc(f.user)}</b><small>${L('On Lichess: ','En Lichess: ')}${esc(f.li)}</small></span><button class="pri" data-sug="${esc(f.fid)}">${L('Add','Añadir')}</button></div>`).join(''):''}`;
     $('#frIn').value=keep;$('#frMsg').textContent=msg;
     const cp=(t,b)=>{try{navigator.clipboard.writeText(t);const o=b.textContent;b.textContent=L('Copied','Copiado');setTimeout(()=>b.textContent=o,1200);}catch(e){}};
     if($('#frCc'))$('#frCc').onclick=e=>cp(frId,e.currentTarget);$('#frCl').onclick=e=>cp(mine||frUrl(),e.currentTarget);
@@ -8889,6 +8916,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     $('#frF').onsubmit=e=>{e.preventDefault();const raw=$('#frIn').value;$('#frIn').value='';frAddTyped(raw);};
     $('#frBody').querySelectorAll('[data-fid]').forEach(b=>b.onclick=()=>frProf(b.dataset.fid));
     $('#frBody').querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>frAccept(b.dataset.acc));
+    $('#frBody').querySelectorAll('[data-sug]').forEach(b=>b.onclick=()=>{const f=sug.find(x=>x.fid===b.dataset.sug);b.disabled=true;void frSendAccount({user:f.user,fid:f.fid,uid:f.uid},t=>{b.disabled=false;$('#frMsg').textContent=t;});});
     $('#frBody').querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>frDecline(b.dataset.dec));
     $('#frBody').querySelectorAll('[data-can]').forEach(b=>b.onclick=()=>frCancel(b.dataset.can));
     $('#frBody').querySelectorAll('[data-pdel]').forEach(b=>b.onclick=()=>{frPendDel(b.dataset.pdel);frList();});}
@@ -8966,7 +8994,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     $('#fpActions').replaceChildren();void fpOpen({name:p.name,pic:P2.opPic});}
   ov.addEventListener('click',e=>{const b=e.target.closest('[data-opp]');if(b&&e.target.closest('.pAv,.nmR')&&!e.target.closest('.onAcc'))oppProf();});
   ov.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches?.('[data-opp]')){e.preventDefault();oppProf();}});
-  window.frOpen=()=>{void window.PUSH?.clear('fr');frRequestNotice?.();frList();if($('#frOv').hidden)pgOpen('#frOv');frPing();void (async()=>{await frPruneGone();try{await window.ACC?.friendAccountReady?.();}catch(e){}await frWatch();await frPruneGone();frList();})();};
+  window.frOpen=()=>{void window.PUSH?.clear('fr');frRequestNotice?.();frList();if($('#frOv').hidden)pgOpen('#frOv');frPing();void (async()=>{await frPruneGone();try{await window.ACC?.friendAccountReady?.();}catch(e){}await frWatch();await frPruneGone();frList();void liFrSync(6e5);})();};
 
   document.querySelectorAll('.pgOv .pgX').forEach(b=>b.onclick=()=>pgBack());
   /* wait under your code whenever the app is open (so friends can find you); a ?f=CODE link opens Friends and sends the request */
