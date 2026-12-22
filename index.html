@@ -6663,9 +6663,9 @@ const gmMe=()=>{try{const o=JSON.parse(ls.get('ot.gmMe')||'{}');return o&&typeof
 function gmIs(n,site){n=String(n||'').trim().toLowerCase();const m=gmMe();/* no site known (older imports): any of your usernames */return !!n&&((site?[m[site]]:Object.values(m)).some(x=>n===String(x||'').toLowerCase())||n===String(prGet().name||'').trim().toLowerCase());}
 const gmSide=r=>r.src!=='import'?(r.col==='b'?'b':'w'):gmIs(r.w,r.site)?'w':gmIs(r.b,r.site)?'b':null;
 const gmEsc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-/* one game of the lists; c = your side (null: a game of others): won / lost / draw badge and score from your side, you first */
-function gmRow(r,i,c,del){const L=prText,esc=gmEsc,src={direct:L('Direct','Directa'),lichess:'Lichess',import:L('Imported','Importada'),bot:L('Computer','Computadora')},f=c||'w',o=f==='w'?'b':'w',k=c?prGameResult({...r,col:c}):'n',res=r.res&&r.res!=='*'?(f==='b'?({'1-0':'0-1','0-1':'1-0'})[r.res]||r.res:r.res):'',n=r.n||Math.ceil(r.san.length/2),cl=c==='w'?L('Played White','Jugó con blancas'):L('Played Black','Jugó con negras');
-  return `<div class="gmR"><i class="gmW ${k}">${({win:'+',loss:'−',draw:'='})[k]||''}</i><button data-gi="${i}"><span class="prRowText"><b>${r.w||r.b?esc(r[f]||'?')+' – '+esc(r[o]||'?'):L('Imported game','Partida importada')}${res?' · '+esc(res):''}</b><small>${dayTx(r.dt||r.t)} · ${esc(r.site||src[r.src]||'')}${r.tc?' · '+esc(r.tc):''} · ${n} ${n===1?L('move','jugada'):L('moves','jugadas')}${r.why?' · '+esc(r.why):''}${r.rd?' · '+esc(r.rd):''}</small></span>${c?`<span class="prGameSides" role="img" aria-label="${cl}" title="${cl}"><i class="${c}K"></i></span>`:''}</button>${del?`<button class="x" data-gx="${i}" aria-label="Delete">✕</button>`:''}</div>`;}
+/* one game of the lists; c = your side (null: a game of others): won / lost / draw badge and only the opponent's name (the colour already says the result and it is always you); a game of others: both names and the score */
+function gmRow(r,i,c,del){const L=prText,esc=gmEsc,src={direct:L('Direct','Directa'),lichess:'Lichess',import:L('Imported','Importada'),bot:L('Computer','Computadora')},f=c||'w',o=f==='w'?'b':'w',k=c?prGameResult({...r,col:c}):'n',res=!c&&r.res&&r.res!=='*'?r.res:'',n=r.n||Math.ceil(r.san.length/2),cl=c==='w'?L('Played White','Jugó con blancas'):L('Played Black','Jugó con negras');
+  return `<div class="gmR"><i class="gmW ${k}"${prResAria(k)}>${({win:'+',loss:'−',draw:'='})[k]||''}</i><button data-gi="${i}"><span class="prRowText"><b>${r.w||r.b?(c?'':esc(r[f]||'?')+' – ')+esc(r[o]||'?'):L('Imported game','Partida importada')}${res?' · '+esc(res):''}</b><small>${dayTx(r.dt||r.t)} · ${esc(r.site||src[r.src]||'')}${r.tc?' · '+esc(r.tc):''} · ${n} ${n===1?L('move','jugada'):L('moves','jugadas')}${r.why?' · '+esc(r.why):''}${r.rd?' · '+esc(r.rd):''}</small></span>${c?`<span class="prGameSides" role="img" aria-label="${cl}" title="${cl}"><i class="${c}K"></i></span>`:''}</button>${del?`<button class="x" data-gx="${i}" aria-label="Delete">✕</button>`:''}</div>`;}
 /* your username on a site; the imported games of that site open from your side */
 function gmMeSet(site,name){ls.set('ot.gmMe',JSON.stringify({...gmMe(),[site]:name}));gmPut(gmAll().map(x=>{const d=x.src==='import'&&gmSide(x);return d?{...x,col:d}:x;}));}
 let gmT='p';function gmList(){const L=prText,esc=gmEsc;
@@ -6808,9 +6808,11 @@ function prGameResult(r){
   const winner=r.res==='1-0'?'w':r.res==='0-1'?'b':null;
   return winner?(winner===r.col?'win':'loss'):'draw';
 }
+/* the coloured badge is the only place with the result: say it to screen readers */
+function prResAria(k){const t={win:prText('Won','Ganada'),loss:prText('Lost','Perdida'),draw:prText('Draw','Tablas'),skip:prText('Skipped','Saltado')}[k];return t?` role="img" aria-label="${t}"`:' aria-hidden="true"';}
 function prRenderRows(list,rows,empty,onOpen){
   const marks={win:'+',loss:'−',draw:'=',skip:'–',n:''};
-  list.innerHTML=rows.length?rows.map(({result,title,meta,sides},i)=>`<div class="gmR"><i class="gmW ${result==='skip'?'draw':result}" aria-hidden="true">${marks[result]}</i><button data-gi="${i}"><span class="prRowText"><b>${esc(title)}</b><small>${meta.filter(Boolean).map(esc).join(' · ')}</small></span>${sides||''}</button></div>`).join(''):`<p class="prEmpty">${empty}</p>`;
+  list.innerHTML=rows.length?rows.map(({result,title,meta,sides},i)=>`<div class="gmR"><i class="gmW ${result==='skip'?'draw':result}"${prResAria(result)}>${marks[result]}</i><button data-gi="${i}"><span class="prRowText"><b>${esc(title)}</b><small>${meta.filter(Boolean).map(esc).join(' · ')}</small></span>${sides||''}</button></div>`).join(''):`<p class="prEmpty">${empty}</p>`;
   list.querySelectorAll('[data-gi]').forEach((b,i)=>b.onclick=()=>onOpen(i));
 }
 function prGameRows(list,games,empty,data){
@@ -6823,17 +6825,14 @@ function prGameRows(list,games,empty,data){
   };
   const rows=games.map(r=>{
     const first=r.col==='b'?'b':'w',second=first==='w'?'b':'w';
-    const player=(r.col===first&&data.name)||r[first]||'?';
-    const opponent=r[second]||'?';
-    // Saved scores and asymmetric clocks are white-first. Match the names for display.
-    const score=first==='b'?({'1-0':'0-1','0-1':'1-0'})[r.res]||r.res:r.res;
+    // Saved asymmetric clocks are white-first: show this player's first.
     const clocks=first==='b'&&typeof r.tc==='string'?r.tc.split(' / ').reverse().join(' / '):r.tc;
     /* one colour only: the one this profile's player had */
     const colors=first==='w'?prText('Played White','Jugó con blancas'):prText('Played Black','Jugó con negras');
     const sides=`<span class="prGameSides" role="img" aria-label="${esc(colors)}" title="${esc(colors)}"><i class="${first}K" aria-hidden="true"></i></span>`;
     return {
       result:prGameResult(r),sides,
-      title:`${player} – ${opponent}${score&&score!=='*'?' · '+score:''}`,
+      title:r[second]||'?',
       meta:[dayTx(r.t),r.src==='lichess'?'Lichess':r.src==='bot'?prText('Computer','Computadora'):'',clocks,r.why,r.rd]
     };
   });
