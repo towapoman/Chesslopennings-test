@@ -6194,7 +6194,7 @@ function winFanfare(c,t,noise){
   const R=Math.round(N[end][0]/.045);for(let i=0;i<R;i++)hiss(t+i*.045,'bandpass',2300,.07+.3*(i/R)**2,.016);
   hiss(hit,'highpass',4200,.5,.4);hiss(hit,'bandpass',1700,.6,.05);drum(hit,.8,49,.2);
 }
-/* losing: the classic sad trombone, a real muted trombone (snd/womp.wav, see CREDITS.md), fetched once in a quiet moment; without it, two low notes */
+/* losing: "womp womp" on a real muted cornet (snd/womp.wav, see CREDITS.md), fetched once in a quiet moment; without it, two low notes */
 const WOMP={};
 function wompGet(){return WOMP.raw||(WOMP.raw=fetch('snd/womp.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>{WOMP.raw=null;return null;}));}
 setTimeout(wompGet,4000);
