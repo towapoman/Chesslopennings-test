@@ -1,6 +1,6 @@
 # Credits and licenses
 
-Everything third-party in this app, and its license. All sounds are synthesized in code (no audio files). The app icon is the owner's own logo.
+Everything third-party in this app, and its license. All sounds are synthesized in code, except the "womp womp" when you lose. The app icon is the owner's own logo.
 
 | What | Source | License | Where the license is |
 |---|---|---|---|
@@ -11,6 +11,7 @@ Everything third-party in this app, and its license. All sounds are synthesized 
 | Translator of the notes (English to Spanish) | [bergamot-translator](https://github.com/browsermt/bergamot-translator) (npm `@browsermt/bergamot-translator@0.4.9`) and Mozilla's English-Spanish model for [Firefox Translations](https://github.com/mozilla/firefox-translations-models), in `tr/` | MPL-2.0 | https://www.mozilla.org/MPL/2.0/. Unmodified. |
 | Flash font | Bangers, (c) The Bangers Project Authors (subset to the letters used) | SIL OFL 1.1 | `LICENSES/OFL-1.1-Bangers.txt` |
 | Google sign-in and cloud sync | [Firebase JavaScript SDK](https://github.com/firebase/firebase-js-sdk) 13.5.1, loaded from Google's CDN | Apache-2.0 | https://www.apache.org/licenses/LICENSE-2.0 |
+| "Womp womp" when you lose (`snd/womp.wav`) | [Sad Trombone](https://freesound.org/people/Benboncan/sounds/73581/) by Benboncan, on Freesound. Changed: cut to its first and last notes, mono, fades | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | the link |
 | Opening names | [lichess-org/chess-openings](https://github.com/lichess-org/chess-openings) | CC0 (public domain) | none needed |
 | Move popularity numbers (Lichess) | Move counts from the [Lichess database](https://database.lichess.org/) June 2019 standard rated games, average rating 1600+ | CC0 (public domain) | none needed |
 | Move popularity numbers (masters) | Move counts aggregated from [Stravix86/chess-mangrove-masters](https://github.com/Stravix86/chess-mangrove-masters), which is built from the [Lichess Elite Database](https://database.nikonoel.fr/) (from the CC0 Lichess database) and [PGN Mentor](https://www.pgnmentor.com/files.html) game collections | Only counts of which moves were played are used (facts, no game records or code). The source repo states no license. | none |

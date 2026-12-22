@@ -6171,7 +6171,7 @@ function winFanfare(c,t,noise){
   const drum=(at,vol,f,tau)=>{[[1,1],[1.5,.4],[2,.22]].forEach(([k,a])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.setValueAtTime(f*k*1.8,at);o.frequency.exponentialRampToValueAtTime(f*k,at+.05);
     g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol*a,at+.003);g.gain.setTargetAtTime(0,at+.03,tau/k);o.connect(g).connect(pre);o.start(at);o.stop(at+tau*6);});hiss(at,'lowpass',900,vol*.6,.02);};
   /* [when, how long, trumpets from the top down, bass] */
-  const N=[[0,.07,[392,330],196],[.09,.07,[523,392],196],[.18,.07,[659,523],196],[.27,.2,[784,659,523,392],131],[.54,.85,[1047,784,659,523],65]],end=N.length-1,hit=t+N[end][0];
+  const N=[[0,.07,[523,392],131],[.092,.07,[523,392],131],[.184,.22,[622,523,415],104],[.46,.22,[698,587,466],117],[.736,.95,[1047,784,659,523],65]],end=N.length-1,hit=t+N[end][0];
   N.forEach(([d,dur,tr,bass],i)=>{const big=i===end,v=.15+.13*i/end;
     tr.forEach((f,j)=>part(t+d,f,dur,v*(j?.62:1),TP,j?[-6,6]:[-8,1,8],big));
     [bass,bass*1.5,bass*2].forEach((f,j)=>part(t+d,f,dur,v*(j?.55:.85),TB,[-6,6],big));
@@ -6180,23 +6180,19 @@ function winFanfare(c,t,noise){
   const R=Math.round(N[end][0]/.045);for(let i=0;i<R;i++)hiss(t+i*.045,'bandpass',2300,.07+.3*(i/R)**2,.016);
   hiss(hit,'highpass',4200,.5,.4);hiss(hit,'bandpass',1700,.6,.05);drum(hit,.8,49,.2);
 }
-/* losing: "womp womp", a trombone with a wah mute; the second note is lower and sags */
-function lossWomp(c,t){
-  const out=c.createGain();out.gain.value=.95;out.connect(c.destination);
-  const w=c.createPeriodicWave(new Float32Array(13),new Float32Array([0,.8,1,.95,.85,.7,.55,.42,.3,.22,.15,.1,.07]));
-  [[0,175,.27,165],[.36,156,.62,123]].forEach(([d,f,dur,to],i)=>{const at=t+d,o=c.createOscillator(),bp=c.createBiquadFilter(),lp=c.createBiquadFilter(),g=c.createGain();
-    o.setPeriodicWave(w);o.frequency.value=f;o.frequency.setValueAtTime(f*.94,at);o.frequency.linearRampToValueAtTime(f,at+.05);o.frequency.setValueAtTime(f,at+dur*.45);o.frequency.linearRampToValueAtTime(to,at+dur);
-    if(i){const v=c.createOscillator(),vg=c.createGain();v.frequency.value=6.2;vg.gain.setValueAtTime(0,at+.12);vg.gain.linearRampToValueAtTime(38,at+.3);v.connect(vg).connect(o.detune);v.start(at);v.stop(at+dur+.2);}
-    /* the hand on the mute: closed, open, closed = w-o-mp */
-    bp.type='peaking';bp.Q.value=2.2;bp.gain.value=15;lp.type='lowpass';lp.Q.value=1;
-    [[bp,330,1050],[lp,480,2600]].forEach(([n,lo,hi])=>{n.frequency.setValueAtTime(lo,at);n.frequency.exponentialRampToValueAtTime(hi,at+.11);n.frequency.setValueAtTime(hi,at+dur*.4);n.frequency.exponentialRampToValueAtTime(lo,at+dur);});
-    g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(.2,at+.03);g.gain.setValueAtTime(.2,at+dur*.65);g.gain.linearRampToValueAtTime(0,at+dur+.05);
-    o.connect(lp).connect(bp).connect(g).connect(out);o.start(at);o.stop(at+dur+.1);});
+/* losing: "womp womp", a real muted trombone (snd/womp.wav, see CREDITS.md), fetched once in a quiet moment; without it, two low notes */
+const WOMP={};
+function wompGet(){return WOMP.raw||(WOMP.raw=fetch('snd/womp.wav').then(r=>r.ok?r.arrayBuffer():Promise.reject()).catch(()=>{WOMP.raw=null;return null;}));}
+setTimeout(wompGet,4000);
+async function lossWomp(c){
+  try{if(!WOMP.buf){const a=await wompGet();if(a)WOMP.buf=await c.decodeAudioData(a.slice(0));}}catch(e){}
+  if(!WOMP.buf){const t=c.currentTime+.02;tone(t,175,.25,{type:'triangle',vol:.3});tone(t+.3,147,.6,{type:'triangle',vol:.3});return;}
+  const n=c.createBufferSource(),g=c.createGain();n.buffer=WOMP.buf;g.gain.value=.8;n.connect(g).connect(c.destination);n.start();
 }
 function endSound(k){
   if(!SND.on)return;const c=actx();if(!c)return;const t=c.currentTime+.02;
   if(k==='win')return winFanfare(c,t,SND.noise);
-  if(k==='loss')return lossWomp(c,t);
+  if(k==='loss')return lossWomp(c);
   [0,.15].forEach(d=>tone(t+d,523,d?.3:.12,{type:'triangle',vol:.22}));
 }
 function buzzer(){ // drill mistake: a short, softer "nope" buzz. Silent when sound is off, like every other sound.
