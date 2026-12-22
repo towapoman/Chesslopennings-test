@@ -5967,7 +5967,9 @@ function treeOrder(set){
 function startRound(ids,mode,from){
   let pool=lines.filter(l=>(!ids||ids.includes(l.id))&&(mode!=='missed'||isMissed(l))&&l.moves.length>base0(l.moves));if(mode!=='single')pool=prune(pool);
   if(!pool.length){stopDrill();if(mode==='missed')msg('No missed lines. Nice.');return;}
-  round={ids:pool.map(l=>l.id),mode,from:from&&from.length?from.slice():null,done:new Set(),clean:0,total:pool.length,order:treeOrder(pool).map(l=>l.id)};
+  /* home: what the board shows when a drill from a position is left: where it was started, not the last position drilled */
+  const F=from&&from.length?from.slice():null,home=!F?null:round&&round.home||(ply===F.length&&F.every((m,i)=>line[i]===m)?{line:line.slice(),ply,orient,vars:variations.slice()}:{line:F,ply:F.length,vars:[]});
+  round={home,ids:pool.map(l=>l.id),mode,from:F,done:new Set(),clean:0,total:pool.length,order:treeOrder(pool).map(l=>l.id)};
   nextRun();
 }
 const poolLines=()=>round?lines.filter(l=>round.ids.includes(l.id)):[];
@@ -6009,8 +6011,8 @@ function dsetLog(){if(!round)return;try{let a=JSON.parse(localStorage.getItem('o
 window.dsetDrill=(ids,mo,from)=>{startRound(ids,mo==='single'?'single':'all',from&&from.length?from:null);};
 function dlogQuit(){const d=drill;if(d&&round&&!d.done&&(d.mv||d.mistakes.length||d.peek.length))dlog(d.target,{q:1});}
 function stopDrill(rerender=true){
-  round=null;if(paused)endPause();
-  premoves=[];if(!drill)return;drill=null;document.body.classList.remove('drilling');if(rerender)render();
+  const H=round&&round.home;round=null;if(paused)endPause();
+  premoves=[];if(!drill)return;drill=null;if(H&&rerender){setLine(H.line,H.ply);variations=H.vars;if(H.orient)orient=H.orient;sel=null;}document.body.classList.remove('drilling');if(rerender)render();
 }
 function cands(){return poolLines().filter(l=>!round.done.has(l.id)&&l.side===drill.side&&prefixOk(l));}
 function doneHere(){return poolLines().filter(l=>round.done.has(l.id)&&l.side===drill.side&&prefixOk(l)&&l.moves.length>ply);}
