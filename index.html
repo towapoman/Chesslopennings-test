@@ -241,7 +241,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #linesSec.sel #lines li:not(.grp) button:not(.ln),#linesSec.sel #lines button[data-a=gdrill],#linesSec.sel #lines button[data-a=gdel]{display:none}
 #selDock{position:sticky;bottom:0;z-index:5;display:flex;gap:6px;padding:8px 0;background:var(--panel)}#selDock[hidden]{display:none}#selDock .pri{flex:1}#selDock button{min-height:40px}#selDock button:disabled{opacity:.45}
 .dm{position:relative}
-#drillPop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#3c3a37;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);width:min(290px,86vw);display:flex;flex-direction:column;gap:8px}
+#drillPop{position:fixed;z-index:400;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;background:#3c3a37;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);width:min(290px,86vw);display:flex;flex-direction:column;gap:8px}
 #drillPop[hidden]{display:none}
 #drillPop p{margin:0 0 2px;font-size:13px;line-height:1.35;color:var(--mut)}
 #drillPop button{width:100%;min-height:40px}#drillPop button:not(.pri){background:#4a4845}#drillPop .dOp{display:flex;flex-direction:column;gap:6px}#drillPop .dOp:not(:first-child){padding-top:8px;border-top:1px solid #55524e}#drillPop .dOp small{color:var(--mut);font-weight:700}#drillPop select{width:100%;min-height:40px;font-size:15px}#drillPop .dRow{display:flex;gap:6px}#drillPop .dRow button{flex:1 1 0;min-width:0;min-height:32px;font-size:13px;padding:0 6px}#drillPop .dOne{font-weight:800;padding:4px 0}
@@ -323,7 +323,7 @@ body.drilling #eng{display:none}
 #elines>.eln,#elines>.wait{height:32px;min-height:32px;max-height:32px;box-sizing:border-box}
 .side-col #eng{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.engX{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;background:transparent;color:var(--mut);opacity:.55;border-radius:6px}.engX:hover{opacity:1;background:#3c3a37}#topCol{display:none}@media(orientation:portrait),(max-width:560px){#topCol{display:block}#topCol.none{display:none}#topCol:has(section){background:var(--panel);border-radius:8px;padding:12px 16px;margin-bottom:10px}#topCol>:first-child{border-top:0!important;padding-top:0!important;margin-top:0!important}}.grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;margin-left:2px;background:transparent;color:var(--mut);opacity:.55;border-radius:6px;cursor:grab;touch-action:none;transition:opacity .15s,background .15s}.grip:hover{opacity:1;background:#3c3a37}.blk-drop{position:relative;z-index:20;background:var(--panel);border-radius:8px}.blk-drag{position:relative;z-index:20;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:8px;transition:box-shadow .2s,transform 0s!important}.blk-drag .grip{opacity:1;cursor:grabbing}body.blk-dragging,body.blk-dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .acts{display:flex;gap:8px;margin-left:auto}
-.side-col>.acts{margin:0 0 12px;width:100%}.side-col>.acts>button,.side-col>.acts>.dm{flex:1}.side-col>.acts .dm>button{width:100%}.side-col>.acts button.sm{min-height:44px;font-size:15px}body.drilling .side-col>.acts{margin-top:12px}.wrap>#acts{grid-column:2;grid-row:3;align-self:start;display:flex;gap:8px;margin:0;width:100%}.wrap>#acts>button,.wrap>#acts>.dm{flex:1}.wrap>#acts .dm>button{width:100%}.wrap>#acts button.sm{min-height:48px;font-size:15px;margin:0}.wrap>#acts #drillPop{top:auto;bottom:calc(100% + 6px)}.wrap:has(>#acts) .side-col{max-height:calc(100dvh - 24px - 12px - 56px - 66px)}.wrap>#acts{flex-wrap:wrap}.wrap>#acts>#xBtns{flex:1 0 100%;margin-top:14px}
+.side-col>.acts{margin:0 0 12px;width:100%}.side-col>.acts>button,.side-col>.acts>.dm{flex:1}.side-col>.acts .dm>button{width:100%}.side-col>.acts button.sm{min-height:44px;font-size:15px}body.drilling .side-col>.acts{margin-top:12px}.wrap>#acts{grid-column:2;grid-row:3;align-self:start;display:flex;gap:8px;margin:0;width:100%}.wrap>#acts>button,.wrap>#acts>.dm{flex:1}.wrap>#acts .dm>button{width:100%}.wrap>#acts button.sm{min-height:48px;font-size:15px;margin:0}.wrap:has(>#acts) .side-col{max-height:calc(100dvh - 24px - 12px - 56px - 66px)}.wrap>#acts{flex-wrap:wrap}.wrap>#acts>#xBtns{flex:1 0 100%;margin-top:14px}
 .acts>button,#acts .dm>button{padding-left:6px;padding-right:6px;min-width:0}@media (orientation:landscape) and (max-height:500px){#acts{margin:4px 0 10px;width:100%}#acts>button,#acts .dm>button{flex-direction:row!important;gap:6px!important;min-height:40px!important;font-size:14px!important}}
 #bNote.has{background:#ffd54a;color:#3a2a00;border-color:#d9b02c}
 #bNote.has:hover:not(:disabled){background:#f0c52f}
@@ -4764,12 +4764,15 @@ function engUI(){const on=engSt(),z=engPz(),B=document.body.classList;B.toggle('
   document.querySelectorAll('.egB').forEach(b=>b.classList.toggle('on',on));$('#engOn').checked=on;$('#egO').classList.toggle('off',!on);
   $('#ebarOn').checked=EP.ebar;$('#elnOn').checked=EP.eln;$('#grfOn').checked=EP.grf;$('#mkOn').checked=EP.mk;$('#arrOpts').hidden=z;$('#grfL').hidden=$('#mkL').hidden=z||!GRV.on||REP.on;}
 function engShut(){const m=$('#engMenu');if(m.hidden)return false;m.hidden=true;document.querySelectorAll('.egB').forEach(b=>b.setAttribute('aria-expanded','false'));return true;}
-/* beside the board, never on top of it: under or over the button or, with the board above (phone, tall screen), at the bottom */
-function engShow(b){const m=$('#engMenu'),z=engPz(),d=(z?$('#pzBoard'):boardEl).getBoundingClientRect(),q=b.getBoundingClientRect(),W=innerWidth,H=innerHeight,w=Math.min(350,W-16);
-  engUI();m.style.cssText=`width:${w}px;max-height:${H-16}px`;m.hidden=false;b.setAttribute('aria-expanded','true');const h=m.offsetHeight,side=q.left>=d.right-4;
-  let x,y;if(side){x=Math.max(Math.min(d.right+8,W-w-8),Math.min(q.right-w,W-w-8));y=q.bottom+6+h<=H-8?q.bottom+6:q.top-6-h>=8?q.top-6-h:Math.max(8,H-h-8);}
-  else{x=Math.max(8,Math.min((d.left+d.right-w)/2,W-w-8));y=Math.max(8,Math.min(Math.max(d.bottom+6,q.top-6-h),H-h-8));}
-  m.style.left=x+'px';m.style.top=y+'px';}
+/* a menu next to its button: under or over it, whole, never on top of the button (a second tap closes it) nor under the tab bar. Too tall for both (a phone on its side): beside it, or else on the roomier side, and it scrolls */
+function popPut(m,b,x,w,up){const q=b.getBoundingClientRect(),n=$('#appNav').getBoundingClientRect(),H=n.width>n.height&&n.top>innerHeight/2?Math.min(innerHeight,n.top):innerHeight;
+  m.style.width=w+'px';m.style.maxHeight='none';const h=m.offsetHeight,o=q.top-14,u=H-q.bottom-14,over=up?h<=o||h>u&&o>=u:h>u&&(h<=o||o>u),k=Math.min(h,Math.max(60,over?o:u));
+  if(h>o&&h>u&&h<=H-16&&Math.max(q.left,innerWidth-q.right)>=w+14){m.style.left=(q.left>=w+14?q.left-6-w:q.right+6)+'px';m.style.top=Math.max(8,Math.min(q.top,H-h-8))+'px';return;}
+  m.style.maxHeight=k+'px';m.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';m.style.top=(over?q.top-6-k:q.bottom+6)+'px';}
+/* the page moves under an open menu: the menu goes with its button */
+addEventListener('scroll',e=>{if(e.target.closest?.('#engMenu,#drillPop'))return;const b=[...document.querySelectorAll('.egB')].find(b=>b.getAttribute('aria-expanded')==='true');if(b)engShow(b);if(!$('#drillPop').hidden)popFit();},true);
+function engShow(b){const m=$('#engMenu'),d=(engPz()?$('#pzBoard'):boardEl).getBoundingClientRect(),q=b.getBoundingClientRect(),w=Math.min(350,innerWidth-16);
+  engUI();m.hidden=false;b.setAttribute('aria-expanded','true');popPut(m,b,q.left>=d.right-4?Math.max(d.right+8,q.right-w):(d.left+d.right-w)/2,w);}
 function engSet(){engUI();engPos();render();window.pzEngGo?.();}
 document.querySelectorAll('.egB').forEach(b=>b.onclick=()=>{if(!engShut())engShow(b);});
 document.addEventListener('click',e=>{if(!e.target.closest?.('#engMenu,.egB'))engShut();},true);addEventListener('resize',engShut);
@@ -5813,7 +5816,7 @@ function drillPopUI(){const es=LANG==='es',T=(e,x)=>es?x:e,G=groupsOf(),keys=[..
   if(keys.length){h+=`<div class="dOp"><small>${T('Opening','Apertura')}</small>`+(keys.length>1?`<select id="dSel">${keys.sort((a,b)=>name(a).localeCompare(name(b))).map(k=>`<option value="${esc(k)}"${k===dGrp?' selected':''}>${esc(name(k))} (${prune(G.get(k)).length})</option>`).join('')}</select>`:`<div class="dOne">${esc(name(keys[0]))} (${gl.length})</div>`)+
     `<div class="dRow"><button id="dAll" class="pri">${T('Drill all','Practicar todas')} (${gl.length})</button><button id="dMiss" class="pri"${gm.length?'':' disabled'}>${T('Drill missed','Practicar fallos')} (${gm.length})</button></div></div>`;}
   pop.innerHTML=h;
-  if($('#dSel'))$('#dSel').onchange=e=>{dGrp=e.target.value;drillPopUI();};
+  if($('#dSel'))$('#dSel').onchange=e=>{dGrp=e.target.value;drillPopUI();popFit();};
   if($('#dAll'))$('#dAll').onclick=()=>{closePop();startRound(gl.map(l=>l.id),'all');};
   if($('#dMiss'))$('#dMiss').onclick=()=>{closePop();startRound(gl.map(l=>l.id),'missed');};
   if($('#dLine'))$('#dLine').onclick=e=>{closePop();let l=exact;if(e.currentTarget.dataset.save){saveLine();l=lines.find(x=>x.side===orient&&x.moves.join(' ')===mv.join(' '));}if(l)startRound([l.id],'single');};
@@ -5821,8 +5824,9 @@ function drillPopUI(){const es=LANG==='es',T=(e,x)=>es?x:e,G=groupsOf(),keys=[..
   if($('#dHere'))$('#dHere').onclick=()=>{closePop();startRound(thru.map(l=>l.id),'all',mv);};}
 function closePop(){pop.hidden=true;$('#bDrill').setAttribute('aria-expanded','false');}
 $('#bDrill').onclick=e=>{e.stopPropagation();updDrillBtn();if(pop.hidden){dGrp=null;drillPopUI();}pop.hidden=!pop.hidden;$('#bDrill').setAttribute('aria-expanded',!pop.hidden);if(!pop.hidden)popFit();};
-/* keep the menu fully on screen (it hangs from the Drill button, which can sit near the left edge) */
-function popFit(){pop.style.right='0px';const r=pop.getBoundingClientRect(),W=document.documentElement.clientWidth;if(r.left<8)pop.style.right=(r.left-8)+'px';else if(r.right>W-8)pop.style.right=(r.right-W+8)+'px';}
+/* over the Drill button if it fits there */
+function popFit(){const b=$('#bDrill'),w=Math.min(290,innerWidth*.86);popPut(pop,b,b.getBoundingClientRect().right-w,w,true);}
+addEventListener('resize',()=>{if(!pop.hidden)popFit();});
 /* while the Drill menu is open, a touch anywhere else only closes it (nothing behind it moves or opens) */
 {let eat=0;const out=e=>!pop.hidden&&!e.target.closest('.dm');
   for(const t of ['pointerdown','mousedown','touchstart'])document.addEventListener(t,e=>{if(out(e)){e.stopPropagation();if(e.cancelable)e.preventDefault();eat=Date.now();if(t==='pointerdown')closePop();}},{capture:true,passive:false});
