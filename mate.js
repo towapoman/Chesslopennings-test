@@ -215,8 +215,8 @@ function stage(el,o){const r=el.getBoundingClientRect(),sq=[...el.querySelectorA
   /* the colours of the squares as they are now; the red one of the king comes with the hit */
   const cs0=getComputedStyle(document.documentElement),V_=n=>cs0.getPropertyValue(n).trim(),cols=sq.map(e=>{const d=e.classList.contains('d'),l=e.classList.contains('last');return V_(l?(d?'--lastd':'--lastl'):d?'--dk':'--lt');});
   loadPiece(me);pictures(el,cols);size(r);return true;}
-let RK=null;/* mate-rook.js */
-function play(el,o){if(!ready())return false;stop();if(RK?.can(o)&&RK.play(el,o))return true;
+let RK=null,KN=null;/* mate-rook.js, mate-knight.js */
+function play(el,o){if(!ready())return false;stop();if(RK?.can(o)&&RK.play(el,o)||KN?.can(o)&&KN.play(el,o))return true;
   try{if(!stage(el,o)){S0=null;return false;}render(.004);}catch(e){console.warn('mate',e);if(S0)S0.on=false;return false;}
   const c=cvs;c.getAnimations().forEach(a=>a.cancel());const host=el.closest('dialog[open]')||document.body;if(c.parentNode!==host)host.append(c);c.style.display='block';c.style.pointerEvents='auto';el.style.visibility='hidden';
   addEventListener('keydown',onKey,true);addEventListener('popstate',end);addEventListener('resize',onSize);document.addEventListener('visibilitychange',end);
@@ -246,8 +246,10 @@ async function init(){if(busy)return busy;return busy=(async()=>{try{
   if(!OK&&!S0?.on){await idle();S0={me:'wQ',f:[0,0],g:[1,1],k:[3.5,-3.5],pos:[['bK',[3.5,-3.5]]],cap:null};pictures(null,Array(64).fill('#888'));W=H=64;OX=OY=0;q=6;d=q*21;SW=60;cvs.width=cvs.height=64;for(const t of[.1,.5,1.2,V.hit-.1,V.hit+.1]){render(t);await idle();}cvs.width=cvs.height=1;S0=null;OK=true;}
  }catch(e){console.warn('mate',e);}finally{busy=null;}rook();})();}
 /* the rook's film is made ready afterwards, without hurry */
-async function rook(){if(!OK||SET===null)return;try{RK=RK||(await import('./mate-rook.js')).ROOK;await RK.init(IMG,SET,idle);}catch(e){console.warn('mate-rook',e);}}
-const stop=()=>{end();RK?.end();};
+async function rook(){if(!OK||SET===null)return;try{RK=RK||(await import('./mate-rook.js')).ROOK;await RK.init(IMG,SET,idle);}catch(e){console.warn('mate-rook',e);}knight();}
+/* and then the knight's, in the style chosen in the settings (ot.mateN) */
+async function knight(){if(!OK||SET===null)return;try{KN=KN||(await import('./mate-knight.js')).KNIGHT;await KN.init(IMG,SET,async()=>{await idle();while(MATE.busy())await new Promise(r=>setTimeout(r,150));/* never while another film plays */});}catch(e){console.warn('mate-knight',e);}}
+const stop=()=>{end();RK?.end();KN?.end();};
 new MutationObserver(()=>{if(OK&&SET!==setOf())setTimeout(init,300);}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 window.__mateSeek=(el,o,t)=>{cancelAnimationFrame(raf);if(!stage(el,o))return false;S0.on=false;document.body.append(cvs);cvs.style.display='block';el.style.visibility='hidden';render(t);gl.finish();return true;};
-window.MATE={init,ready,play,end:stop,busy:()=>!!S0?.on||!!RK?.busy(),get rook(){return RK;}};
+window.MATE={init,ready,play,end:stop,busy:()=>!!S0?.on||!!RK?.busy()||!!KN?.busy(),get rook(){return RK;},get knight(){return KN;}};
