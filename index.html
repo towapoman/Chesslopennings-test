@@ -5865,7 +5865,7 @@ function bkMerge(k,loc,bak){
     const id=x=>x&&typeof x==='object'?(x.id||x.gid||x.t?(x.id||x.gid||'')+'|'+(x.t||''):JSON.stringify(x)):String(x),at=new Map(A.map((x,i)=>[id(x),i]));let fix=false;
     const out0=A.slice();for(const x of B){const i=id(x),j=at.get(i);if(j===undefined){at.set(i,out0.length);out0.push(x);continue;}
       const y=out0[j];if(!x||typeof x!=='object'||Array.isArray(x)||!y)continue;
-      const z=+x.upd>+y.upd||+x.u>+y.u?{...y,...x}:{...x,...y};if(x.rep?.v===2&&(y.rep?.v!==2||x.rep.b&&!y.rep.b||x.rep.k&&!y.rep.k)){z.rep=x.rep;z.acc=x.acc;}else if(y.rep?.b&&!z.rep?.b||y.rep?.k&&!z.rep?.k){z.rep=y.rep;z.acc=y.acc;}if(x.mastered)z.mastered=true;
+      const z=+x.upd>+y.upd||+x.u>+y.u?{...y,...x}:{...x,...y};if(repFull(x.rep)>repFull(y.rep)){z.rep=x.rep;z.acc=x.acc;}else if(repFull(y.rep)>repFull(z.rep)){z.rep=y.rep;z.acc=y.acc;}if(x.mastered)z.mastered=true;
       if(Object.keys(z).some(q=>JSON.stringify(z[q])!==JSON.stringify(y[q]))){out0[j]=z;fix=true;}}
     let out=out0;if(out.length===A.length&&!fix)return null;
     const ts=out.every(x=>x&&typeof x==='object'&&typeof x.t==='number');let desc=false;
@@ -6707,7 +6707,13 @@ function gmBest(){if(!gmRev||!gmOnMain())return '';const b=repGet(gmRev.san)?.b,
 /* rep.k = the kind of every move, one letter: o only move, s best move, g good, and i m b as in rep.j. "Only": the best move was played and any other
    loses 10 points of winning chance or more (a mistake at least); taking back on the same square and a move that was forced do not count as such.
    It needs the value of the position without its best move (accOnly), so reports from before (repOld) are completed in the background; their numbers stay */
-const repOld=r=>r?.v!==2||r.b==null||r.k==null;
+const repOld=r=>r?.v!==2||r.b==null||r.k==null||r.a==null;
+/* how complete a report is: of two of the same game, the one that knows more is kept */
+const repFull=r=>r?.v===2?1+!!r.b+(r.k!=null)+(r.a!=null):0;
+const repN=v=>Math.round((Math.max(-1000,Math.min(1000,v))+1000)*1295/2000).toString(36).padStart(2,'0');
+/* rep.a = for every mistake and blunder, in order, the value of the position without its best move (two characters as in rep.s; blank if not asked, see accOnly).
+   It says whether the best move was the only good one, which is what makes a good puzzle (myGood) */
+const repA=(j,jb)=>[...j].map((x,k)=>/[mb]/.test(x)?jb.u[k]&&jb.u[k][0]===jb.m[k]?repN(jb.u[k][1]):'  ':'').join('');
 const repKinds=(j,jb)=>[...j].map((x,k)=>{if(x!=='.')return x;const s=jb.s,m=jb.m[k],u=jb.u[k];if(jb.san[k].endsWith('#'))return 's';if(!m||m!==jb.mv[k])return 'g';
   if(!u||u[0]!==m)return 's';const w=v=>k%2?100-accW(v):accW(v);return Math.min(w(s[k]),w(s[k+1]))-w(u[1])>=10?'o':'s';}).join('');
 /* ---- the marks of the moves: colour, name (one, many) and drawing. b: PROVISIONAL IMAGE. img/blunder.png is taken from an emoji that looks like Apple's (copyright).
@@ -6719,7 +6725,7 @@ const JM={o:['Only move','Only moves','Jugada única','Jugadas únicas','<path d
 const jmName=(k,many)=>JM[k][(LANG==='es'?2:0)+(many?1:0)],jmIn=k=>JM[k][4][0]==='<'?`<svg viewBox="0 0 24 24" aria-hidden="true">${JM[k][4]}</svg>`:JM[k][4];
 function repMake(san,s,m,jb){if(s.length!==san.length+1||san.length<4)return null;const ph=repPh(san),n=san.length;
   const j=san.map((_,i)=>{const l=accLost(s,i);return l>=15?'b':l>=10?'m':l>=5?'i':'.';}).join('');
-  return {v:2,k:repKinds(j,jb),b:repB(m,s.length),s:s.map(v=>Math.round((Math.max(-1000,Math.min(1000,v))+1000)*1295/2000).toString(36).padStart(2,'0')).join(''),j,ph,op:accOf(s,0,ph[0]),mi:accOf(s,ph[0],ph[1]),en:accOf(s,ph[1],n)};}
+  return {v:2,k:repKinds(j,jb),a:repA(j,jb),b:repB(m,s.length),s:s.map(repN).join(''),j,ph,op:accOf(s,0,ph[0]),mi:accOf(s,ph[0],ph[1]),en:accOf(s,ph[1],n)};}
 /* the ends of the scale are drawn as mate only in the last position; elsewhere they mean ten pawns or more */
 const repS=(rep,san)=>(rep.s.match(/../g)||[]).map((x,i)=>{const v=Math.round(parseInt(x,36)*2000/1295-1000);return i===san.length&&Math.abs(v)===1000&&san.at(-1).endsWith('#')?v*3:v;});
 const repErrs=(rep,me)=>[...rep.j].map((x,i)=>x!=='.'&&(!me||i%2===(me==='w'?0:1))?i:-1).filter(i=>i>=0);
@@ -6740,7 +6746,7 @@ function repHTML({rep,acc,left,me,w,b,ana}){const R=left==='b'?'w':'b',k=c=>c===
       nothing is shown until the game is over. With a Lichess game in progress (not a daily one) the engine stops altogether. 2. the game on screen, finished (ACC.fg).
    3. the saved games without a report, newest first, and those of the chess.com tab. 1 and 3 must go unnoticed: one core, and they give way (accRest). 2, with someone waiting, takes half of the cores, 4 at most:
    accPlan guesses the searches that will be needed next; they are used in the same order as with one core, so the result is the same.
-   At the end, where the best move was played, the position is searched once more without that move (AN_N[2], accOnly) to know if it was the only one.
+   At the end, where the best move was played or a mistake was made, the position is searched once more without that move (AN_N[2], accOnly) to know if it was the only good one.
    Unfinished work is kept in ot.anPart, so closing the app or taking a move back loses nothing. ---- */
 const AN_N=[1e5,1e6,1e5],AN_MAX=60;
 /* openings repeat: what was found in the first AN_OP moves is kept by position (ot.anOp, newest last, 6000 at most) and used again in
@@ -6752,15 +6758,15 @@ function accParts(){if(!ACC.parts){try{ACC.parts=JSON.parse(localStorage.getItem
 function accKeep(){const j=ACC.job;if(j&&j.s.length>1)ACC.parts=[{k:j.key,m:j.m.slice(),s:j.s.slice(),d:[...j.d],u:{...j.u}},...accParts().filter(x=>x.k!==j.key&&!j.key.startsWith(x.k+' '))].slice(0,3);j&&(j.n=0);if(anOp)try{localStorage.setItem('ot.anOp',JSON.stringify([...anOp].map(([k,v])=>[k,...v])));}catch(e){}try{localStorage.setItem('ot.anPart',JSON.stringify(accParts()));}catch(e){}}
 /* takes up a game, from whatever is already known of the same first moves */
 function accTake(t){const key=t.san.join(' ');if(ACC.job?.key===key){ACC.job.id=t.id;return true;}if(ACC.job)accKeep();ACC.job=null;
-  const g=new Chess(),f=[g.fen()],o=[null],h=[],mv=[],can=[];let pv=null;try{for(const m of t.san){const n=g.moves().length,x=g.move(m);if(!x)throw 0;mv.push(x.from+x.to+(x.promotion||''));can.push(n>1&&!(x.captured&&pv?.captured&&pv.to===x.to));pv=x;f.push(g.fen());o.push(g.isGameOver()?(g.isCheckmate()?(g.turn()==='w'?-3000:3000):0):null);}}catch(e){ACC.bad.add(key);return false;}
+  const g=new Chess(),f=[g.fen()],o=[null],h=[],mv=[],can=[];let pv=null;try{for(const m of t.san){const n=g.moves().length,x=g.move(m);if(!x)throw 0;mv.push(x.from+x.to+(x.promotion||''));can.push(n<2?0:x.captured&&pv?.captured&&pv.to===x.to?1:2);/* 0 forced, 1 taking back */pv=x;f.push(g.fen());o.push(g.isGameOver()?(g.isCheckmate()?(g.turn()==='w'?-3000:3000):0):null);}}catch(e){ACC.bad.add(key);return false;}
   let s=[],d=[],b=[],u={},base=null;for(const x of accParts()){const k=x.k.split(' ');let n=0;while(n<k.length&&n<t.san.length&&k[n]===t.san[n])n++;const l=Math.min(n+1,x.s.length);if(n&&l>s.length){s=x.s.slice(0,l);b=x.m.slice(0,l);d=x.d.filter(i=>i<l);u=Object.fromEntries(Object.entries(x.u||{}).filter(([i])=>+i<n));}}
   /* a finished report from before: only the last part is missing */
-  {const r=repGet(t.san);if(r&&r.b!=null&&r.k==null){base={rep:r,acc:ACC.val};s=repS(r,t.san);d=s.map((_,i)=>i);b=s.map((_,i)=>{const q=c=>'abcdefgh'[c&7]+((c>>3)+1),a=r.b.charCodeAt(i*2)-48,z=r.b.charCodeAt(i*2+1)-48;if(!(a>=0)||!(z>=0))return '';
-    const m=q(a)+q(z);return mv[i]===m+'q'?m+'q':m;});if(s.length!==f.length){base=null;s=[];d=[];b=[];}}}
+  {const r=repGet(t.san);if(r&&r.b!=null&&(r.k==null||r.a==null)){base={rep:r,acc:ACC.val};s=repS(r,t.san);d=s.map((_,i)=>i);b=s.map((_,i)=>{const q=c=>'abcdefgh'[c&7]+((c>>3)+1),a=r.b.charCodeAt(i*2)-48,z=r.b.charCodeAt(i*2+1)-48;if(!(a>=0)||!(z>=0))return '';
+    const m=q(a)+q(z);return /[18]$/.test(m)&&new Chess(f[i]).get(m.slice(0,2))?.type==='p'?m+'q':m;});if(s.length!==f.length){base=null;s=[];d=[];b=[];}else if(r.k!=null)can.forEach((x,i)=>{if(x)can[i]=1;});/* only the mistakes */}}
   for(let i=0;i<f.length&&i<=AN_OP;i++){f[i]=f[i].split(' ').slice(0,4).join(' ')+' 0 1';h[i]=accHash(f[i]);}
   ACC.job={key,san:t.san,id:t.id,h,f,o,s,m:b,d:new Set(d),n:0,c:new Map(),mv,can,u,base};return true;}
-/* the best move was played here and it is not known yet what there was without it (not asked when the game was already lost) */
-const accOnly=(j,k)=>!!j.can[k]&&!!j.m[k]&&j.m[k]===j.mv[k]&&j.u[k]?.[0]!==j.m[k]&&accLost(j.s,k)<5&&(k%2?100-accW(j.s[k]):accW(j.s[k]))>=12;
+/* the best move was played here, or a mistake was made, and it is not known yet what there was without the best move (not asked when the game was already lost) */
+const accOnly=(j,k)=>!!j.can[k]&&!!j.m[k]&&j.u[k]?.[0]!==j.m[k]&&(j.m[k]===j.mv[k]?j.can[k]>1&&accLost(j.s,k)<5:accLost(j.s,k)>=10)&&(k%2?100-accW(j.s[k]):accW(j.s[k]))>=12;
 /* what to look at next: [position, how long, move to leave out], or null when there is nothing left */
 function accNext(j){const s=j.s;if(j.d.size<AN_MAX)for(let k=s.length-2;k>=0;k--)if(Math.abs(accW(s[k])-accW(s[k+1]))>=4)for(const q of [k,k+1])if(!j.d.has(q)&&j.o[q]==null)return [q,1];if(s.length<j.f.length)return [s.length,0];for(let k=0;k<j.mv.length;k++)if(accOnly(j,k))return [k,2,j.m[k]];return null;}
 /* [value, best move] */
@@ -6771,7 +6777,7 @@ function accSettle(j){let q,v;while((q=accNext(j))&&(v=accV(j,q))!=null){if(q[2]
 function accPlan(j,n){const k={s:j.s.slice(),d:new Set(j.d),o:j.o,f:j.f,m:j.m,mv:j.mv,can:j.can,u:{...j.u}},out=[];let q;while(out.length<n&&(q=accNext(k))){let v=accV(j,q)?.[0];if(q[2]){if(v==null)out.push(q);k.u[q[0]]=[q[2],0];continue;}if(v==null){out.push(q);v=q[1]?k.s[q[0]]:k.s[q[0]-1]??0;}k.s[q[0]]=v;if(q[1])k.d.add(q[0]);}return out;}
 /* stops the engines: all, or only those with nothing to do */
 function accKill(all){ACC.ws=ACC.ws.filter(e=>{if(!all&&e.q)return true;e.w.terminate();return false;});}
-function accDone(j){const val=j.base?j.base.acc:accOf(j.s),rep=j.base?{...j.base.rep,k:repKinds(j.base.rep.j,j)}:repMake(j.san,j.s,j.m,j);let hit=0;
+function accDone(j){const val=j.base?j.base.acc:accOf(j.s),rep=j.base?{...j.base.rep,k:j.base.rep.k??repKinds(j.base.rep.j,j),a:repA(j.base.rep.j,j)}:repMake(j.san,j.s,j.m,j);let hit=0;
   if(val&&rep){const a=gmAll();for(const x of a)if(Array.isArray(x.san)&&x.san.length===j.san.length&&x.san.join(' ')===j.key){x.acc=val;x.rep=rep;hit=1;}if(hit)gmPut(a);
     const c=CC.list.find(x=>x.id===j.id||x.san?.join(' ')===j.key);if(c){ccPatch(x=>x===c,{acc:val,rep});hit=1;}}
   const fg=ACC.fg&&ACC.fg.san.join(' ')===j.key?ACC.fg:null;if(fg||!hit||ACC.key===j.key){ACC.key=j.key;ACC.val=val;ACC.rep=rep;}if(gmRev&&gmRev.san.join(' ')===j.key){drawArrows(lastRows);repUI();}
@@ -7851,7 +7857,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const h=hist.find(h=>h.id===PZ.p.id&&h.res!=='sk');
     if(h){h.mastered=true;ls.set('ot.pzHist',JSON.stringify(hist));}
   }
-  /* Puzzles from my games: your own mistakes and blunders (not inaccuracies) in games that already have a report, newest game first. Nothing is analysed again:
+  /* Puzzles from my games: your own mistakes and blunders (not inaccuracies) that make a good puzzle (myGood), in games that already have a report, newest game first. Nothing is analysed again:
      they are worked out from the saved games each time, and only the solved ones are stored (ot.myPz: a hash of the position each, newest last, 1000 at most).
      A report knows the best move but not whether others were as good, so another move is checked by the engine when you play it (myJudge). */
   const MY={games:new Map(),list:null,job:0};
@@ -7860,20 +7866,25 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function myGame(r){
     const p=r.rep,me=gmSide(r)||(CC.list.includes(r)?r.col:null),out=[];
     if(p?.v!==2||typeof p.b!=='string'||typeof p.j!=='string'||typeof p.s!=='string'||!me||!/[mb]/.test(p.j))return out;
-    const key=p.j+p.b+me,old=MY.games.get(r.id);if(old?.key===key)return old.out;
+    const key=p.j+p.b+p.a+me,old=MY.games.get(r.id);if(old?.key===key)return old.out;
     try{
       const x=Array.isArray(r.san)?r:{...r,...(({san,clk,t0,inc})=>({san,clk,t0,inc}))(gmParse(r.pgn))},san=x.san,s=repS(p,san),g=new Chess(),sq=c=>'abcdefgh'[c&7]+((c>>3)+1);
       if(san.length===p.j.length){
-        /* k>0: the opponent's move is shown first. Below 25% the game was already lost */
-        const ks=[...p.j].map((q,k)=>/[mb]/.test(q)&&k&&k%2===(me==='w'?0:1)&&p.b[k*2]>' '&&(k%2?100-accW(s[k]):accW(s[k]))>=25?k:-1).filter(k=>k>0);
-        let fen='',pv='';for(let k=0;k<=(ks.at(-1)??-1);k++){
+        /* k>0: the opponent's move is shown first */
+        const ks=[...p.j].map((q,k)=>/[mb]/.test(q)&&k&&k%2===(me==='w'?0:1)&&p.b[k*2]>' '?k:-1).filter(k=>k>0),w=(v,k)=>k%2?100-accW(v):accW(v);
+        let fen='',pv='',took='';for(let k=0;k<=(ks.at(-1)??-1);k++){
           const at=ks.includes(k),now=at||ks.includes(k+1)?g.fen():'',bad=g.move(san[k]),u=bad.from+bad.to+(bad.promotion||'');
           if(at){const f=sq(p.b.charCodeAt(k*2)-48),t=sq(p.b.charCodeAt(k*2+1)-48),c=new Chess(now),b=c.move({from:f,to:t,promotion:c.get(f)?.type==='p'&&/[18]/.test(t[1])?'q':undefined}),bu=b.from+b.to+(b.promotion||'');
-            if(bu!==u)out.push({id:accHash(now.split(' ').slice(0,4).join(' ')),fen,mv:pv+' '+bu,my:{r:x,k,q:p.j[k],v:s[k],bad:u,best:b.san}});}
-          fen=now;pv=u;}
+            const i=2*p.j.slice(0,k).replace(/[^mb]/g,'').length,a=parseInt(String(p.a||'').slice(i,i+2),36),known=a>=0,played=w(s[k+1],k);
+            if(bu!==u&&myGood(w(s[k],k),known?Math.max(played,w(a*2000/1295-1000,k)):played,known,b.captured&&b.to===took,new Chess(now).moves().length))out.push({id:accHash(now.split(' ').slice(0,4).join(' ')),fen,mv:pv+' '+bu,my:{r:x,k,q:p.j[k],v:s[k],bad:u,best:b.san}});}
+          fen=now;pv=u;took=bad.captured?bad.to:'';}
       }
     }catch(e){}
     MY.games.set(r.id,{key,out});return out;}
+  /* Which mistakes make a good puzzle, measured on 117 real ones (it keeps about 3 in 10). In points of winning chance for you: best = with the best move,
+     second = with the best of the rest (rep.a; not known yet: the move you played). Out: the game was lost anyway; you go on winning with other moves too;
+     several moves were about as good, so there is nothing to find; it was only taking back; hardly any legal move to choose from. */
+  const myGood=(best,second,known,back,legal)=>best>=30&&second<80&&(!known||best-second>=10)&&!back&&legal>2;
   /* a little at a time, so that a long list of games does not stop the screen */
   async function myAll(part){
     const job=++MY.job,seen=new Set(),out=[];let t=performance.now();
