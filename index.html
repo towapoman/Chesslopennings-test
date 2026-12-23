@@ -5934,36 +5934,42 @@ const NW=mkWalk();
 function nameFor(moves){if(base0(moves))return atName(moves);let c=0;while(c<moves.length&&c<NW.mv.length&&moves[c]===NW.mv[c]&&NW.ks[c])c++;NW.to(moves.slice(0,c));
   for(;c<moves.length;c++){NW.fast(moves[c]);NW.ks[c]=key(NW.g.fen());}
   for(let i=NW.ks.length-1;i>=0;i--){const n=names[NW.ks[i]];if(n)return n[1];}return 'Imported line';}
-/* PGN movetext with (variations) -> every branch as its own move list. Comments, NAGs and results are ignored. */
+/* PGN tags: Lichess writes a quote inside a value as \" (and \ as \\) */
+const TAGV='"((?:[^"\\\\\\n]|\\\\.)*)"',TAGX=new RegExp('\\[[A-Z]\\w*\\s+'+TAGV+'\\s*\\]','g');
+const pgnTag=(h,k)=>((h.match(new RegExp('\\['+k+'\\s+'+TAGV,'i'))||[])[1]||'').replace(/\\(.)/g,'$1');
+/* signs that are not moves: +- = ± ∞ □ … ("--" is a pass, which the board does know) */
+const notMove=t=>/^[^A-Za-z0-9]+$/.test(t)&&t!=='--';
+/* PGN movetext with (variations) -> every branch as its own move list. Comments, NAGs and results are ignored.
+   cut: the first move that could not be played (its branch is kept up to there). */
 function pgnTree(txt){const toks=txt.replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ').replace(/\$\d+/g,' ').replace(/([()])/g,' $1 ').split(/\s+/).filter(Boolean);
-  const leaves=[],stack=[],br={w:0,b:0};let cur=[],prev=[],bad=false;const w=mkWalk();
+  const leaves=[],stack=[],br={w:0,b:0};let cur=[],prev=[],bad=false,cut='';const w=mkWalk();
   const load=a=>w.to(a);
   for(let t of toks){
     if(t==='('){stack.push({cur,prev,bad});if(prev&&!bad){cur=prev.slice();load(cur);br[w.g.turn()]++;}else bad=true;prev=null;continue;}
     if(t===')'){if(!stack.length)continue;if(!bad&&cur.length)leaves.push(cur);({cur,prev,bad}=stack.pop());load(cur);continue;}
-    t=t.replace(/^\d+\.+/,'').replace(/[!?]+$/,'');if(!t||/^(1-0|0-1|1\/2-1\/2|\*|½-½)$/.test(t)||bad)continue;
-    try{const m=w.play(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;}}
+    t=t.replace(/^\d+\.+/,'').replace(/[!?]+$/,'');if(!t||/^(1-0|0-1|1\/2-1\/2|\*|½-½)$/.test(t)||bad||notMove(t))continue;
+    try{const m=w.play(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;cut=cut||t;}}
   if(cur.length)leaves.push(cur);
   const M=new Map(leaves.map(a=>[a.join(' '),a])),so=[...M.keys()].sort();for(let i=0;i+1<so.length;i++)if(so[i+1].startsWith(so[i]+' '))M.delete(so[i]);/* the start of a longer one */
-  for(const k of M.keys())VOK.add(k);return {leaves:[...M.values()],br};}
+  for(const k of M.keys())VOK.add(k);return {leaves:[...M.values()],br,cut};}
 /* the start a PGN's tags ask for, as the first move of its lines ('' = the normal start) */
 const fenAt=h=>{const f=(h.match(/\[FEN\s+"([^"]*)"/)||[])[1];return f&&f.trim().split(/\s+/).slice(0,2).join(' ')!==FEN0.split(' ').slice(0,2).join(' ')?atFen(f):'';};
-function parseLines(txt){
+function parseLines(txt,why={}){why.cut=0;
   txt=txt.trim();if(!txt)return[];
   try{const j=JSON.parse(txt);const arr=Array.isArray(j)?j:j.lines;if(Array.isArray(arr))return arr.map(x=>({name:x&&x.name,side:x&&x.side,moves:x&&Array.isArray(x.moves)?x.moves.map(String):null,missed:x&&x.missed}));}catch(e){}
   const one=ln=>{let side=null,name=null,mv=ln;
     const sm=mv.match(/^\s*(W|B|White|Black|Blancas|Negras)\s*:\s*/i);if(sm){side=/^(w|white|blancas)$/i.test(sm[1])?'w':'b';mv=mv.slice(sm[0].length);}
-    const bar=mv.indexOf('|');if(bar>=0){name=mv.slice(bar+1).trim()||null;mv=mv.slice(0,bar);}return {side,name,mv};};
+    const bar=mv.replace(/\{[^}]*\}/g,c=>' '.repeat(c.length)).indexOf('|');/* not one inside a comment */if(bar>=0){name=mv.slice(bar+1).trim()||null;mv=mv.slice(0,bar);}return {side,name,mv};};
   const chunks=[];let gm=null;
-  const flush=()=>{if(gm&&gm.m.trim()){const o=(gm.h.match(/\[Opening\s+"([^"]*)"/)||[])[1],or=(gm.h.match(/\[Orientation\s+"(white|black)"/i)||[])[1];const at=fenAt(gm.h),cn=(gm.h.match(/\[ChapterName\s+"([^"]*)"/)||[])[1]||((gm.h.match(/\[Event\s+"([^"]*)"/)||[])[1]||'').replace(/^.*?:\s+/,'');
-    chunks.push({side:or?or[0].toLowerCase():null,name:at?(cn&&cn!=='?'?cn:LANG==='es'?'Posición propia':'Custom position'):o&&o!=='?'?o:null,mv:at+' '+gm.m});}gm=null;};
+  const flush=()=>{if(gm&&gm.m.trim()){const o=pgnTag(gm.h,'Opening'),or=(gm.h.match(/\[Orientation\s+"(white|black)"/i)||[])[1];const at=fenAt(gm.h),cn=pgnTag(gm.h,'ChapterName')||pgnTag(gm.h,'Event').replace(/^.*?:\s+/,'');
+    chunks.push({side:or?or[0].toLowerCase():null,name:at?(cn&&cn!=='?'?cn:LANG==='es'?'Posición propia':'Custom position'):o&&o!=='?'?o:null,mv:at+' '+gm.m,pgn:1});}gm=null;};
   for(const ln of txt.split(/\r?\n/)){
     if(/^\s*\[\w+\s+"/.test(ln)){if(gm&&gm.m.trim())flush();if(!gm)gm={h:'',m:''};gm.h+=ln+'\n';}
     else if(gm){if(!ln.trim()){if(gm.m.trim())flush();}else gm.m+=' '+ln;}
     else if(ln.trim())chunks.push(one(ln));
   }
   flush();
-  const T=chunks.map(c=>pgnTree(c.mv)),BR={w:0,b:0};T.forEach((t,i)=>{if(!chunks[i].side){BR.w+=t.br.w;BR.b+=t.br.b;}});
+  const T=chunks.map(c=>pgnTree(c.mv)),BR={w:0,b:0};T.forEach((t,i)=>{if(t.cut&&chunks[i].pgn)why.cut++;if(!chunks[i].side){BR.w+=t.br.w;BR.b+=t.br.b;}});
   return chunks.flatMap((c,i)=>{const t=T[i];
     /* Side: told explicitly, else the side whose moves don't branch across the whole paste (a repertoire branches on the opponent's replies), else by the opening's name. */
     const side=c.side||(BR.w!==BR.b?(BR.w>BR.b?'b':'w'):/Defen[cs]e|Counter|Gambit Declined/i.test(((c.name||nameFor(t.leaves[0]||[])||'')+'').split(':')[0])?'b':'w');
@@ -5974,39 +5980,61 @@ const LI2=(e,x)=>LANG==='es'?x:e;
 /* a Lichess study link (lichess.org/study/ID, or a chapter: /study/ID/CHAPTER) is fetched as PGN: every chapter, with its side lines.
    Private ones are asked for again with the connected account (scope study:read; accounts connected before v332 must reconnect). Also reached by sharing the link to the app (manifest share_target -> ?imp=1&text=…) */
 const STUDY_RE=/lichess\.org\/study\/([A-Za-z0-9]{8})(?:\/([A-Za-z0-9]{8}))?/g;
-async function studyExpand(txt){
+/* Lichess wants one request at a time, and a full minute of rest after a 429 */
+const liWait=ms=>new Promise(r=>setTimeout(r,window.__LIWAIT??ms));let STUDY_Q=Promise.resolve();
+/* the notice while a study loads: only its text changes, so it does not blink */
+function studySay(t){const e=$('#stuN');if(e&&$('#bnote').classList.contains('on')&&Date.now()-studySay.t<20000){e.textContent=t;return;}studySay.t=Date.now();boardNote(`<span id="stuN">${t}</span>`,90000);}
+async function liPgn(path){const u=`https://lichess.org/api/study/${path}.pgn?orientation=true`;let r=null,net=0;
+  for(let n=0;;){try{r=await fetch(u);/* private: ask again as the connected Lichess account */
+      if([401,403,404].includes(r.status)&&LI.tok)r=await fetch(u,{headers:{Authorization:'Bearer '+LI.tok}});
+      if(r.status===429){if(++n>3)return {why:'busy'};studySay(LI2('Lichess asks to wait. Going on in a minute…','Lichess pide esperar. Sigo en un minuto…'));await liWait(61000);continue;}
+      const t=r.ok?await r.text():'';if(r.ok&&t.trim())return {t};return {why:r.ok||[401,403,404].includes(r.status)?'priv':'http '+r.status};
+    }catch(e){if(net++)return {why:'net'};await liWait(2000);}}}
+/* A public study whose author turned off Share & export: Lichess refuses the whole PGN but gives each chapter's. Its chapters come from the
+   study's public page (study/worker.js), and are asked for one by one. A private study has no list, so it stays closed. */
+const STUDY_LIST=()=>window.__STUDY_LIST||'https://openings-study.towapoman.workers.dev';
+async function studyChapters(id){let ch;try{const r=await fetch(STUDY_LIST()+'/'+id);if(!r.ok)return {why:r.status===429?'busy':r.status===403||r.status===404?'priv':'list'};ch=(await r.json()).ch;}catch(e){return {why:'list'};}
+  if(!Array.isArray(ch)||!ch.length)return {why:'priv'};
+  const out=[],miss=[];let stop='';gearClose();/* it takes a while: the board shows how it goes */
+  for(let i=0;i<ch.length;i++){const c=ch[i];if(stop){miss.push(c.name||String(i+1));continue;}
+    studySay(LI2(`Loading chapter ${i+1} of ${ch.length}…`,`Cargando el capítulo ${i+1} de ${ch.length}…`));if(i)await liWait(800);
+    const r=await liPgn(id+'/'+c.id);if(r.t)out.push(r.t);else{miss.push(c.name||String(i+1));if(r.why==='busy'||r.why==='net')stop=r.why;}}
+  return {t:out.join('\n\n'),miss,why:stop||'priv'};}
+function studyExpand(txt){const p=STUDY_Q.then(()=>studyLoad(txt));STUDY_Q=p.catch(()=>{});return p;}
+async function studyLoad(txt){
   /* a PGN that is already here: the links in its tags and comments ([Site "https://lichess.org/study/…"]) are not asked for */
-  const PG=[],raw0=txt;if(/\[[A-Z]\w*\s+"/.test(txt))txt=txt.replace(/\[[A-Z]\w*\s+"[^"\n]*"\s*\]|\{[^}]*\}/g,m=>{PG.push(m);return `\u0003${PG.length-1}\u0003`;});
-  const ms=[...txt.matchAll(STUDY_RE)];if(!ms.length)txt=raw0;if(!ms.length)return {txt,n:0,bad:0};let out=txt.replace(STUDY_RE,' ').replace(/https?:\/\/\S*/g,' '),n=0,bad=0,why='';
-  boardNote(LI2('Loading the Lichess study…','Cargando el estudio de Lichess…'),30000);
+  const PG=[],raw0=txt;if(/\[[A-Z]\w*\s+"/.test(txt))txt=txt.replace(new RegExp(TAGX.source+'|\\{[^}]*\\}','g'),m=>{PG.push(m);return `\u0003${PG.length-1}\u0003`;});
+  const ms=[...txt.matchAll(STUDY_RE)];if(!ms.length)txt=raw0;if(!ms.length)return {txt,n:0,bad:0,miss:[]};let out=txt.replace(STUDY_RE,' ').replace(/https?:\/\/\S*/g,' '),n=0,bad=0,why='';const miss=[];
+  studySay(LI2('Loading the Lichess study…','Cargando el estudio de Lichess…'));
   /* orientation=true: Lichess leaves [Orientation] (the chapter's side) out unless asked */
   out=out.replace(/\u0003(\d+)\u0003/g,(_,i)=>PG[i]);
-  for(const m of ms){const u=`https://lichess.org/api/study/${m[1]}${m[2]?'/'+m[2]:''}.pgn?orientation=true`;let r=null;try{r=await fetch(u);
-    /* private: ask again as the connected Lichess account */
-    if([401,403,404].includes(r.status)&&LI.tok)r=await fetch(u,{headers:{Authorization:'Bearer '+LI.tok}});const t=r.ok?await r.text():'';if(r.ok&&t.trim()){out+='\n\n'+t;n++;continue;}}catch(e){r=null;}
-    bad++;why=!r?'net':r.status===429?'busy':r.ok||[401,403,404].includes(r.status)?'priv':'http '+r.status;}
-  return {txt:out,n,bad,why};}
-function studyWhy(w){return w==='priv'?/* Lichess gives the same 403 "private" for a public study whose author turned off Share & export */
-    LI2('Lichess does not let it be downloaded: it is private, or its author turned off export. Try the link of each chapter: you can paste several at once.','Lichess no deja descargarlo: es privado o el autor apagó la descarga. Prueba con el enlace de cada capítulo: puedes pegar varios a la vez.')
+  for(const k of new Set(ms.map(m=>m[1]+(m[2]?'/'+m[2]:'')))){let r=await liPgn(k);
+    if(!r.t&&r.why==='priv'&&!k.includes('/')){r=await studyChapters(k);if(r.miss)miss.push(...r.miss);}
+    if(r.t){out+='\n\n'+r.t;n++;continue;}bad++;why=r.why;}
+  return {txt:out,n,bad,why,miss};}
+function studyWhy(w){return w==='priv'?LI2('This study is private.','Este estudio es privado.')
     +(LI.tok?LI2(' Yours? Reconnect Lichess in ⚙.',' ¿Es tuyo? Reconecta Lichess en ⚙.'):LI2(' Yours? Connect Lichess in ⚙.',' ¿Es tuyo? Conecta Lichess en ⚙.'))
   :w==='busy'?LI2('Lichess is busy. Wait a minute and try again.','Lichess está saturado. Espera un minuto y prueba otra vez.')
+  :w==='list'?LI2('Its author turned off downloads and the list of chapters did not load. Try again later, or paste the link of each chapter: several at once work.','El autor apagó la descarga y no se pudo cargar la lista de capítulos. Prueba más tarde, o pega el enlace de cada capítulo: puedes pegar varios a la vez.')
   :w==='net'?LI2('No answer from Lichess. Check your internet and try again.','Lichess no responde. Mira tu internet y prueba otra vez.')
   :LI2('Lichess error: ','Error de Lichess: ')+w;}
 /* comments and drawn arrows/squares of a PGN (Lichess studies: {text [%cal Ge2e4,Rd1d8][%csl Gc4]}) become notes (by position) and
    board marks (by moves, as the board keeps them). Nothing already there is replaced:
    a note is added below the one you have, arrows join yours. */
 function pgnExtras(txt,LN){const out={notes:0,marks:0,flags:0},AC={G:'g',R:'r',Y:'o',B:'b'},SC={G:'g',R:'r',Y:'y',B:'b'};
+  /* compared without spaces, piece symbols or 0-0: notes imported before kept neither the rows nor the text just as it was */
+  const flat=x=>String(x).replace(/[♔♚]/g,'K').replace(/[♕♛]/g,'Q').replace(/[♖♜]/g,'R').replace(/[♗♝]/g,'B').replace(/[♘♞]/g,'N').replace(/[♙♟\uFE0E]/g,'').replace(/0-0(-0)?/g,(m,b)=>b?'O-O-O':'O-O').replace(/…/g,'...').replace(/[“”„]/g,'"').replace(/\s+/g,' ').trim(),has=(o,t)=>o.includes(t)||flat(o).includes(flat(t));
   const games=txt.split(/\n\s*\n(?=\s*\[)/);
   for(const gm of games){
-    const body=gm.replace(/^\s*\[[^\]\n]*\]\s*$/gm,' ');const toks=body.match(/\{[^}]*\}|\(|\)|[^\s(){}]+/g)||[],at0=fenAt(gm),or=/\[Orientation\s+"black"/i.test(gm)?'b':'w';if(at0)toks.unshift(at0);
+    const body=gm.replace(/^\s*\[\w+\s+"[^\n]*"\s*\]\s*$/gm,' ');const toks=body.match(/\{[^}]*\}|\(|\)|[^\s(){}]+/g)||[],at0=fenAt(gm),or=/\[Orientation\s+"black"/i.test(gm)?'b':'w';if(at0)toks.unshift(at0);
     let cur=[],prev=[],bad=false;const stack=[];
-    const at=(mv,c)=>{const cal=[],csl=[];let t=c.replace(/\[%cal\s+([^\]]*)\]/g,(_,x)=>{cal.push(...x.split(','));return ' ';}).replace(/\[%csl\s+([^\]]*)\]/g,(_,x)=>{csl.push(...x.split(','));return ' ';}).replace(/\[%flag[^\]]*\]/g,()=>{const k=flKey(or,mv);if(mv.length&&!FLAGS[k]){FLAGS[k]=Date.now();out.flags++;}return ' ';}).replace(/\[%[^\]]*\]/g,' ').replace(/\s+/g,' ').replace(/\u0002/g,'\n').trim();
+    const at=(mv,c)=>{const cal=[],csl=[];let t=c.replace(/\[%cal\s+([^\]]*)\]/g,(_,x)=>{cal.push(...x.split(','));return ' ';}).replace(/\[%csl\s+([^\]]*)\]/g,(_,x)=>{csl.push(...x.split(','));return ' ';}).replace(/\[%flag[^\]]*\]/g,()=>{const k=flKey(or,mv);if(mv.length&&!FLAGS[k]){FLAGS[k]=Date.now();out.flags++;}return ' ';}).replace(/\[%[^\]]*\]/g,' ').replace(/\s+/g,' ').replace(/ ?\u0002 ?/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
       if(t&&!mv.length){/* before the first move: a note of the lines of this game (LN = the lines being imported, for a chapter with only text) */
-        const tag=/\[Orientation\s/i.test(gm),own=pgnTree(body.replace(/^\s*(W|B|White|Black|Blancas|Negras)\s*:/i,'').split('|')[0]).leaves,L=own.length?own.map(m=>({side:tag?or:LN?.find(y=>y.moves.length===m.length&&y.moves.join(' ')===m.join(' '))?.side||'w',moves:m})):(LN||[]).slice(0,1);
-        const p0=NOTES[POS0];if(L.length&&p0&&p0.includes(t)){const q=p0.replace(t,'').replace(/\n{3,}/g,'\n\n').trim();if(q)NOTES[POS0]=q;else delete NOTES[POS0];}/* it was kept for every line before: now it has its own */
-        let nw=0;for(const k of L.length?(L.length*t.length>150000?L.slice(0,1):L).map(lnK):[POS0]){const o=NOTES[k];if(!o||!o.trim()){NOTES[k]=t;nw=1;}else if(!o.includes(t)){NOTES[k]=o.trimEnd()+'\n\n'+t;nw=1;}}out.notes+=nw;t='';}
+        const tag=/\[Orientation\s/i.test(gm),own=pgnTree(body.replace(/^\s*(W|B|White|Black|Blancas|Negras)\s*:/i,'').replace(/\{[^}]*\}/g,' ').split('|')[0]).leaves,L=own.length?own.map(m=>({side:tag?or:LN?.find(y=>y.moves.length===m.length&&y.moves.join(' ')===m.join(' '))?.side||'w',moves:m})):(LN||[]).slice(0,1);
+        const p0=NOTES[POS0],t0=p0&&[t,t.replace(/\s+/g,' ')].find(x=>p0.includes(x));if(L.length&&t0){const q=p0.replace(t0,'').replace(/\n{3,}/g,'\n\n').trim();if(q)NOTES[POS0]=q;else delete NOTES[POS0];}/* it was kept for every line before: now it has its own */
+        let nw=0;for(const k of L.length?(L.length*t.length>150000?L.slice(0,1):L).map(lnK):[POS0]){const o=NOTES[k];if(!o||!o.trim()){NOTES[k]=t;nw=1;}else if(!has(o,t)){NOTES[k]=o.trimEnd()+'\n\n'+t;nw=1;}}out.notes+=nw;t='';}
       if(t){const k=w.g.fen().split(' ').slice(0,4).join(' '),o=NOTES[k];
-        if(!o||!o.trim()){NOTES[k]=t;out.notes++;}else if(!o.includes(t)){NOTES[k]=o.trimEnd()+'\n\n'+t;out.notes++;}}
+        if(!o||!o.trim()){NOTES[k]=t;out.notes++;}else if(!has(o,t)){NOTES[k]=o.trimEnd()+'\n\n'+t;out.notes++;}}
       const a=cal.map(x=>x.trim()).filter(x=>/^[GRYB][a-h][1-8][a-h][1-8]$/.test(x)).map(x=>[x.slice(1,3),x.slice(3,5),AC[x[0]]]),q=csl.map(x=>x.trim()).filter(x=>/^[GRYB][a-h][1-8]$/.test(x)).map(x=>[x.slice(1,3),SC[x[0]]]);
       if(a.length||q.length){const k=mv.join(' ')||'-',v=MK[k]&&Array.isArray(MK[k].a)&&Array.isArray(MK[k].s)?MK[k]:{a:[],s:[]};let n=0;
         for(const x of a)if(!v.a.some(y=>y[0]===x[0]&&y[1]===x[1])){v.a.push(x);n++;}for(const x of q)if(!v.s.some(y=>y[0]===x[0])){v.s.push(x);n++;}if(n){MK[k]=v;out.marks++;}}};
@@ -6015,19 +6043,21 @@ function pgnExtras(txt,LN){const out={notes:0,marks:0,flags:0},AC={G:'g',R:'r',Y
       if(t[0]==='{'){if(!bad)at(cur,t.slice(1,-1));continue;}
       if(t==='('){stack.push({cur,prev,bad});if(prev&&!bad){cur=prev.slice();load(cur);}else bad=true;prev=null;continue;}
       if(t===')'){if(!stack.length)continue;({cur,prev,bad}=stack.pop());if(!bad)load(cur);continue;}
-      t=t.replace(/^\d+\.+/,'').replace(/[!?]+$/,'');if(!t||/^(1-0|0-1|1\/2-1\/2|\*|½-½|\$\d+)$/.test(t)||bad)continue;
+      t=t.replace(/^\d+\.+/,'').replace(/[!?]+$/,'');if(!t||/^(1-0|0-1|1\/2-1\/2|\*|½-½|\$\d+)$/.test(t)||bad||notMove(t))continue;
       try{const m=w.play(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;}}}
-  if(out.flags)try{objSave('ot.flags',FLAGS);}catch(e){}
-  if(out.notes||out.marks)try{objSave('ot.notes',NOTES);objSave('ot.marks',MK);}catch(e){}
+  if(out.flags)try{objSave('ot.flags',FLAGS);}catch(e){out.full=true;}
+  if(out.notes||out.marks)try{objSave('ot.notes',NOTES);objSave('ot.marks',MK);}catch(e){out.full=true;}
   return out;}
 /* A move list copied from a page, as it comes: a pair or a single move per row, no dots, evals, piece symbols, 0-0, a title above.
    Rows that go on with the same game are joined; PGN with [tags], and one line per row, stay as they are. */
 function movesTidy(txt){if(/^\s*[\[{]\s*["{]/.test(txt))return txt;
+  const C=[],back=x=>x.replace(/\u0004(\d+)\u0004/g,(_,i)=>C[i]);txt=txt.replace(/\{[^}]*\}/g,c=>{C.push(c);return `\u0004${C.length-1}\u0004`;});/* the comments stay as they are */
   txt=txt.replace(/[♔♚]\uFE0E?/g,'K').replace(/[♕♛]\uFE0E?/g,'Q').replace(/[♖♜]\uFE0E?/g,'R').replace(/[♗♝]\uFE0E?/g,'B').replace(/[♘♞]\uFE0E?/g,'N').replace(/[♙♟]\uFE0E?/g,'').replace(/(^|[\s.])0-0(-0)?(?=[\s+#!?)]|$)/gm,(m,a,b)=>a+(b?'O-O-O':'O-O')).replace(/…/g,'...');
   /* PGN tags that lost their line breaks (a PGN inside a study's comment): each on its own row, a blank row before each game */
-  txt=txt.replace(/[“”„]/g,'"');
-  if(/\[[A-Z]\w*\s+"[^"\n]*"\s*\]/.test(txt)){let was=true;
-    return txt.replace(/\s*(\[[A-Z]\w*\s+"[^"\n]*"\s*\])[ \t]*/g,'\n$1\n').split('\n').filter(x=>x.trim()).map(x=>{const h=/^\s*\[[A-Z]\w*\s+"/.test(x),r=(h&&!was?'\n':'')+x;was=h;return r;}).join('\n');}
+  txt=txt.replace(/\[([A-Z]\w*)\s+[“”„]([^“”„"\n]*)[“”„]\s*\]/g,'[$1 "$2"]');
+  if(txt.search(TAGX)>=0){let was=true;
+    return back(txt.replace(new RegExp('\\s*('+TAGX.source+')[ \\t]*','g'),'\n$1\n').split('\n').filter(x=>x.trim()).map(x=>{const h=/^\s*\[[A-Z]\w*\s+"/.test(x),r=(h&&!was?'\n':'')+x;was=h;return r;}).join('\n'));}
+  txt=back(txt);
   const SAN=/(^|[\s.(])([KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](=?[QRBN])?|O-O(-O)?)[+#]?[!?]*(?=[\s),|{]|$)/,rows=txt.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
   const one=rows.length>3&&rows.every(x=>x.split(/\s+/).length===1)&&rows.some(x=>/^\d+\.*$/.test(x)),out=[];let open=0;
   for(const r of rows){const n=(r.match(/^(\d+)(?=[.\s]|$)(\.\.+)?/)||[]),more=open>0||/^[({)]/.test(r)||+n[1]>1||!!n[2]||(one&&!(+n[1]===1))
@@ -6042,52 +6072,66 @@ function movesTidy(txt){if(/^\s*[\[{]\s*["{]/.test(txt))return txt;
 /* A chapter with no moves on its board whose comment holds the moves ("here is the PGN: 1. d4 d5 …"): take them out of the comment.
    Other comments stay, on one row (a blank row inside one would cut the game). */
 function pgnLift(txt,why={}){why.fen=why.empty=0;const C=[],SAN=/(^|[\s.(])([KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h](x[a-h])?[1-8]|O-O)/,M=/(^|[\s:(])(1\s*\.+\s*([KQRBN]?[a-h]?x?[a-h][1-8]))/;
-  const own=txt.includes('[Source "'+PGN_SRC+'"]');/* our own export: the notes keep their rows */
-  const m=txt.replace(/\{([^}]*)\}/g,(_,c)=>{C.push(own?c.trim().replace(/[ \t]*\r?\n/g,'\u0002'):c);return `\u0001${C.length-1}\u0001`;}),un=(g,f)=>g.replace(/\u0001(\d+)\u0001/g,(_,i)=>f(C[i]));
-  return m.split(/(?=\[Event\s+")/).map(g=>{const own=un(g,()=>' ').replace(/\[\w+\s+"[^"\n]*"\s*\]/g,' ');
+  const m=txt.replace(/\{([^}]*)\}/g,(_,c)=>{C.push(c.trim().replace(/[ \t]*\r?\n/g,'\u0002'));return `\u0001${C.length-1}\u0001`;}),un=(g,f)=>g.replace(/\u0001(\d+)\u0001/g,(_,i)=>f(C[i]));why.var=0;/* \u0002 = a new row, given back by pgnExtras */
+  return m.split(/(?=\[Event\s+")/).map(g=>{const own=un(g,()=>' ').replace(TAGX,' ');
+    if(!CHESS_VAR.test(pgnTag(g,'Variant'))){why.var++;return '';}/* other rules: its moves would stop half way */
     const at=fenAt(g);if(at)try{new Chess().move(at);}catch(e){why.fen++;return '';}/* a board chess rules don't allow (no kings…) */
-    if(!at&&!SAN.test(own)&&/\u0001/.test(g)&&M.test(un(g,c=>' '+c+' ')))return un(g,c=>{const x=c.match(/\[[A-Z]\w*\s+"/)||c.match(M);if(!M.test(c))return ' ';return ' '+c.slice(x.index).replace(/\s+/g,' ')+' ';});
+    if(!at&&!SAN.test(own)&&/\u0001/.test(g)){
+      /* only if it really is a game: a text that just names some moves ("many play 1.e4, but…") stays a text, and what is around the moves is kept as a note */
+      const L=un(g,c=>{c=c.replace(/\u0002/g,' ');if(!M.test(c))return '{'+c+'}';const x=c.match(/\[[A-Z]\w*\s+"/)||c.match(M),mv=c.slice(x.index),q=pgnTree(mv.replace(TAGX,' ')),pre=c.slice(0,x.index).trim();
+        if(!q.leaves.some(l=>l.length>=(q.cut?4:2)))return '\u0005';const t=q.cut?c.replace(/\[[A-Z]\w*\s+"[^\]]*\]/g,' '):pre;return (t?' {'+t+'} ':' ')+mv+' ';});
+      if(!L.includes('\u0005')&&SAN.test(L.replace(/\{[^}]*\}/g,' ').replace(TAGX,' ')))return L;}
     if(!at&&/^\s*\[Event\s/.test(g)&&!SAN.test(own)&&!/\u0001/.test(g)){why.empty++;return '';}
     return un(g,c=>'{'+c.replace(/\s+/g,' ')+'}');}).join('');}
+/* the kinds of chess whose rules the app knows */
+const CHESS_VAR=/^(|\?|standard|chess|from position|chess ?960|fischer ?random.*)$/i;
 /* the PGN of a game (chess.com, Lichess or any with its two players and a result) is a game, not opening lines, wherever it is pasted or
    shared: it goes to Games and opens to be analysed; its comments and arrows become notes. Studies and PGNs with side lines are openings. */
 const CC_LINK=/chess\.com\/(?:[a-z]{2}\/)?(?:analysis\/)?(?:game\/)?(?:live|daily|computer|share|game)\/[\w-]+/i;
 const ccLinkMsg=()=>LI2('A chess.com link does not bring the moves','Un enlace de chess.com no trae las jugadas')+`<br><small>${LI2('In chess.com open the game, export the PGN and share it here or paste it.','En chess.com abre la partida, exporta el PGN y compártelo aquí o pégalo.')}</small>`;
-function ccGames(raw){if(!/\[(?:White|Black)\s+"/.test(raw))return [];
-  const G=movesTidy(raw).split(/(?=\[Event\s+")/).filter(x=>/\[\w+\s+"/.test(x)),one=x=>{const tag=k=>(x.match(new RegExp('\\['+k+'\\s+"([^"]*)"'))||[])[1]||'',nm=n=>/[^?.\-\s]/.test(n),at=tag('Site')+' '+tag('Link');
-    if(/lichess\.org\/study\//.test(x)||tag('StudyName')||tag('ChapterName')||tag('Orientation')||tag('FEN'))return null;
-    const cc=/chess\.com/i.test(at),play=nm(tag('White'))&&nm(tag('Black'));if(!cc&&!(play&&(/lichess\.org\/\w{8}/.test(at)||/^(1-0|0-1|1\/2-1\/2)$/.test(tag('Result'))&&!/\(/.test(x.replace(/\{[^}]*\}|\[[^\]]*\]/g,'')))))return null;
-    const p=gmParse(x.replace(/\n\s*https?:\/\/\S+\s*$/,'\n'));if(p&&!p.bad&&p.san.length){p.raw=x;return p;}return null;};
-  const P=G.map(one);return P.every(Boolean)?P:[];}
+function ccGames(raw){const no=Object.assign([],{rest:'',vr:0});if(!/\[(?:White|Black)\s+"/.test(raw))return no;
+  let vr=0;const rest=[],G=movesTidy(raw).split(/(?=\[Event\s+")/).filter(x=>/\[\w+\s+"/.test(x)),one=x=>{const tag=k=>pgnTag(x,k),nm=n=>/[^?.\-\s]/.test(n),at=tag('Site')+' '+tag('Link');
+    if(/lichess\.org\/study\//.test(x)||tag('StudyName')||tag('ChapterName')||tag('Orientation'))return null;
+    const cc=/chess\.com/i.test(at),play=nm(tag('White'))&&nm(tag('Black')),li=play&&/lichess\.org\/(?:game\/)?\w{8}/.test(at);
+    if(li&&!CHESS_VAR.test(tag('Variant'))){vr++;return 1;}/* atomic, crazyhouse…: said, not half read */
+    if(tag('FEN')){if(!li)return null;rest.push(x);return 1;}/* a game from a set-up position is kept with the lines */
+    if(!cc&&!(play&&(li||/^(1-0|0-1|1\/2-1\/2)$/.test(tag('Result'))&&!/\(/.test(x.replace(/\{[^}]*\}|\[[^\]]*\]/g,'')))))return null;
+    const p=gmParse(x.replace(/\n\s*https?:\/\/\S+\s*$/,'\n'));if(p&&!p.bad&&p.san.length){p.raw=x;p.vars=/\(/.test(x.replace(/\{[^}]*\}|\[[^\]]*\]/g,''));return p;}return null;};
+  const P=G.map(one);return P.every(Boolean)&&(vr||P.some(x=>x!==1))?Object.assign(P.filter(x=>x!==1),{rest:rest.join('\n\n'),vr}):no;}
 async function importText(raw){
-  {const G=ccGames(raw);if(G.length){gearClose();$('#impTxt').value='';for(const p of G)if(/\{[^}]*[^\s}]/.test(p.raw.replace(/\[%[^\]]*\]/g,''))||/\[%c[as]l/.test(p.raw))pgnExtras(pgnLift(p.raw));
-      const rs=G.reverse().map(gmAdd),r=rs[rs.length-1];
-      if(rs.length===1)gmOpen(r);boardNote(rs.length===1?LI2('Game imported','Partida importada')+`<br><small>${esc((r.w||'?')+' – '+(r.b||'?'))}</small>`:LI2(`${rs.length} games imported`,`${rs.length} partidas importadas`)+`<br><small>${LI2('Profile → Games → Imported','Perfil → Partidas → Importadas')}</small>`,3000);return;}
+  let pre='';{const G=ccGames(raw),vr=G.vr?LI2(`${G.vr} game${G.vr===1?'':'s'} of other kinds of chess left out`,`${G.vr} partida${G.vr===1?'':'s'} de otras variantes de ajedrez, sin importar`):'';if(G.vr&&!G.length&&!G.rest){gearClose();boardNote(LI2('No moves to import','No hay jugadas que importar')+`<br><small>${vr}</small>`,5000);return;}if(G.length){gearClose();$('#impTxt').value='';for(const p of G)if(/\{[^}]*[^\s}]/.test(p.raw.replace(/\[%[^\]]*\]/g,''))||/\[%c[as]l/.test(p.raw))pgnExtras(pgnLift(p.raw));
+      const gv=G.some(p=>p.vars)?LI2('Side lines of a game are not kept','De una partida no se guardan las variantes'):'',rs=G.reverse().map(gmAdd),r=rs[rs.length-1];
+      if(rs.length===1&&!G.rest)gmOpen(r);pre=(rs.length===1?LI2('Game imported','Partida importada')+`<br><small>${esc((r.w||'?')+' – '+(r.b||'?'))}</small>`:LI2(`${rs.length} games imported`,`${rs.length} partidas importadas`)+`<br><small>${LI2('Profile → Games → Imported','Perfil → Partidas → Importadas')}</small>`)+[vr,gv].filter(Boolean).map(x=>`<br><small>${x}</small>`).join('');
+      if(!G.rest){boardNote(pre,vr||gv?5000:3000);return;}raw=G.rest;pre+='<br>';}
+    else if(G.rest){raw=G.rest;pre=vr?vr+'<br>':'';}
     if(CC_LINK.test(raw)&&!/\b1\s*\./.test(raw)){gearClose();boardNote(ccLinkMsg(),5000);return;}}
 const PW={fen:0,empty:0},ex=await studyExpand(raw);
   if(ex.txt.length>10000){boardNote(LI2('Importing…','Importando…'),30000);await new Promise(r=>setTimeout(r,60));}/* seen before the work starts */
   ex.txt=movesTidy(/^\s*[\[{]\s*["{]/.test(ex.txt)?ex.txt:pgnLift(ex.txt,PW));gearClose();/* the menu would cover the result */
   if(ex.bad&&!ex.n){boardNote(LI2('Could not import the study.','No se pudo importar el estudio.')+`<br><small>${studyWhy(ex.why)}</small>`,5000);return;}
-  const arr=parseLines(ex.txt),pw=[PW.fen?LI2(`${PW.fen} chapter${PW.fen===1?' has a board':'s have boards'} that chess rules don't allow`,`${PW.fen} capítulo${PW.fen===1?' tiene un tablero imposible':'s tienen tableros imposibles'} (sin rey, por ejemplo)`):'',PW.empty?LI2(`${PW.empty} chapter${PW.empty===1?' is':'s are'} empty`,`${PW.empty} capítulo${PW.empty===1?' está vacío':'s están vacíos'}`):''].filter(Boolean).join('<br>');
+  const PC={},arr=parseLines(ex.txt,PC),pw=[PW.fen?LI2(`${PW.fen} chapter${PW.fen===1?' has a board':'s have boards'} that chess rules don't allow`,`${PW.fen} capítulo${PW.fen===1?' tiene un tablero imposible':'s tienen tableros imposibles'} (sin rey, por ejemplo)`):'',PW.var?LI2(`${PW.var} chapter${PW.var===1?'':'s'} of other kinds of chess left out`,`${PW.var} capítulo${PW.var===1?'':'s'} de otras variantes de ajedrez, sin importar`):'',PC.cut?LI2(`${PC.cut} chapter${PC.cut===1?' has':'s have'} a move that can't be played: imported up to there`,`${PC.cut} capítulo${PC.cut===1?' tiene':'s tienen'} una jugada que no se puede hacer: importado hasta ahí`):'',PW.empty?LI2(`${PW.empty} chapter${PW.empty===1?' is':'s are'} empty`,`${PW.empty} capítulo${PW.empty===1?' está vacío':'s están vacíos'}`):''].filter(Boolean).join('<br>');
   const txtOnly=!arr.length&&/\[Event\s/.test(ex.txt)&&/\{[^}]*[^\s}]/.test(ex.txt);
   if(!arr.length&&pw&&!txtOnly){boardNote(LI2('No moves to import','No hay jugadas que importar')+`<br><small>${pw}</small>`,5000);return;}
   if(!arr.length&&!txtOnly){boardNote('Nothing to import.<br><small>Paste lines or a PGN first.</small>',5000);return;}
-  let added=0,had=0,bad=0;const HAVE=new Set(lines.map(o=>o.side+'|'+o.moves.join(' ')));
+  let added=0,had=0,rep=0,bad=0;const HAVE=new Set(lines.map(o=>o.side+'|'+o.moves.join(' '))),NEW=new Set();/* had = from before; rep = the same line twice in what is imported now */
   for(const x of arr){
     const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:String(x.name||'Imported line').slice(0,80),side:x.side,moves:x.moves,created:Date.now()+added};
     if(!valid(l)){bad++;continue;}
     if(Array.isArray(x.missed)){const a=x.missed.map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<l.moves.length);if(a.length&&!isMissed(l)){miss[mkey(l)]=a;saveMiss();}}
-    {const k=l.side+'|'+l.moves.join(' ');if(HAVE.has(k)){had++;continue;}HAVE.add(k);}
+    {const k=l.side+'|'+l.moves.join(' ');if(NEW.has(k)){rep++;continue;}NEW.add(k);if(HAVE.has(k)){had++;continue;}}
     if(store){store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}else l.unsynced=true;
     lines.push(l);added++;
   }
-  const full=!saveCache();renderLines();
-  const xt=/\{/.test(ex.txt)?pgnExtras(ex.txt,arr.filter(x=>x.moves&&x.moves.length&&!base0(x.moves))):{notes:0,marks:0};if(xt.notes||xt.marks){try{renderBoard();noteUI();}catch(e){}}
+  let full=!saveCache();renderLines();
+  const xt=/\{/.test(ex.txt)?pgnExtras(ex.txt,arr.filter(x=>x.moves&&x.moves.length&&!base0(x.moves))):{notes:0,marks:0};if(xt.notes||xt.marks){try{renderBoard();noteUI();}catch(e){}}if(xt.full)full=true;
   if(added||xt.notes||xt.marks)$('#impTxt').value='';
   const xm=xt.notes||xt.marks?`<br><small>${LI2(`${xt.notes} note${xt.notes===1?'':'s'} · arrows/squares in ${xt.marks} position${xt.marks===1?'':'s'}`,`${xt.notes} nota${xt.notes===1?'':'s'} · flechas/casillas en ${xt.marks} posici${xt.marks===1?'ón':'ones'}`)}</small>`:'';
-  const sub=[had?LI2(`${had} you already had`,`${had} ya ${had===1?'la':'las'} tenías`):'',bad?LI2(`${bad} without moves the app can use`,`${bad} sin jugadas que la app pueda usar`):''].filter(Boolean).join(' · ');
-  boardNote((txtOnly?LI2('No moves, only text','Sin jugadas, solo texto'):added||!(had||bad)?LI2(`Imported ${added} line${added===1?'':'s'}`,`${added===1?'Importada':'Importadas'} ${added} línea${added===1?'':'s'}`):had?LI2('You already had these lines','Ya tenías estas líneas'):LI2('No moves to import','No hay jugadas que importar'))
-    +(sub?`<br><small>${sub}</small>`:'')+(full?`<br><small>${LI2('No room left on this device: they will be gone when you close the app','No queda espacio en el móvil: se perderán al cerrar la app')}</small>`:'')+(pw?`<br><small>${pw}</small>`:'')+xm+(ex.bad?`<br><small>${studyWhy(ex.why)}</small>`:''),added&&!ex.bad&&!full?3000:5000);
+  const sub=[had?LI2(`${had} you already had`,`${had} ya ${had===1?'la':'las'} tenías`):'',rep?LI2(`${rep} repeated`,`${rep} repetida${rep===1?'':'s'}`):'',bad?LI2(`${bad} without moves the app can use`,`${bad} sin jugadas que la app pueda usar`):''].filter(Boolean).join(' · ');
+  const res=pre+(txtOnly?LI2('No moves, only text','Sin jugadas, solo texto'):added||!(had||bad)?LI2(`Imported ${added} line${added===1?'':'s'}`,`${added===1?'Importada':'Importadas'} ${added} línea${added===1?'':'s'}`):had?LI2('You already had these lines','Ya tenías estas líneas'):LI2('No moves to import','No hay jugadas que importar'))
+    +(sub?`<br><small>${sub}</small>`:'')+(full?`<br><small>${LI2('No room left on this device: they will be gone when you close the app','No queda espacio en el móvil: se perderán al cerrar la app')}</small>`:'')+(pw?`<br><small>${pw}</small>`:'')+xm+(ex.bad?`<br><small>${studyWhy(ex.why)}</small>`:'');
+  /* chapters Lichess did not give: the card stays until it is closed, with their names */
+  if(ex.miss.length){$('#bnote').classList.remove('on');bkCard(`<b>${ex.miss.length===1?LI2('1 chapter is missing','Falta 1 capítulo'):LI2(ex.miss.length+' chapters are missing','Faltan '+ex.miss.length+' capítulos')}</b><small class="f" style="max-height:40vh;overflow:auto">${ex.miss.map(esc).join('<br>')}</small><small>${LI2('Lichess did not give them. Paste the link again later to try for them.','Lichess no los dio. Pega el enlace otra vez más tarde para probar con ellos.')}</small><small>${res}</small>`);return;}
+  boardNote(res,added&&!ex.bad&&!full&&!pw?3000:5000);
 }
 $('#impGo').onclick=()=>importText($('#impTxt').value);
 /* shared to the app (Android share menu): import the link or text right away */
@@ -6911,7 +6955,8 @@ function gmMeta(t){const o={},q=x=>x&&!/^[?\-]*$/.test(x)?x:'',el=x=>{const n=pa
   const e=(t.Termination||'').toLowerCase();for(const [r,a,b] of [[/checkmate/,'Checkmate','Jaque mate'],[/resign/,'Resignation','Abandono'],[/on time|forfeit/,'Time out','Tiempo'],[/stalemate/,'Stalemate','Ahogado'],[/abandon/,'Abandoned','Abandonada'],[/agreement|repetition|insufficient|50/,'Draw','Tablas']])if(r.test(e)){o.why=LANG==='es'?b:a;break;}
   return o;}
 function gmParse(t){t=String(t||'').trim();if(!t)return null;const g=new Chess();
-  try{g.loadPgn(t);const h=g.history();if(h.length){const tags={};for(const m of t.matchAll(/\[(\w+)\s+"([^"]*)"\]/g))tags[m[1]]=m[2];if(tags.FEN||(tags.SetUp==='1'))return null;const c=gmClkFromPgn(t,h.length,tags);return {san:h,w:tags.White,b:tags.Black,res:tags.Result,...gmMeta(tags),...(c||{})};}}catch(e){}
+  /* without the comments: two in a row (Lichess, analysed games) or a quote in a tag stop the reader */
+  try{g.loadPgn(t.replace(/\{[^}]*\}/g,' ').replace(/\\./g,' '));const h=g.history();if(h.length){const tags={};for(const m of t.replace(/\{[^}]*\}/g,' ').matchAll(new RegExp('\\[(\\w+)\\s+'+TAGV+'\\]','g')))tags[m[1]]=m[2].replace(/\\(.)/g,'$1');if(tags.FEN||(tags.SetUp==='1'))return null;const c=gmClkFromPgn(t,h.length,tags);return {san:h,w:tags.White,b:tags.Black,res:tags.Result,...gmMeta(tags),...(c||{})};}}catch(e){}
   const c=new Chess(),out=[];let s=t.replace(/\[[^\]]*\]/g,' ').replace(/\{[^}]*\}/g,' ').replace(/;[^\n]*/g,' ');
   for(let k=0;k<5&&/\([^()]*\)/.test(s);k++)s=s.replace(/\([^()]*\)/g,' ');
   for(let w of s.split(/\s+/)){w=w.replace(/^\d+\.+/,'').replace(/[!?]+$/,'').replace(/^\$\d+$/,'');if(!w||/^(1-0|0-1|1\/2-1\/2|½-½|\*)$/.test(w)||/^\d+\.*$/.test(w))continue;
@@ -7513,7 +7558,10 @@ const ccPics={};
 async function ccPic(r){if(r.site!=='chess.com')return;for(const c of ['w','b']){const n=String(r[c]||'').toLowerCase(),f=c+'Pic';if(r[f]||!/^[\w-]{2,30}$/.test(n))continue;
     if(ccPics[n]===undefined){ccPics[n]='';try{const x=await fetch('https://api.chess.com/pub/player/'+encodeURIComponent(n)),j=x.ok?await x.json():{};if(/^https:\/\/[\w.-]+\.(?:chesscomfiles|chess)\.com\/[^"'<>\s]+$/.test(j.avatar||''))ccPics[n]=j.avatar;}catch(e){}}
     if(!ccPics[n])continue;gmPatch(r.id,{[f]:ccPics[n]});r[f]=ccPics[n];if(gmRev&&gmRev.w===r.w&&gmRev.b===r.b&&gmRev.san.length===r.san.length){gmRev[f]=ccPics[n];gmRevPut();renderCaps();}}}
-$('#gmImp').onclick=()=>{const L=(e,x)=>LANG==='es'?x:e,p=gmParse($('#gmTx').value);
+$('#gmImp').onclick=async()=>{const L=(e,x)=>LANG==='es'?x:e,tx=$('#gmTx').value.replace(/^\uFEFF/,'');
+  /* a study, or a file with several games or with comments: the same import as in Settings */
+  if(ccGames(tx).length||/\[(?:StudyName|ChapterName|Orientation|FEN)\s+"/.test(tx)||(tx.match(/\[Event\s+"/g)||[]).length>1||tx.search(STUDY_RE)>=0){$('#gmMsg').textContent=L('Importing…','Importando…');await importText(tx);$('#gmTx').value='';if(!$('#gmOv').hidden){gmList();$('#gmMsg').innerHTML=$('#bkCard')?'':$('#bnote').innerHTML;}return;}
+  const p=gmParse(tx);
   if(!p&&CC_LINK.test($('#gmTx').value)){$('#gmMsg').innerHTML=ccLinkMsg();return;}
   if(!p){$('#gmMsg').textContent=L('No moves found.','No se encontraron jugadas.');return;}
   const r=gmAdd(p);$('#gmTx').value='';
