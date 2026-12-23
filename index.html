@@ -7758,7 +7758,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     $('#learnTitle').textContent=home?L('Learn','Aprender'):create?L('New training','Nuevo entrenamiento'):L('Free practice','Práctica libre');
     if(home){
       let best=0;try{best=Math.max(0,...Object.values(JSON.parse(ls.get('ot.vision')||'{}').hs||{}));}catch{}
-      const total=hist.filter(h=>h.res!=='sk').length,won=hist.filter(h=>h.res==='ok').length;
+      const total=hist.filter(h=>h.res!=='sk').length,won=hist.filter(h=>h.res==='ok').length,toReview=mistakes().length;
       content.innerHTML=`<div class="learnStats">${L('Puzzle rating','Puntuación de puzles')} <b>${Math.round(pzR)}</b>
         <small>${L('Recent attempts','Intentos recientes')} · ${won}/${total} ${L('solved','resueltos')} ${total?' · '+Math.round(won/total*100)+'%':''}</small></div>`+
         card('vision',badgesLearn('M2 12Q12 -3 22 12Q12 27 2 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0'),L('Board vision','Visión de tablero'),best?L('Best score','Mejor marca')+' '+best:L('Coordinates and moves','Coordenadas y jugadas'),best?'hero eye hasScore':'hero eye')+
@@ -7767,11 +7767,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         runs.map(training).join('')+
         '<h3>'+L('More ways to train','Más formas de entrenar')+'</h3>'+
         card('free','∞',L('Free practice','Práctica libre'),L('Rated · Choose difficulty, theme and opening','Con puntuación · Elige nivel, tema y apertura'))+
-        card('review','↻',L('Mistake review','Repasar errores'),mistakes().length+L(' to review · Unrated',' para repasar · Sin puntuación'))+
+        (toReview?card('review','↻',L('Mistake review','Repasar errores'),toReview+L(' to review · Unrated',' para repasar · Sin puntuación')):'')+
         card('mine','♟\uFE0E',L('Puzzles from my games','Puzles de mis partidas'),myText())+
-        card('history','◷',L('History','Historial'),L('Replay past puzzles','Repetir puzles anteriores'))+
-        (()=>{const a=drillsGet().filter(x=>!x.sk&&!x.q),c=a.filter(dClean).length;
-          return card('drills',badgesLearn('M4 20V10M10 20V4M16 20v-7M22 20H2'),L('Drill history','Historial de prácticas'),a.length?`${a.length} ${L(a.length===1?'line':'lines',a.length===1?'línea':'líneas')} · ${Math.round(c/a.length*100)}% ${L('clean','limpias')}`:L('Your opening drills, roasted','Tus prácticas de aperturas, sin piedad'));})();
+        card('hist','◷',L('History','Historial'),L('Puzzles and drills','Puzles y prácticas'));
       myAll().then(a=>{const e=a&&content.querySelector('[data-action=mine] small');if(e)e.textContent=myText();});
       if(!PZ.ix&&runs.some(r=>!r.name&&(r.th!==''||r.op!==''))){
         try{await loadIx();}catch{return;}
@@ -7782,6 +7780,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       }
       return;
     }
+    if(page==='hist'){const a=drillsGet().filter(x=>!x.sk&&!x.q),c=a.filter(dClean).length;
+      $('#learnTitle').textContent=L('History','Historial');
+      content.innerHTML=card('history','◷',L('Puzzle history','Historial de puzles'),L('Replay past puzzles','Repetir puzles anteriores'))+
+        card('drills',badgesLearn('M4 20V10M10 20V4M16 20v-7M22 20H2'),L('Drill history','Historial de prácticas'),a.length?`${a.length} ${L(a.length===1?'line':'lines',a.length===1?'línea':'líneas')} · ${Math.round(c/a.length*100)}% ${L('clean','limpias')}`:L('Your opening drills, roasted','Tus prácticas de aperturas, sin piedad'));return;}
     if(page==='drills'){$('#learnTitle').textContent=L('Drill history','Historial de prácticas');content.innerHTML=drillHist();return;}
     if(page==='dset'){$('#learnTitle').textContent=L('Last drill','Última práctica');content.innerHTML=dsetHtml();return;}
     content.textContent=L('Loading…','Cargando…');
@@ -7821,7 +7823,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const V=!I.done?L('Barely started. The lines are still waiting.','Apenas empezado. Las líneas siguen esperando.'):I.clean===I.done?L('Flawless. Do it again and make it look easy.','Impecable. Repítelo y que parezca fácil.'):I.clean/I.done>=.6?L('Decent. A rematch should fix the rest.','Decente. Una revancha arregla el resto.'):L('That one hurt. Time for a rematch.','Ese dolió. Toca revancha.');
     let h=`<div class="dhV dsHead"><div><b>${esc(I.title)}</b><small>${dAgo(s.u||s.t)} · ${I.n} ${L(I.n===1?'line':'lines',I.n===1?'línea':'líneas')} · ${I.done} ${L('done','hechas')} · ${I.clean} ${L('clean','limpias')}${I.miss?` · ${I.miss} ${L(I.miss===1?'mistake':'mistakes',I.miss===1?'fallo':'fallos')}`:''}${I.secs?' · '+dur(I.secs):''}<br>${V}</small></div><div class="dsAct"><button class="pri" data-action="dsetGo"${I.live?'':' disabled'}>${L('Drill again','Practicar otra vez')} (${I.live})</button><button data-action="dsetTree"${I.live?'':' disabled'}>${L('Show in tree','Ver en el árbol')}</button></div></div>`;
     return h;}
-  /* Learn > Drill history: verdict, numbers, last 14 days, openings, fun facts, recent lines */
+  /* Learn > History > Drill history: verdict, numbers, last 14 days, openings, fun facts, recent lines */
   function drillHist(){
     const all=drillsGet(),done=all.filter(x=>!x.sk&&!x.q),N=done.length,C=done.filter(dClean).length,pc=N?Math.round(C/N*100):0,es=LANG==='es';
     const pct=(a,b)=>b?Math.round(a/b*100):0,num=n=>n.toLocaleString(es?'es':'en');
@@ -7884,7 +7886,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   }
   function badgesLearn(path){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="${path}"/></svg>`;}
   window.learnSub=()=>!hub.hidden&&page!=='learn';/* a page inside Learn (phone Back goes up to Learn) */
-  $('#learnBack').onclick=()=>{if(page==='learn')hub.hidden=true;else showHub(page==='dset'?'drills':'learn');};
+  $('#learnBack').onclick=()=>{if(page==='learn')hub.hidden=true;else showHub({dset:'drills',drills:'hist'}[page]||'learn');};
   const shutManage=()=>{content.querySelectorAll('.manage').forEach(m=>{m.hidden=true;m.classList.remove('up');});content.querySelectorAll('[data-action=edit]').forEach(x=>x.setAttribute('aria-expanded','false'));};
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'&&!hub.hidden&&ov.hidden&&$('#viOv').hidden&&$('#pzHist').hidden){
@@ -7900,7 +7902,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(a==='retry'){showHub(page);return;}
     if(a==='new'||a==='free'){showHub(a);return;}
     if(a==='history'){$('#pzHistB').click();return;}
-    if(a==='drills'){showHub('drills');return;}
+    if(a==='hist'||a==='drills'){showHub(a);return;}
     if(a==='dset'){dsetId=b.dataset.id;showHub('dset');return;}
     if(a==='dsetGo'||a==='dsetTree'){const s=dsetsGet().find(x=>x.id===dsetId);if(!s)return;const ids=s.ids.filter(id=>lines.some(l=>l.id===id));if(!ids.length)return;
       if(a==='dsetTree'){window.treeForLines(ids);return;}
@@ -7908,7 +7910,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(a==='mine'){myStart();return;}
     if(a==='review'){
       const items=mistakes();
-      if(items.length)startReview(items,true);else b.querySelector('small').textContent=L('No mistakes to review yet','No hay errores para repasar');
+      if(items.length)startReview(items,true);else showHub('learn');
       return;
     }
     if(a==='edit'){
@@ -7942,7 +7944,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* PC: the puzzle board takes the main board's exact place and size, the side panel the side column's, the top bar the title row's. */
   function pcLay(){ovLay(ov);const e=$('#pzEng'),sd=ov.querySelector('.pzside');if(PORTRAIT.matches)ov.querySelector('.pzb').insertBefore(e,ov.querySelector('.pzbw'));else sd.prepend(e);}
   window.addEventListener('resize',()=>{if(!ov.hidden){pcLay();setTimeout(()=>{if(!ov.hidden)pcLay();},350);}});
-  const close=()=>{if(PZ.an)anExit();MY.stop?.();peStop();ov.hidden=true;if(!hub.hidden)showHub('learn');document.body.style.overflow='';scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);};
+  const close=()=>{if(PZ.an)anExit();MY.stop?.();peStop();ov.hidden=true;if(!hub.hidden)showHub(page==='hist'?'hist':'learn');/* a puzzle replayed from History goes back to it */document.body.style.overflow='';scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);};
   $('#bPuzzles').onclick=()=>showHub('learn');$('#pzClose').onclick=()=>{if(PZ.an)anExit();else close();};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden){if(PZ.an)anExit();else close();}});}
 
