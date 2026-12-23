@@ -78,10 +78,10 @@ h1 svg{flex:none}
 .pc.drag{opacity:.3}
 .km>.sq.chk .pc{transform:translate(-3%,6%) rotate(-88deg);transform-origin:50% 58%}
 #ghost{position:fixed;pointer-events:none;z-index:50;will-change:transform;background-size:88% 88%;background-position:center;background-repeat:no-repeat;display:none;transform:translate(-50%,-50%)}
-#promo,.pPick{position:absolute;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:20}
-#promo div,.pPick>div{display:flex;gap:8px;background:var(--panel);padding:10px;border-radius:10px}
-#promo button,.pPick button{width:72px;height:72px;padding:0;background-color:var(--lt);background-size:84%;background-repeat:no-repeat;background-position:center}
-.pPick{display:flex}
+#promo,.pPick{position:absolute;inset:0;z-index:20}#promo{display:none}
+#promo div,.pPick>div{position:absolute;width:12.5%;display:flex;flex-direction:column;background:#fff;border-radius:4px;overflow:hidden;box-shadow:0 3px 14px rgba(0,0,0,.6)}#promo .up,.pPick>.up{flex-direction:column-reverse}
+#promo button,.pPick button{display:block;width:100%;height:auto;min-height:0;min-width:0;aspect-ratio:1;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#fff}#promo i,.pPick i{display:block;width:100%;height:100%;background-size:88%;background-repeat:no-repeat;background-position:center}
+#promo div button:hover:not(:disabled),.pPick>div button:hover:not(:disabled){background:#e4e2df}#promo .no,.pPick .no{aspect-ratio:2;background:#f1f1f1;color:#8b8987;font-size:15px;font-weight:800;line-height:1}
 .nav{display:flex;gap:6px;margin:10px 0 0;flex-wrap:nowrap}
 .nav button{display:flex;align-items:center;justify-content:center;flex:1;min-width:44px;padding:0 8px}
 .nav .sp{flex:0 0 8px;min-width:0}#bSave.saved .ai path{fill:#81b64c}#acts #bSave.delL{background:#d9483e!important;color:#fff}#bSave.delL .ai{stroke:#fff}#acts #bSave.delL.sure{background:#a8281f!important}#nav #bFlag.on{color:#f0883e}#nav #bFlag.on path:last-child{fill:#f0883e}#moves button.fl{color:#f0883e}.lnFl{display:inline-flex;vertical-align:-2px;margin-left:5px}.tn.fam rect{fill:color-mix(in srgb,var(--fc) 14%,#3c3a37);stroke:color-mix(in srgb,var(--fc) 40%,#8f8b86)}.tn.flg rect{stroke:#f0883e;stroke-width:2.5}.tn .fl{fill:#f0883e;font-weight:800}.dgone{display:none!important}#acts .dm:has(>.dgone){display:none!important}#nav.drilling>button{flex:0 1 64px}#nav.empty{display:none!important}
@@ -4426,19 +4426,23 @@ function tryMove(from,to){
   if(ms.some(m=>m.promotion)){showPromo(from,to,g.turn());return true;}
   play(ms[0].san);return true;
 }
-/* promotion picker for the other boards (tree, puzzles, online): pick the piece; a tap outside cancels */
-function askPromo(host,color,cb){const old=host.querySelector(':scope>.pPick');if(old)old.remove();if(getComputedStyle(host).position==='static')host.style.position='relative';
+/* the piece to promote to, as on chess.com: a column on the promotion square, queen first, towards the middle of the board; the X or a tap outside cancels */
+function promoPut(box,sq,color){const d=box.firstElementChild,B=box.getBoundingClientRect(),r=sq.getBoundingClientRect(),b=sq.parentElement.getBoundingClientRect(),up=r.top+r.height/2>b.top+b.height/2;
+  d.className=up?'up':'';const w=Math.max(r.width,34),x=Math.min(r.left-B.left,B.width-w);/* the tree's board is small: big enough for a finger */d.style.cssText=`left:${x/B.width*100}%;width:${w/B.width*100}%;`+(up?`bottom:${(B.bottom-r.bottom)/B.height*100}%`:`top:${(r.top-B.top)/B.height*100}%`);
+  const es=LANG==='es',N=es?{q:'Dama',n:'Caballo',r:'Torre',b:'Alfil'}:{q:'Queen',n:'Knight',r:'Rook',b:'Bishop'};
+  d.innerHTML=['q','n','r','b'].map(t=>`<button data-p="${t}" aria-label="${N[t]}"><i class="${color}${t.toUpperCase()}"></i></button>`).join('')+`<button class="no" aria-label="${es?'Cancelar':'Cancel'}">✕</button>`;}
+/* for the other boards (tree, puzzles, online): bd = the board, to = the square, cb(piece or null) */
+function askPromo(host,bd,to,color,cb){const old=host.querySelector(':scope>.pPick');if(old)old.remove();if(getComputedStyle(host).position==='static')host.style.position='relative';
   const box=document.createElement('div'),t0=performance.now();let pd=0;box.className='pPick';
-  box.innerHTML='<div>'+['q','r','b','n'].map(t=>`<button class="${color}${t.toUpperCase()}" data-p="${t}" aria-label="${({q:'Queen',r:'Rook',b:'Bishop',n:'Knight'})[t]}"></button>`).join('')+'</div>';
+  box.innerHTML='<div></div>';
   for(const t of ['pointerdown','mousedown','touchstart'])box.addEventListener(t,e=>{e.stopPropagation();if(t==='pointerdown')pd=performance.now();});
   for(const t of ['pointerup','mouseup','touchend'])box.addEventListener(t,e=>e.stopPropagation());
-  box.addEventListener('click',e=>{e.stopPropagation();if(!(pd>t0))return;const b=e.target.closest('button');box.remove();cb(b?b.dataset.p:null);});
-  box.no=()=>{box.remove();cb(null);};host.appendChild(box);}
+  box.addEventListener('click',e=>{e.stopPropagation();if(!(pd>t0))return;const b=e.target.closest('button');box.remove();cb(b?.dataset.p||null);});
+  box.no=()=>{box.remove();cb(null);};host.appendChild(box);promoPut(box,bd.querySelector(`[data-s="${to}"]`),color);}
 function showPromo(from,to,color){
   pending={from,to};
-  const box=$('#promo'),inner=box.firstElementChild;
-  inner.innerHTML=['q','r','b','n'].map(t=>`<button class="${color}${t.toUpperCase()}" data-p="${t}" aria-label="Promote to ${({q:'queen',r:'rook',b:'bishop',n:'knight'})[t]}"></button>`).join('');
-  box.style.display='flex';box.dataset.t=performance.now();
+  const box=$('#promo');
+  box.style.display='block';box.dataset.t=performance.now();promoPut(box,boardEl.querySelector(`[data-s="${to}"]`),color);
 }
 $('#promo').addEventListener('pointerdown',e=>{e.stopPropagation();e.currentTarget.dataset.pd=performance.now();});
 $('#promo').addEventListener('click',e=>{
@@ -4446,7 +4450,7 @@ $('#promo').addEventListener('click',e=>{
   if(!pending)return;
   if(!(+box.dataset.pd>+box.dataset.t))return; // on touch, the tap that opened the picker also fires a click on it: only accept a click that started on the picker
   const {from,to}=pending;pending=null;box.style.display='none';
-  if(!b){sel=null;renderBoard();return;}
+  if(!b?.dataset.p){sel=null;renderBoard();return;}
   const m=cur().moves({square:from,verbose:true}).find(m=>m.to===to&&m.promotion===b.dataset.p);
   if(m)play(m.san);
 });
@@ -5403,7 +5407,7 @@ $('#trCut').onclick=e=>{e.stopPropagation();if(pvArm!=='trCut')return;const b=$(
 function trTap(sq){const n=TR.cur;if(!n)return;const path=n.mv.slice(0,TR.k),g=new Chess();for(const m of path)g.move(m);
   {const [eg,er]=repOf(path);if(endReason(eg,er)){TR.sel=null;trPrev(n,TR.k);return;}}
   if(TR.sel&&TR.sel!==sq){const ms=g.moves({square:TR.sel,verbose:true}).filter(m=>m.to===sq);
-    if(ms.length){if(ms.some(x=>x.promotion)){askPromo($('#trBoard'),g.turn(),pp=>{TR.sel=null;const m=pp&&ms.find(x=>x.promotion===pp);if(m)trPlay(path.concat([m.san]));else trPrev(n,TR.k);});return;}
+    if(ms.length){if(ms.some(x=>x.promotion)){askPromo($('#trBoard'),$('#trBoard'),ms[0].to,g.turn(),pp=>{TR.sel=null;const m=pp&&ms.find(x=>x.promotion===pp);if(m)trPlay(path.concat([m.san]));else trPrev(n,TR.k);});return;}
       const m=ms[0];TR.sel=null;trPlay(path.concat([m.san]));return;}}
   const pc=g.get(sq);TR.sel=pc&&pc.color===g.turn()&&TR.sel!==sq?sq:null;trPrev(n,TR.k);}
 function trPlay(np){const bd=$('#trBoard'),was=pcMap(bd);trPlay0(np);animBoard(bd,was);}
@@ -7297,14 +7301,11 @@ const unhide=()=>{};
       if(menu.open){if(leaving&&!undo&&run.length){undo=true;run.forEach(a=>a.reverse());}return;}
       const v=sel=>{const e=$(sel);return !!e&&!e.hidden;},stay=()=>{if(!curN)lbPush(1);};
       const tap=sel=>{const b=$(sel);if(b)b.click();return stay();};
-      if(v('#cropOv'))return tap('#cropNo');
-      if(v('#dxOv'))return tap('#dxNo');
+      if(topBack())return stay();
       if(v('#noteOv'))return tap('#noteX');
       if(v('#pzHist'))return tap('#pzHistX');
       if(v('#repOv'))return tap('#repX');
-      if(v('#gmOv'))return tap('#gmX');
       if(v('#viOv')){if(window.viAsk())return stay();return tap('#viClose');}
-      if(v('#pzOv')&&v('#pzOv #gearMenu'))return tap('#gear');
       if(v('#pzOv'))return tap('#pzClose');
       if(v('#treeOv')){if(!$('#trGapL').hidden){$('#trGapL').hidden=true;return stay();}if(window.treeFromBoard){window.treeFromBoard=false;$('#trClose').click();pgCloseAll();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();return stay();}return tap('#trClose');}
       if(window.learnSub&&window.learnSub())return tap('#learnBack');
@@ -7381,22 +7382,26 @@ function botEnd(){BOT.on=false;BOT.id=null;BOT.ask++;BOT.f=null;BOT.go=false;BOT
 /* Esc = Back. This one runs before the screens' own (they handle Esc themselves, each next to its code): what lies on top of
    anything (photo, question, settings, piece to promote to, Games) closes alone, and the main board goes one step back:
    analysis of a drill -> drill, drill -> asks, errors -> review -> where it was opened. A key held down counts once. */
+const shown=q=>{const x=$(q);return !!x&&!x.hidden;},onBoard=()=>!PG.length&&!['#treeOv','#viOv','#pzOv','#onOv','#learn'].some(shown);
+/* for Esc and for the phone's Back (popstate): closes what lies on top, alone. false = nothing there */
+function topBack(){
+  if(shown('#cropOv')){$('#cropNo').click();return true;}
+  if(shown('#dxOv')){$('#dxNo').click();return true;}
+  if(['#noteOv','#pzHist','#repOv'].some(shown))return false;
+  if(shown('#gearMenu')){$('#gear').click();return true;}
+  const pk=[...document.querySelectorAll('.pPick')].find(x=>x.offsetParent);if(pk){pk.no();return true;}
+  if(pending){pending=null;$('#promo').style.display='none';sel=null;renderBoard();return true;}
+  if(shown('#gmOv')){$('#gmX').click();return true;}
+  if(!onBoard())return false;
+  if(!pop.hidden){closePop();return true;}
+  if(shown('#anaBar')){$('#anaGo').click();return true;}
+  return false;}
 addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||$('#landing')?.open||window.MATE?.busy()||document.querySelector('.epic'))return;
-  const v=q=>{const x=$(q);return !!x&&!x.hidden;},did=()=>{e.preventDefault();e.stopImmediatePropagation();},tap=q=>{did();$(q).click();};
-  if(e.repeat)return did();
-  if(v('#cropOv'))return tap('#cropNo');
-  if(v('#dxOv'))return tap('#dxNo');
-  if(['#noteOv','#pzHist','#repOv'].some(v))return;
-  const pk=[...document.querySelectorAll('.pPick')].find(x=>x.offsetParent);if(pk){did();return pk.no();}
-  if(pending){did();pending=null;$('#promo').style.display='none';sel=null;return renderBoard();}
-  if(v('#gearMenu'))return tap('#gear');
-  if(v('#gmOv'))return tap('#gmX');
-  if(PG.length||['#treeOv','#viOv','#pzOv','#onOv','#learn'].some(v))return;
-  if(!pop.hidden){did();return closePop();}
-  if(e.target.closest?.('textarea,input:not([type=checkbox]):not([type=range])'))return;
-  if(v('#anaBar'))return tap('#anaGo');
+  const did=()=>{e.preventDefault();e.stopImmediatePropagation();};
+  if(e.repeat||topBack())return did();
+  if(['#noteOv','#pzHist','#repOv'].some(shown)||!onBoard()||e.target.closest?.('textarea,input:not([type=checkbox]):not([type=range])'))return;
   if(drill){did();return drillExitAsk();}
-  if(GRV.on)return tap('#grvX');
+  if(GRV.on){did();return $('#grvX').click();}
   if(grvBack())did();},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.length){e.stopPropagation();pgBack();}},true);
 $('#prNm').addEventListener('input',()=>{const o=prGet();o.name=$('#prNm').value.trim().slice(0,window.ACC?.signedIn()?20:30);prPut(o);if($('#prNmMsg'))$('#prNmMsg').textContent='';});
@@ -7596,9 +7601,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function theirs(){if(PZ.step>=PZ.p.mv.length){finish();return;}PZ.busy=true;setTimeout(()=>{apply(PZ.p.mv[PZ.step++]);PZ.busy=false;draw();
     if(PZ.step>=PZ.p.mv.length)finish();else if(!PZ.done)msg((LANG==='es'?`Te toca (${PZ.me==='w'?'blancas':'negras'})`:`Your move (${PZ.me==='w'?'White':'Black'})`));},380);}
   function tryMove(from,to,pp){if(PZ.an){const ms=PZ.g.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!ms.length)return false;
-      if(ms.some(x=>x.promotion)&&!pp){askPromo(bd.parentElement,PZ.g.turn(),p=>{if(p)tryMove(from,to,p);else{PZ.sel=null;draw();}});return true;}anMove(ms.find(x=>x.promotion===pp)||ms[0]);return true;}
+      if(ms.some(x=>x.promotion)&&!pp){askPromo(bd.parentElement,bd,to,PZ.g.turn(),p=>{if(p)tryMove(from,to,p);else{PZ.sel=null;draw();}});return true;}anMove(ms.find(x=>x.promotion===pp)||ms[0]);return true;}
     if(PZ.done||PZ.busy)return false;const want=PZ.p.mv[PZ.step];const ms=PZ.g.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!ms.length)return false;
-    if(ms.some(x=>x.promotion)&&!pp){askPromo(bd.parentElement,PZ.g.turn(),p=>{if(p)tryMove(from,to,p);else{PZ.sel=null;draw();}});return true;}
+    if(ms.some(x=>x.promotion)&&!pp){askPromo(bd.parentElement,bd,to,PZ.g.turn(),p=>{if(p)tryMove(from,to,p);else{PZ.sel=null;draw();}});return true;}
     const m=ms.find(x=>x.promotion===pp)||ms[0];
     const g2=new Chess(PZ.g.fen());g2.move({from:m.from,to:m.to,promotion:m.promotion});
     const ok=uci(m)===want||g2.isCheckmate();PZ.sel=null;if(ok){PZ.hint=null;PZ.arrow=null;PZ.hintLv=0;hintUI();}
@@ -8288,7 +8293,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     else{const next=a.mv.slice(0,a.at).concat(san);if(!a.vars.length)a.vars.push(a.mv);const ex=a.vars.find(q=>follows(q,next,next.length));if(!ex)a.vars.push(next);a.mv=ex||next;a.at++;}}
   function anGo(n,path){const a=AN;if(path&&!follows(a.mv,path,n))a.mv=path;a.at=Math.max(0,Math.min(a.mv.length,n));a.mv=a.vars.find(q=>follows(q,a.mv,a.at))||a.mv;sl=null;}
   function anMove(f,t,pp){const {g}=anG(),ms=g.moves({square:f,verbose:true}).filter(m=>m.to===t);if(!ms.length)return false;
-    if(ms.some(x=>x.promotion)&&!pp){if(GS.q)pp='q';else{const c=g.turn();askPromo(bd.parentElement,c,p=>{if(p&&AN)anMove(f,t,p);else{sl=null;draw();}});return true;}}
+    if(ms.some(x=>x.promotion)&&!pp){if(GS.q)pp='q';else{const c=g.turn();askPromo(bd.parentElement,bd,t,c,p=>{if(p&&AN)anMove(f,t,p);else{sl=null;draw();}});return true;}}
     const m=ms.find(x=>x.promotion===pp)||ms[0],r=g.move({from:m.from,to:m.to,promotion:m.promotion});anPlay(r.san);sl=null;
     try{sfx(r.captured?'capture':'move');}catch(e){}draw();ui();return true;}
   /* the same layout as the board's move list: rows of two moves, side lines indented under the move they leave */
@@ -8349,7 +8354,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   addEventListener('pointerup',e=>{if(!od||e.pointerId!==od.id)return;const d=od;od=null;const t=sqAt(e.clientX,e.clientY)||d.to;omkToggle(d.from,t,mkCol(e,t!==d.from));},true);
   function onCaps(){if(!G)return;const [t,b]=capsHTML((AN?anG().g:G.g).board()/* analysing: what is taken in the analysis; leaving it brings the game's back */,G.col),T=$('#onTop .onCap'),B=$('#onBot .onCap');if(T)T.innerHTML=t;if(B)B.innerHTML=b;}
   async function tryMove(f,t,pp){if(!myTurn()||!live())return false;const ms=G.g.moves({square:f,verbose:true}).filter(m=>m.to===t);if(!ms.length)return false;
-    if(ms.some(x=>x.promotion)&&!pp){if(GS.q)pp='q';else{askPromo(bd.parentElement,G.col,p=>{if(p&&myTurn())tryMove(f,t,p);else{sl=null;draw();}});return true;}}
+    if(ms.some(x=>x.promotion)&&!pp){if(GS.q)pp='q';else{askPromo(bd.parentElement,bd,t,G.col,p=>{if(p&&myTurn())tryMove(f,t,p);else{sl=null;draw();}});return true;}}
     const m=ms.find(x=>x.promotion===pp)||ms[0],u=m.from+m.to+(m.promotion||'');const prev=G.g.fen(),pl=G.last;
     const daily=needCf();G.g.move({from:m.from,to:m.to,promotion:m.promotion});G.last=[m.from,m.to];G.moves.push(u);sl=null;if(daily||!G.g.isCheckmate()||!mateArm(m,1))try{sfx(m.captured?'capture':'move');}catch(e){}
     /* with Confirm moves on: the move waits on the board, with No / Yes in the middle of it */
