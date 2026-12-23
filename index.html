@@ -5748,7 +5748,7 @@ const BK_P=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'tst.':'';
 function bkKeys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!k||!k.startsWith(BK_P+'ot.'))continue;const n=k.slice(BK_P.length);if(!BK_SKIP.has(n)&&n.length<80)a.push(n);}}catch(e){}return a;}
 /* choices, not progress: the ones in the backup win (a new device already has its own from the first start) */
 const BK_SET=new Set('theme pieces lang sound anim mate legal coords eln ebar grf arrMe arrThem rvArrMe rvArrThem elo eloT spd popSrc autoQ zen cfmL cfmD exOpen movesOpen movesOne rvMoves linesOpen onCol onRated onTc2 onTcMore liTc botLv pz trBoardW'.split(' ').map(k=>'ot.'+k));
-const BK_CAP={'ot.anOp':4000,'ot.pzHist':1000,'ot.games':300,'ot.drills':600,'ot.pzSeen':800,'ot.ratedG':50};
+const BK_CAP={'ot.anOp':4000,'ot.pzHist':1000,'ot.games':300,'ot.drills':600,'ot.pzSeen':800,'ot.myPz':1000,'ot.ratedG':50};
 /* backup value + this device's value -> merged value (null = keep this device's). Lists: union (same entry once: the newer one, or completed with what
    only the backup knows, such as a game's analysis), kept in their order and size; squares records: the higher;
    objects: what this device has wins, the rest is added; puzzle rating: the side with more puzzles played; other single values: only if missing here */
@@ -7493,9 +7493,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const snd=m=>{if(EPM.arm)return;try{sfx(m&&m.captured?'capture':'move')}catch(e){}};
   const uci=m=>m.from+m.to+(m.promotion||'');
   function apply(u){const m=PZ.g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});PZ.last=[m.from,m.to];snd(m);return m;}
-  function rate(win){if(PZ.rated)return;PZ.rated=true;const K=pzN<20?40:20,e=1/(1+Math.pow(10,(PZ.p.r-pzR)/400)),d=K*((win?1:0)-e);pzR=Math.max(100,pzR+d);pzN++;
+  function rate(win){if(!win&&PZ.p.my)PZ.p.miss=true;if(PZ.rated)return;PZ.rated=true;const K=pzN<20?40:20,e=1/(1+Math.pow(10,(PZ.p.r-pzR)/400)),d=K*((win?1:0)-e);pzR=Math.max(100,pzR+d);pzN++;
     ls.set('ot.pzR',String(Math.round(pzR)));ls.set('ot.pzN',String(pzN));logP(win?'ok':'no',Math.round(pzR));showR(d);}
-  function info(){const p=PZ.p;$('#pzInfo').innerHTML=`${L('Puzzle rating','Puntuación del puzle')} <b>${p.r}</b> · ${p.th.map(nice).map(esc).join(', ')}${p.op?`<br>${esc(p.op)}`:''}<br><a href="https://lichess.org/training/${esc(p.id)}" target="_blank" rel="noopener">lichess.org/training/${esc(p.id)}</a>`;}
+  function info(){const p=PZ.p;if(p.my){myInfo();return;}$('#pzInfo').innerHTML=`${L('Puzzle rating','Puntuación del puzle')} <b>${p.r}</b> · ${p.th.map(nice).map(esc).join(', ')}${p.op?`<br>${esc(p.op)}`:''}<br><a href="https://lichess.org/training/${esc(p.id)}" target="_blank" rel="noopener">lichess.org/training/${esc(p.id)}</a>`;}
   /* Before the puzzle is done: ‹ › step back through the moves played so far (view only); a tap on the board returns to the live position. */
   function vwUI(){if(PZ.an)return;const a=$('#pzAPrv'),n=$('#pzANxt'),on=!!PZ.p&&!PZ.done;a.hidden=n.hidden=!on;if(!on)return;
     const v=PZ.vw==null?PZ.step:PZ.vw;a.disabled=v<=0;n.disabled=PZ.vw==null;}
@@ -7503,7 +7503,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* History: every puzzle you finish, fail or skip (retries and replays are not logged). ot.pzHist, newest first. */
   const hist=prPuzzleHistory();
   function logP(res,elo){const p=PZ.p;if(!p||PZ.logged)return;PZ.logged=true;hist.unshift({id:p.id,fen:p.fen,mv:p.mv.join(' '),r:p.r,th:p.th,op:p.op,res,t:Date.now(),elo});if(hist.length>1000)hist.length=1000;ls.set('ot.pzHist',JSON.stringify(hist));}
-  function finish(){if(review&&!PZ.failed&&!PZ.p.visitor)mastered();PZ.vw=null;PZ.done=true;PZ.sel=null;PZ.hint=null;PZ.arrow=null;PZ.hintLv=0;if(!PZ.failed)rate(true);if(!PZ.counted)runResult(!PZ.failed);msg(PZ.failed?'Solved, with help.':'Solved! ✓','ok');info();draw();anUI();}
+  const doneMsg=()=>msg(PZ.p.my&&PZ.p.alt?L('Good move! The best was ','¡Buena jugada! La mejor era ')+PZ.p.my.best:PZ.failed?'Solved, with help.':'Solved! ✓','ok');
+  function finish(){if(PZ.p.my){if(!PZ.p.miss)mySolved(PZ.p.id);}else if(review&&!PZ.failed&&!PZ.p.visitor)mastered();PZ.vw=null;PZ.done=true;PZ.sel=null;PZ.hint=null;PZ.arrow=null;PZ.hintLv=0;if(!PZ.failed)rate(true);if(!PZ.counted)runResult(!PZ.failed);doneMsg();info();draw();anUI();}
   function theirs(){if(PZ.step>=PZ.p.mv.length){finish();return;}PZ.busy=true;setTimeout(()=>{apply(PZ.p.mv[PZ.step++]);PZ.busy=false;draw();
     if(PZ.step>=PZ.p.mv.length)finish();else if(!PZ.done)msg((LANG==='es'?`Te toca (${PZ.me==='w'?'blancas':'negras'})`:`Your move (${PZ.me==='w'?'White':'Black'})`));},380);}
   function tryMove(from,to,pp){if(PZ.an){const ms=PZ.g.moves({square:from,verbose:true}).filter(m=>m.to===to);if(!ms.length)return false;
@@ -7514,7 +7515,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const g2=new Chess(PZ.g.fen());g2.move({from:m.from,to:m.to,promotion:m.promotion});
     const ok=uci(m)===want||g2.isCheckmate();PZ.sel=null;if(ok){PZ.hint=null;PZ.arrow=null;PZ.hintLv=0;hintUI();}
     if(ok){if(g2.isCheckmate())mateArm(m);apply(uci(m));PZ.step++;draw();if(PZ.step>=PZ.p.mv.length||g2.isCheckmate()){PZ.step=PZ.p.mv.length;finish();}else{msg('Best move! Keep going.','ok');theirs();}return true;}
-    PZ.failed=true;rate(false);PZ.bad=[from,to];msg('Not the move. Try again.','bad');try{sfx('wrong')}catch(e){}draw();setTimeout(()=>{PZ.bad=null;draw();},600);return true;}
+    if(PZ.p.my&&uci(m)!==PZ.p.my.bad){myJudge(m);return true;}
+    wrong(from,to);return true;}
+  function wrong(from,to){PZ.failed=true;rate(false);PZ.bad=[from,to];msg('Not the move. Try again.','bad');try{sfx('wrong')}catch(e){}draw();setTimeout(()=>{PZ.bad=null;draw();},600);}
   async function next(){if(PZ.an)anExit(true);if(PZ.p&&!PZ.done)logP(PZ.failed?'no':'sk');if(PZ.p&&!PZ.done&&!PZ.counted)runResult(false);PZ.busy=true;PZ.done=false;PZ.counted=false;$('#pzInfo').innerHTML='';msg('Loading…');let p=null;
     try{const r=run();if(r){for(const w of [25,60,120,250]){p=await pick({lo:r.elo-w,hi:r.elo+w,th:r.th,op:r.op,side:r.side});if(p)break;}}else p=await pick();}catch(e){msg('Could not load puzzles. Check your connection.','bad');PZ.busy=false;return;}
     if(!p){msg(run()?'No puzzles left near this level for this theme/opening.':'No puzzles match these filters.','bad');PZ.busy=false;return;}
@@ -7524,14 +7527,14 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* Analysis: free moves from the current puzzle position, with its own engine (2 lines). Opening it before solving counts as a miss. */
   const PE={w:null,fen:'',lines:[],busy:false,skip:0,raf:0};
   function peInit(){if(PE.w||typeof Worker==='undefined')return;try{PE.w=new Worker('engine/stockfish-19-lite-single.js');}catch(e){PE.w=null;return;}
-    PE.w.onmessage=e=>{const t=String(e.data);if(t.startsWith('bestmove')){if(PE.skip>0)PE.skip--;else PE.busy=false;return;}
+    PE.w.onmessage=e=>{const t=String(e.data);if(t.startsWith('bestmove')){if(PE.skip>0)PE.skip--;else{PE.busy=false;const f=PE.cb;PE.cb=null;if(f)f();}return;}
       if(PE.skip>0||!t.startsWith('info')||t.indexOf(' pv ')<0)return;const m=t.match(/ multipv (\d+)/),sc=t.match(/ score (cp|mate) (-?\d+)/),pv=t.split(' pv ')[1];if(!sc||!pv)return;
       const sgn=PE.fen.split(' ')[1]==='w'?1:-1;PE.lines[m?+m[1]-1:0]={mate:sc[1]==='mate',v:+sc[2]*sgn,pv:pv.trim().split(' ').slice(0,10)};
       if(!PE.raf)PE.raf=requestAnimationFrame(()=>{PE.raf=0;peDraw();});};
-    PE.w.postMessage('uci');PE.w.postMessage('setoption name MultiPV value 2');PE.w.postMessage('isready');}
-  function peStop(){if(PE.w&&PE.busy){PE.skip++;PE.busy=false;PE.w.postMessage('stop');}}
+    PE.w.postMessage('uci');PE.w.postMessage('isready');}
+  function peStop(){PE.cb=null;if(PE.w&&PE.busy){PE.skip++;PE.busy=false;PE.w.postMessage('stop');}}
   function peGo(){peInit();if(!PE.w)return;peStop();PE.fen=PZ.g.fen();PE.lines=[];
-    if(!PZ.g.isGameOver()){PE.w.postMessage('position fen '+PE.fen);PE.w.postMessage('go depth 18 movetime 3000');PE.busy=true;}peDraw();}
+    if(!PZ.g.isGameOver()){PE.w.postMessage('setoption name MultiPV value 2');PE.w.postMessage('position fen '+PE.fen);PE.w.postMessage('go depth 18 movetime 3000');PE.busy=true;}peDraw();}
   function peDraw(){const el=$('#pzEng');el.hidden=!PZ.an;if(!PZ.an)return;const g=PZ.g,fen=g.fen(),ln=el.querySelector('.elines'),W=el.querySelector('.pzEW'),T=el.querySelector('.pzET');
     const bar=(l,txt)=>{const p=l.mate?(l.v>0?100:0):50+50*(2/(1+Math.exp(-0.00368*l.v))-1);W.style.width=Math.max(2,Math.min(98,p))+'%';T.textContent=txt.replace('−','-');T.classList.toggle('blk',p<50);};
     if(g.isGameOver()){const t=g.isCheckmate()?(g.turn()==='w'?'0-1, checkmate':'1-0, checkmate'):'½-½, draw';ln.innerHTML=`<div class="wait">${t}</div><div class="wait"></div>`;bar(g.isCheckmate()?{mate:true,v:g.turn()==='w'?-1:1}:{mate:false,v:0},g.isCheckmate()?(g.turn()==='w'?'0-1':'1-0'):'½');return;}
@@ -7554,11 +7557,11 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     /* start from the puzzle's first position with the whole solution loaded: step through it, or branch off with other moves */
     const g=new Chess(PZ.p.fen),mv=[];for(const u of PZ.p.mv){try{mv.push(g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);}catch(e){break;}}
     PZ.an={fen0:PZ.p.fen,mv,i:0,last:null,end:PZ.g.fen(),endLast:PZ.last};PZ.hint=null;anSet(0);}
-  function anExit(quiet){const a=PZ.an;if(!a)return;PZ.an=null;peStop();PZ.g=new Chess(a.end);PZ.last=a.endLast;PZ.sel=null;anUI();if(!quiet){draw();msg(PZ.failed?'Solved, with help.':'Solved! ✓','ok');}}
+  function anExit(quiet){const a=PZ.an;if(!a)return;PZ.an=null;peStop();PZ.g=new Chess(a.end);PZ.last=a.endLast;PZ.sel=null;anUI();if(!quiet){draw();doneMsg();}}
   $('#pzAn').onclick=()=>PZ.an?anExit():anEnter();
   /* Retry the same puzzle once it is done: just practice, the rating and progress level were already counted */
   $('#pzRetry').onclick=()=>{if(!PZ.p||!PZ.done||PZ.busy)return;replay(PZ.p);};
-  function replay(p){if(PZ.an)anExit(true);if(PZ.p&&!PZ.done&&!PZ.counted)runResult(false);if(PZ.p&&!PZ.done)logP('sk');PZ.p=p;PZ.logged=true;PZ.me=new Chess(p.fen).turn()==='w'?'b':'w';info();
+  function replay(p){if(PZ.an)anExit(true);if(PZ.p&&!PZ.done&&!PZ.counted)runResult(false);if(PZ.p&&!PZ.done)logP('sk');PZ.p=p;p.alt=false;PZ.logged=true;PZ.me=new Chess(p.fen).turn()==='w'?'b':'w';info();
     PZ.g=new Chess(p.fen);PZ.vw=null;PZ.step=0;PZ.sel=null;PZ.done=false;PZ.failed=false;PZ.rated=true;PZ.counted=true;PZ.hint=null;PZ.arrow=null;PZ.hintLv=0;PZ.bad=null;PZ.last=null;PZ.busy=true;draw();anUI();
     msg((LANG==='es'?`Juegan ${PZ.me==='w'?'blancas':'negras'}`:`${PZ.me==='w'?'White':'Black'} to play`));setTimeout(()=>{apply(p.mv[PZ.step++]);PZ.busy=false;draw();msg((LANG==='es'?`Te toca (${PZ.me==='w'?'blancas':'negras'})`:`Your move (${PZ.me==='w'?'White':'Black'})`));},500);}
   {const H=$('#pzHist'),list=()=>{const ago=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?L('now','ahora'):m<60?m+' min':m<1440?Math.round(m/60)+' h':Math.round(m/1440)+(LANG==='es'?' d':' d');};
@@ -7645,6 +7648,61 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const h=hist.find(h=>h.id===PZ.p.id&&h.res!=='sk');
     if(h){h.mastered=true;ls.set('ot.pzHist',JSON.stringify(hist));}
   }
+  /* Puzzles from my games: your own mistakes and blunders (not inaccuracies) in games that already have a report, newest game first. Nothing is analysed again:
+     they are worked out from the saved games each time, and only the solved ones are stored (ot.myPz: a hash of the position each, newest last, 1000 at most).
+     A report knows the best move but not whether others were as good, so another move is checked by the engine when you play it (myJudge). */
+  const MY={games:new Map(),list:null,job:0};
+  const myDone=()=>{try{const a=JSON.parse(ls.get('ot.myPz')||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[];}catch(e){return [];}};
+  function mySolved(id){const a=myDone();if(!a.includes(id)){a.push(id);ls.set('ot.myPz',JSON.stringify(a.slice(-1000)));}}
+  function myGame(r){
+    const p=r.rep,me=gmSide(r)||(CC.list.includes(r)?r.col:null),out=[];
+    if(p?.v!==2||typeof p.b!=='string'||typeof p.j!=='string'||typeof p.s!=='string'||!me||!/[mb]/.test(p.j))return out;
+    const key=p.j+p.b+me,old=MY.games.get(r.id);if(old?.key===key)return old.out;
+    try{
+      const x=Array.isArray(r.san)?r:{...r,...(({san,clk,t0,inc})=>({san,clk,t0,inc}))(gmParse(r.pgn))},san=x.san,s=repS(p,san),g=new Chess(),sq=c=>'abcdefgh'[c&7]+((c>>3)+1);
+      if(san.length===p.j.length){
+        /* k>0: the opponent's move is shown first. Below 25% the game was already lost */
+        const ks=[...p.j].map((q,k)=>/[mb]/.test(q)&&k&&k%2===(me==='w'?0:1)&&p.b[k*2]>' '&&(k%2?100-accW(s[k]):accW(s[k]))>=25?k:-1).filter(k=>k>0);
+        let fen='',pv='';for(let k=0;k<=(ks.at(-1)??-1);k++){
+          const at=ks.includes(k),now=at||ks.includes(k+1)?g.fen():'',bad=g.move(san[k]),u=bad.from+bad.to+(bad.promotion||'');
+          if(at){const f=sq(p.b.charCodeAt(k*2)-48),t=sq(p.b.charCodeAt(k*2+1)-48),c=new Chess(now),b=c.move({from:f,to:t,promotion:c.get(f)?.type==='p'&&/[18]/.test(t[1])?'q':undefined}),bu=b.from+b.to+(b.promotion||'');
+            if(bu!==u)out.push({id:accHash(now.split(' ').slice(0,4).join(' ')),fen,mv:pv+' '+bu,my:{r:x,k,q:p.j[k],v:s[k],bad:u,best:b.san}});}
+          fen=now;pv=u;}
+      }
+    }catch(e){}
+    MY.games.set(r.id,{key,out});return out;}
+  /* a little at a time, so that a long list of games does not stop the screen */
+  async function myAll(part){
+    const job=++MY.job,seen=new Set(),out=[];let t=performance.now();
+    for(const r of [...gmAll(),...CC.list]){
+      for(const p of myGame(r))if(!seen.has(p.id)){seen.add(p.id);out.push(p);}
+      if(performance.now()-t>12){part?.(out);await new Promise(f=>setTimeout(f));if(job!==MY.job)return null;t=performance.now();}
+    }
+    MY.list=out;part?.(out);return out;}
+  const myLeft=(a=MY.list||[])=>{const d=new Set(myDone());return a.filter(p=>!d.has(p.id));};
+  /* starts with the first one found; the rest join the queue as they turn up */
+  function myStart(){let q=null,n=0;myAll(a=>{const add=myLeft(a.slice(n));n=a.length;if(!add.length)return;
+    if(q){if(review===q){q.push(...add);anUI();}return;}
+    if(hub.hidden||!ov.hidden||PZ.busy)return;startReview(add);q=review;});}
+  const myText=()=>{const n=myLeft().length;return !MY.list?L('Mistakes you made in your games','Errores que cometiste en tus partidas'):!MY.list.length?L('No puzzles from your games yet','Aún no hay puzles de tus partidas'):
+    L('Mistakes you made in your games · ','Errores que cometiste en tus partidas · ')+(n?n+L(' to solve',' por resolver'):L('all solved','todos resueltos'));};
+  function myInfo(){const {r,k,q}=PZ.p.my,o=r[k%2?'w':'b'];
+    $('#pzInfo').innerHTML=(o?L('From your game against ','De tu partida contra ')+`<b>${esc(o)}</b>`:L('From one of your games','De una de tus partidas'))+` · ${L('move','jugada')} ${(k>>1)+1}`+
+      (PZ.done?`<br>${L('You played','Jugaste')} <b>${esc(r.san[k])}${q==='b'?'??':'?'}</b><br><button type="button" class="sm" id="pzMyGo">${L('View game','Ver partida')}</button>`:'');}
+  $('#pzInfo').addEventListener('click',e=>{if(!e.target.closest('#pzMyGo')||!PZ.p?.my)return;const {r,k}=PZ.p.my;close();$('#appNav [data-tab=home]').click();gmOpen(r);setLine(r.san.slice(),k+1);sel=null;render();});
+  /* a move that is not the saved best one: good if it loses less than 5 points of winning chance, the same limit as in the report */
+  function myJudge(m){
+    const p=PZ.p,g0=PZ.g.fen(),last=PZ.last,k=p.my.k;let t=0;
+    const end=v=>{clearTimeout(t);PE.cb=null;MY.stop=null;if(PZ.p!==p)return;PZ.busy=false;
+      if(v!=null&&(accW(p.my.v)-accW(v))*(k%2?-1:1)<5){p.alt=true;PZ.step=p.mv.length;finish();return;}
+      PZ.g=new Chess(g0);PZ.last=last;if(v==null){draw();msg(L('Could not check that move. Try another one.','No se pudo comprobar esa jugada. Prueba otra.'),'bad');}else wrong(m.from,m.to);};
+    PZ.busy=true;apply(uci(m));draw();
+    if(PZ.g.isGameOver()){end(0);return;}
+    msg(L('Checking your move…','Comprobando tu jugada…'));peInit();if(!PE.w){end(null);return;}
+    peStop();PE.fen=PZ.g.fen();PE.lines=[];PE.busy=true;
+    PE.cb=()=>{const l=PE.lines[0];end(l?l.mate?(l.v>0?1000:-1000):l.v:null);};
+    t=setTimeout(()=>{peStop();end(null);},15000);MY.stop=()=>{peStop();end(null);};
+    PE.w.postMessage('setoption name MultiPV value 1');PE.w.postMessage('position fen '+PE.fen);PE.w.postMessage('go nodes 1000000 movetime 4000');}
   function showBoard(){
     pcLay();ov.hidden=false;document.body.style.overflow='hidden';showR();
     $('#pzProg').hidden=!run();progUI();
@@ -7710,9 +7768,11 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         '<h3>'+L('More ways to train','Más formas de entrenar')+'</h3>'+
         card('free','∞',L('Free practice','Práctica libre'),L('Rated · Choose difficulty, theme and opening','Con puntuación · Elige nivel, tema y apertura'))+
         card('review','↻',L('Mistake review','Repasar errores'),mistakes().length+L(' to review · Unrated',' para repasar · Sin puntuación'))+
+        card('mine','♟\uFE0E',L('Puzzles from my games','Puzles de mis partidas'),myText())+
         card('history','◷',L('History','Historial'),L('Replay past puzzles','Repetir puzles anteriores'))+
         (()=>{const a=drillsGet().filter(x=>!x.sk&&!x.q),c=a.filter(dClean).length;
           return card('drills',badgesLearn('M4 20V10M10 20V4M16 20v-7M22 20H2'),L('Drill history','Historial de prácticas'),a.length?`${a.length} ${L(a.length===1?'line':'lines',a.length===1?'línea':'líneas')} · ${Math.round(c/a.length*100)}% ${L('clean','limpias')}`:L('Your opening drills, roasted','Tus prácticas de aperturas, sin piedad'));})();
+      myAll().then(a=>{const e=a&&content.querySelector('[data-action=mine] small');if(e)e.textContent=myText();});
       if(!PZ.ix&&runs.some(r=>!r.name&&(r.th!==''||r.op!==''))){
         try{await loadIx();}catch{return;}
         if(token!==ticket)return;
@@ -7845,6 +7905,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(a==='dsetGo'||a==='dsetTree'){const s=dsetsGet().find(x=>x.id===dsetId);if(!s)return;const ids=s.ids.filter(id=>lines.some(l=>l.id===id));if(!ids.length)return;
       if(a==='dsetTree'){window.treeForLines(ids);return;}
       $('#appNav [data-tab=home]').click();window.dsetDrill(ids,s.mo,s.from);return;}
+    if(a==='mine'){myStart();return;}
     if(a==='review'){
       const items=mistakes();
       if(items.length)startReview(items,true);else b.querySelector('small').textContent=L('No mistakes to review yet','No hay errores para repasar');
@@ -7881,7 +7942,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* PC: the puzzle board takes the main board's exact place and size, the side panel the side column's, the top bar the title row's. */
   function pcLay(){ovLay(ov);const e=$('#pzEng'),sd=ov.querySelector('.pzside');if(PORTRAIT.matches)ov.querySelector('.pzb').insertBefore(e,ov.querySelector('.pzbw'));else sd.prepend(e);}
   window.addEventListener('resize',()=>{if(!ov.hidden){pcLay();setTimeout(()=>{if(!ov.hidden)pcLay();},350);}});
-  const close=()=>{if(PZ.an)anExit();peStop();ov.hidden=true;if(!hub.hidden)showHub('learn');document.body.style.overflow='';scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);};
+  const close=()=>{if(PZ.an)anExit();MY.stop?.();peStop();ov.hidden=true;if(!hub.hidden)showHub('learn');document.body.style.overflow='';scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);};
   $('#bPuzzles').onclick=()=>showHub('learn');$('#pzClose').onclick=()=>{if(PZ.an)anExit();else close();};
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden){if(PZ.an)anExit();else close();}});}
 

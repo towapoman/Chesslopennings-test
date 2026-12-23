@@ -51,7 +51,7 @@ function mergeVal(k,a,b){
     for(const l of A.concat(B)){if(!l||!l.id)continue;const s=(l.side||'')+'|'+(Array.isArray(l.moves)?l.moves.join(' '):'');if(ids.has(l.id)||sig.has(s))continue;ids.add(l.id);sig.add(s);out.push(l);}
     return JSON.stringify(out);
   }
-  if(k==='ot.games'||k==='ot.pzHist'||k==='ot.friends'||k==='ot.frPend'||k==='ot.ratedG'||k==='ot.pzSeen'||k==='ot.pzRuns'||k==='ot.drills'||k==='ot.drillSets'){
+  if(k==='ot.games'||k==='ot.pzHist'||k==='ot.friends'||k==='ot.frPend'||k==='ot.ratedG'||k==='ot.pzSeen'||k==='ot.myPz'||k==='ot.pzRuns'||k==='ot.drills'||k==='ot.drillSets'){
     const A=parse(a),B=parse(b);if(!Array.isArray(A))return b;if(!Array.isArray(B))return a;
     const out=[],seen=new Set();
     for(const x of A.concat(B)){const id=x&&typeof x==='object'?(x.id||x.gid||JSON.stringify(x)):String(x);if(seen.has(id)){/* a game analysed on one device only: keep the analysis */if(k==='ot.games'&&x?.rep?.v===2){const y=out.find(o=>o?.id===id);if(y&&(y.rep?.v!==2||x.rep.b&&!y.rep.b||x.rep.k&&!y.rep.k)){y.rep=x.rep;y.acc=x.acc;}}continue;}seen.add(id);out.push(x);}
