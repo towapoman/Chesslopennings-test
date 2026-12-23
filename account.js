@@ -62,7 +62,7 @@ function mergeVal(k,a,b){
     if(A&&B&&typeof A==='object'&&typeof B==='object'&&!Array.isArray(A)&&!Array.isArray(B))return JSON.stringify({...B,...A});
     if(Array.isArray(A)&&Array.isArray(B))return JSON.stringify([...new Set([...A,...B])]);
   }
-  if(k==='ot.merges'){
+  if(k==='ot.merges'||k==='ot.studies'){
     const A=parse(a),B=parse(b);if(!Array.isArray(A))return b;if(!Array.isArray(B))return a;
     const out=[],seen=new Set();
     for(const m of A.concat(B)){if(!m||!m.id||seen.has(m.id))continue;seen.add(m.id);out.push(m);}
@@ -73,7 +73,7 @@ function mergeVal(k,a,b){
 
 /* Kept entry by entry: when this device and another one changed the same key, both changes stay. was = what the cloud had before the other's
    change; an entry changed here wins over the same entry changed there. null = cannot be compared. */
-const BYKEY=new Set(['ot.notes','ot.flags','ot.marks','ot.miss']),BYID=new Set(['ot.lines.v1','ot.merges']);
+const BYKEY=new Set(['ot.notes','ot.flags','ot.marks','ot.miss']),BYID=new Set(['ot.lines.v1','ot.merges','ot.studies']);
 function merge3(k,was,loc,rem){
   const list=BYID.has(k),read=s=>{const o=parse(s);return list?Array.isArray(o)?new Map(o.filter(x=>x&&x.id).map(x=>[x.id,x])):null:o&&typeof o==='object'&&!Array.isArray(o)?new Map(Object.entries(o)):null;};
   const W=read(was),A=read(loc),B=read(rem);if(!W||!A||!B)return null;
