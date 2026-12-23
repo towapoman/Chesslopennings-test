@@ -203,7 +203,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 .seeking{background:#3c3a37;animation:onPulse 1.4s ease-in-out infinite}@keyframes onPulse{50%{opacity:.6}}
 .onRow{display:flex;align-items:center;gap:8px;min-height:40px}.onRow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.onRow .sm{min-height:34px;padding:0 10px}.onRow .x{background:transparent;color:var(--mut)}.dRow{gap:10px}.dMini{flex:none;width:52px;height:52px;display:grid;grid-template:repeat(8,1fr)/repeat(8,1fr);border-radius:4px;overflow:hidden}.dMini>i{background:var(--lt,#ebecd0);position:relative}.dMini>i.d{background:var(--dk,#739552)}.dMini b{position:absolute;inset:0;background-size:100% 100%}.dRow .dInf{display:flex;flex-direction:column;gap:2px}.dInf>b{font-weight:700;overflow:hidden;text-overflow:ellipsis}.dInf>b small{color:var(--mut);font-weight:600}.dInf>small{color:var(--mut);font-size:13px}.dInf>small.me{color:#81b64c;font-weight:700}.dlGate p{margin:0 0 10px;line-height:1.4}.dlGate button{width:100%;min-height:48px}.dLeft{color:inherit}.dLeft.low{color:#e05a4f}.onRow .sm.dlyB{min-height:40px;padding:0 16px;font-size:15px}.onRow .x.sure{color:#e05a4f}
 /* chess.com's pre-move mark: rgb(244,42,50) at 50% over the square */.pzb .sq.pm,#onBoard .sq.pm{background-image:linear-gradient(rgba(244,42,50,.5),rgba(244,42,50,.5))!important}
-.onDot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}.onDot.on{background:#81b64c}#onFr .e{color:var(--mut);font-size:14px}
+.onDot{width:9px;height:9px;border-radius:50%;background:#555;flex:none}.onDot.on{background:#81b64c}
 #onAdd{display:flex;gap:6px}#onAdd input{flex:1;min-width:0;background:#1b1a18;color:var(--ink,#eee);border:1px solid var(--line);border-radius:6px;padding:0 10px;min-height:38px;font:inherit}#onAdd button{min-height:38px}
 #onMsg{color:var(--mut);font-size:13px;min-height:1em}#onChat{display:flex;flex-direction:column;gap:6px;background:#262421;border-radius:10px;padding:8px}#onChat[hidden]{display:none!important}#onChatL{max-height:108px;overflow:auto;display:flex;flex-direction:column;gap:3px;font-size:13px;line-height:1.35;-webkit-user-select:text;user-select:text}#onOv.pzPc #onChatL{max-height:160px}#onOv.pzLand #onChatL{max-height:52px}#onOv.inGame #onChat{flex:none}#onChatL .e{color:var(--mut);font-size:12px}#onChatL .m{word-break:break-word}#onChatL .m b{color:var(--mut);font-weight:700;margin-right:6px}#onChatL .m.me b{color:#81b64c}#onChatF{display:flex;gap:6px}#onChatI{flex:1;min-width:0;background:#1b1a18;color:var(--ink,#eee);border:1px solid var(--line);border-radius:6px;padding:0 10px;min-height:38px;font:inherit;-webkit-user-select:text;user-select:text}#onChatS{min-height:38px;padding:0 12px;flex:none}#onOv.inGame:not(.pzPc) .pzbw{width:min(100%,640px,calc(100dvh - 430px))}#onOv.p2bars:not(.pzPc) .pzbw{width:min(100%,640px,calc(100dvh - 500px))}
 .onPl{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;padding:6px 2px}.onPl span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -241,7 +241,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 #linesSec.sel #lines li:not(.grp) button:not(.ln),#linesSec.sel #lines button[data-a=gdrill],#linesSec.sel #lines button[data-a=gdel]{display:none}
 #selDock{position:sticky;bottom:0;z-index:5;display:flex;gap:6px;padding:8px 0;background:var(--panel)}#selDock[hidden]{display:none}#selDock .pri{flex:1}#selDock button{min-height:40px}#selDock button:disabled{opacity:.45}
 .dm{position:relative}
-#drillPop{position:absolute;right:0;top:calc(100% + 6px);z-index:30;background:#3c3a37;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);width:min(290px,86vw);display:flex;flex-direction:column;gap:8px}
+#drillPop{position:fixed;z-index:400;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;background:#3c3a37;border-radius:8px;padding:10px;box-shadow:0 8px 24px rgba(0,0,0,.4);width:min(290px,86vw);display:flex;flex-direction:column;gap:8px}
 #drillPop[hidden]{display:none}
 #drillPop p{margin:0 0 2px;font-size:13px;line-height:1.35;color:var(--mut)}
 #drillPop button{width:100%;min-height:40px}#drillPop button:not(.pri){background:#4a4845}#drillPop .dOp{display:flex;flex-direction:column;gap:6px}#drillPop .dOp:not(:first-child){padding-top:8px;border-top:1px solid #55524e}#drillPop .dOp small{color:var(--mut);font-weight:700}#drillPop select{width:100%;min-height:40px;font-size:15px}#drillPop .dRow{display:flex;gap:6px}#drillPop .dRow button{flex:1 1 0;min-width:0;min-height:32px;font-size:13px;padding:0 6px}#drillPop .dOne{font-weight:800;padding:4px 0}
@@ -323,7 +323,7 @@ body.drilling #eng{display:none}
 #elines>.eln,#elines>.wait{height:32px;min-height:32px;max-height:32px;box-sizing:border-box}
 .side-col #eng{margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--line)}.engX{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;background:transparent;color:var(--mut);opacity:.55;border-radius:6px}.engX:hover{opacity:1;background:#3c3a37}#topCol{display:none}@media(orientation:portrait),(max-width:560px){#topCol{display:block}#topCol.none{display:none}#topCol:has(section){background:var(--panel);border-radius:8px;padding:12px 16px;margin-bottom:10px}#topCol>:first-child{border-top:0!important;padding-top:0!important;margin-top:0!important}}.grip{flex:none;display:inline-flex;align-items:center;justify-content:center;width:28px;min-width:0;min-height:28px!important;height:28px;padding:0;margin-left:2px;background:transparent;color:var(--mut);opacity:.55;border-radius:6px;cursor:grab;touch-action:none;transition:opacity .15s,background .15s}.grip:hover{opacity:1;background:#3c3a37}.blk-drop{position:relative;z-index:20;background:var(--panel);border-radius:8px}.blk-drag{position:relative;z-index:20;background:var(--panel);box-shadow:0 10px 28px rgba(0,0,0,.45);border-radius:8px;transition:box-shadow .2s,transform 0s!important}.blk-drag .grip{opacity:1;cursor:grabbing}body.blk-dragging,body.blk-dragging *{cursor:grabbing!important;user-select:none;-webkit-user-select:none}
 .acts{display:flex;gap:8px;margin-left:auto}
-.side-col>.acts{margin:0 0 12px;width:100%}.side-col>.acts>button,.side-col>.acts>.dm{flex:1}.side-col>.acts .dm>button{width:100%}.side-col>.acts button.sm{min-height:44px;font-size:15px}body.drilling .side-col>.acts{margin-top:12px}.wrap>#acts{grid-column:2;grid-row:3;align-self:start;display:flex;gap:8px;margin:0;width:100%}.wrap>#acts>button,.wrap>#acts>.dm{flex:1}.wrap>#acts .dm>button{width:100%}.wrap>#acts button.sm{min-height:48px;font-size:15px;margin:0}.wrap>#acts #drillPop{top:auto;bottom:calc(100% + 6px)}.wrap:has(>#acts) .side-col{max-height:calc(100dvh - 24px - 12px - 56px - 66px)}.wrap>#acts{flex-wrap:wrap}.wrap>#acts>#xBtns{flex:1 0 100%;margin-top:14px}
+.side-col>.acts{margin:0 0 12px;width:100%}.side-col>.acts>button,.side-col>.acts>.dm{flex:1}.side-col>.acts .dm>button{width:100%}.side-col>.acts button.sm{min-height:44px;font-size:15px}body.drilling .side-col>.acts{margin-top:12px}.wrap>#acts{grid-column:2;grid-row:3;align-self:start;display:flex;gap:8px;margin:0;width:100%}.wrap>#acts>button,.wrap>#acts>.dm{flex:1}.wrap>#acts .dm>button{width:100%}.wrap>#acts button.sm{min-height:48px;font-size:15px;margin:0}.wrap:has(>#acts) .side-col{max-height:calc(100dvh - 24px - 12px - 56px - 66px)}.wrap>#acts{flex-wrap:wrap}.wrap>#acts>#xBtns{flex:1 0 100%;margin-top:14px}
 .acts>button,#acts .dm>button{padding-left:6px;padding-right:6px;min-width:0}@media (orientation:landscape) and (max-height:500px){#acts{margin:4px 0 10px;width:100%}#acts>button,#acts .dm>button{flex-direction:row!important;gap:6px!important;min-height:40px!important;font-size:14px!important}}
 #bNote.has{background:#ffd54a;color:#3a2a00;border-color:#d9b02c}
 #bNote.has:hover:not(:disabled){background:#f0c52f}
@@ -428,7 +428,7 @@ html,body{overscroll-behavior-y:none}
 .epic.loss .epR{background:#e05a4f;box-shadow:0 4px 0 #8f2a22}.epic.draw .epR{background:#6d6b68;box-shadow:0 4px 0 #3d3b38}
 .epB small{color:rgba(255,255,255,.55);font-weight:700;margin-top:14px;animation:epIn .4s both 1.2s}
 @keyframes epIn{from{opacity:0}}@keyframes epPop{0%{opacity:0;transform:scale(.3) rotate(-6deg)}100%{opacity:1;transform:none}}@keyframes epDrop{0%{opacity:0;transform:translateY(-60px) scale(.5)}100%{opacity:1;transform:none}}
-@keyframes epShake{0%,100%{transform:none}20%{transform:translateX(-12px) rotate(-2deg)}40%{transform:translateX(10px) rotate(2deg)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}.p2FrW{align-items:center;text-align:center}.p2FrW>.pAv{width:64px;height:64px;border-radius:50%;font-size:28px}.p2Fr{display:flex;flex-direction:column;gap:4px;margin:0 0 8px}.p2Fr button{display:flex;align-items:center;gap:10px;width:100%;background:#2b2926;padding:6px 10px;min-height:46px;border-radius:10px;color:var(--ink);font-weight:700;font-size:15px;text-align:left;justify-content:flex-start}.p2Fr button.on{background:#3c3a37;box-shadow:0 0 0 2px var(--acc)}.p2Fr .pAv{position:relative;width:32px;height:32px;border-radius:50%;font-size:14px}.p2Fr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#p2AddF{justify-content:center;color:var(--acc)}.p2Fr .pAv.on::after{content:'';position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#81b64c;border:2px solid #2b2926}.frI.pend{opacity:.75}.frI.pend .x{margin-left:auto;background:none;color:#888;padding:0 6px;min-height:0}/* first/last move buttons removed: back/forward (hold to repeat) only. Home/End keys still work */#bStart,#bEnd{display:none!important}#cropOv{position:fixed;inset:0;z-index:980;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:14px}#cropOv[hidden]{display:none}.cropCard{background:#262421;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;width:min(100%,360px);box-shadow:0 12px 40px #000a}.cropCard>b{font-size:17px}.cropSt{position:relative;width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#111;touch-action:none}#cropCv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}#cropCv:active{cursor:grabbing}.cropMask{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 0 49.5%,rgba(0,0,0,.6) 50%);box-shadow:inset 0 0 0 2px #fff3}#cropZ{width:100%;accent-color:var(--acc)}.cropB{display:flex;gap:8px;align-items:center}.cropB span{flex:1}.cropB button{min-height:38px;padding:0 12px}
+@keyframes epShake{0%,100%{transform:none}20%{transform:translateX(-12px) rotate(-2deg)}40%{transform:translateX(10px) rotate(2deg)}60%{transform:translateX(-7px)}80%{transform:translateX(4px)}}.p2FrW{align-items:center;text-align:center}.p2FrW>.pAv{width:64px;height:64px;border-radius:50%;font-size:28px}.p2Fr{display:flex;flex-direction:column;gap:4px;margin:0 0 8px}.p2Fr button{display:flex;align-items:center;gap:10px;width:100%;background:#2b2926;padding:6px 10px;min-height:46px;border-radius:10px;color:var(--ink);font-weight:700;font-size:15px;text-align:left;justify-content:flex-start}.p2Fr button.on{background:#3c3a37;box-shadow:0 0 0 2px var(--acc)}.p2Fr .pAv{position:relative;width:32px;height:32px;border-radius:50%;font-size:14px}.p2Fr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#onSide .liFr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0}.liFr button{min-width:0}.liFr.all{max-height:264px;overflow-y:auto;padding:2px;margin:-2px}.liFr small{display:block;color:var(--mut);font-size:12px;font-weight:600}.liNo{color:var(--mut);font-size:14px}.liNo .sm{margin-left:6px}#liFrAll{float:right;min-height:32px;margin:-7px 0;text-transform:none;letter-spacing:0}.onH:has(#liFrAll){line-height:18px}#p2AddF{justify-content:center;color:var(--acc)}.p2Fr .pAv.on::after{content:'';position:absolute;right:-2px;bottom:-2px;width:10px;height:10px;border-radius:50%;background:#81b64c;border:2px solid #2b2926}.frI.pend{opacity:.75}.frI.pend .x{margin-left:auto;background:none;color:#888;padding:0 6px;min-height:0}/* first/last move buttons removed: back/forward (hold to repeat) only. Home/End keys still work */#bStart,#bEnd{display:none!important}#cropOv{position:fixed;inset:0;z-index:980;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:14px}#cropOv[hidden]{display:none}.cropCard{background:#262421;border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;width:min(100%,360px);box-shadow:0 12px 40px #000a}.cropCard>b{font-size:17px}.cropSt{position:relative;width:100%;aspect-ratio:1;border-radius:10px;overflow:hidden;background:#111;touch-action:none}#cropCv{width:100%;height:100%;display:block;cursor:grab;touch-action:none}#cropCv:active{cursor:grabbing}.cropMask{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at center,transparent 0 49.5%,rgba(0,0,0,.6) 50%);box-shadow:inset 0 0 0 2px #fff3}#cropZ{width:100%;accent-color:var(--acc)}.cropB{display:flex;gap:8px;align-items:center}.cropB span{flex:1}.cropB button{min-height:38px;padding:0 12px}
 #prOv .prBody{padding-top:12px;max-width:780px;width:100%;gap:16px}
 #prOv .prBody>*{flex:none}
 /* a friend's profile: same width and spacing as your own; the first box keeps its space at the top */
@@ -4769,12 +4769,15 @@ function engUI(){const on=engSt(),z=engPz(),B=document.body.classList;B.toggle('
   document.querySelectorAll('.egB').forEach(b=>b.classList.toggle('on',on));$('#engOn').checked=on;$('#egO').classList.toggle('off',!on);
   $('#ebarOn').checked=EP.ebar;$('#elnOn').checked=EP.eln;$('#grfOn').checked=EP.grf;$('#mkOn').checked=EP.mk;$('#arrOpts').hidden=z;$('#grfL').hidden=$('#mkL').hidden=z||!GRV.on||REP.on;}
 function engShut(){const m=$('#engMenu');if(m.hidden)return false;m.hidden=true;document.querySelectorAll('.egB').forEach(b=>b.setAttribute('aria-expanded','false'));return true;}
-/* beside the board, never on top of it: under or over the button or, with the board above (phone, tall screen), at the bottom */
-function engShow(b){const m=$('#engMenu'),z=engPz(),d=(z?$('#pzBoard'):boardEl).getBoundingClientRect(),q=b.getBoundingClientRect(),W=innerWidth,H=innerHeight,w=Math.min(350,W-16);
-  engUI();m.style.cssText=`width:${w}px;max-height:${H-16}px`;m.hidden=false;b.setAttribute('aria-expanded','true');const h=m.offsetHeight,side=q.left>=d.right-4;
-  let x,y;if(side){x=Math.max(Math.min(d.right+8,W-w-8),Math.min(q.right-w,W-w-8));y=q.bottom+6+h<=H-8?q.bottom+6:q.top-6-h>=8?q.top-6-h:Math.max(8,H-h-8);}
-  else{x=Math.max(8,Math.min((d.left+d.right-w)/2,W-w-8));y=Math.max(8,Math.min(Math.max(d.bottom+6,q.top-6-h),H-h-8));}
-  m.style.left=x+'px';m.style.top=y+'px';}
+/* a menu next to its button: under or over it, whole, never on top of the button (a second tap closes it) nor under the tab bar. Too tall for both (a phone on its side): beside it, or else on the roomier side, and it scrolls */
+function popPut(m,b,x,w,up){const q=b.getBoundingClientRect(),n=$('#appNav').getBoundingClientRect(),H=n.width>n.height&&n.top>innerHeight/2?Math.min(innerHeight,n.top):innerHeight;
+  m.style.width=w+'px';m.style.maxHeight='none';const h=m.offsetHeight,o=q.top-14,u=H-q.bottom-14,over=up?h<=o||h>u&&o>=u:h>u&&(h<=o||o>u),k=Math.min(h,Math.max(60,over?o:u));
+  if(h>o&&h>u&&h<=H-16&&Math.max(q.left,innerWidth-q.right)>=w+14){m.style.left=(q.left>=w+14?q.left-6-w:q.right+6)+'px';m.style.top=Math.max(8,Math.min(q.top,H-h-8))+'px';return;}
+  m.style.maxHeight=k+'px';m.style.left=Math.max(8,Math.min(x,innerWidth-w-8))+'px';m.style.top=(over?q.top-6-k:q.bottom+6)+'px';}
+/* the page moves under an open menu: the menu goes with its button */
+addEventListener('scroll',e=>{if(e.target.closest?.('#engMenu,#drillPop'))return;const b=[...document.querySelectorAll('.egB')].find(b=>b.getAttribute('aria-expanded')==='true');if(b)engShow(b);if(!$('#drillPop').hidden)popFit();},true);
+function engShow(b){const m=$('#engMenu'),d=(engPz()?$('#pzBoard'):boardEl).getBoundingClientRect(),q=b.getBoundingClientRect(),w=Math.min(350,innerWidth-16);
+  engUI();m.hidden=false;b.setAttribute('aria-expanded','true');popPut(m,b,q.left>=d.right-4?Math.max(d.right+8,q.right-w):(d.left+d.right-w)/2,w);}
 function engSet(){engUI();engPos();render();window.pzEngGo?.();}
 document.querySelectorAll('.egB').forEach(b=>b.onclick=()=>{if(!engShut())engShow(b);});
 document.addEventListener('click',e=>{if(!e.target.closest?.('#engMenu,.egB'))engShut();},true);addEventListener('resize',engShut);
@@ -5831,7 +5834,7 @@ function drillPopUI(){const es=LANG==='es',T=(e,x)=>es?x:e,G=groupsOf(),keys=[..
   if(keys.length){h+=`<div class="dOp"><small>${T('Opening','Apertura')}</small>`+(keys.length>1?`<select id="dSel">${keys.sort((a,b)=>name(a).localeCompare(name(b))).map(k=>`<option value="${esc(k)}"${k===dGrp?' selected':''}>${esc(name(k))} (${prune(G.get(k)).length})</option>`).join('')}</select>`:`<div class="dOne">${esc(name(keys[0]))} (${gl.length})</div>`)+
     `<div class="dRow"><button id="dAll" class="pri">${T('Drill all','Practicar todas')} (${gl.length})</button><button id="dMiss" class="pri"${gm.length?'':' disabled'}>${T('Drill missed','Practicar fallos')} (${gm.length})</button></div></div>`;}
   pop.innerHTML=h;
-  if($('#dSel'))$('#dSel').onchange=e=>{dGrp=e.target.value;drillPopUI();};
+  if($('#dSel'))$('#dSel').onchange=e=>{dGrp=e.target.value;drillPopUI();popFit();};
   if($('#dAll'))$('#dAll').onclick=()=>{closePop();startRound(gl.map(l=>l.id),'all');};
   if($('#dMiss'))$('#dMiss').onclick=()=>{closePop();startRound(gl.map(l=>l.id),'missed');};
   if($('#dLine'))$('#dLine').onclick=e=>{closePop();let l=exact;if(e.currentTarget.dataset.save){saveLine();l=lines.find(x=>x.side===orient&&x.moves.join(' ')===mv.join(' '));}if(l)startRound([l.id],'single');};
@@ -5839,8 +5842,9 @@ function drillPopUI(){const es=LANG==='es',T=(e,x)=>es?x:e,G=groupsOf(),keys=[..
   if($('#dHere'))$('#dHere').onclick=()=>{closePop();startRound(thru.map(l=>l.id),'all',mv);};}
 function closePop(){pop.hidden=true;$('#bDrill').setAttribute('aria-expanded','false');}
 $('#bDrill').onclick=e=>{e.stopPropagation();updDrillBtn();if(pop.hidden){dGrp=null;drillPopUI();}pop.hidden=!pop.hidden;$('#bDrill').setAttribute('aria-expanded',!pop.hidden);if(!pop.hidden)popFit();};
-/* keep the menu fully on screen (it hangs from the Drill button, which can sit near the left edge) */
-function popFit(){pop.style.right='0px';const r=pop.getBoundingClientRect(),W=document.documentElement.clientWidth;if(r.left<8)pop.style.right=(r.left-8)+'px';else if(r.right>W-8)pop.style.right=(r.right-W+8)+'px';}
+/* over the Drill button if it fits there */
+function popFit(){const b=$('#bDrill'),w=Math.min(290,innerWidth*.86);popPut(pop,b,b.getBoundingClientRect().right-w,w,true);}
+addEventListener('resize',()=>{if(!pop.hidden)popFit();});
 /* while the Drill menu is open, a touch anywhere else only closes it (nothing behind it moves or opens) */
 {let eat=0;const out=e=>!pop.hidden&&!e.target.closest('.dm');
   for(const t of ['pointerdown','mousedown','touchstart'])document.addEventListener(t,e=>{if(out(e)){e.stopPropagation();if(e.cancelable)e.preventDefault();eat=Date.now();if(t==='pointerdown')closePop();}},{capture:true,passive:false});
@@ -8290,7 +8294,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
      screen closes and the Play screen offers to connect again (liGate). An answer to an older login is ignored. */
   const lf=async(url,opt)=>{const t=tok(),r=await fetch(API+url,opt);if(r.status===401&&t===tok())setTimeout(()=>{if(t===tok())liDead();});return r;};
   function liDead(){if(tok()){liSet(null);LI.dead=true;}if(G&&!G.over&&!G.p2p&&!G.fd&&!G.bot&&!G.watch){AN=null;stopGame(true);view='li';}
-    seekC=null;chOut=null;msgT='';dispatchEvent(new Event('ot-litok'));if(!ov.hidden&&!G){draw();ui();chatMount();lay();}}
+    seekC=null;chDrop();msgT='';dispatchEvent(new Event('ot-litok'));if(!ov.hidden&&!G){draw();ui();chatMount();lay();}}
   async function nd(url,opt,on,sig,beat){const r=await lf(url,{...(opt||{}),headers:{...H(),...((opt||{}).headers||{})},signal:sig});if(!r.ok){if(r.status===401)throw 401;let m='';try{const j=await r.json();m=j.error||(j.global||[])[0]||'';}catch(e){}throw m||r.status;}
     const rd=r.body.getReader(),dec=new TextDecoder();let buf='';for(;;){const {done,value}=await rd.read();if(done)break;if(beat)beat();buf+=dec.decode(value,{stream:true});let i;
       while((i=buf.indexOf('\n'))>=0){const l=buf.slice(0,i).trim();buf=buf.slice(i+1);if(l)try{on(JSON.parse(l));}catch(e){}}}}
@@ -8304,9 +8308,11 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     move:(id,u)=>post(`/api/board/game/${id}/move/${u}`),resign:id=>post(`/api/board/game/${id}/resign`),abort:id=>post(`/api/board/game/${id}/abort`),
     draw:(id,yes)=>post(`/api/board/game/${id}/draw/${yes?'yes':'no'}`),
     following:async()=>{const a=[];await nd('/api/rel/following',null,u=>a.push(u));return a;},
-    status:async ids=>{if(!ids.length)return [];const r=await fetch(API+'/api/users/status?ids='+ids.slice(0,100).join(','));return r.ok?r.json():[];},
+    status:async ids=>{if(!ids.length)return [];const a=[];for(let i=0;i<ids.length&&i<500;i+=100){const r=await fetch(API+'/api/users/status?ids='+ids.slice(i,i+100).join(','));if(!r.ok)break;a.push(...await r.json());}return a;},
     follow:u=>post('/api/rel/follow/'+encodeURIComponent(u)),unfollow:u=>post('/api/rel/unfollow/'+encodeURIComponent(u)),
-    challenge:(u,c)=>post('/api/challenge/'+encodeURIComponent(u),c.days?{days:String(c.days),rated:String(!!c.rated),color:c.col||'random'}:{'clock.limit':String(c.t*60),'clock.increment':String(c.inc),rated:String(!!c.rated),color:c.col||'random'}),
+    /* a game with a clock: Lichess drops the challenge after 20 s unless the answer is left open as a stream (first line the challenge, last line {done}) */
+    challenge:(u,c,on,sig)=>{const url='/api/challenge/'+encodeURIComponent(u),b={rated:String(!!c.rated),color:c.col||'random'};
+      return c.days?post(url,{days:String(c.days),...b}):nd(url,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({'clock.limit':String(c.t*60),'clock.increment':String(c.inc),keepAliveStream:'true',...b})},on,sig);},
     chat:(id,text)=>post(`/api/board/game/${id}/chat`,{room:'player',text}),chatGet:async id=>{const r=await lf('/api/board/game/'+id+'/chat',{headers:H()});if(!r.ok)return [];try{return await r.json();}catch(e){return [];}},addTime:(id,sec)=>post(`/api/round/${id}/add-time/${sec}`),accept:id=>post(`/api/challenge/${id}/accept`),decline:id=>post(`/api/challenge/${id}/decline`),cancel:id=>post(`/api/challenge/${id}/cancel`)};
   const ov=$('#onOv'),bd=$('#onBoard'),side=$('#onSide');
   /* time controls, grouped like a chess site's picker; [minutes, increment] or {days} */
@@ -8333,10 +8339,14 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const tcFind=k=>tcFindIn(k,TCG,['rapid',[10,5]]);
   const tcFindLi=k=>{const f=tcFindIn(k,TCG_LI,['rapid',[10,5]]);return liOk(f[1])&&!(f[1].x&&!xSame(f[1].x))&&!(f[1].x&&((f[1].x.me.d||0)||(f[1].x.op.d||0)))?f:['rapid',[10,5]];};
   let liOpen='';/* open section of the Lichess times */
-  let pendOdds=null,me=null,evCtl=null,seekCtl=null,gCtl=null,seekC=null,chIn=[],chOut=null,friends=[],G=null,tick=0,msgT='';
+  /* Play through Lichess: the people you follow there. frLi = the one chosen, liAll = whole list shown, liFrE = could not load: 'scope' | 'net' */
+  let frLi=null,liAll=false,liFrE='';
+  let pendOdds=null,me=null,evCtl=null,seekCtl=null,gCtl=null,seekC=null,chIn=[],chOut=null,friends=null,G=null,tick=0,msgT='';
   /* Lichess daily (correspondence) games: they last days, so they never lock the app. You can leave one any time;
      they wait in a list on the Play screen and do not open by themselves (only one you just asked for opens). */
   let daily=[],accT=0;const isDaily=()=>!!(G&&!G.over&&!G.p2p&&!G.watch&&G.speed==='correspondence');
+  /* stop waiting for the friend challenged on Lichess */
+  function chDrop(){const k=chOut;chOut=null;if(!k)return;if(k.id&&tok())NET.cancel(k.id).catch(()=>{}).finally(()=>k.ctl.abort());else k.ctl.abort();}
   const wantGame=()=>!!(seekC||chOut||Date.now()-accT<60000);
   function dailyList(){if(!tok())return;NET.playing().then(a=>{daily=a.filter(x=>x.speed==='correspondence');if(!G)ui();}).catch(()=>{});}
   function loadDaily(){dailyList();condSweep();}
@@ -9782,15 +9792,22 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(view==='li'){let [lg,lt]=tcFindLi(sc.liTc);if(!lt.x){const k=tcKey(lt);if(k!==sc.liTc){sc.liTc=k;ls.set('ot.liTc',k);}}const cx=lt.days?{t:10,i:0}:lt.x?lt.x.me:{t:lt[0],i:lt[1]},liG=(TCG_LI.find(([, ,a,b])=>a.concat(b).some(t=>tcKey(t)===sc.liTc))||['custom'])[0]/* the section of the chosen time */;
       if(!tok()||!hasScope()){side.innerHTML=back(L('Play through Lichess','Jugar a través de Lichess'))+liGate()+`<div id="onMsg">${esc(msgT)}</div>`;
         side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};liGateOn();return;}
-      side.innerHTML=back(L('Play through Lichess','Jugar a través de Lichess'))+`<div class="onH">${L('Game mode and time','Modo de juego y tiempo')}</div>`+
+      const busy=!!(seekC||chOut),ratedH=`<label class="chk"><input type="checkbox" id="onRated"${sc.rated?' checked':''}> ${L('Rated','Puntuada')}</label>`;
+      side.innerHTML=back(L('Play through Lichess','Jugar a través de Lichess'))+chRows+liPeople(busy)+`<div class="onH">${L('Game mode and time','Modo de juego y tiempo')}</div>`+
         /* one row for each kind; a tap opens its times and closes the others, so all of it fits on the screen */
         `<div class="tcS">`+TCG_LI.concat([['custom',L('Custom','Personalizado'),[],[]]]).map(([g,n,a,b])=>{const o=liOpen===g;return `<button class="tcRw${g===liG?' on':''}" data-g="${g}" aria-expanded="${o}">${IC[g]||'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#9a9792" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 13l3-4M10 2h4"/></svg>'}<b>${n}</b><small>${g==='rapid'?'8–25 min':g==='classical'?'25 min+':g==='daily'?L('time per move','por jugada'):''}</small><i>${g===liG?tcName(lt):''}</i><svg class="chev" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`+
           (!o?'':g!=='custom'?`<div class="tcs">${a.concat(b).map(t=>`<button class="tc${tcKey(t)===sc.liTc?' on':''}" data-k="${tcKey(t)}">${tcName(t)}</button>`).join('')}</div>`:
           `<div class="tcCu"><div class="tcL"><span>${L('Initial time','Tiempo inicial')}</span> <b id="tcMv"></b></div><div class="tcR"><span>0</span><input type="range" id="tcM" min="0" max="${CM.length-1}" value="${Math.max(0,CM.indexOf(cx.t))}"><span>120</span></div>
           <div class="tcL"><span>${L('Increment per move','Incremento por jugada')}</span> <b id="tcIv"></b></div><div class="tcR"><span>0</span><input type="range" id="tcI" min="0" max="60" value="${cx.i||0}"><span>60</span></div><div id="tcLow" hidden>${L('Too short for Lichess: 8 min or more, or add increment','Muy corto para Lichess: mínimo 8 min, o pon más incremento')}</div></div>`);}).join('')+`</div>`+
-        (seekC?`<button id="onSeekX" class="onBig seeking">${L('Searching… Cancel','Buscando… Cancelar')}</button>`:`<button id="onSeek" class="onBig pri">${L('Start game','Empezar partida')}</button>`)+
-        `<label class="chk"><input type="checkbox" id="onRated"${sc.rated?' checked':''}> ${L('Rated','Puntuada')}</label>`+chRows+`<div id="onMsg">${esc(msgT)}</div>`;
-      side.querySelector('.onBkB').onclick=()=>{if(seekCtl)seekCtl.abort();seekC=null;seekCtl=null;liOpen='';view='lobby';ui();};
+        (frLi?`<div class="onOpt">${ratedH}${colPkH()}</div>`:'')+
+        (chOut?`<button id="onChX" class="onBig seeking">${L('Waiting for','Esperando a')} ${esc(chOut.u)}… ${L('Cancel','Cancelar')}</button>`:seekC?`<button id="onSeekX" class="onBig seeking">${L('Searching… Cancel','Buscando… Cancelar')}</button>`:`<button id="onSeek" class="onBig pri">${frLi?L('Challenge ','Desafiar a ')+esc(frLi):L('Start game','Empezar partida')}</button>`)+
+        (frLi?'':ratedH)+`<div id="onMsg">${esc(msgT)}</div>`;
+      side.querySelector('.onBkB').onclick=()=>{liLeave();ui();};
+      side.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{frLi=frLi===b.dataset.lf?null:b.dataset.lf;liAll=false;msgT='';ui();});
+      side.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{sc.col=b.dataset.col;ls.set('ot.onCol',sc.col);side.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));});
+      if($('#liFrAll'))$('#liFrAll').onclick=()=>{liAll=!liAll;ui();};
+      if($('#liFrGo'))$('#liFrGo').onclick=()=>{if(liFrE==='scope'){ls.set('ot.liAfter','online');liConnect(true);}else{friends=null;ui();loadFriends();}};
+      if($('#onChX'))$('#onChX').onclick=()=>{chDrop();ui();};
       side.querySelectorAll('.tcRw').forEach(b=>b.onclick=()=>{liOpen=liOpen===b.dataset.g?'':b.dataset.g;ui();});
       side.querySelectorAll('.tc').forEach(b=>b.onclick=()=>{sc.liTc=b.dataset.k;ls.set('ot.liTc',sc.liTc);liOpen='';ui();});
       if(liOpen==='custom'){const m=$('#tcM'),i=$('#tcI'),up=e=>{const t=CM[+m.value],inc=+i.value,ok=liOk([t,inc]);
@@ -9803,16 +9820,20 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       const seekNow=()=>{const [,t]=tcFindLi(sc.liTc);if(!liOk(t)){say(L('Lichess needs Rapid, Classical or Correspondence.','Lichess pide Rápida, Clásica o Correspondencia.'));return;}
         seekC=t.days?{days:t.days,rated:sc.rated}:{t:t[0],inc:t[1],rated:sc.rated};pendOdds=null;seekCtl=new AbortController();say('');ui();
         NET.seek(seekC,seekCtl.signal).catch(e=>{if(seekCtl&&!seekCtl.signal.aborted)say(L('Could not search','No se pudo buscar')+' ('+e+')');}).finally(()=>{seekC=null;seekCtl=null;if(!G)ui();});};
-      if($('#onSeek'))$('#onSeek').onclick=seekNow;
+      const chNow=()=>{const [,t]=tcFindLi(sc.liTc),u=frLi;if(!liOk(t))return;pendOdds=null;
+        const k=chOut={u,id:'',ctl:new AbortController()},c={rated:sc.rated,col:sc.col,...(t.days?{days:t.days}:{t:t[0],inc:t[1]})};msgT='';ui();
+        const end=m=>{if(chOut!==k)return;chOut=null;msgT=m;if(!G)ui();},bad=e=>end(L('Challenge failed','No se pudo desafiar')+(e&&e.message?': '+e.message:typeof e==='string'?': '+e:''));
+        /* days for each move: nothing to wait for, it shows up in Daily games when they accept */
+        if(t.days){NET.challenge(u,c).then(()=>end(L('Challenge sent to ','Desafío enviado a ')+u+'.')).catch(bad);return;}
+        NET.challenge(u,c,o=>{if(o.done){if(o.done==='declined')end(L('Challenge declined','Desafío rechazado'));else if(o.done!=='accepted')end('');return;}
+          const id=(o.challenge||o).id;if(id){k.id=id;if(chOut!==k)NET.cancel(id).catch(()=>{});}},k.ctl.signal)
+          .then(()=>{if(!k.id)bad();}).catch(e=>{if(!k.id)bad(e);});/* once sent, the check every 2 s says how it ended */};
+      if($('#onSeek'))$('#onSeek').onclick=()=>frLi?chNow():seekNow();
       if($('#onSeekX'))$('#onSeekX').onclick=()=>{if(seekCtl)seekCtl.abort();seekC=null;seekCtl=null;ui();};
       side.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>(pendOdds=null,accT=Date.now(),NET.accept)(b.dataset.acc).then(()=>{chIn=chIn.filter(x=>x.id!==b.dataset.acc);ui();}).catch(e=>say(e.message)));
       side.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>NET.decline(b.dataset.dec).finally(()=>{chIn=chIn.filter(x=>x.id!==b.dataset.dec);ui();}));
       return;}
-    if(view==='friends')side.innerHTML=back(L('Lichess friend','Amigo de Lichess'))+tcBtn+`<div class="onOpt"><label class="chk"><input type="checkbox" id="onRated"${sc.rated?' checked':''}> ${L('Rated','Puntuada')}</label>${colPkH()}</div>`+chRows+
-      `<div class="onBox">${chOut?`<div class="onRow"><span>${L('Waiting for','Esperando a')} ${esc(chOut.u)}…</span><button class="sm" id="onChX">${L('Cancel','Cancelar')}</button></div>`:''}
-      <div id="onFr">${friends.length?friends.map(f=>`<div class="onRow"><i class="onDot${f.on?' on':''}"></i><span>${esc(f.name)}${f.playing?' · '+L('playing','jugando'):''}</span><button class="sm" data-ch="${esc(f.name)}"${chOut?' disabled':''}>${L('Challenge','Desafiar')}</button><button class="sm x" data-un="${esc(f.name)}" aria-label="Remove">✕</button></div>`).join(''):`<div class="e">${L('No friends yet.','Aún no tienes amigos.')}</div>`}</div>
-      <form id="onAdd"><input id="onAddU" placeholder="${L('Lichess username','Usuario de Lichess')}" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="sm">${L('Add','Añadir')}</button></form></div><div id="onMsg">${esc(msgT)}</div>`;
-    else{/* a small picture of the position, from your side */
+    {/* a small picture of the position, from your side */
       const mini=(fen,col)=>{const rows=(fen||'').split(' ')[0].split('/');if(rows.length!==8)return '<i class="dMini"></i>';let h='';const B=[];
         for(const r of rows){const a=[];for(const ch of r){if(/\d/.test(ch))for(let i=0;i<+ch;i++)a.push(null);else a.push((ch===ch.toUpperCase()?'w':'b')+ch.toUpperCase());}B.push(a);}
         for(let r=0;r<8;r++)for(let c=0;c<8;c++){const rr=col==='black'?7-r:r,cc=col==='black'?7-c:c,p=(B[rr]||[])[cc];h+=`<i class="${(rr+cc)%2?'d':''}">${p?`<b class="${p}"></b>`:''}</i>`;}
@@ -9822,31 +9843,35 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       side.innerHTML=(DL.gate&&dlNoAcc()?dlGate():'')+(LI.dead?liGate():'')+chRows+dRows+liBtn+p2Btn+`<div id="onMsg">${esc(msgT)}</div>`;
       liGateOn();dlRowsOn();side.querySelectorAll('[data-dly]').forEach(b=>b.onclick=()=>{msgT='';startGame(b.dataset.dly,null,b.dataset.c);});}
     if(side.querySelector('.onBkB'))side.querySelector('.onBkB').onclick=()=>{view='lobby';ui();};
-    if($('#onTcB'))$('#onTcB').onclick=()=>{sc.back=view==='friends'?'friends':'lobby';view='tc';ui();};
-    if($('#liB'))$('#liB').onclick=()=>{view='li';ui();};if($('#p2B'))$('#p2B').onclick=()=>{view='direct';ui();};if($('#botB'))$('#botB').onclick=()=>{view='bot';ui();};
+    if($('#onTcB'))$('#onTcB').onclick=()=>{sc.back='lobby';view='tc';ui();};
+    if($('#liB'))$('#liB').onclick=()=>{view='li';ui();if(tok()&&hasScope()&&Date.now()-liFrT>15000)loadFriends();};if($('#p2B'))$('#p2B').onclick=()=>{view='direct';ui();};if($('#botB'))$('#botB').onclick=()=>{view='bot';ui();};
     side.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{sc.col=b.dataset.col;ls.set('ot.onCol',sc.col);side.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));});
     if($('#onRated'))$('#onRated').onchange=e=>{sc.rated=e.target.checked;ls.set('ot.onRated',sc.rated?'1':'0');};
-    const c=()=>ct.days?{days:ct.days,rated:sc.rated,col:sc.col}:{t:ct[0],inc:ct[1],rated:sc.rated,x:ct.x||null,col:sc.col};
     side.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>(pendOdds=null,accT=Date.now(),NET.accept)(b.dataset.acc).then(()=>{chIn=chIn.filter(x=>x.id!==b.dataset.acc);ui();}).catch(e=>say(e.message)));
     side.querySelectorAll('[data-dec]').forEach(b=>b.onclick=()=>NET.decline(b.dataset.dec).finally(()=>{chIn=chIn.filter(x=>x.id!==b.dataset.dec);ui();}));
-    side.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{const u=b.dataset.ch;pendOdds=c().x;NET.challenge(u,c()).then(j=>{chOut={u,id:(j.challenge||j).id};say('');ui();}).catch(e=>say(L('Challenge failed','No se pudo desafiar')+': '+e.message));});
-    side.querySelectorAll('[data-un]').forEach(b=>b.onclick=()=>{if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent=L('Remove?','¿Quitar?');return;}NET.unfollow(b.dataset.un).then(loadFriends).catch(e=>say(e.message));});
-    if($('#onChX'))$('#onChX').onclick=()=>{const k=chOut;chOut=null;ui();if(k&&k.id)NET.cancel(k.id).catch(()=>{});};
-    if($('#onAdd'))$('#onAdd').onsubmit=e=>{e.preventDefault();const u=$('#onAddU').value.trim();if(!/^[\w-]{2,30}$/.test(u)){say(L('Enter a Lichess username','Escribe un usuario de Lichess'));return;}
-      NET.follow(u).then(()=>{say(L('Added','Añadido')+' '+u);loadFriends();}).catch(e=>say(L('Could not add','No se pudo añadir')+' '+u+(e.message?': '+e.message:'')));};
     chatMount();}
-  async function loadFriends(){try{const a=await NET.following();const st=await NET.status(a.map(u=>u.id));const m=new Map(st.map(s=>[s.id,s]));
-    friends=a.map(u=>({name:u.username||u.id,on:!!(m.get(u.id)||{}).online,playing:!!(m.get(u.id)||{}).playing})).sort((x,y)=>(y.on-x.on)||x.name.localeCompare(y.name));}catch(e){friends=[];}if(!G)ui();}
+  /* the people you follow on Lichess, those connected first */
+  let liFrT=0;
+  async function loadFriends(){const t=tok();liFrT=Date.now();let a;try{a=(await NET.following()).filter(u=>!u.disabled);}catch(e){if(t!==tok())return;if(!friends){liFrE=/scope/i.test(String(e&&e.message||e))?'scope':'net';if(!G)ui();}return;}
+    let st=[];try{st=await NET.status(a.map(u=>u.id));}catch(e){}if(t!==tok())return;const m=new Map(st.map(s=>[s.id,s]));liFrE='';
+    friends=a.map(u=>({name:u.username||u.id,on:!!(m.get(u.id)||{}).online,playing:!!(m.get(u.id)||{}).playing})).sort((x,y)=>(y.on-x.on)||x.name.localeCompare(y.name));
+    if(frLi&&!friends.some(f=>f.name===frLi)&&!chOut)frLi=null;if(!G)ui();}
+  function liPeople(busy){const h=`<div class="onH">${L('Lichess friends','Amigos de Lichess')}</div>`;
+    if(!friends)return h+(liFrE?`<div class="liNo">${liFrE==='scope'?L('Connect Lichess again to see your friends.','Conéctate otra vez a Lichess para ver a tus amigos.'):L('Could not load your friends.','No se pudieron cargar tus amigos.')} <button id="liFrGo" class="sm">${liFrE==='scope'?L('Reconnect Lichess','Reconectar Lichess'):L('Try again','Reintentar')}</button></div>`:`<div class="liNo">${L('Loading…','Cargando…')}</div>`);
+    if(!friends.length)return h+`<div class="liNo">${L('The people you follow on Lichess appear here.','Aquí aparecen las personas que sigues en Lichess.')}</div>`;
+    const N=4,all=liAll||friends.length<=N,a=all?friends.slice():friends.slice(0,N);if(!all&&frLi&&!a.some(f=>f.name===frLi)){const f=friends.find(f=>f.name===frLi);if(f)a[N-1]=f;}
+    return (friends.length>N?h.replace('</div>',`<button id="liFrAll" class="sm">${liAll?L('Show less','Ver menos'):L('Show all','Ver todos')+' ('+friends.length+')'}</button></div>`):h)+`<div class="p2Fr liFr${all?' all':''}">${a.map(f=>`<button data-lf="${esc(f.name)}"${frLi===f.name?' class="on"':''} aria-pressed="${frLi===f.name}"${busy?' disabled':''}>${av(f,f.on)}<span>${esc(f.name)}${f.playing?`<small>${L('playing','jugando')}</small>`:''}</span></button>`).join('')}</div>`;}
+  function liLeave(){if(seekCtl)seekCtl.abort();seekC=null;seekCtl=null;chDrop();liOpen='';frLi=null;liAll=false;msgT='';view='lobby';}
   /* a game began: show it (from the event stream or from checking the challenge) */
-  function begin(gid,col){if(chOut&&chOut.id===gid)chOut=null;if(G&&G.id===gid)return;chOut=null;startGame(gid,null,col);if(pendOdds){const x=pendOdds;pendOdds=null;xStart(gid,x,true);}}
+  function begin(gid,col){if(chOut&&chOut.id===gid)chOut=null;if(G&&G.id===gid)return;chDrop();startGame(gid,null,col);if(pendOdds){const x=pendOdds;pendOdds=null;xStart(gid,x,true);}}
   /* Lichess sends a keep-alive every 7 s: a connection silent for 20 s is dead, so open a new one.
      While a challenge waits, also ask Lichess about it every 2 s, so an accepted challenge always opens the board. */
   let evBeat=0;setInterval(()=>{if(ov.hidden||!tok())return;
     if(evCtl&&evBeat&&Date.now()-evBeat>20000){evBeat=0;evCtl.abort();}
     if(G&&gCtl&&!G.over&&G.beat&&Date.now()-G.beat>20000){G.beat=0;gCtl.abort();}},5000);
-  setInterval(()=>{if(ov.hidden||!chOut||!chOut.id||(G&&!G.over))return;const k=chOut;NET.chShow(k.id).then(j=>{j=j&&(j.challenge||j);if(!j||chOut!==k)return;
+  setInterval(()=>{if(ov.hidden||!chOut||!chOut.id||(G&&!G.over))return;const k=chOut;NET.chShow(k.id).then(j=>{j=j&&(j.challenge||j);if(!j||chOut!==k||(G&&!G.over))return;
     if(j.status==='accepted')begin(k.id,j.finalColor==='black'||j.color==='black'?'b':j.finalColor==='white'||j.color==='white'?'w':null);
-    else if(j.status==='declined'||j.status==='canceled'||j.status==='offline'){chOut=null;say(L('Challenge declined','Desafío rechazado'));ui();}}).catch(()=>{});},2000);
+    else if(j.status==='declined'||j.status==='canceled'||j.status==='offline'){chOut=null;say(j.status==='declined'?L('Challenge declined','Desafío rechazado'):k.u+L(' did not answer.',' no ha respondido.'));k.ctl.abort();ui();}}).catch(()=>{});},2000);
   function listen(){if(evCtl)return;evCtl=new AbortController();const s=evCtl.signal;evBeat=Date.now();
     NET.events(o=>{evBeat=Date.now();if(o.type==='gameStart'&&o.game&&o.game.speed==='correspondence'&&!wantGame()){loadDaily();}
       else if(o.type==='gameStart'&&o.game){begin(o.game.gameId||o.game.id,o.game.color==='black'?'b':o.game.color==='white'?'w':null);}
@@ -9864,16 +9889,16 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(!hasScope()){try{const r=await fetch(API+'/api/token/test',{method:'POST',body:tok()}),j=await r.json(),t=j[tok()];
         if(t===null){liDead();return;}else if(t&&/board:play/.test(t.scopes||'')&&/challenge:write/.test(t.scopes||''))ls.set('ot.liScope','play');}catch(e){}ui();if(!tok()||!hasScope())return;}
     try{me=await NET.me();}catch(e){ui();return;}ui();listen();loadFriends();loadDaily();}
-  function close(){AN=null;if(G?.watch)G=null;ov.classList.remove('watch','watchNoClk');ov.querySelector('.tbar b').textContent=L('Play','Jugar');if(G?.bot&&G.over)G=null;if(G?.p2p&&G.over){p2Stop();G=null;}else if(P2.host&&!P2.S){p2Stop();frInv=null;}ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}stopGame(false);view='lobby';
+  function close(){AN=null;if(G?.watch)G=null;ov.classList.remove('watch','watchNoClk');ov.querySelector('.tbar b').textContent=L('Play','Jugar');if(G?.bot&&G.over)G=null;if(G?.p2p&&G.over){p2Stop();G=null;}else if(P2.host&&!P2.S){p2Stop();frInv=null;}ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}chDrop();frLi=null;liAll=false;stopGame(false);view='lobby';
     scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);}
   window.onDailyBack=()=>{if(ov.hidden||!isDaily())return false;if(AN&&AN.cond&&(AN.mv.length||AN.set!=null))anList();else if(AN)anStop();else if(G.pend)pendUndo();else leaveDaily();return true;};
-  window.onPlayBack=()=>{if(ov.hidden||(G&&!G.over))return false;if(view==='tc'){view=sc.back||'lobby';ui();return true;}if(view==='direct'){p2Stop();frInv=null;view='lobby';ui();return true;}if(view==='bot'){view='lobby';ui();return true;}if(view==='li'||view==='friends'){if(seekCtl)seekCtl.abort();seekC=null;seekCtl=null;view='lobby';ui();return true;}return false;};
+  window.onPlayBack=()=>{if(ov.hidden||(G&&!G.over))return false;if(view==='tc'){view=sc.back||'lobby';ui();return true;}if(view==='direct'){p2Stop();frInv=null;view='lobby';ui();return true;}if(view==='bot'){view='lobby';ui();return true;}if(view==='li'){liLeave();ui();return true;}return false;};
   $('#bOnline').onclick=open;$('#onClose').onclick=()=>{/* daily game: Back goes analysis → game → Play screen, like the phone's Back */if(p2Home())return;if(window.onDailyBack&&window.onDailyBack())return;if(G&&!G.over){say(L('Game in progress: resign or finish it first.','Partida en curso: ríndete o termínala primero.'));return;}close();G=null;};
   /* Esc: one step back, like the Back button; in a live game, nothing */
   document.addEventListener('keydown',e=>{if(e.key!=='Escape'||ov.hidden||p2Home()||window.onDailyBack()||(!G&&window.onPlayBack())||(G&&!G.over))return;close();});
   if(ls.get('ot.liAfter')==='online'&&hasScope()&&tok()){try{localStorage.removeItem('ot.liAfter')}catch(e){}setTimeout(()=>{view='li';open();},300);}
   /* the Lichess login came from, or left with, the Google account: show it if the Play screen is open */
-  addEventListener('ot-litok',()=>{me=null;if(evCtl){evCtl.abort();evCtl=null;}if(!tok()){daily=[];friends=[];chIn=[];}if(!ov.hidden&&!G){if(tok())open();else ui();}});
+  addEventListener('ot-litok',()=>{me=null;if(evCtl){evCtl.abort();evCtl=null;}if(!tok()){daily=[];chIn=[];frLi=null;}friends=null;liFrE='';if(!ov.hidden&&!G){if(tok())open();else ui();}});
   {const f=$('#onChatF');if(f)f.onsubmit=e=>{e.preventDefault();chatSend();};}
 
   function watchGame(r,ctx){
