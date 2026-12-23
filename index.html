@@ -112,7 +112,7 @@ h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
 #moves .variation{margin:2px 0 2px calc(10px * var(--depth));padding-left:6px;border-left:2px solid var(--line);background:var(--panel2);border-radius:0 4px 4px 0}
 #moves.one .moveTurn,#moves.one .variation{flex-wrap:nowrap}
 #moves.one .variation{margin:0 2px;padding-right:4px}
-/* game report: both players side by side */.repPc{font-style:normal;font-variant-numeric:tabular-nums}.repT{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3px 12px;font-size:13px;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}.repT>span{color:var(--mut)}.repT>b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.repT>.big{font-size:17px}.repT>.z{color:#77736e;font-weight:600}.repBt{width:100%;min-height:40px;margin-top:8px}.repNo{margin:8px 0 0;text-align:center;color:var(--mut);font-size:13px}#onRep{background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:10px}#onRep:empty,#gmRep:empty{display:none}#onOv.inGame:not(.pzPc) .pzbw{position:relative}#onRp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;box-sizing:border-box;width:min(360px,calc(100vw - 24px));max-height:100%;display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;border-radius:12px;background:var(--panel);box-shadow:0 8px 30px #000b;animation:epIn .25s ease-out}#onRpB{min-height:0;overflow:auto}.repAc{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding-top:8px;background:var(--panel)}.repAc>*{flex:1;margin:0;min-height:44px}.repAc .repNo{display:grid;place-items:center}#onRp .repAc button{padding:4px 8px;font-size:14px;line-height:1.2}/* a phone on its side: the board is too small, so the card goes in the middle of the screen */#onOv.pzLand .pzbw:has(#onRp){z-index:5}#onOv.pzLand #onRp{position:fixed;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 12px);gap:2px;padding:6px 14px 10px}#onOv.pzLand #onRp .jl{line-height:19px}#onOv.pzLand #onRp .repT{row-gap:1px}#onOv.pzLand #onRp .repAc>*{min-height:40px}#gmRep:has(.repOp){margin-top:4px;padding:0;border:0}.repOp{width:100%}#gmRep{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}#repOv{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#repOv[hidden]{display:none}.gmAcc.rp{position:relative;display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:26px;min-height:0;margin-left:auto;padding:0 5px 0 9px;border:1px solid rgba(129,182,76,.5);border-radius:6px;background:rgba(129,182,76,.13);box-shadow:none;color:#a9d673;font-size:12px;line-height:1;cursor:pointer}.gmAcc.rp:hover,.gmAcc.rp:active{background:rgba(129,182,76,.26)}.gmAcc.rp::before{content:'';position:absolute;inset:-1px -6px}.gmAcc.rp span{color:#d3d1ce;font-weight:600}.gmAcc.rp svg{flex:none}@media(max-width:350px){.gmAcc.rp span{display:none}}.gmAcc.rp b{font-weight:800}body.repOn #gmClk,body.repOn #elines,body.repOn.noEbar #eng{display:none!important}#opening .eco,.op2 .eco{flex:none}#repNav{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px}#repNav .rT{flex:1 1 100%;min-width:0;display:flex;gap:8px}#repNav[hidden],#repMv[hidden]{display:none}#repNav .rS{flex:1.15;min-width:0;display:flex;align-items:center;border-radius:6px;background:#3c3a37}#repNav .rS>span{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}#grvB #repNav button{display:flex;align-items:center;justify-content:center;gap:7px}#grvB #repNav .rX{flex:none;padding:2px 12px}#grvB #repNav .rS>button{flex:none;width:46px;padding:0;background:transparent}#grvB #repNav .rS>button:hover:not(:disabled){background:#4a4744}#repNav .rS>button:disabled{opacity:.3}#repNav svg{flex:none}#grvB #repNav [data-r=t]:disabled{opacity:.4}@media(max-width:560px){#repNav button svg{width:18px}#grvB #repNav button{gap:5px}#grvB #repNav .rX{padding:2px 9px}#grvB #repNav .rS>button{width:36px}}@media(max-height:500px) and (orientation:landscape){#repNav .rT{flex:1 1 auto}#grvB #repNav .rT button{padding:2px 9px}#grvB #repNav .rS{flex:none}#grvB #repNav .rT .rS>button{width:30px;padding:0}#repNav .rS>span{padding:0 2px}}@media(max-width:350px){#repNav :is([data-r=s],.rX) svg{display:none}#grvB #repNav .rS>button{width:28px}}
+/* game report: both players side by side */.repPc{font-style:normal;font-variant-numeric:tabular-nums}.repT{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:3px 12px;font-size:13px;line-height:19px;text-align:center;font-variant-numeric:tabular-nums}.repT>span{color:var(--mut)}.repT>b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.repT>.big{font-size:17px}.repT>.z{color:#77736e;font-weight:600}.repBt{width:100%;min-height:40px;margin-top:8px}.repNo{margin:8px 0 0;text-align:center;color:var(--mut);font-size:13px}#onRep{background:var(--panel);border-radius:8px;padding:10px 12px;margin-top:10px}#onRep:empty,#gmRep:empty{display:none}#onOv.inGame:not(.pzPc) .pzbw{position:relative}#onRp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;box-sizing:border-box;width:min(360px,calc(100vw - 24px));max-height:100%;display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;border-radius:12px;background:var(--panel);box-shadow:0 8px 30px #000b;animation:epIn .25s ease-out}#onRpB{min-height:0;overflow:auto}.repAc{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;padding-top:8px;background:var(--panel)}.repAc>*{flex:1;margin:0;min-height:44px}.repAc .repNo{display:grid;place-items:center}#onRp .repAc button{padding:4px 8px;font-size:14px;line-height:1.2}/* a phone on its side: the board is too small, so the card goes in the middle of the screen */#onOv.pzLand .pzbw:has(#onRp){z-index:5}#onOv.pzLand #onRp{position:fixed;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 12px);gap:2px;padding:6px 14px 10px}#onOv.pzLand #onRp .jl{line-height:19px}#onOv.pzLand #onRp .repT{row-gap:1px}#onOv.pzLand #onRp .repAc>*{min-height:40px}#gmRep:has(.repOp){margin-top:4px;padding:0;border:0}.repOp{width:100%}#gmRep{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}#repOv{position:fixed;inset:0;z-index:320;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:14px}#repOv[hidden]{display:none}.gmAcc.rp{position:relative;display:inline-flex;align-items:center;gap:4px;box-sizing:border-box;height:26px;min-height:0;margin-left:auto;padding:0 5px 0 9px;border:1px solid rgba(129,182,76,.5);border-radius:6px;background:rgba(129,182,76,.13);box-shadow:none;color:#a9d673;font-size:12px;line-height:1;cursor:pointer}.gmAcc.rp:hover,.gmAcc.rp:active{background:rgba(129,182,76,.26)}.gmAcc.rp::before{content:'';position:absolute;inset:-1px -6px}.gmAcc.rp span{color:#d3d1ce;font-weight:600}.gmAcc.rp svg{flex:none}@media(max-width:350px){.gmAcc.rp span{display:none}}.gmAcc.rp b{font-weight:800}body.repOn #gmClk,body.repOn #elines,body.repOn.noEbar #eng{display:none!important}#opening .eco,.op2 .eco{flex:none}#repNav{flex:1;min-width:0;display:flex;flex-wrap:wrap;gap:8px}#repNav .rT{flex:1 1 100%;min-width:0;display:flex;gap:8px}#repNav[hidden],#repMv[hidden]{display:none}#repNav .rS{flex:1.15;min-width:0;display:flex;align-items:center;border-radius:6px;background:#3c3a37}#repNav .rS>span{flex:1;min-width:0;text-align:center;font-size:14px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}#grvB #repNav button{display:flex;align-items:center;justify-content:center;gap:7px}#grvB #repNav .rX{flex:none;padding:2px 12px}#grvB #repNav .rS>button{flex:none;width:46px;padding:0;background:transparent}#grvB #repNav .rS>button:hover:not(:disabled){background:#4a4744}#repNav .rS>button:disabled{opacity:.3}#repNav svg{flex:none}#grvB #repNav :is([data-r=t],[data-r=s]):disabled{opacity:.4}@media(max-width:560px){#repNav button svg{width:18px}#grvB #repNav button{gap:5px}#grvB #repNav .rX{padding:2px 9px}#grvB #repNav .rS>button{width:36px}}@media(max-height:500px) and (orientation:landscape){#repNav .rT{flex:1 1 auto}#grvB #repNav .rT button{padding:2px 9px}#grvB #repNav .rS{flex:none}#grvB #repNav .rT .rS>button{width:30px;padding:0}#repNav .rS>span{padding:0 2px}}@media(max-width:350px){#repNav :is([data-r=s],.rX) svg{display:none}#grvB #repNav .rS>button{width:28px}}
 #repMv{position:absolute;z-index:8;transform:translate(-50%,-30%);pointer-events:none;padding:0 5px;border-radius:5px;font-weight:800;font-size:clamp(11px,3.3cqw,17px);line-height:1.45;color:#fff;background:#d5473d;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)}#repMv.own{display:grid;place-items:center;box-sizing:border-box;width:max(20px,5.6cqw);height:max(20px,5.6cqw);padding:0;border-radius:50%;font-size:max(11px,2.9cqw);line-height:1}#repMv.own[hidden]{display:none}#repMv.own{background:var(--jm,#6b6864)}#repMv.jm-b{width:max(23px,6.200cqw);height:max(23px,6.200cqw)}
 /* the marks of the moves (JM): colour --jm, and --rk for the squares */.jm{--jm:#6b6864;display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:18px;height:18px;border-radius:50%;background:var(--jm);color:#fff;font-style:normal;font-weight:800;font-size:11px;line-height:1;letter-spacing:-.3px}.jm svg{width:74%;height:74%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.jm svg .f{fill:#fff;stroke:none}
 .jm-o,.rk-o{--jm:#7c5ce0;--rk:124,92,224}.jm-s,.rk-s{--jm:#3f8a2b;--rk:63,138,43}.jm-g,.rk-g{--jm:#5f9e34;--rk:97,176,62}.jm-i,.rk-i{--jm:#2f86c9;--rk:47,134,201}.jm-m,.rk-m{--jm:#cf7a14;--rk:225,135,30}.jm-b,.rk-b{--jm:#d5342a;--rk:224,50,40}
@@ -712,7 +712,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <span class="sp"></span>
       <button id="bReset" title="Clear the board and start over">New</button>
     </div>
-    <div id="grvB" hidden><button id="grvP"></button><button id="grvO"></button><button id="grvE" class="pri"></button><div id="repNav" hidden></div></div>
+    <div id="grvB" hidden><button id="grvP"></button><button id="grvO"></button><button id="grvZ" hidden></button><button id="grvE" class="pri"></button><div id="repNav" hidden></div></div>
   <div class="side-col">
     <div id="op2" class="op2"></div>
     <section id="drill" aria-live="polite">
@@ -4202,7 +4202,7 @@ var CC=(()=>{const o={u:'',list:[],arch:[],got:new Set(),show:50,t:0,busy:false,
 /* The game review is its own screen: on = showing; from = where it was opened (pages under it, the Play screen or the board);
    back = the board was opened from it, so Back returns to it. Off, the board shows the position and the players, nothing else of the game. */
 const GRV={on:false,from:null,back:false,mv:(()=>{try{return localStorage.getItem('ot.rvMoves')==='1'}catch(e){return false}})()};/* mv = move list unfolded in the review */
-const REP={on:false,list:[],show:'',k:-1,res:{}};
+const REP={on:false,list:[],k:-1,res:{},bm:null/* see repBest */};
 let line=[],ply=0,orient='w',sel=null,drill=null,lines=[],store=null,dragging=null,pending=null,gmRev=null,gmEval=null;
 let memo={k:null,games:null};
 
@@ -4343,7 +4343,7 @@ function renderBoard(){renderCaps();const _pm=pcMap(boardEl);
 }
 /* ---------- drawings (PC, like chess.com): right-click a square to highlight it, right-drag to draw an arrow
    (knight moves draw an L). No key: red square / orange arrow; Shift green; Ctrl yellow square / red arrow; Alt blue.
-   The same mark again removes it; a left click on the board (not a move) clears them. Saved per position (the moves
+   The same mark again removes it; a left click or a tap on the board (not a move) clears them. Saved per position (the moves
    that lead to it), so they come back when you return to that position; during a drill they are temporary and the saved ones stay hidden until the line is finished. */
 let MK={};try{const o=JSON.parse(localStorage.getItem('ot.marks')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))MK=o;}catch(e){}savedAs('ot.marks',localStorage.getItem('ot.marks'),Object.entries(MK));
 let MKT={},mkDrag=null;
@@ -4391,9 +4391,9 @@ boardEl.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
   const s=squareAt(e.clientX,e.clientY);if(!s)return;
   const g=cur(),me=mover(g);
-  if(!me){if(e.pointerType==='mouse')mkClear();return;}
+  if(!me){if(e.pointerType==='touch')tapWait={s,id:e.pointerId,x:e.clientX,y:e.clientY};else mkClear();return;}
   const p=pieceAt(g,s);
-  if(e.pointerType==='mouse'&&!sel&&!(p&&p.color===me))mkClear();
+  if(e.pointerType!=='touch'&&!sel&&!(p&&p.color===me))mkClear();
   if(e.pointerType==='touch'&&!(p&&p.color===me)){tapWait={s,id:e.pointerId,x:e.clientX,y:e.clientY};return;}
   if(sel&&sel!==s&&tryMove(sel,s))return;
   if(p&&p.color===me){
@@ -4430,7 +4430,7 @@ function endDrag(e){
 }
 boardEl.addEventListener('pointerup',e=>{
   if(tapWait&&e.pointerId===tapWait.id){const t=tapWait;tapWait=null;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>12)return;
-    const g=cur();if(!mover(g))return;if(sel&&sel!==t.s&&tryMove(sel,t.s))return;sel=null;premoves=[];renderBoard();return;}
+    const g=cur();if(!mover(g)){mkClear();return;}if(!sel)mkClear();else if(sel!==t.s&&tryMove(sel,t.s))return;sel=null;premoves=[];renderBoard();return;}
   endDrag(e);});
 boardEl.addEventListener('pointercancel',e=>{tapWait=null;if(dragging){dragging=null;$('#ghost').style.display='none';renderBoard();}});
 
@@ -4797,8 +4797,8 @@ function drawArrows(rows){
   /* a best move already known from the game's analysis is drawn at once and stays; the others are the engine's, live (owner's choice: better at once than exact) */
   if(arrEff()==='eng'){let u=(ENG.fen===pos.fen()?ENG.lines.filter(Boolean):[]).map(l=>l.pv[0]);if(best)u=[best,...u.filter(x=>x!==best)];mv=u.map(uci);}
   else mv=(rows||[]).map(r=>r[0]);
-  /* going through the errors: no hints, only where the bad move on the board came from, in the colour of the error, and the best move (green) when asked for */
-  let col=null;if(REP.on){mv=[];col=[];if(REP.show===pos.fen()){const l=best||ENG.fen===pos.fen()&&ENG.lines[0]?.pv[0];if(l){mv.push(uci(l));col.push('#22b14c');}}
+  /* going through the errors: no hints, only where the bad move on the board came from, in the colour of the error, and the best move (green) when it has been put in its place */
+  let col=null;if(REP.on){mv=[];col=[];if(repShown())mv.push({made:games().hist[ply-1]}),col.push('#22b14c');
     else if(repBad()){mv.push({made:games().hist[ply-1]});col.push({b:'#f0645a',m:'#f0a33a',i:'#5fb0f0'}[repGet(gmRev.san).j[ply-1]]);}}
   if((arrEff()==='off'&&!REP.on)||drill||!mv.length){g.innerHTML='';return;}
   const xy=s=>{const f='abcdefgh'.indexOf(s[0]),r=+s[1];return orient==='w'?[f+.5,8-r+.5]:[7-f+.5,r-1+.5];};
@@ -6383,7 +6383,7 @@ function engSave(){if(!ENG.sv)return;clearTimeout(ENG.sv);ENG.sv=0;try{localStor
 document.addEventListener('visibilitychange',()=>{if(document.hidden)engSave();});addEventListener('pagehide',engSave);
 function engMsg(t){
   if(t==='readyok'&&!ENG.ok){ENG.ok=true;engPos();return;}
-  if(t.startsWith('bestmove')){const end=!ENG.next&&!ENG.drop;if(REP.on&&end)repJudge();ENG.busy=false;ENG.drop=false;
+  if(t.startsWith('bestmove')){const end=!ENG.next&&!ENG.drop;if(REP.on&&end){repJudge();setTimeout(repFound);}ENG.busy=false;ENG.drop=false;
     if(end&&ENG.fen&&ENG.lines[0]){engKeep(ENG.fen,ENG.lines);if(REP.on||arrEff()==='eng')drawArrows(lastRows);}
     if(ENG.next){const f=ENG.next;ENG.next=null;engLater(f);}return;}
   if(!t.startsWith('info')||ENG.next||ENG.drop||!ENG.fen||t.indexOf(' pv ')<0)return;
@@ -6769,15 +6769,24 @@ const repBad=()=>gmOnMain()&&ply!==REP.k&&REP.list.includes(ply-1);
 const repOwn=k=>gmRev.me?k%2===(gmRev.me==='w'?0:1):!REP.list.includes(k-1);
 /* what Retry takes back: the move on the board or, if it is the rival's, your last one. -1 = nothing */
 function repBack(){const m=repM(),on=gmOnMain();if(on&&ply===REP.k)return -1;const k=(on&&!gmRev.me)||repOwn(m)?m:m-1;return k<base0(gmRev.san)?-1:k;}
-function repOff(){REP.on=false;REP.show='';REP.k=-1;document.body.classList.remove('repOn');repNav.hidden=true;jmOff();}
+function repOff(){REP.on=false;REP.bm=null;REP.k=-1;document.body.classList.remove('repOn');repNav.hidden=true;jmOff();}
 /* the mark on the board: over the square of the move, which is painted in its colour, and the one it came from more softly */
 function jmOff(){$('#repMv').hidden=true;boardEl.querySelectorAll('.rk').forEach(e=>e.classList.remove('rk','rkf','rk-o','rk-s','rk-g','rk-i','rk-m','rk-b'));}
-function repAt(n){setLine(gmRev.san.slice(),n);sel=null;$('#bnote').classList.remove('on');render();}
-function repGo(d){if(!gmRev)return;const m=repM(),k=d>0?REP.list.find(x=>x>m):REP.list.filter(x=>x<m).pop();if(k==null)return;REP.show='';REP.k=-1;repAt(k+1);}
-function repRetry(){const k=repBack();if(k<0)return;REP.show='';REP.k=k;repAt(k);}
-/* the best move: instead of the bad one (or of the one just tried), taking it back, or else of the position on the board, without leaving it */
-function repBest(){if(REP.show===cur().fen()){REP.show='';render();return;}if(repBad()||!gmOnMain()&&ply===repM()+1){const k=repM();REP.k=repOwn(k)||repBad()?k:-1;repAt(k);}REP.show=cur().fen();render();}
-function repStart(){const rep=gmRev&&repGet(gmRev.san);if(!rep)return;if(!GRV.on)grvOn(GRV.from);$('#repOv').hidden=true;REP.list=repErrs(rep,gmRev.me);if(!REP.list.length)return;REP.on=true;REP.res={};document.body.classList.add('repOn');REP.show='';REP.k=-1;repAt(REP.list[0]+1);scrollTo(0,0);}
+function repAt(n){REP.bm=null;setLine(gmRev.san.slice(),n);sel=null;$('#bnote').classList.remove('on');render();}
+function repGo(d){if(!gmRev)return;const m=repM(),k=d>0?REP.list.find(x=>x>m):REP.list.filter(x=>x<m).pop();if(k==null)return;REP.k=-1;repAt(k+1);}
+function repRetry(){const k=repBack();if(k<0)return;REP.k=k;repAt(k);}
+/* Best move: takes back the last move made, by whichever side, and plays the best one there, with a green arrow from where the piece was (owner's choice).
+   REP.bm = {line, ply: the position it was asked for in, to go back to; k: the move replaced; fen: the position it leaves, '' while the engine looks for it} */
+const repShown=()=>!!REP.bm&&ply===REP.bm.k+1&&REP.bm.fen===cur().fen(),repLast=()=>gmOnMain()&&ply===REP.k?ply:ply-1;
+function repBest(){const b=REP.bm;if(repShown()){REP.bm=null;REP.k=b.rk;line=b.line;ply=b.ply;sel=null;render();return;}
+  const k=repLast();if(k<base0(line))return;const at=ply;REP.bm={line,ply,k,rk:REP.k,fen:''};ply=k;
+  const u=gmBest()||engMem().get(engKey(cur().fen()))?.[0]?.pv[0];if(!u&&ENG.dead){REP.bm=null;ply=at;return;}
+  sel=null;$('#bnote').classList.remove('on');if(u)repPut(u);else{REP.k=k;render();}}
+function repPut(u){const b=REP.bm,g=new Chess(cur().fen()),main=gmOnMain();let m;try{m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});}catch(e){REP.bm=null;render();return;}
+  b.fen=g.fen();if(main)REP.res[b.k+m.san]='s';play(m.san);REP.k=repOwn(b.k)||REP.list.includes(b.k)?b.k:-1;}
+/* the engine has finished: was it looking for the best move? Moving on meanwhile forgets it */
+function repFound(){const b=REP.bm,u=ENG.lines[0]?.pv[0];if(REP.on&&b&&!b.fen&&ply===b.k&&line===b.line&&ENG.fen===cur().fen()&&u)repPut(u);}
+function repStart(){const rep=gmRev&&repGet(gmRev.san);if(!rep)return;if(!GRV.on)grvOn(GRV.from);$('#repOv').hidden=true;REP.list=repErrs(rep,gmRev.me);if(!REP.list.length)return;REP.on=true;REP.res={};document.body.classList.add('repOn');REP.k=-1;repAt(REP.list[0]+1);scrollTo(0,0);}
 /* another move instead of the one of the game: known at once if it is the engine's first choice; if not, repJudge says when the search ends */
 function repTry(san){if(!gmOnMain())return;const k=ply,id=k+san,l=ENG.lines[0],fen=cur().fen();if(repOwn(k))REP.k=k;if(REP.res[id]||san===gmRev.san[k])return;
   if(gmBest()&&(()=>{const u=gmBest();try{return new Chess(fen).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san===san;}catch(e){}})())REP.res[id]='s';
@@ -6795,11 +6804,13 @@ document.addEventListener('click',e=>{if(e.target.closest('#grvP'))repOpen();els
 function repUI(){
   if(!$('#repOv').hidden)$('#repB').innerHTML=repHTML(repArgs());grvBtn();
   repNav.hidden=!REP.on;const tag=$('#repMv');jmOff();if(!REP.on){jmGame();return;}
+  if(REP.bm&&!REP.bm.fen&&(ply!==REP.bm.k||line!==REP.bm.line))REP.bm=null;
   const main=gmOnMain();if(main&&ply!==REP.k&&ply!==REP.k+1)REP.k=-1;
-  const k=repM(),n=REP.list.filter(x=>x<=k).length||1,show=REP.show===cur().fen(),re=repBack()>=0,L=prText,sv=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  repNav.innerHTML=`<div class="rT"><button data-r="x" class="rX">${sv('M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11')}<span>${L('Back','Atrás')}</span></button><div class="rS"><button data-r="-1" aria-label="${L('Previous mistake','Error anterior')}" title="${L('Previous mistake','Error anterior')}"${REP.list[0]<k?'':' disabled'}>${sv('M15 6l-6 6 6 6')}</button><span>${L('Mistake','Error')} ${n} ${L('of','de')} ${REP.list.length}</span><button data-r="1" aria-label="${L('Next mistake','Error siguiente')}" title="${L('Next mistake','Error siguiente')}"${REP.list.some(x=>x>k)?'':' disabled'}>${sv('M9 6l6 6-6 6')}</button></div></div><div class="rT"><button data-r="t" class="pri"${re?'':' disabled'}>${sv('M4 4v6h6M4.6 10a8 8 0 1 1-.4 4.5')}<span>${L('Retry','Reintentar')}</span></button><button data-r="s" aria-pressed="${show}">${sv('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2h5.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z')}<span>${show?L('Hide move','Ocultar jugada'):L('Best move','Mejor jugada')}</span></button></div>`;
+  const k=repM(),n=REP.list.filter(x=>x<=k).length||1,show=repShown(),re=repBack()>=0,L=prText,sv=d=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  repNav.innerHTML=`<div class="rT"><button data-r="x" class="rX">${sv('M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11')}<span>${L('Back','Atrás')}</span></button><div class="rS"><button data-r="-1" aria-label="${L('Previous mistake','Error anterior')}" title="${L('Previous mistake','Error anterior')}"${REP.list[0]<k?'':' disabled'}>${sv('M15 6l-6 6 6 6')}</button><span>${L('Mistake','Error')} ${n} ${L('of','de')} ${REP.list.length}</span><button data-r="1" aria-label="${L('Next mistake','Error siguiente')}" title="${L('Next mistake','Error siguiente')}"${REP.list.some(x=>x>k)?'':' disabled'}>${sv('M9 6l6 6-6 6')}</button></div></div><div class="rT"><button data-r="t" class="pri"${re?'':' disabled'}>${sv('M4 4v6h6M4.6 10a8 8 0 1 1-.4 4.5')}<span>${L('Retry','Reintentar')}</span></button><button data-r="s" aria-pressed="${show}"${show||repLast()>=base0(line)?'':' disabled'}>${sv('M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2h5.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z')}<span>${show?L('Hide move','Ocultar jugada'):L('Best move','Mejor jugada')}</span></button></div>`;
   /* the mark: of the move of the game or, on another tried instead, how good it is. None while waiting for that try */
   if(main){if(ply!==REP.k)jmGame();return;}
+  if(show){jmPut('s',ply-1);return;}
   if(ply!==k+1)return;const id=k+line[k];if(!REP.res[id]&&cur().isGameOver()){repJudge();return;}
   const q=REP.res[id]||(ENG.dead?'':'wait');if(q)jmPut(q,k);}
 function jmAt(sq,dx,top){const tag=$('#repMv'),f='abcdefgh'.indexOf(sq[0]),r=+sq[1],x=orient==='w'?f:7-f,y=orient==='w'?8-r:r-1,half=tag.offsetWidth/2/(boardEl.clientWidth||1)*100;tag.style.left=Math.min(100-half,(x+1)*12.5-dx)+'%';tag.style.top=Math.max(y*12.5,top)+'%';}
@@ -6836,7 +6847,7 @@ function grvGo(){return `<button class="grvGo">${prText('Review','Análisis')}<s
 function grvTop(){const x=GRV.x||=$('#grvX')/* #op2 is emptied on every drawing, with the button in it */,o=$('#op2'),l=LAND.matches;x.hidden=!GRV.on;x.setAttribute('aria-label',prText('Back','Atrás'));if(l)o.prepend(x);else $('.left .top').prepend(x);
   o.querySelector('.grvGo')?.remove();if(l&&!GRV.on&&gmRev&&!drill&&gmOnMain())o.insertAdjacentHTML('beforeend',grvGo());}
 function grvBtn(){const b=$('#grvE'),rep=gmRev&&repGet(gmRev.san);$('#grvB').hidden=!GRV.on;if(!GRV.on)return;
-  $('#grvP').textContent=prText('Game report','Informe de la partida');$('#grvP').hidden=REP.on||gmRev.san.length<4;$('#grvO').hidden=REP.on;$('#grvO').textContent=prText('Open on board','Abrir en el tablero');b.textContent=gmRev.me?prText('Review my mistakes','Repasar mis errores'):prText('Review the mistakes','Repasar los errores');
+  $('#grvP').textContent=prText('Game report','Informe de la partida');$('#grvP').hidden=REP.on||gmRev.san.length<4;$('#grvO').hidden=REP.on;$('#grvO').textContent=prText('Open on board','Abrir en el tablero');$('#grvZ').hidden=REP.on||!GRV.from?.pz;$('#grvZ').textContent=prText('Back to puzzle','Volver al puzle');b.textContent=gmRev.me?prText('Review my mistakes','Repasar mis errores'):prText('Review the mistakes','Repasar los errores');
   b.disabled=!rep;b.hidden=REP.on||gmRev.san.length<4||!!rep&&!repErrs(rep,gmRev.me).length;}
 function grvSet(on){GRV.on=on;if(!on&&REP.on)repOff();document.body.classList.toggle('grv',on);mvShow();arrUI();try{if(on)sessionStorage.setItem('ot.rv','1');else sessionStorage.removeItem('ot.rv');}catch(e){}window.navSync?.();grvBtn();if(on)scrollTo(0,0);}
 function grvOn(from){if(!gmRev||GRV.on)return;GRV.from=from||null;GRV.back=false;grvSet(true);render();}
@@ -6845,12 +6856,12 @@ function grvOff(back){if(!GRV.on)return;$('#repOv').hidden=true;GRV.back=!!back&
 function grvBack(){
   if(!GRV.on){if(!GRV.back||!gmRev||drill)return false;grvOn(GRV.from);return true;}
   if(REP.on){repOff();render();return true;}
-  const f=GRV.from;grvOff();GRV.from=null;if(!f)return false;
+  const f=GRV.from;grvOff();GRV.from=null;if(!f)return false;if(f.pz){f.pz();return true;}/* opened from a puzzle */
   if(f.pg?.length){if(f.pg.includes('#prOv'))prShow();f.pg.forEach((id,i)=>{pgOpen(id);const b=$(id).querySelector('.prBody');if(b)b.scrollTop=f.y[i];});}else if(f.play)$('#bOnline').click();
   if(f.gm)$('#gmOv').hidden=false;return true;}
 window.grvBack=grvBack;window.grvOff=grvOff;
 $('#grvX').onclick=()=>{if(!grvBack())history.back();};
-$('#grvO').onclick=()=>grvOff(true);$('#grvE').onclick=()=>repStart();
+$('#grvO').onclick=()=>grvOff(true);$('#grvZ').onclick=()=>grvBack();$('#grvE').onclick=()=>repStart();
 document.addEventListener('click',e=>{if(e.target.closest('.grvGo'))grvOn(GRV.back?GRV.from:{board:1});});
 function gmOpen(r,play){const from={pg:PG.slice(),y:PG.map(id=>$(id).querySelector('.prBody')?.scrollTop||0),gm:!$('#gmOv').hidden,play:!!play||!$('#onOv').hidden};if(GRV.on)grvSet(false);prClose();$('#gmOv').hidden=true;try{for(const o of ['#onOv','#pzOv','#viOv'])if(!$(o).hidden)$(o).querySelector('[id$=Close]')?.click();}catch(e){}
   stopDrill(false);const me=r.src==='import'?gmSide(r)||null:r.col||null;gmRevSet({...r,me});setLine(r.san.slice());orient=me||r.col||'w';sel=null;msg('');grvOn(from.pg.length||from.gm||from.play?from:null);ccPic(r);}
@@ -7628,7 +7639,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     a.mv.forEach((m,k)=>{const b=`<button data-i="${k+1}"${a.i===k+1?' class="on"':''}>${esc(m)}</button>`;if(w){row=`<div class="r"><span class="n">${n}.</span>${b}`;}else{if(!row)row=`<div class="r"><span class="n">${n}.</span><span>…</span>`;h+=row+b+'</div>';row='';n++;}w=!w;});
     if(row)h+=row+'<span></span></div>';el.innerHTML=h;const on=el.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});}
   $('#pzMoves').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&PZ.an)anSet(+b.dataset.i);});
-  function anUI(){const a=!!PZ.an;ov.classList.toggle('an',a);anList();$('#pzHint').hidden=a||PZ.done;$('#pzSol').hidden=true;hintUI();$('#pzAPrv').hidden=!a;$('#pzANxt').hidden=!a;if(!a)vwUI();$('#pzAn').hidden=!a&&!PZ.done;$('#pzRetry').hidden=a||!PZ.done;{const sk=!!run()&&!!PZ.p&&!PZ.done;$('#pzNext').classList.toggle('skip',sk);$('#pzNext').classList.toggle('pri',!sk);$('#pzNext').textContent=review&&!review.length?L('Done','Listo'):sk?L('Skip','Saltar'):L('Next','Siguiente');}
+  function anUI(){const a=!!PZ.an;ov.classList.toggle('an',a);anList();$('#pzHint').hidden=a||PZ.done;$('#pzSol').hidden=true;hintUI();$('#pzAPrv').hidden=!a;$('#pzANxt').hidden=!a;if(!a)vwUI();$('#pzAn').hidden=!a&&!PZ.done;$('#pzRetry').hidden=a||!PZ.done;{const sk=!!PZ.p&&!PZ.done;$('#pzNext').classList.toggle('skip',sk);$('#pzNext').classList.toggle('pri',!sk);$('#pzNext').textContent=sk?L('Skip','Saltar'):review&&!review.length?L('Done','Listo'):L('Next','Siguiente');}
     $('#pzAn').textContent=a?L('Back to puzzle','Volver al puzle'):L('Analyse','Analizar');if(a){$('#pzAPrv').disabled=PZ.an.i<=0;$('#pzANxt').disabled=PZ.an.i>=PZ.an.mv.length;}peDraw();}
   function anSet(i){const a=PZ.an;a.i=Math.max(0,Math.min(a.mv.length,i));const g=new Chess(a.fen0);let m=null;for(let k=0;k<a.i;k++)m=g.move(a.mv[k]);
     PZ.g=g;PZ.last=m?[m.from,m.to]:a.last;PZ.sel=null;draw();anUI();anMsg();peGo();}
@@ -7693,7 +7704,11 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(!PZ.hintLv){PZ.hint=u.slice(0,2);PZ.hintLv=1;}else{PZ.hint=u.slice(0,2);PZ.arrow=[u.slice(0,2),u.slice(2,4)];PZ.hintLv=2;}hintUI();draw();};
   $('#pzSol').onclick=()=>{if(!PZ.p||PZ.done||PZ.busy)return;PZ.failed=true;rate(false);PZ.busy=true;PZ.sel=null;PZ.hint=null;
     const go=()=>{if(PZ.step>=PZ.p.mv.length){PZ.busy=false;finish();return;}apply(PZ.p.mv[PZ.step++]);draw();setTimeout(go,550);};go();};
-  $('#pzNext').onclick=()=>{if(PZ.busy)return;if(review)advanceReview();else next();};
+  $('#pzNext').onclick=()=>{if(PZ.busy)return;if(!review){next();return;}
+    /* skipped: the other mistakes of that same game go last, or the next one looks like the same line going on */
+    const g=PZ.p?.my&&!PZ.done&&PZ.p.my.r.id;
+    if(g){const same=review.filter(p=>p.my?.r.id===g);if(same.length<review.length)review.splice(0,review.length,...review.filter(p=>p.my?.r.id!==g),...same);}
+    advanceReview();};
   /* Progress mode: save slots like a game. Each clean solve moves the level up, a miss (help, skip) moves it down the same amount, so it settles where you solve about half.
      All themes and openings, puzzles picked close to the current level. */
   let runs=(()=>{try{const a=JSON.parse(ls.get('ot.pzRuns')||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r==='object'):[]}catch(e){return []}})(),runId=ls.get('ot.pzRun')||'';
@@ -7769,7 +7784,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function myInfo(){const {r,k,q}=PZ.p.my,o=r[k%2?'w':'b'];
     $('#pzInfo').innerHTML=(o?L('From your game against ','De tu partida contra ')+`<b>${esc(o)}</b>`:L('From one of your games','De una de tus partidas'))+` · ${L('move','jugada')} ${(k>>1)+1}`+
       (PZ.done?`<br>${L('You played','Jugaste')} <b>${esc(r.san[k])}${q==='b'?'??':'?'}</b><br><button type="button" class="sm" id="pzMyGo">${L('View game','Ver partida')}</button>`:'');}
-  $('#pzInfo').addEventListener('click',e=>{if(!e.target.closest('#pzMyGo')||!PZ.p?.my)return;const {r,k}=PZ.p.my;close();$('#appNav [data-tab=home]').click();gmOpen(r);setLine(r.san.slice(),k+1);sel=null;render();});
+  $('#pzInfo').addEventListener('click',e=>{if(!e.target.closest('#pzMyGo')||!PZ.p?.my)return;const p=PZ.p,{r,k}=p.my;close();$('#appNav [data-tab=home]').click();gmOpen(r);
+    /* the way back: the same puzzle as it was left, with the rest of the queue; if another one was opened meanwhile, Learn */
+    GRV.from={pz:()=>{$('#appNav [data-tab=learn]').click();if(PZ.p===p&&!PZ.busy){showBoard();draw();}}};
+    setLine(r.san.slice(),k+1);sel=null;render();grvBtn();});
   /* a move that is not the saved best one: good if it loses less than 5 points of winning chance, the same limit as in the report */
   function myJudge(m){
     const p=PZ.p,g0=PZ.g.fen(),last=PZ.last,k=p.my.k;let t=0;
