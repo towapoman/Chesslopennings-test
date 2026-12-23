@@ -4327,7 +4327,7 @@ function renderBoard(){renderCaps();const _pm=pcMap(boardEl);
 }
 /* ---------- drawings (PC, like chess.com): right-click a square to highlight it, right-drag to draw an arrow
    (knight moves draw an L). No key: red square / orange arrow; Shift green; Ctrl yellow square / red arrow; Alt blue.
-   The same mark again removes it; a left click on the board (not a move) clears them. Saved per position (the moves
+   The same mark again removes it; a left click or a tap on the board (not a move) clears them. Saved per position (the moves
    that lead to it), so they come back when you return to that position; during a drill they are temporary and the saved ones stay hidden until the line is finished. */
 let MK={};try{const o=JSON.parse(localStorage.getItem('ot.marks')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))MK=o;}catch(e){}
 let MKT={},mkDrag=null;
@@ -4375,9 +4375,9 @@ boardEl.addEventListener('pointerdown',e=>{
   if(e.button>0)return;
   const s=squareAt(e.clientX,e.clientY);if(!s)return;
   const g=cur(),me=mover(g);
-  if(!me){if(e.pointerType==='mouse')mkClear();return;}
+  if(!me){if(e.pointerType==='touch')tapWait={s,id:e.pointerId,x:e.clientX,y:e.clientY};else mkClear();return;}
   const p=pieceAt(g,s);
-  if(e.pointerType==='mouse'&&!sel&&!(p&&p.color===me))mkClear();
+  if(e.pointerType!=='touch'&&!sel&&!(p&&p.color===me))mkClear();
   if(e.pointerType==='touch'&&!(p&&p.color===me)){tapWait={s,id:e.pointerId,x:e.clientX,y:e.clientY};return;}
   if(sel&&sel!==s&&tryMove(sel,s))return;
   if(p&&p.color===me){
@@ -4414,7 +4414,7 @@ function endDrag(e){
 }
 boardEl.addEventListener('pointerup',e=>{
   if(tapWait&&e.pointerId===tapWait.id){const t=tapWait;tapWait=null;if(Math.hypot(e.clientX-t.x,e.clientY-t.y)>12)return;
-    const g=cur();if(!mover(g))return;if(sel&&sel!==t.s&&tryMove(sel,t.s))return;sel=null;premoves=[];renderBoard();return;}
+    const g=cur();if(!mover(g)){mkClear();return;}if(!sel)mkClear();else if(sel!==t.s&&tryMove(sel,t.s))return;sel=null;premoves=[];renderBoard();return;}
   endDrag(e);});
 boardEl.addEventListener('pointercancel',e=>{tapWait=null;if(dragging){dragging=null;$('#ghost').style.display='none';renderBoard();}});
 
