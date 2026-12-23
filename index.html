@@ -631,6 +631,9 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 .sPills{display:flex;flex-wrap:wrap;gap:6px}.sPills label{position:relative;cursor:pointer}.sPills input{position:absolute;inset:0;width:100%;height:100%;min-height:0;margin:0;opacity:0;cursor:pointer}.sPills span{display:flex;align-items:center;min-height:34px;padding:0 11px;border-radius:8px;background:#262421;color:#b0aeaa;font-size:13px;font-weight:700}.sPills :checked+span{background:var(--acc);color:#17240a}.sPills :checked+span::before{content:'✓';margin-right:5px}.sPills :focus-visible+span{outline:2px solid #fff}
 #eloOpts .er{padding:1px 0 7px}#eloOpts .erh{display:flex;justify-content:space-between;font-size:13px}#eloOpts .erh b{color:#a9d673}#eloOpts .rl{position:relative;height:14px;font-size:11px;color:#b0aeaa}#eloOpts .rl span{position:absolute;top:0;transform:translateX(-50%)}
 #gearW:not(.inGm) .gmOnly,#onOv.watch #gearW .gmPlay,#gearW.inGm :is(#gTabs,.gP:not([data-p=b])){display:none!important}#gearW.inGm .gP[data-p=b]{display:block!important}
+/* mistake review (.inRv, on top of .inGm): only what changes the puzzle board. Puzzles always show the legal moves, so that switch is out; the engine's two only while analysing */
+#gearW.inRv :is(.gmOnly,label:has(#legalOn)),#pzOv:not(.an) #gearW.inRv label:has(#ebarOn,#elnOn){display:none!important}
+#pzOv .tbar>#gearW{position:relative;top:auto;right:auto;z-index:20;flex:none}#pzOv .tbar #gear{width:40px;height:40px;opacity:.85}#pzOv #gearMenu small{margin-left:0;color:#b0aeaa;font-size:12.5px;font-weight:400}#pzOv.an:has(.tbar>#gearW) .tbar::after{display:none}#pzOv.an:has(.tbar>#gearW) .pzAt{padding-right:30px}
 /* game review: its own screen, with only what belongs to the game (see GRV) */
 #grvX,.grvGo{flex:none}#grvX{display:grid;place-items:center;width:34px;min-width:0;height:36px;min-height:0;margin:-6px 0 -6px -8px;padding:0;background:transparent;box-shadow:none;color:var(--ink)}#grvX[hidden],#grvB[hidden]{display:none}.top #grvX+#opening{min-width:0;flex:1}
 #grvB{display:flex;gap:8px}#grvB button{flex:1;min-width:0;min-height:44px;padding:2px 6px;font-size:14px;line-height:1.15}#grvB button[hidden]{display:none}#grvB button:not(.pri){background:#3c3a37;box-shadow:none}
@@ -7223,6 +7226,7 @@ const unhide=()=>{};
       if(v('#repOv'))return tap('#repX');
       if(v('#gmOv'))return tap('#gmX');
       if(v('#viOv'))return tap('#viClose');
+      if(v('#pzOv')&&v('#pzOv #gearMenu'))return tap('#gear');
       if(v('#pzOv'))return tap('#pzClose');
       if(v('#dxOv'))return tap('#dxNo');
       if(v('#treeOv')){if(window.treeFromBoard){window.treeFromBoard=false;$('#trClose').click();pgCloseAll();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();return stay();}return tap('#trClose');}
@@ -7635,8 +7639,9 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     pcLay();ov.hidden=false;document.body.style.overflow='hidden';showR();
     $('#pzProg').hidden=!run();progUI();
   }
-  function startReview(items){
+  function startReview(items,session){
     if(!items.length||PZ.busy)return;
+    ov.classList.toggle('mrev',!!session);/* mistake review: the settings can be opened here (gwPlace) */
     review=items.slice();showBoard();advanceReview();
   }
   prReplayPuzzle=(h,visitor)=>{
@@ -7660,7 +7665,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(PZ.busy)return;
     const resume=id&&!review&&runId===id&&PZ.p&&!PZ.done;
     if(!resume&&PZ.p&&!PZ.done)logP(PZ.failed?'no':'sk');
-    review=null;runId=id;
+    review=null;runId=id;ov.classList.remove('mrev');
     if(run())run().upd=Date.now();
     saveRuns();showBoard();
     if(resume){draw();return;}
@@ -7832,7 +7837,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       $('#appNav [data-tab=home]').click();window.dsetDrill(ids,s.mo,s.from);return;}
     if(a==='review'){
       const items=mistakes();
-      if(items.length)startReview(items);else b.querySelector('small').textContent=L('No mistakes to review yet','No hay errores para repasar');
+      if(items.length)startReview(items,true);else b.querySelector('small').textContent=L('No mistakes to review yet','No hay errores para repasar');
       return;
     }
     if(a==='edit'){
@@ -8071,13 +8076,17 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* the players' bars follow the board: yours at the bottom unless the board is turned */
   function flipBars(){const a=$('#onTop'),b=$('#onBot');if(!a||!b||!G)return;const aFirst=!!(a.compareDocumentPosition(b)&Node.DOCUMENT_POSITION_FOLLOWING);
     if(aFirst===!G.flip)return;const t=document.createComment('');a.replaceWith(t);b.replaceWith(a);t.replaceWith(b);}
-  {const gw=$('#gearW'),home=gw.parentNode,next=gw.nextSibling,tb=ov.querySelector('.tbar'),gm=$('#gearMenu');
-    const gwPlace=()=>{const inG=!ov.hidden&&ov.classList.contains('inGame');if(inG===gw.classList.contains('inGm'))return;
-      gm.hidden=true;$('#gear').setAttribute('aria-expanded','false');gw.classList.toggle('inGm',inG);
+  {const gw=$('#gearW'),home=gw.parentNode,next=gw.nextSibling,tb=ov.querySelector('.tbar'),gm=$('#gearMenu'),pz=$('#pzOv');let at='';
+    /* g = in a game, r = in a mistake review (Learn), '' = its own place */
+    const gwPlace=()=>{const to=!ov.hidden&&ov.classList.contains('inGame')?'g':!pz.hidden&&pz.classList.contains('mrev')?'r':'';if(to===at)return;at=to;
+      gm.hidden=true;$('#gear').setAttribute('aria-expanded','false');gw.classList.toggle('inGm',!!to);gw.classList.toggle('inRv',to==='r');
       {const q=i=>$('#'+i),l=i=>q(i).closest('label'),P=gm.querySelector('.gP[data-p=b]'),x=P.querySelector('.gmOnly');
-        if(inG)for(const n of [l('coordOn'),l('legalOn'),q('sndL'),l('animOn'),l('mateOn'),q('thmF'),q('pcsF')])x.before(n);else{for(const n of [q('thmF'),q('pcsF'),l('coordOn'),l('animOn'),l('mateOn'),l('legalOn')])x.before(n);q('langSeg').parentNode.after(q('sndL'));}}
-      if(inG)tb.appendChild(gw);else home.insertBefore(gw,next&&next.parentNode===home?next:null);};
-    new MutationObserver(gwPlace).observe(ov,{attributes:true,attributeFilter:['hidden','class']});
+        if(to)for(const n of [l('coordOn'),l('legalOn'),q('sndL'),l('animOn'),l('mateOn'),q('thmF'),q('pcsF')])x.before(n);else{for(const n of [q('thmF'),q('pcsF'),l('coordOn'),l('animOn'),l('mateOn'),l('legalOn')])x.before(n);q('langSeg').parentNode.after(q('sndL'));}
+        if(to==='r')q('thmF').before(l('ebarOn'),l('elnOn'));else q('grfL').before(l('ebarOn'),l('elnOn'));}
+      if(to)(to==='g'?tb:pz.querySelector('.tbar')).appendChild(gw);else home.insertBefore(gw,next&&next.parentNode===home?next:null);};
+    for(const e of [ov,pz])new MutationObserver(gwPlace).observe(e,{attributes:true,attributeFilter:['hidden','class']});
+    /* Esc with the settings open in a review closes only them */
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&at==='r'&&!gm.hidden){e.stopPropagation();$('#gear').click();}},true);
     const chk=(id,k,v,f)=>{const c=$('#'+id);c.checked=v;c.onchange=()=>{f(c.checked);ls.set(k,c.checked?'1':'0');};};
     chk('gmAutoQ','ot.autoQ',GS.q,v=>{GS.q=v;});chk('gmCfL','ot.cfmL',GS.cfL,v=>{GS.cfL=v;});chk('gmCfD','ot.cfmD',GS.cfD,v=>{GS.cfD=v;});
     chk('gmZen','ot.zen',GS.zen,v=>{GS.zen=v;ov.classList.toggle('zen',v);});ov.classList.toggle('zen',GS.zen);
