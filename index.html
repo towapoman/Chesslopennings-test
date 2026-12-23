@@ -7603,7 +7603,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     a.mv.forEach((m,k)=>{const b=`<button data-i="${k+1}"${a.i===k+1?' class="on"':''}>${esc(m)}</button>`;if(w){row=`<div class="r"><span class="n">${n}.</span>${b}`;}else{if(!row)row=`<div class="r"><span class="n">${n}.</span><span>…</span>`;h+=row+b+'</div>';row='';n++;}w=!w;});
     if(row)h+=row+'<span></span></div>';el.innerHTML=h;const on=el.querySelector('.on');if(on)on.scrollIntoView({block:'nearest'});}
   $('#pzMoves').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&PZ.an)anSet(+b.dataset.i);});
-  function anUI(){const a=!!PZ.an;ov.classList.toggle('an',a);anList();$('#pzHint').hidden=a||PZ.done;$('#pzSol').hidden=true;hintUI();$('#pzAPrv').hidden=!a;$('#pzANxt').hidden=!a;if(!a)vwUI();$('#pzAn').hidden=!a&&!PZ.done;$('#pzRetry').hidden=a||!PZ.done;{const sk=!!run()&&!!PZ.p&&!PZ.done;$('#pzNext').classList.toggle('skip',sk);$('#pzNext').classList.toggle('pri',!sk);$('#pzNext').textContent=review&&!review.length?L('Done','Listo'):sk?L('Skip','Saltar'):L('Next','Siguiente');}
+  function anUI(){const a=!!PZ.an;ov.classList.toggle('an',a);anList();$('#pzHint').hidden=a||PZ.done;$('#pzSol').hidden=true;hintUI();$('#pzAPrv').hidden=!a;$('#pzANxt').hidden=!a;if(!a)vwUI();$('#pzAn').hidden=!a&&!PZ.done;$('#pzRetry').hidden=a||!PZ.done;{const sk=!!PZ.p&&!PZ.done;$('#pzNext').classList.toggle('skip',sk);$('#pzNext').classList.toggle('pri',!sk);$('#pzNext').textContent=sk?L('Skip','Saltar'):review&&!review.length?L('Done','Listo'):L('Next','Siguiente');}
     $('#pzAn').textContent=a?L('Back to puzzle','Volver al puzle'):L('Analyse','Analizar');if(a){$('#pzAPrv').disabled=PZ.an.i<=0;$('#pzANxt').disabled=PZ.an.i>=PZ.an.mv.length;}peDraw();}
   function anSet(i){const a=PZ.an;a.i=Math.max(0,Math.min(a.mv.length,i));const g=new Chess(a.fen0);let m=null;for(let k=0;k<a.i;k++)m=g.move(a.mv[k]);
     PZ.g=g;PZ.last=m?[m.from,m.to]:a.last;PZ.sel=null;draw();anUI();anMsg();peGo();}
@@ -7668,7 +7668,11 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(!PZ.hintLv){PZ.hint=u.slice(0,2);PZ.hintLv=1;}else{PZ.hint=u.slice(0,2);PZ.arrow=[u.slice(0,2),u.slice(2,4)];PZ.hintLv=2;}hintUI();draw();};
   $('#pzSol').onclick=()=>{if(!PZ.p||PZ.done||PZ.busy)return;PZ.failed=true;rate(false);PZ.busy=true;PZ.sel=null;PZ.hint=null;
     const go=()=>{if(PZ.step>=PZ.p.mv.length){PZ.busy=false;finish();return;}apply(PZ.p.mv[PZ.step++]);draw();setTimeout(go,550);};go();};
-  $('#pzNext').onclick=()=>{if(PZ.busy)return;if(review)advanceReview();else next();};
+  $('#pzNext').onclick=()=>{if(PZ.busy)return;if(!review){next();return;}
+    /* skipped: the other mistakes of that same game go last, or the next one looks like the same line going on */
+    const g=PZ.p?.my&&!PZ.done&&PZ.p.my.r.id;
+    if(g){const same=review.filter(p=>p.my?.r.id===g);if(same.length<review.length)review.splice(0,review.length,...review.filter(p=>p.my?.r.id!==g),...same);}
+    advanceReview();};
   /* Progress mode: save slots like a game. Each clean solve moves the level up, a miss (help, skip) moves it down the same amount, so it settles where you solve about half.
      All themes and openings, puzzles picked close to the current level. */
   let runs=(()=>{try{const a=JSON.parse(ls.get('ot.pzRuns')||'[]');return Array.isArray(a)?a.filter(r=>r&&typeof r==='object'):[]}catch(e){return []}})(),runId=ls.get('ot.pzRun')||'';
