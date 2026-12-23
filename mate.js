@@ -215,8 +215,8 @@ function stage(el,o){const r=el.getBoundingClientRect(),sq=[...el.querySelectorA
   /* the colours of the squares as they are now; the red one of the king comes with the hit */
   const cs0=getComputedStyle(document.documentElement),V_=n=>cs0.getPropertyValue(n).trim(),cols=sq.map(e=>{const d=e.classList.contains('d'),l=e.classList.contains('last');return V_(l?(d?'--lastd':'--lastl'):d?'--dk':'--lt');});
   loadPiece(me);pictures(el,cols);size(r);return true;}
-let RK=null,KN=null,PW=null,QN=null;/* mate-rook.js, mate-knight.js, mate-pawn.js, mate-queen.js */
-function play(el,o){if(!ready())return false;stop();if(RK?.can(o)&&RK.play(el,o)||KN?.can(o)&&KN.play(el,o)||PW?.can(o)&&PW.play(el,o)||QN?.can(o)&&QN.play(el,o))return true;
+let RK=null,KN=null,PW=null,QN=null,BI=null;/* mate-rook.js, mate-knight.js, mate-pawn.js, mate-queen.js, mate-bishop.js */
+function play(el,o){if(!ready())return false;stop();if(RK?.can(o)&&RK.play(el,o)||KN?.can(o)&&KN.play(el,o)||PW?.can(o)&&PW.play(el,o)||BI?.can(o)&&BI.play(el,o)||QN?.can(o)&&QN.play(el,o))return true;
   try{if(!stage(el,o)){S0=null;return false;}render(.004);}catch(e){console.warn('mate',e);if(S0)S0.on=false;return false;}
   const c=cvs;c.getAnimations().forEach(a=>a.cancel());const host=el.closest('dialog[open]')||document.body;if(c.parentNode!==host)host.append(c);c.style.display='block';c.style.pointerEvents='auto';el.style.visibility='hidden';
   addEventListener('keydown',onKey,true);addEventListener('popstate',end);addEventListener('resize',onSize);document.addEventListener('visibilitychange',end);
@@ -253,8 +253,10 @@ async function rook(){if(!OK||SET===null)return;try{RK=RK||(await import('./mate
 /* and then the knight's, in the style chosen in the settings (ot.mateN) */
 async function knight(){if(!OK||SET===null)return;try{KN=KN||(await import('./mate-knight.js')).KNIGHT;await KN.init(IMG,SET,quiet);}catch(e){console.warn('mate-knight',e);}pawn();}
 /* and the pawn's */
-async function pawn(){if(!OK||SET===null)return;try{PW=PW||(await import('./mate-pawn.js')).PAWN;await PW.init(IMG,SET,quiet);}catch(e){console.warn('mate-pawn',e);}}
-const stop=()=>{end();RK?.end();KN?.end();PW?.end();QN?.end();};
+async function pawn(){if(!OK||SET===null)return;try{PW=PW||(await import('./mate-pawn.js')).PAWN;await PW.init(IMG,SET,quiet);}catch(e){console.warn('mate-pawn',e);}bishop();}
+/* and the bishop's */
+async function bishop(){if(!OK||SET===null)return;try{BI=BI||(await import('./mate-bishop.js')).BISHOP;await BI.init(IMG,SET,quiet);}catch(e){console.warn('mate-bishop',e);}}
+const stop=()=>{end();BI?.end();RK?.end();KN?.end();PW?.end();QN?.end();};
 new MutationObserver(()=>{if(OK&&SET!==setOf())setTimeout(init,300);}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 window.__mateSeek=(el,o,t)=>{cancelAnimationFrame(raf);if(!stage(el,o))return false;S0.on=false;document.body.append(cvs);cvs.style.display='block';el.style.visibility='hidden';render(t);gl.finish();return true;};
-window.MATE={init,ready,play,end:stop,busy:()=>!!S0?.on||!!RK?.busy()||!!KN?.busy()||!!PW?.busy()||!!QN?.busy(),get rook(){return RK;},get knight(){return KN;},get pawn(){return PW;},get queen(){return QN;}};
+window.MATE={init,ready,play,end:stop,busy:()=>!!S0?.on||!!BI?.busy()||!!RK?.busy()||!!KN?.busy()||!!PW?.busy()||!!QN?.busy(),get bishop(){return BI;},get rook(){return RK;},get knight(){return KN;},get pawn(){return PW;},get queen(){return QN;}};
