@@ -401,7 +401,14 @@ html,body{overscroll-behavior-y:none}
 #tpBar input{flex:1;min-width:0;height:34px;padding:0 10px;border-radius:8px;border:1px solid #4a4640;background:#1d1b18;color:var(--ink);font-size:16px}
 .tpMg{vertical-align:-2px;margin-right:6px;color:var(--acc)}.tpC.mg .tpMv{color:#a9c98a}
 #tpBar .tpN2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:13px;color:var(--ink)}#tpBar button{white-space:nowrap;flex:none}#tpBar #tpDelS{background:#d9483e;color:#fff;border-color:#d9483e}#tpBar #tpDelS.sure{background:#a8281f;border-color:#a8281f}
-.tpC{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;background:#2b2926;border:1px solid #3a3733;border-radius:14px;overflow:hidden;text-align:left;color:var(--ink);transition:transform .12s,border-color .12s,box-shadow .12s}.tpC:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 8px 22px #0006}.tpC:active{transform:scale(.98)}.tpB{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%}.tpB i{display:block;background-color:var(--lt);background-position:center;background-size:100%;background-repeat:no-repeat}.tpB i.d{background-color:var(--dk)}.tpI{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}.tpN{font-weight:800;font-size:15px;line-height:1.2}.tpM{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut);font-weight:700}.tpS{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 5px;border-radius:99px;background:#3a3733;color:#ddd}.tpS:before{content:"";width:10px;height:10px;border-radius:50%;background:#f4f1ea;box-shadow:0 0 0 1px #0008}.tpS.b:before{background:#1b1a18;box-shadow:0 0 0 1px #aaa8}.tpMv{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tpE{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--mut);padding:40px 16px}.tpE svg{color:#5a5752}#trG .tnote rect{fill:#ffd54a;stroke:#1f1d1a;stroke-width:1.5}#trG .tnote path{stroke:#3a2a00;stroke-width:1.6;stroke-linecap:round;fill:none}#trG tspan.nt{fill:#ffd54a}#trBoard .trTag{position:absolute;top:2px;right:2px;width:clamp(14px,9%,24px);aspect-ratio:1;z-index:7;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
+.tpC{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;background:#2b2926;border:1px solid #3a3733;border-radius:14px;overflow:hidden;text-align:left;color:var(--ink);transition:transform .12s,border-color .12s,box-shadow .12s}.tpC:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 8px 22px #0006}.tpC:active{transform:scale(.98)}.tpB{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%}.tpB i{display:block;background-color:var(--lt);background-position:center;background-size:100%;background-repeat:no-repeat}.tpB i.d{background-color:var(--dk)}.tpI{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}.tpN{font-weight:800;font-size:15px;line-height:1.2}.tpM{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut);font-weight:700}.tpS{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 5px;border-radius:99px;background:#3a3733;color:#ddd}.tpS:before{content:"";width:10px;height:10px;border-radius:50%;background:#f4f1ea;box-shadow:0 0 0 1px #0008}.tpS.b:before{background:#1b1a18;box-shadow:0 0 0 1px #aaa8}.tpMv{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tpE{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--mut);padding:40px 16px}.tpE svg{color:#5a5752}#trG .tnote rect{fill:#ffd54a;stroke:#1f1d1a;stroke-width:1.5}#trG .tgap{cursor:pointer}#trG .tgap .h{fill:none!important;stroke:none!important;pointer-events:all}#trG .tgap .b{fill:#2f9fd8!important;stroke:#1f1d1a!important;stroke-width:1.5!important}#trG .tgap path{stroke:#fff;stroke-width:2.2;stroke-linecap:round}
+#trGapB,#trGapL{position:absolute;left:10px;bottom:10px;z-index:2}#trGapB:not([hidden]){min-height:40px;padding:0 12px;display:flex;align-items:center;gap:7px;font-weight:700}#trGapB i{width:15px;height:15px;border-radius:4px;background:#2f9fd8;color:#fff;font:800 14px/15px sans-serif;text-align:center}
+/* on a short screen the board takes the left side from top to bottom */@media (max-height:500px){#trGapB,#trGapL{left:auto;right:90px}}
+#trGapL{z-index:4;width:min(340px,calc(100% - 20px));max-height:min(380px,calc(100% - 20px));flex-direction:column;background:#262421;border:1px solid #4a4845;border-radius:12px;box-shadow:0 8px 24px #0008;overflow:hidden;cursor:default}#trGapL:not([hidden]){display:flex}
+#trGapL .gpH{display:flex;align-items:center;padding:4px 4px 4px 12px;font-size:15px;border-bottom:1px solid var(--line)}#trGapL .gpH b{flex:1}#trGapL .gpH button{min-width:44px;min-height:40px;background:none;box-shadow:none}
+#trGapL .gpR{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}#trGapL .gpR button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 12px;background:none;box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;color:var(--ink)}#trGapL .gpR button:first-child{border-top:0}#trGapL .gpR button:hover{background:#ffffff0d}
+#trGapL .gpT{flex:1;min-width:0}#trGapL .gpT>*{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#trGapL b{font-size:15px;font-weight:800}#trGapL small{color:var(--mut);font-size:12px;font-weight:600}#trGapL .gpP{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums}
+#trG .tnote path{stroke:#3a2a00;stroke-width:1.6;stroke-linecap:round;fill:none}#trG tspan.nt{fill:#ffd54a}#trBoard .trTag{position:absolute;top:2px;right:2px;width:clamp(14px,9%,24px);aspect-ratio:1;z-index:7;pointer-events:none;filter:drop-shadow(0 1px 2px rgba(0,0,0,.5))}
 #trNote{margin-top:6px;padding:6px 9px;border-left:3px solid #ffd54a;background:#2b2926;border-radius:6px;font-size:13px;line-height:1.35;white-space:pre-wrap;max-height:7.5em;overflow:auto;color:var(--ink)}
 .epic{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(120,85,10,.9),rgba(0,0,0,.92) 65%);animation:epIn .25s ease-out;cursor:pointer;-webkit-user-select:none;user-select:none}
 .epic.loss{background:radial-gradient(circle at 50% 45%,rgba(110,10,10,.9),rgba(0,0,0,.94) 65%)}.epic.draw{background:radial-gradient(circle at 50% 45%,rgba(80,80,90,.9),rgba(0,0,0,.92) 65%)}
@@ -740,7 +747,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <ul id="lines"></ul>
       <div id="treeOv" translate="no" class="notranslate" hidden role="dialog" aria-modal="true"><div class="tbar"><button id="trClose" class="pzBack" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b id="trTitle"></b><div id="trSides" hidden><button data-side="w">White</button><button data-side="b">Black</button></div></div>
         <div class="tbody">
-        <div id="trEmpty" hidden></div><div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><div id="trStep"><button id="trPrv" aria-label="Previous move">‹</button><span id="trMv"></span><button id="trNxt" aria-label="Next move">›</button></div><div id="trNote" hidden></div><div id="trAct"><button id="trSave" class="pri" hidden>Save line</button><button id="trCut" title="Delete the moves after this position">Delete moves after this</button><button id="trOpen">Open on board</button></div><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
+        <div id="trEmpty" hidden></div><div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><div id="trStep"><button id="trPrv" aria-label="Previous move">‹</button><span id="trMv"></span><button id="trNxt" aria-label="Next move">›</button></div><div id="trNote" hidden></div><div id="trAct"><button id="trSave" class="pri" hidden>Save line</button><button id="trCut" title="Delete the moves after this position">Delete moves after this</button><button id="trOpen">Open on board</button></div><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><button id="trGapB" hidden></button><div id="trGapL" hidden></div><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">Fit</button></div></div></div>
         <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Drill selected (0)</button><button id="trDel" class="x">Delete</button><button id="trClr">Deselect</button></div></div></div>
       <div id="selDock" hidden><button id="selGo" class="pri">Drill selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
@@ -5013,7 +5020,7 @@ function trSaved(g){if(g.length===1)return prune(lines.filter(l=>l.side===g));co
 const trHas=(side,fam)=>!!TR.g&&TR.g[0]===side&&(TR.g.length===1||trFams(TR.g).includes(fam));
 function trColor(side){return LANG==='es'?(side==='w'?'Blancas':'Negras'):(side==='w'?'White':'Black');}
 function trLines(){const ls=trSaved(TR.g);return TR.ghost?ls.concat([{id:GH,moves:TR.ghost,side:TR.g[0]}]):ls;}
-function trRebuild(){const ls=trLines();if(!ls.length){closeTree();return false;}TR.root=trBuild(ls);TR.all=trLayout(TR.root);return true;}
+function trRebuild(){const ls=trLines();if(!ls.length){closeTree();return false;}TR.root=trBuild(ls);TR.all=trLayout(TR.root);gapRun();return true;}
 function trFind(path){const k=path.length;if(!k)return TR.root;return TR.all.filter(x=>x.d<k&&k<=x.p&&path.every((m,i)=>x.mv[i]===m)).sort((a,b)=>b.d-a.d)[0]||null;}
 const isGhost=n=>n.ids.every(i=>i===GH);
 function trBuild(ls){
@@ -5101,7 +5108,7 @@ function trDraw0(){
   for(const n of TR.all){const cls=(under.has(n.id)?' cut':TR.on.has(n.id)?' on':n.ids.some(i=>sel.has(i))?' inc':'')+(isGhost(n)?' gh':'')+(pth.has(n.id)?' pth':'');let j=n.d;const fk=i=>!!FLAGS[flKey(TR.g[0],n.mv.slice(0,i+1))];let nf=false;for(let i=n.d;i<n.p;i++)if(fk(i))nf=true;const nk=i=>!!noteAtMv(n.mv.slice(0,i+1));let nn=false;for(let i=n.d;i<n.p;i++)if(nk(i))nn=true;if(!n.up&&note0(n))nn=true;
     const nfc=TR.fcol.get(n.id);h+=`<g class="tn${cls}${nf?' flg':''}${nfc?' fam':''}"${nfc?` style="--fc:${nfc}"`:''} data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>{
       const t=r.split(' ').map((w,wi)=>{const red=under.has(n.id)||(C&&C.n===n&&j>=C.k);const fm=r!=='Start'&&(TR.cur&&TR.cur.id===n.id&&TR.k!=null?j===TR.k-1:!i&&!wi&&n.up);j++;const c=[fm?'fm':'',red?'cx':'',r!=='Start'&&fk(j-1)?'fl':'',r!=='Start'&&nk(j-1)?'nt':''].filter(Boolean).join(' ');return c?`<tspan class="${c}">${esc(w)}</tspan>`:esc(w);}).join(' ');
-      return `<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${t}</text>`;}).join('')}${nn?`<g class="tnote" transform="translate(${n.x+n.w/2-7} ${n.y-7})"><rect width="15" height="15" rx="4"/><path d="M4 5h7M4 8h7M4 11h4"/></g>`:''}</g>`;}
+      return `<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${t}</text>`;}).join('')}${nn?`<g class="tnote" transform="translate(${n.x+n.w/2-7} ${n.y-7})"><rect width="15" height="15" rx="4"/><path d="M4 5h7M4 8h7M4 11h4"/></g>`:''}${gapSvg(n)}</g>`;}
   $('#trG').innerHTML=h;
   /* the svg is drawn once at its own size; moving and zooming only transform it (no redraw, so big trees stay smooth) */
   if(TR.all.length){const R=TR.regs||[],x0=Math.min(...TR.all.map(n=>n.x-n.w/2),...R.map(r=>r.x0))-24,x1=Math.max(...TR.all.map(n=>n.x+n.w/2),...R.map(r=>r.x1))+24,y0=Math.min(...TR.all.map(n=>n.y))-24,y1=Math.max(...TR.all.map(n=>n.y+n.h),...R.map(r=>r.y1))+24,sv=$('#trSvg');
@@ -5257,6 +5264,52 @@ function tpToggle(g){if(tpNaming)return;if(tpSel.has(g))tpSel.delete(g);else tpS
 window.tpOpen=tpOpen;
 /* the board's own moves when the tree was opened from it, so going back keeps the rest of the game/analysis */
 let trSrc=null;
+/* Gaps: positions of the tree where the rival's most played reply (the app's own book, never Lichess) has no line of yours.
+   Skipped: beyond move 8, positions with few games, replies that are not common, and replies that reach a position you have by another order of moves.
+   The lines of the side are walked once as a tree of moves, in short slices so the tree never stops; the result is kept until the lines change. */
+const GAP={max:16,min:500,pc:.25,list:[],at:new Map(),g:null,n:0,mem:{}};
+const gapS=m=>m.replace(/[+#]$/,''),gapSig=side=>lines.filter(l=>l.side===side).map(l=>l.moves.slice(0,GAP.max+1).join(' ')).join('\n');
+async function gapFind(side,stop){
+  let t=performance.now();const rest=async()=>{if(performance.now()-t>12){await new Promise(f=>setTimeout(f));t=performance.now();}return stop();};
+  const root={c:new Map(),mv:[]},Q=[root];
+  for(const l of lines)if(l.side===side&&!base0(l.moves)){let n=root;for(const m of l.moves.slice(0,GAP.max+1)){let x=n.c.get(m);if(!x)n.c.set(m,x={c:new Map(),mv:n.mv.concat(m)});n=x;}}
+  /* P: position -> the replies you have there and every way your lines reach it. The last one in is the next one out: neighbours share their moves */
+  const P=new Map(),w=mkWalk();
+  while(Q.length){const n=Q.pop();if(await rest())return null;let g;try{g=w.to(n.mv);}catch(e){continue;}
+    const k=key(g.fen());let p=P.get(k);if(!p)P.set(k,p={at:[],r:new Set(),t:g.turn()});p.at.push(n.mv);for(const [m,x] of n.c){p.r.add(gapS(m));Q.push(x);}}
+  const C=[...P].filter(([,p])=>p.t!==side&&p.at.some(a=>a.length<GAP.max));let whole=true;
+  await Promise.all([...new Set(C.map(([k])=>shardOf(k)))].map(i=>loadShard(i).catch(()=>{whole=false;})));t=performance.now();
+  const list=[];
+  for(const [k,p] of C){if(await rest())return null;const R=SH.get(shardOf(k))?.[k];if(!R||!R.length)continue;
+    const N=R.reduce((a,x)=>a+x[1],0),top=R.reduce((a,x)=>x[1]>a[1]?x:a);
+    if(N<GAP.min||top[1]/N<GAP.pc||p.r.has(gapS(top[0])))continue;
+    const at=p.at.filter(a=>a.length<GAP.max);let san;try{w.to(at[0]);san=w.play(top[0]).san;}catch(e){continue;}
+    if(!P.has(key(w.g.fen())))list.push({at,san,pc:top[1]/N,N});}
+  return {list:list.sort((a,b)=>b.pc-a.pc||b.N-a.N),whole};}
+/* called whenever the tree is built: the gaps known are put on it at once, and looked for again if the lines have changed */
+function gapRun(){const g=TR.g,side=g[0],sig=gapSig(side),m=GAP.mem[side],id=++GAP.n;if(GAP.g!==g){GAP.g=g;$('#trGapL').hidden=true;}
+  gapPut(m?m.list:[]);if(m&&m.sig===sig)return;
+  gapFind(side,()=>id!==GAP.n).then(r=>{if(!r||id!==GAP.n)return;GAP.mem[side]={list:r.list,sig:r.whole?sig:null};if(TR.g!==g||$('#treeOv').hidden)return;gapPut(r.list);gapMarks();}).catch(()=>{});}
+/* the gaps of the tree on screen, each with its box: it is found going down from the top, by the saved moves only */
+function gapPut(all){GAP.list=[];GAP.at=new Map();
+  for(const x of all)for(const mv of x.at){let n=TR.root,ok=!isGhost(n);const fits=()=>{for(let i=n.d;i<Math.min(n.p,mv.length);i++)if(n.mv[i]!==mv[i])return false;return true;};
+    while(ok&&(ok=fits())&&n.p<mv.length){n=n.kids.find(c=>c.mv[c.d]===mv[n.p]);ok=!!n&&!isGhost(n);}
+    if(!ok)continue;const i=GAP.list.push({mv,san:x.san,pc:x.pc})-1;if(!GAP.at.has(n.id))GAP.at.set(n.id,i);break;}
+  const b=$('#trGapB'),n=GAP.list.length;b.hidden=!n;b.innerHTML=`<i aria-hidden="true">+</i>${LANG==='es'?'Huecos':'Gaps'} (${n})`;if(!n)$('#trGapL').hidden=true;else if(!$('#trGapL').hidden)gapList();}
+const gapSvg=n=>GAP.at.has(n.id)?`<g class="tgap" data-gp="${GAP.at.get(n.id)}" transform="translate(${n.x+n.w/2-8} ${n.y+n.h-9})"><rect class="h" x="-6" y="-6" width="28" height="28"/><rect class="b" width="16" height="16" rx="4"/><path d="M8 4.2v7.6M4.2 8h7.6"/></g>`:'';
+/* only the marks are drawn again: drawing a big tree whole takes long */
+function gapMarks(){document.querySelectorAll('#trG .tgap').forEach(e=>e.remove());if(!GAP.at.size)return;const by=new Map(TR.all.map(n=>[n.id,n]));
+  document.querySelectorAll('#trG .tn').forEach(e=>{const n=by.get(+e.dataset.n);if(n&&GAP.at.has(n.id))e.insertAdjacentHTML('beforeend',gapSvg(n));});}
+function gapList(){const es=LANG==='es',w=mkWalk(),fs=new Set(),L=$('#trGapL');
+  const R=GAP.list.map(x=>{const a=x.mv.concat(x.san),q=mvN(a,a.length-1);let nm='';for(let i=a.length;i&&!nm;i--){const h=names[key(w.to(a.slice(0,i)).fen())];if(h)nm=OP(h[1]);}fs.add(nm.split(':')[0]);return {q,nm,x};});
+  /* the opening's own name is already the title of the tree */
+  L.innerHTML=`<div class="gpH"><b>${es?'Huecos':'Gaps'}</b><button aria-label="${es?'Cerrar':'Close'}">✕</button></div><div class="gpR">${R.map(({q,nm,x},i)=>`<button data-i="${i}"><span class="gpT"><b>${q.n}${q.w?'.':'...'}${esc(x.san)}</b><small>${esc(fs.size===1&&nm.includes(': ')?nm.slice(nm.indexOf(': ')+2):nm)}</small></span><span class="gpP">${Math.round(x.pc*100)}%</span></button>`).join('')}</div>`;}
+/* the position opens on the tree's board with the rival's reply made: you go on and save */
+function gapGo(x){if(!x)return;const mv=x.mv.concat(x.san);$('#trGapL').hidden=true;TR.sel=null;$('#trPrev').hidden=false;if(innerWidth<760)trBoardMini();
+  trPlay(mv);const n=trFind(mv);if(n){TR.home=n;trSee(n,true);}if(innerWidth>=760)trBoardFit();}
+$('#trGapB').onclick=()=>{gapList();$('#trGapL').hidden=false;};
+$('#trGapL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==null)$('#trGapL').hidden=true;else gapGo(GAP.list[+b.dataset.i]);};
+for(const q of ['#trGapB','#trGapL'])for(const t of ['pointerdown','wheel'])$(q).addEventListener(t,e=>e.stopPropagation(),{passive:true});
 $('#trSides').onclick=e=>{
   const side=e.target.dataset.side;
   if(side&&side!==TR.g)openTree(side);
@@ -5289,7 +5342,7 @@ window.treeForLines=ids=>{const ls=lines.filter(l=>ids.includes(l.id));if(!ls.le
   window.treeFromBoard=false;tpRet=false;openTree(g);$('#treeOv').classList.add('overLearn');
   const want=new Set(mine.map(l=>l.id));for(const n of TR.all)if(n.ids.some(i=>want.has(i)&&!n.kids.some(c=>c.ids.includes(i))))TR.on.add(n.id);
   trDraw();return true;};
-function closeTree(){$('#treeOv').classList.remove('overLearn');tpRet=false;trCutOff();TR.del=null;TR.ghost=null;$('#treeOv').hidden=true;document.body.style.overflow='';}
+function closeTree(){$('#trGapL').hidden=true;$('#treeOv').classList.remove('overLearn');tpRet=false;trCutOff();TR.del=null;TR.ghost=null;$('#treeOv').hidden=true;document.body.style.overflow='';}
 $('#trClose').onclick=()=>{const back=tpRet;closeTree();if(back)tpOpen();};
 /* Leave the tree and set the main board to the previewed position (explore mode), with the
    rest of a line through that node ahead so the arrows can step through it. */
@@ -5466,7 +5519,7 @@ const trFitS=()=>{if(!TR.all||!TR.all.length)return .2;const v=$('#trView'),minx
 const trZoom=(f,cx,cy)=>{const ns=Math.max(Math.min(.2,trFitS()*.8),Math.min(3,TR.s*f));f=ns/TR.s;TR.x=cx-(cx-TR.x)*f;TR.y=cy-(cy-TR.y)*f;TR.s=ns;trXf();};
 const trMid=()=>{const r=$('#trView').getBoundingClientRect();return [r.width/2,r.height/2];};
 $('#trIn').onclick=()=>trZoom(1.3,...trMid());$('#trOut').onclick=()=>trZoom(1/1.3,...trMid());$('#trFit').onclick=trFit;
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#treeOv').hidden)$('#trClose').click();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#treeOv').hidden){if(!$('#trGapL').hidden)$('#trGapL').hidden=true;else $('#trClose').click();}});
 {const v=$('#trView'),pts=new Map();let moved=0,last=null,pinch=null;
   const loc=e=>{const r=v.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   v.addEventListener('wheel',e=>{e.preventDefault();trZoom(Math.exp(-e.deltaY*.0015),...loc(e));},{passive:false});
@@ -5486,6 +5539,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#treeOv').hidde
     if(pts.size===1)last=[...pts.values()][0];
     clearTimeout(lp);
     if(!pts.size&&moved<8&&e.type==='pointerup'&&!lpHit){const id=nodeAt(e.clientX,e.clientY);if(id===null)return;
+      const gp=!TR.on.size&&document.elementFromPoint(e.clientX,e.clientY)?.closest('.tgap');if(gp){lastTap={id:null,t:0};gapGo(GAP.list[+gp.dataset.gp]);return;}
       if(TR.on.size){lastTap={id:null,t:0};trShow(TR.all.find(n=>n.id===id));pickTog(id);return;}
       if(e.pointerType==='mouse'&&(e.ctrlKey||e.metaKey||e.shiftKey)){lastTap={id:null,t:0};pickTog(id);return;}
       /* double tap / double click a box: pick it; once one is picked, single taps pick more */
@@ -7239,7 +7293,7 @@ const unhide=()=>{};
       if(v('#pzOv')&&v('#pzOv #gearMenu'))return tap('#gear');
       if(v('#pzOv'))return tap('#pzClose');
       if(v('#dxOv'))return tap('#dxNo');
-      if(v('#treeOv')){if(window.treeFromBoard){window.treeFromBoard=false;$('#trClose').click();pgCloseAll();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();return stay();}return tap('#trClose');}
+      if(v('#treeOv')){if(!$('#trGapL').hidden){$('#trGapL').hidden=true;return stay();}if(window.treeFromBoard){window.treeFromBoard=false;$('#trClose').click();pgCloseAll();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();return stay();}return tap('#trClose');}
       if(window.learnSub&&window.learnSub())return tap('#learnBack');
       if(window.onRepBack&&window.onRepBack())return stay();
       if(window.gmWatching&&window.gmWatching())return tap('#onClose');
