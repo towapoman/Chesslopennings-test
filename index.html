@@ -4449,7 +4449,7 @@ function askPromo(host,color,cb){const old=host.querySelector(':scope>.pPick');i
   for(const t of ['pointerdown','mousedown','touchstart'])box.addEventListener(t,e=>{e.stopPropagation();if(t==='pointerdown')pd=performance.now();});
   for(const t of ['pointerup','mouseup','touchend'])box.addEventListener(t,e=>e.stopPropagation());
   box.addEventListener('click',e=>{e.stopPropagation();if(!(pd>t0))return;const b=e.target.closest('button');box.remove();cb(b?b.dataset.p:null);});
-  host.appendChild(box);}
+  box.no=()=>{box.remove();cb(null);};host.appendChild(box);}
 function showPromo(from,to,color){
   pending={from,to};
   const box=$('#promo'),inner=box.firstElementChild;
@@ -6176,13 +6176,15 @@ $('#dSkip').onclick=()=>{const d=drill;if(!d||d.done||d.busy||!round)return;cons
   if(poolLines().some(x=>!round.done.has(x.id)))nextRun();else{d.roundOver=true;updDrillBtn();render();}};
 $('#dStop').onclick=()=>{dlogQuit();stopDrill();};
 /* Back while drilling asks first; Yes keeps the mistakes of the line in progress (as missed) and stops drilling */
-function drillExitAsk(){const es=LANG==='es';$('#dxT').textContent=es?'¿Dejar de practicar?':'Exit drill mode?';
-  $('#dxP').textContent=es?'Lo que hayas hecho se guarda.':'What you did is saved.';$('#dxYes').textContent=es?'Sí':'Yes';$('#dxNo').textContent='No';$('#dxOv').hidden=false;}
-$('#dxNo').onclick=()=>{$('#dxOv').hidden=true;};
-$('#dxYes').onclick=()=>{$('#dxOv').hidden=true;
+let dxF=null;/* what Yes and No do */
+function dxAsk(t,p,yes,no){$('#dxT').textContent=t;$('#dxP').textContent=p;$('#dxYes').textContent=LANG==='es'?'Sí':'Yes';$('#dxNo').textContent='No';dxF={yes,no};$('#dxOv').hidden=false;}
+function dxEnd(k){$('#dxOv').hidden=true;const f=dxF;dxF=null;f?.[k]?.();}
+$('#dxNo').onclick=()=>dxEnd('no');$('#dxYes').onclick=()=>dxEnd('yes');
+function drillExitAsk(){const es=LANG==='es';dxAsk(es?'¿Dejar de practicar?':'Exit drill mode?',es?'Lo que hayas hecho se guarda.':'What you did is saved.',drillExit);}
+function drillExit(){
   try{const d=drill;if(d&&round&&!d.done){const errs=[...new Set([...(d.mistakes||[]),...(d.peek||[])])];
     if(errs.length)for(const l of cands())errs.forEach(q=>{if(q<l.moves.length)addMiss(l,q);});}}catch(e){}
-  dlogQuit();stopDrill();};
+  dlogQuit();stopDrill();}
 window.drillExitAsk=drillExitAsk;window.drillOn=()=>!!drill;
 function drillTarget(){const d=drill;if(!d||!round)return null;if(d.done)return d.completed&&lines.find(x=>x.id===d.completed.id)||null;const c=cands();return c.length===1?c[0]:null;}
 $('#dDel').onclick=()=>{const b=$('#dDel'),l=drillTarget();if(!l)return;
@@ -7321,14 +7323,14 @@ const unhide=()=>{};
       const v=sel=>{const e=$(sel);return !!e&&!e.hidden;},stay=()=>{if(!curN)lbPush(1);};
       const tap=sel=>{const b=$(sel);if(b)b.click();return stay();};
       if(v('#cropOv'))return tap('#cropNo');
+      if(v('#dxOv'))return tap('#dxNo');
       if(v('#noteOv'))return tap('#noteX');
       if(v('#pzHist'))return tap('#pzHistX');
       if(v('#repOv'))return tap('#repX');
       if(v('#gmOv'))return tap('#gmX');
-      if(v('#viOv'))return tap('#viClose');
+      if(v('#viOv')){if(window.viAsk())return stay();return tap('#viClose');}
       if(v('#pzOv')&&v('#pzOv #gearMenu'))return tap('#gear');
       if(v('#pzOv'))return tap('#pzClose');
-      if(v('#dxOv'))return tap('#dxNo');
       if(v('#treeOv')){if(!$('#trGapL').hidden){$('#trGapL').hidden=true;return stay();}if(window.treeFromBoard){window.treeFromBoard=false;$('#trClose').click();pgCloseAll();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();return stay();}return tap('#trClose');}
       if(window.learnSub&&window.learnSub())return tap('#learnBack');
       if(window.onRepBack&&window.onRepBack())return stay();
@@ -7401,6 +7403,26 @@ function botEnd(){BOT.on=false;BOT.id=null;BOT.ask++;BOT.f=null;BOT.go=false;BOT
     if(t==='play')$('#bOnline').click();else if(t==='learn')$('#bPuzzles').click();else if(t==='tree')window.tpOpen&&window.tpOpen();else if(t==='profile')$('#bProf').click();else scrollTo({top:0,behavior:'smooth'});sync();});
   const mo=new MutationObserver(sync);for(const id of ovs){const e=$(id);if(e)mo.observe(e,{attributes:true,attributeFilter:['hidden','class']});}
   addEventListener('resize',()=>{const a=B.className;mode();if(a!==B.className)sync();});mode();sync();}
+/* Esc = Back. This one runs before the screens' own (they handle Esc themselves, each next to its code): what lies on top of
+   anything (photo, question, settings, piece to promote to, Games) closes alone, and the main board goes one step back:
+   analysis of a drill -> drill, drill -> asks, errors -> review -> where it was opened. A key held down counts once. */
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||$('#landing')?.open||window.MATE?.busy()||document.querySelector('.epic'))return;
+  const v=q=>{const x=$(q);return !!x&&!x.hidden;},did=()=>{e.preventDefault();e.stopImmediatePropagation();},tap=q=>{did();$(q).click();};
+  if(e.repeat)return did();
+  if(v('#cropOv'))return tap('#cropNo');
+  if(v('#dxOv'))return tap('#dxNo');
+  if(['#noteOv','#pzHist','#repOv'].some(v))return;
+  const pk=[...document.querySelectorAll('.pPick')].find(x=>x.offsetParent);if(pk){did();return pk.no();}
+  if(pending){did();pending=null;$('#promo').style.display='none';sel=null;return renderBoard();}
+  if(v('#gearMenu'))return tap('#gear');
+  if(v('#gmOv'))return tap('#gmX');
+  if(PG.length||['#treeOv','#viOv','#pzOv','#onOv','#learn'].some(v))return;
+  if(!pop.hidden){did();return closePop();}
+  if(e.target.closest?.('textarea,input:not([type=checkbox]):not([type=range])'))return;
+  if(v('#anaBar'))return tap('#anaGo');
+  if(drill){did();return drillExitAsk();}
+  if(GRV.on)return tap('#grvX');
+  if(grvBack())did();},true);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&PG.length){e.stopPropagation();pgBack();}},true);
 $('#prNm').addEventListener('input',()=>{const o=prGet();o.name=$('#prNm').value.trim().slice(0,window.ACC?.signedIn()?20:30);prPut(o);if($('#prNmMsg'))$('#prNmMsg').textContent='';});
 $('#prNm').addEventListener('change',async()=>{
@@ -8079,7 +8101,11 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(!stopped&&G.score>(st.hs[key()]||0)){st.hs[key()]=G.score;st.ht=st.ht||{};st.ht[key()]=G.tries;G.nb=true;save();}if(stopped)G=null;draw();ui();}
   /* 3-2-1 first (no target shown, clock not running); the target and the 30 s clock start together */
   let cdT=0;function start(){clearTimeout(cdT);cancelAnimationFrame(raf);G={t0:0,score:0,tries:0,done:false,task:null,cd:3};G.task=task();fl={};$('#viTime i').style.width='100%';$('#viSec').textContent='0:30';$('#viSec').classList.remove('low');draw();ui();
-    const step=()=>{if(!G||G.done)return;G.cd--;if(G.cd>0){draw();cdT=setTimeout(step,1000);return;}G.cd=0;G.t0=performance.now();draw();ui();tick();};cdT=setTimeout(step,1000);}
+    cdT=setTimeout(step,1000);}
+  function step(){if(!G||G.done)return;G.cd--;if(G.cd>0){draw();cdT=setTimeout(step,1000);return;}G.cd=0;G.t0=performance.now();draw();ui();tick();}
+  /* leaving a round that is running asks first, with its clock stopped. false = no round running */
+  window.viAsk=()=>{if(ov.hidden||!G||G.done)return false;if(!$('#dxOv').hidden)return true;const g=G,at=performance.now();clearTimeout(cdT);cancelAnimationFrame(raf);raf=0;
+    dxAsk(L('Stop the round?','¿Parar la ronda?'),L('This round will not count.','Esta ronda no contará.'),()=>{if(G===g)end(true);},()=>{if(G!==g||g.done)return;if(g.cd)cdT=setTimeout(step,1000);else{g.t0+=performance.now()-at;tick();}});return true;};
   function flash(sq,c){const f=fl[sq]={c,t:performance.now()};setTimeout(()=>{if(fl[sq]===f)delete fl[sq];},460);}
   function answer(sq,noPiece){if(!G||G.done||G.cd||!sq)return;G.tries++;if(sq===G.task.ans&&!noPiece){G.score++;flash(sq,'ok');try{sfx('move')}catch(e){}}else{flash(sq,'no');flash(G.task.ans,'ok');try{sfx('wrong')}catch(e){}}G.task=task();draw();ui();}
   const sqAt=(x,y)=>{const r=bd.getBoundingClientRect(),c=Math.floor((x-r.left)/r.width*8),rw=Math.floor((y-r.top)/r.height*8);if(c<0||c>7||rw<0||rw>7)return null;const o=orient();return o==='w'?F[c]+(8-rw):F[7-c]+(rw+1);};
@@ -8101,8 +8127,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   window.addEventListener('resize',()=>{if(!ov.hidden){lay();setTimeout(()=>{if(!ov.hidden)lay();},350);}});
   const open=()=>{ov.hidden=false;document.body.style.overflow='hidden';G=null;fl={};$('#viTime i').style.width='100%';draw();ui();};
   const close=()=>{if(G&&!G.done)end(true);G=null;ov.hidden=true;document.body.style.overflow='';scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);};
-  $('#learn').addEventListener('vision',open);$('#viClose').onclick=()=>{if(G&&!G.done)end(true);else close();};
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden){if(PZ.an)anExit();else close();}});}
+  $('#learn').addEventListener('vision',open);$('#viClose').onclick=e=>{if(e.isTrusted&&window.viAsk())return;/* a real tap asks; the app closing it does not */if(G&&!G.done)end(true);else close();};
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&!window.viAsk())close();});}
 /* ---------- play online (Lichess for now) ----------
    All network calls go through NET. To move to our own server later, write another NET with the same functions
    (me, events, seek, game, move, resign, abort, draw, following, status, follow, unfollow, challenge, accept, decline,
@@ -9692,7 +9718,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   window.onDailyBack=()=>{if(ov.hidden||!isDaily())return false;if(AN&&AN.cond&&(AN.mv.length||AN.set!=null))anList();else if(AN)anStop();else if(G.pend)pendUndo();else leaveDaily();return true;};
   window.onPlayBack=()=>{if(ov.hidden||(G&&!G.over))return false;if(view==='tc'){view=sc.back||'lobby';ui();return true;}if(view==='direct'){p2Stop();frInv=null;view='lobby';ui();return true;}if(view==='bot'){view='lobby';ui();return true;}if(view==='li'||view==='friends'){if(seekCtl)seekCtl.abort();seekC=null;seekCtl=null;view='lobby';ui();return true;}return false;};
   $('#bOnline').onclick=open;$('#onClose').onclick=()=>{/* daily game: Back goes analysis → game → Play screen, like the phone's Back */if(p2Home())return;if(window.onDailyBack&&window.onDailyBack())return;if(G&&!G.over){say(L('Game in progress: resign or finish it first.','Partida en curso: ríndete o termínala primero.'));return;}close();G=null;};
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!ov.hidden&&p2Home());else if(e.key==='Escape'&&!ov.hidden&&isDaily()){close();G=null;}else if(e.key==='Escape'&&!ov.hidden&&!(G&&!G.over))close();});
+  /* Esc: one step back, like the Back button; in a live game, nothing */
+  document.addEventListener('keydown',e=>{if(e.key!=='Escape'||ov.hidden||p2Home()||window.onDailyBack()||(!G&&window.onPlayBack())||(G&&!G.over))return;close();});
   if(ls.get('ot.liAfter')==='online'&&hasScope()&&tok()){try{localStorage.removeItem('ot.liAfter')}catch(e){}setTimeout(()=>{view='li';open();},300);}
   /* the Lichess login came from, or left with, the Google account: show it if the Play screen is open */
   addEventListener('ot-litok',()=>{me=null;if(evCtl){evCtl.abort();evCtl=null;}if(!tok()){daily=[];friends=[];chIn=[];}if(!ov.hidden&&!G){if(tok())open();else ui();}});
