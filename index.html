@@ -712,7 +712,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <span class="sp"></span>
       <button id="bReset" title="Clear the board and start over">New</button>
     </div>
-    <div id="grvB" hidden><button id="grvP"></button><button id="grvO"></button><button id="grvE" class="pri"></button><div id="repNav" hidden></div></div>
+    <div id="grvB" hidden><button id="grvP"></button><button id="grvO"></button><button id="grvZ" hidden></button><button id="grvE" class="pri"></button><div id="repNav" hidden></div></div>
   <div class="side-col">
     <div id="op2" class="op2"></div>
     <section id="drill" aria-live="polite">
@@ -6811,7 +6811,7 @@ function grvGo(){return `<button class="grvGo">${prText('Review','Análisis')}<s
 function grvTop(){const x=GRV.x||=$('#grvX')/* #op2 is emptied on every drawing, with the button in it */,o=$('#op2'),l=LAND.matches;x.hidden=!GRV.on;x.setAttribute('aria-label',prText('Back','Atrás'));if(l)o.prepend(x);else $('.left .top').prepend(x);
   o.querySelector('.grvGo')?.remove();if(l&&!GRV.on&&gmRev&&!drill&&gmOnMain())o.insertAdjacentHTML('beforeend',grvGo());}
 function grvBtn(){const b=$('#grvE'),rep=gmRev&&repGet(gmRev.san);$('#grvB').hidden=!GRV.on;if(!GRV.on)return;
-  $('#grvP').textContent=prText('Game report','Informe de la partida');$('#grvP').hidden=REP.on||gmRev.san.length<4;$('#grvO').hidden=REP.on;$('#grvO').textContent=prText('Open on board','Abrir en el tablero');b.textContent=gmRev.me?prText('Review my mistakes','Repasar mis errores'):prText('Review the mistakes','Repasar los errores');
+  $('#grvP').textContent=prText('Game report','Informe de la partida');$('#grvP').hidden=REP.on||gmRev.san.length<4;$('#grvO').hidden=REP.on;$('#grvO').textContent=prText('Open on board','Abrir en el tablero');$('#grvZ').hidden=REP.on||!GRV.from?.pz;$('#grvZ').textContent=prText('Back to puzzle','Volver al puzle');b.textContent=gmRev.me?prText('Review my mistakes','Repasar mis errores'):prText('Review the mistakes','Repasar los errores');
   b.disabled=!rep;b.hidden=REP.on||gmRev.san.length<4||!!rep&&!repErrs(rep,gmRev.me).length;}
 function grvSet(on){GRV.on=on;if(!on&&REP.on)repOff();document.body.classList.toggle('grv',on);mvShow();arrUI();try{if(on)sessionStorage.setItem('ot.rv','1');else sessionStorage.removeItem('ot.rv');}catch(e){}window.navSync?.();grvBtn();if(on)scrollTo(0,0);}
 function grvOn(from){if(!gmRev||GRV.on)return;GRV.from=from||null;GRV.back=false;grvSet(true);render();}
@@ -6820,12 +6820,12 @@ function grvOff(back){if(!GRV.on)return;$('#repOv').hidden=true;GRV.back=!!back&
 function grvBack(){
   if(!GRV.on){if(!GRV.back||!gmRev||drill)return false;grvOn(GRV.from);return true;}
   if(REP.on){repOff();render();return true;}
-  const f=GRV.from;grvOff();GRV.from=null;if(!f)return false;
+  const f=GRV.from;grvOff();GRV.from=null;if(!f)return false;if(f.pz){f.pz();return true;}/* opened from a puzzle */
   if(f.pg?.length){if(f.pg.includes('#prOv'))prShow();f.pg.forEach((id,i)=>{pgOpen(id);const b=$(id).querySelector('.prBody');if(b)b.scrollTop=f.y[i];});}else if(f.play)$('#bOnline').click();
   if(f.gm)$('#gmOv').hidden=false;return true;}
 window.grvBack=grvBack;window.grvOff=grvOff;
 $('#grvX').onclick=()=>{if(!grvBack())history.back();};
-$('#grvO').onclick=()=>grvOff(true);$('#grvE').onclick=()=>repStart();
+$('#grvO').onclick=()=>grvOff(true);$('#grvZ').onclick=()=>grvBack();$('#grvE').onclick=()=>repStart();
 document.addEventListener('click',e=>{if(e.target.closest('.grvGo'))grvOn(GRV.back?GRV.from:{board:1});});
 function gmOpen(r,play){const from={pg:PG.slice(),y:PG.map(id=>$(id).querySelector('.prBody')?.scrollTop||0),gm:!$('#gmOv').hidden,play:!!play||!$('#onOv').hidden};if(GRV.on)grvSet(false);prClose();$('#gmOv').hidden=true;try{for(const o of ['#onOv','#pzOv','#viOv'])if(!$(o).hidden)$(o).querySelector('[id$=Close]')?.click();}catch(e){}
   stopDrill(false);const me=r.src==='import'?gmSide(r)||null:r.col||null;gmRevSet({...r,me});setLine(r.san.slice());orient=me||r.col||'w';sel=null;msg('');grvOn(from.pg.length||from.gm||from.play?from:null);ccPic(r);}
@@ -7744,7 +7744,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function myInfo(){const {r,k,q}=PZ.p.my,o=r[k%2?'w':'b'];
     $('#pzInfo').innerHTML=(o?L('From your game against ','De tu partida contra ')+`<b>${esc(o)}</b>`:L('From one of your games','De una de tus partidas'))+` · ${L('move','jugada')} ${(k>>1)+1}`+
       (PZ.done?`<br>${L('You played','Jugaste')} <b>${esc(r.san[k])}${q==='b'?'??':'?'}</b><br><button type="button" class="sm" id="pzMyGo">${L('View game','Ver partida')}</button>`:'');}
-  $('#pzInfo').addEventListener('click',e=>{if(!e.target.closest('#pzMyGo')||!PZ.p?.my)return;const {r,k}=PZ.p.my;close();$('#appNav [data-tab=home]').click();gmOpen(r);setLine(r.san.slice(),k+1);sel=null;render();});
+  $('#pzInfo').addEventListener('click',e=>{if(!e.target.closest('#pzMyGo')||!PZ.p?.my)return;const p=PZ.p,{r,k}=p.my;close();$('#appNav [data-tab=home]').click();gmOpen(r);
+    /* the way back: the same puzzle as it was left, with the rest of the queue; if another one was opened meanwhile, Learn */
+    GRV.from={pz:()=>{$('#appNav [data-tab=learn]').click();if(PZ.p===p&&!PZ.busy){showBoard();draw();}}};
+    setLine(r.san.slice(),k+1);sel=null;render();grvBtn();});
   /* a move that is not the saved best one: good if it loses less than 5 points of winning chance, the same limit as in the report */
   function myJudge(m){
     const p=PZ.p,g0=PZ.g.fen(),last=PZ.last,k=p.my.k;let t=0;
