@@ -7821,7 +7821,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         runs.map(training).join('')+
         '<h3>'+L('More ways to train','Más formas de entrenar')+'</h3>'+
         card('free','∞',L('Free practice','Práctica libre'),L('Rated · Choose difficulty, theme and opening','Con puntuación · Elige nivel, tema y apertura'))+
-        (toReview?card('review','↻',L('Mistake review','Repasar errores'),toReview+L(' to review · Unrated',' para repasar · Sin puntuación')):'')+
+        (toReview?card('review','↻',L('Puzzle mistake review','Repasar puzles fallados'),toReview+L(' to review · Unrated',' para repasar · Sin puntuación')):'')+
         card('mine','♟\uFE0E',L('Puzzles from my games','Puzles de mis partidas'),myText())+
         card('hist','◷',L('History','Historial'),L('Puzzles and drills','Puzles y prácticas'));
       myAll().then(a=>{const e=a&&content.querySelector('[data-action=mine] small');if(e)e.textContent=myText();});
