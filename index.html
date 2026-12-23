@@ -4163,6 +4163,22 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const key=f=>f.split(' ').slice(0,3).join(' ')+' -';
 const fmt=n=>n>=1e9?(n/1e9).toFixed(1)+'B':n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e4?Math.round(n/1e3)+'k':n>=1e3?(n/1e3).toFixed(1)+'k':String(n);
 const CACHE='ot.lines.v1';
+/* Notes, flags, marks, mistakes, lines and merges are kept in memory while the app is open, and another device's change goes straight to
+   localStorage (account.js). So a save starts from what is stored now and puts on top only what was changed here since the last save or load.
+   SAVED[key] = {t: the text as last read or written here, m: entry -> its JSON}. Both throw if there is no room, like setItem. */
+const SAVED={};
+const savedAs=(k,t,es)=>{SAVED[k]={t,m:new Map(es.map(([i,v])=>[i,JSON.stringify(v)]))};};
+function objSave(k,o){const t=localStorage.getItem(k),s=SAVED[k];
+  if(s&&t!=null&&t!==s.t){let c=null;try{c=JSON.parse(t);}catch(e){}
+    if(c&&typeof c==='object'&&!Array.isArray(c)){const same=i=>i in o&&JSON.stringify(o[i])===s.m.get(i);
+      for(const i of s.m.keys())if(!(i in c)&&same(i))delete o[i];
+      for(const i in c)if(i in o?same(i):!s.m.has(i))o[i]=c[i];}}
+  const n=JSON.stringify(o);localStorage.setItem(k,n);savedAs(k,n,Object.entries(o));}
+/* the same for a list of things with an id. read() = the stored list, checked; twin(a,b) = the same thing under another id */
+function listSync(k,arr,read,twin,gone){const t=localStorage.getItem(k),s=SAVED[k];if(!s||t==null||t===s.t)return;let ok=false;try{ok=Array.isArray(JSON.parse(t));}catch(e){}if(!ok)return;
+  const c=new Map(read().map(x=>[x.id,x])),same=x=>JSON.stringify(x)===s.m.get(x.id);
+  for(let i=arr.length-1;i>=0;i--){const x=arr[i],y=c.get(x.id);if(!same(x))continue;if(y)Object.assign(x,y);else{arr.splice(i,1);gone?.(x.id);}}
+  const ids=new Set(arr.map(x=>x.id));for(const [i,y] of c)if(!ids.has(i)&&!s.m.has(i)&&!arr.some(x=>twin(x,y)))arr.push(y);}
 /* A line can begin at a set-up position (a study's chapter with its own board) instead of the normal start: its first "move" is
    '@' + the FEN with _ for spaces. Every key made from moves (tree, flags, marks, mistakes, sync, backup) then works as it is.
    base0 = 1 for those lines: ply 1 is their beginning. mvN = real move number and colour of moves[i]. */
@@ -4329,12 +4345,12 @@ function renderBoard(){renderCaps();const _pm=pcMap(boardEl);
    (knight moves draw an L). No key: red square / orange arrow; Shift green; Ctrl yellow square / red arrow; Alt blue.
    The same mark again removes it; a left click on the board (not a move) clears them. Saved per position (the moves
    that lead to it), so they come back when you return to that position; during a drill they are temporary and the saved ones stay hidden until the line is finished. */
-let MK={};try{const o=JSON.parse(localStorage.getItem('ot.marks')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))MK=o;}catch(e){}
+let MK={};try{const o=JSON.parse(localStorage.getItem('ot.marks')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))MK=o;}catch(e){}savedAs('ot.marks',localStorage.getItem('ot.marks'),Object.entries(MK));
 let MKT={},mkDrag=null;
 const mkKey=()=>line.slice(0,ply).join(' ')||'-';
 const mkStore=()=>drill&&!drill.done?MKT:MK;
 function mkGet(){const v=mkStore()[mkKey()];return v&&Array.isArray(v.a)&&Array.isArray(v.s)?v:{a:[],s:[]};}
-function mkSet(v){const st=mkStore(),k=mkKey();if(!v.a.length&&!v.s.length)delete st[k];else st[k]=v;if(st===MK)try{localStorage.setItem('ot.marks',JSON.stringify(MK));}catch(e){}}
+function mkSet(v){const st=mkStore(),k=mkKey();if(!v.a.length&&!v.s.length)delete st[k];else st[k]=v;if(st===MK)try{objSave('ot.marks',MK);}catch(e){}}
 const MKC={sq:{r:'rgba(235,97,80,.8)',g:'rgba(172,206,89,.8)',y:'rgba(255,170,0,.8)',b:'rgba(82,176,220,.8)'},ar:{o:'rgba(255,170,0,.8)',r:'rgba(248,85,63,.8)',g:'rgba(159,207,63,.8)',b:'rgba(72,193,249,.8)'}};
 const mkCol=(e,arrow)=>e.shiftKey?'g':e.altKey?'b':(e.ctrlKey||e.metaKey)?(arrow?'r':'y'):(arrow?'o':'r');
 function mkArrowSvg(f,t,c,o){const O=o||orient,xy=s=>{const fi='abcdefgh'.indexOf(s[0]),r=+s[1];return O==='w'?[fi+.5,8-r+.5]:[7-fi+.5,r-1+.5];};
@@ -4926,9 +4942,10 @@ function loadCache(){try{const a=JSON.parse(localStorage.getItem(CACHE)||'[]');i
     /* a damaged line is mended, not lost: without a name or an id of its own it would stop the app from opening, or be deleted together with another */
     if(typeof l.name!=='string'||!l.name.trim())l.name='Custom line';if(typeof l.id!=='string'||!l.id||ids.has(l.id))l.id='l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);ids.add(l.id);
     if(!l.moves.every(m=>typeof m==='string'&&SAN1.test(m)))return valid(l);VOK.add(l.moves.join(' '));return true;});}catch(e){return [];}}
-function saveCache(){const t=JSON.stringify(lines);try{localStorage.setItem(CACHE,t);return true;}catch(e){}
+function saveCache(){listSync(CACHE,lines,loadCache,(a,b)=>a.side===b.side&&a.moves.join(' ')===b.moves.join(' '),id=>setTimeout(()=>dropFromRound(id)));
+  const t=JSON.stringify(lines),done=()=>{savedAs(CACHE,t,lines.map(l=>[l.id,l]));return true;};try{localStorage.setItem(CACHE,t);return done();}catch(e){}
   /* full: the names' cache can be made again, the lines cannot */
-  try{localStorage.removeItem('ot.fam');localStorage.setItem(CACHE,t);return true;}catch(e){return false;}}
+  try{localStorage.removeItem('ot.fam');localStorage.setItem(CACHE,t);return done();}catch(e){return false;}}
 /* opening family per saved line, kept in ot.fam so it is worked out once per line (it replays every move) */
 const famCache=new Map((()=>{try{const o=JSON.parse(localStorage.getItem('ot.fam')||'{}');return o&&typeof o==='object'?Object.entries(o):[];}catch(e){return [];}})());
 let famT=0;const famSave=()=>{clearTimeout(famT);famT=setTimeout(()=>{try{const o={};for(const l of lines){const k=l.side+'|'+l.moves.join(' ');if(famCache.has(k))o[k]=famCache.get(k);}localStorage.setItem('ot.fam',JSON.stringify(o));}catch(e){}},1500);};
@@ -5153,8 +5170,9 @@ function grpDel(g){const ls=groupsOf().get(g)||[],ids=new Set(ls.map(l=>l.id));l
   for(const id of ids)dropFromRound(id);return ids.size;}
 /* merged openings (saved, named): ot.merges = [{id,name,side,fams}]. A merge only groups openings in the trees menu:
    deleting it never deletes lines; its openings show on their own again. */
-let MG=(()=>{try{const a=JSON.parse(localStorage.getItem('ot.merges')||'[]');return Array.isArray(a)?a.filter(m=>m&&m.id&&typeof m.name==='string'&&(m.side==='w'||m.side==='b')&&Array.isArray(m.fams)):[];}catch(e){return [];}})();
-const mgSave=()=>{try{localStorage.setItem('ot.merges',JSON.stringify(MG));}catch(e){}};
+const mgLoad=()=>{try{const a=JSON.parse(localStorage.getItem('ot.merges')||'[]');return Array.isArray(a)?a.filter(m=>m&&m.id&&typeof m.name==='string'&&(m.side==='w'||m.side==='b')&&Array.isArray(m.fams)):[];}catch(e){return [];}};
+let MG=mgLoad();savedAs('ot.merges',localStorage.getItem('ot.merges'),MG.map(m=>[m.id,m]));
+const mgSave=()=>{listSync('ot.merges',MG,mgLoad,()=>false);try{const t=JSON.stringify(MG);localStorage.setItem('ot.merges',t);savedAs('ot.merges',t,MG.map(m=>[m.id,m]));}catch(e){}};
 const mgOf=k=>k.startsWith('m|')?MG.find(m=>m.id===k.slice(2)):null;
 const keySide=k=>{const m=mgOf(k);return m?m.side:k[0];};
 const keyFams=k=>{const m=mgOf(k);return m?m.fams.filter(f=>groupsOf().has(m.side+'|'+f)):[k.slice(2)];};
@@ -5388,7 +5406,7 @@ $('#trCut').onclick=e=>{e.stopPropagation();if(pvArm!=='trCut')return;const b=$(
   trCutOff();
   const before=lines.map(l=>({...l,moves:l.moves.slice()}));
   const exists=lines.some(l=>l.side===side&&l.moves.length===k&&path.every((m,i)=>l.moves[i]===m));const gone=[];
-  hit.forEach((l,i)=>{if(i===0&&!exists){const o=NOTES[lnK(l)];l.moves=path.slice();if(o&&!base0(path)&&!NOTES[lnK(l)]){NOTES[lnK(l)]=o;try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));}catch(e){}}if(store)store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}else gone.push(l.id);});
+  hit.forEach((l,i)=>{if(i===0&&!exists){const o=NOTES[lnK(l)];l.moves=path.slice();if(o&&!base0(path)&&!NOTES[lnK(l)]){NOTES[lnK(l)]=o;try{objSave('ot.notes',NOTES);}catch(e){}}if(store)store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}else gone.push(l.id);});
   lines=lines.filter(l=>!gone.includes(l.id));saveCache();if(store)for(const id of gone)store.col.doc(id).delete().catch(()=>{});
   for(const id of gone)dropFromRound(id);renderLines();
   const mv=$('#trMv').textContent;boardNote(`Deleted after ${esc(mv)}`);
@@ -5604,12 +5622,12 @@ $('#bSave').onclick=()=>{const ex=exactLine(),b=$('#bSave');if(!ex){saveLine();r
 /* Show the current position in the tree diagram: the family that already has it, else where it would be saved (as a provisional branch). */
 /* ---------- position notes: saved per position (FEN without the move counters), so transpositions share a note ---------- */
 /* ---------- flags: mark one position (side + moves to it); shown in the move list, the tree and saved lines ---------- */
-let FLAGS={};try{const o=JSON.parse(localStorage.getItem('ot.flags')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))FLAGS=o;}catch(e){}
+let FLAGS={};try{const o=JSON.parse(localStorage.getItem('ot.flags')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))FLAGS=o;}catch(e){}savedAs('ot.flags',localStorage.getItem('ot.flags'),Object.entries(FLAGS));
 const flKey=(side,mv)=>side+'|'+mv.join(' ');
 const lineFlagged=l=>Object.keys(FLAGS).some(k=>{const [sd,m]=[k[0],k.slice(2)];return sd===l.side&&m&&(l.moves.join(' ')+' ').startsWith(m+' ');});
 function flagUI(){const b=$('#bFlag');if(!b)return;b.classList.toggle('on',ply>0&&!!FLAGS[flKey(orient,line.slice(0,ply))]);b.disabled=!ply;}
-$('#bFlag').onclick=()=>{if(!ply)return;const k=flKey(orient,line.slice(0,ply));if(FLAGS[k])delete FLAGS[k];else FLAGS[k]=Date.now();try{localStorage.setItem('ot.flags',JSON.stringify(FLAGS));}catch(e){}flagUI();renderMoves();renderLines();};
-const POS0='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';let NOTES={};try{const o=JSON.parse(localStorage.getItem('ot.notes')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))NOTES=o;}catch(e){}
+$('#bFlag').onclick=()=>{if(!ply)return;const k=flKey(orient,line.slice(0,ply));if(FLAGS[k])delete FLAGS[k];else FLAGS[k]=Date.now();try{objSave('ot.flags',FLAGS);}catch(e){}flagUI();renderMoves();renderLines();};
+const POS0='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -';let NOTES={};try{const o=JSON.parse(localStorage.getItem('ot.notes')||'{}');if(o&&typeof o==='object'&&!Array.isArray(o))NOTES=o;}catch(e){}savedAs('ot.notes',localStorage.getItem('ot.notes'),Object.entries(NOTES));
 /* where the note's text goes. PC: above the move list. Phone: above the actions row, sized so that the row is still seen above the tab bar if there is room; on a short
    screen that room is behind the tab bar, so it takes the place of the engine's lines instead (nothing moves).
    A long note has a handle (#posGrip): drag it to any size, tap it to open it whole or close it. The size is kept in ot.noteH
@@ -5718,7 +5736,7 @@ function noteFit(){const n=$('#dNote');if(!n||n.hidden)return;const top=n.scroll
 addEventListener('resize',()=>requestAnimationFrame(noteFit));
 function noteOpen(){const k=noteKey();if(!k){boardNote(LI2('Open a saved line first','Abre antes una línea guardada')+`<br><small>${LI2('A note at the start belongs to one line','Una nota al inicio es de una sola línea')}</small>`,3000);return;}$('#noteOv').dataset.k=k;$('#noteTx').value=noteAt(k);$('#noteDel').disabled=!noteAt(k);$('#noteOv').hidden=false;setTimeout(()=>$('#noteTx').focus(),30);}
 function noteClose(){$('#noteOv').hidden=true;}
-function noteSave(v){const k=$('#noteOv').dataset.k;if(v&&v.trim())NOTES[k]=v;else if(k[0]==='^'&&NOTES[POS0]){if(NOTES[k])NOTES[k]='';else delete NOTES[POS0];}else delete NOTES[k];try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));}catch(e){}noteClose();render();}
+function noteSave(v){const k=$('#noteOv').dataset.k;if(v&&v.trim())NOTES[k]=v;else if(k[0]==='^'&&NOTES[POS0]){if(NOTES[k])NOTES[k]='';else delete NOTES[POS0];}else delete NOTES[k];try{objSave('ot.notes',NOTES);}catch(e){}noteClose();render();}
 try{const ro=new ResizeObserver(()=>notePlace());ro.observe($('#elines'));ro.observe($('#acts'));ro.observe($('#nav'));ro.observe(document.documentElement);}catch(e){}
 $('#bNote').onclick=noteOpen;$('#posNote').onclick=()=>{if(!String(getSelection()))noteOpen();};$('#posNote').onkeydown=e=>{if(e.key==='Enter')noteOpen();};$('#noteOk').onclick=()=>noteSave($('#noteTx').value);$('#noteDel').onclick=()=>noteSave('');$('#noteX').onclick=noteClose;
 $('#noteOv').addEventListener('pointerdown',e=>{if(e.target.id==='noteOv')noteClose();});
@@ -5735,8 +5753,8 @@ $('#bFind').onclick=()=>{window.treeFromBoard=true;const path=line.slice(0,ply);
   TR.home=n;$('#trPrev').hidden=false;if(window.trBoardMini)trBoardMini();trPrev(n,path.length);trSee(n,true);};
 /* mistakes: key = side + moves, value = list of plies missed */
 const mkey=l=>l.side+':'+l.moves.join(' ');
-let miss={};try{const m=JSON.parse(localStorage.getItem('ot.miss')||'{}');if(m&&typeof m==='object'&&!Array.isArray(m))miss=m;}catch(e){}
-function saveMiss(){try{localStorage.setItem('ot.miss',JSON.stringify(miss));}catch(e){}}
+let miss={};try{const m=JSON.parse(localStorage.getItem('ot.miss')||'{}');if(m&&typeof m==='object'&&!Array.isArray(m))miss=m;}catch(e){}savedAs('ot.miss',localStorage.getItem('ot.miss'),Object.entries(miss));
+function saveMiss(){try{objSave('ot.miss',miss);}catch(e){}}
 function addMiss(l,p){const k=mkey(l),a=Array.isArray(miss[k])?miss[k]:[];if(!a.includes(p))a.push(p);miss[k]=a.sort((x,y)=>x-y);saveMiss();}
 function clearMiss(l){if(miss[mkey(l)]){delete miss[mkey(l)];saveMiss();}}
 const isMissed=l=>Array.isArray(miss[mkey(l)])&&miss[mkey(l)].length>0;
@@ -5820,7 +5838,7 @@ function bkMerge(k,loc,bak){
     if(ts){desc=A.length>1?A[0].t>=A[A.length-1].t:B.length>1?B[0].t>=B[B.length-1].t:k==='ot.pzHist'||k==='ot.games';out.sort((x,y)=>desc?y.t-x.t:x.t-y.t);}
     const cap=BK_CAP[k];if(cap&&out.length>cap)out=desc?out.slice(0,cap):out.slice(-cap);
     return JSON.stringify(out);}
-  if(k==='ot.rating'&&A&&B&&typeof A==='object'&&typeof B==='object'){const o={...A};let ch=false;for(const c in B){const b=B[c],a=A[c];if(b&&typeof b.n==='number'&&(!a||typeof a.n!=='number'||b.n>a.n)){o[c]=b;ch=true;}}return ch?JSON.stringify(o):null;}
+  if(k==='ot.rating'&&A&&B&&typeof A==='object'&&typeof B==='object'){const o={...A};let ch=false;for(const c in B){const b=B[c],a=A[c];if(b&&typeof b.n==='number'&&typeof b.r==='number'&&b.r>=100&&b.r<=4000&&(!a||typeof a.n!=='number'||b.n>a.n)){o[c]=b;ch=true;}}return ch?JSON.stringify(o):null;}
   if(k==='ot.vision'&&A&&B){const o={...B,...A,hs:{...B.hs,...A.hs},ht:{...B.ht,...A.ht}};for(const q in B.hs||{})if(+B.hs[q]>(+A.hs?.[q]||0)){o.hs[q]=B.hs[q];o.ht[q]=B.ht?.[q];}const t=JSON.stringify(o);return t===JSON.stringify({...B,...A,hs:{...A.hs},ht:{...A.ht}})?null:t;}
   if(A&&B&&typeof A==='object'&&typeof B==='object'&&!Array.isArray(A)&&!Array.isArray(B)){const o={...A};let ch=false;
     for(const x in B){if(!(x in A)){o[x]=B[x];ch=true;}else if(A[x]&&B[x]&&typeof A[x]==='object'&&typeof B[x]==='object'&&!Array.isArray(A[x])&&!Array.isArray(B[x])){const m={...B[x],...A[x]};if(Object.keys(m).length>Object.keys(A[x]).length){o[x]=m;ch=true;}}}
@@ -5835,7 +5853,7 @@ function bkCard(html,folder){$('#bkCard')?.remove();const c=document.createEleme
   c.querySelector('.x').onclick=e=>{e.stopPropagation();mo.disconnect();c.remove();};const o=c.querySelector('.o');if(o)o.onclick=e=>{e.stopPropagation();window.showOpenFilePicker({startIn:'downloads'}).catch(()=>{});};}
 {let t=null;try{t=sessionStorage.getItem('ot.bkMsg');sessionStorage.removeItem('ot.bkMsg');}catch(e){}if(t)setTimeout(()=>bkCard(t));}
 $('#bBackup').onclick=()=>{gearClose();const es=LANG==='es';
-  const data={app:'chesslopennings',v:2,t:Date.now(),lines:lines.map(l=>({name:l.name,side:l.side,moves:l.moves,created:l.created})),marks:MK,notes:NOTES,flags:FLAGS,miss,merges:MG,ls:{}};
+  const data={app:'chesslopennings',v:2,t:Date.now(),lines:lines.map(l=>({id:l.id,name:l.name,side:l.side,moves:l.moves,created:l.created})),marks:MK,notes:NOTES,flags:FLAGS,miss,merges:MG,ls:{}};
   for(const k of bkKeys()){const v=localStorage.getItem(k);if(v!=null)data.ls[k]=v;}
   const blob=new Blob([JSON.stringify(data)],{type:'application/json'}),a=document.createElement('a'),d=new Date();
   a.href=URL.createObjectURL(blob);a.download=`openings-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
@@ -5851,8 +5869,11 @@ $('#restoreF').onchange=async e=>{const file=e.target.files&&e.target.files[0];i
   try{d=JSON.parse(tx);}catch(err){}
   if(!d||d.app!=='chesslopennings'||!Array.isArray(d.lines)){boardNote(es?'Ese archivo no es una copia de esta app.':'That file is not a backup from this app.');return;}
   const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};let nl=0,nn=0,nf=0,nm=0;
+  /* a line keeps the id it had, unless it is taken; ids = id in the backup -> id here, for the drills that point to it */
+  const ids=new Map(),taken=new Set(lines.map(l=>l.id));
   for(const x of d.lines){const l={id:'l'+Date.now().toString(36)+Math.random().toString(36).slice(2,7),name:String(x&&x.name||'Imported line').slice(0,80),side:x&&x.side,moves:x&&x.moves,created:Number(x&&x.created)||Date.now()+nl};
-    if(!valid(l)||lines.some(o=>o.side===l.side&&o.moves.join(' ')===l.moves.join(' ')))continue;
+    if(!valid(l))continue;const old=x&&typeof x.id==='string'&&/^[\w-]{1,60}$/.test(x.id)?x.id:'',twin=lines.find(o=>o.side===l.side&&o.moves.join(' ')===l.moves.join(' '));
+    if(!twin&&old&&!taken.has(old))l.id=old;if(old)ids.set(old,(twin||l).id);if(twin)continue;taken.add(l.id);
     if(store){store.col.doc(l.id).set({...l}).catch(()=>{l.unsynced=true;saveCache();});}else l.unsynced=true;lines.push(l);nl++;}
   for(const [k,v] of Object.entries(obj(d.notes)))if(typeof v==='string'&&v.trim()&&!NOTES[k]){NOTES[k]=v;nn++;}
   for(const [k,v] of Object.entries(obj(d.flags)))if(!FLAGS[k]){FLAGS[k]=Number(v)||Date.now();nf++;}
@@ -5861,11 +5882,14 @@ $('#restoreF').onchange=async e=>{const file=e.target.files&&e.target.files[0];i
   if(Array.isArray(d.merges))for(const m of d.merges){if(!m||typeof m.name!=='string'||!(m.side==='w'||m.side==='b')||!Array.isArray(m.fams))continue;const sig=x=>x.side+'|'+x.name+'|'+[...x.fams].sort().join('\n');if(MG.some(x=>sig(x)===sig(m)))continue;MG.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name:m.name.slice(0,40),side:m.side,fams:m.fams.filter(f=>typeof f==='string')});}
   mgSave();
   /* everything else (v2): merged key by key; the app reloads so puzzles, games and the rest pick it up */
-  let nx=0,full=false;{const B=obj(d.ls),had=k=>{const v=localStorage.getItem(k);return !!v&&v!=='[]';},fresh=!window.ACC?.uid?.()&&!had('ot.friends')&&!had('ot.handle');/* a device without friends or account takes the friend code too */
+  let nx=0,full=false;{const B={...obj(d.ls)},re=(k,f)=>{try{const a=JSON.parse(B[k]);if(Array.isArray(a))B[k]=JSON.stringify(a.map(x=>x&&typeof x==='object'?f(x):x));}catch(err){}};
+    if([...ids].some(([a,b])=>a!==b)){re('ot.drillSets',x=>Array.isArray(x.ids)?{...x,ids:x.ids.map(i=>ids.get(i)||i)}:x);re('ot.drills',x=>x.lid?{...x,lid:ids.get(x.lid)||x.lid}:x);}
+    const had=k=>{const v=localStorage.getItem(k);return !!v&&v!=='[]';},fresh=!window.ACC?.uid?.()&&!had('ot.friends')&&!had('ot.handle');/* a device without friends or account takes the friend code too */
     if(fresh&&/^[A-Z0-9]{6}$/.test(B['ot.fid']||'')&&B['ot.fid']!==localStorage.getItem('ot.fid')){try{localStorage.setItem('ot.fid',B['ot.fid']);nx++;}catch(err){full=true;}}
-    if(+B['ot.pzN']>(+localStorage.getItem('ot.pzN')||0)&&B['ot.pzR']!=null){try{localStorage.setItem('ot.pzR',String(B['ot.pzR']));localStorage.setItem('ot.pzN',String(B['ot.pzN']));nx++;}catch(err){full=true;}}
+    const pzr=parseFloat(B['ot.pzR']),pzn=+B['ot.pzN'];/* damaged numbers: this device's rating stays */
+    if(Number.isInteger(pzn)&&pzn>(+localStorage.getItem('ot.pzN')||0)&&pzr>=100&&pzr<=4000&&String(pzr)===String(B['ot.pzR'])){try{localStorage.setItem('ot.pzR',String(B['ot.pzR']));localStorage.setItem('ot.pzN',String(B['ot.pzN']));nx++;}catch(err){full=true;}}
     for(const [k,v] of Object.entries(B)){if(!/^ot\./.test(k)||BK_SKIP.has(k)||k==='ot.pzR'||k==='ot.pzN'||k.length>=80)continue;const m=bkMerge(k,localStorage.getItem(k),v);if(m!=null){try{localStorage.setItem(k,m);nx++;}catch(err){full=true;}}}}
-  saveCache();saveMiss();try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));localStorage.setItem('ot.flags',JSON.stringify(FLAGS));localStorage.setItem('ot.marks',JSON.stringify(MK));}catch(err){full=true;}
+  saveCache();saveMiss();try{objSave('ot.notes',NOTES);objSave('ot.flags',FLAGS);objSave('ot.marks',MK);}catch(err){full=true;}
   renderLines();render();
   const N=[[nl,'línea|líneas','line|lines'],[nn,'nota|notas','note|notes'],[nf,'bandera|banderas','flag|flags'],[nm,'posición marcada|posiciones marcadas','marked position|marked positions']].filter(x=>x[0]).map(x=>x[0]+' '+x[es?1:2].split('|')[+(x[0]!==1)]);if(nx)N.push(es?'partidas, puzles, progreso y ajustes':'games, puzzles, progress and settings');
   const t=full?`<b>${es?'No cupo toda la copia':'Not all of the backup fitted'}</b><small>${es?'El navegador no tiene más espacio para la app. Tu archivo sigue bien: guárdalo.':'The browser has no more room for the app. Your file is fine: keep it.'}</small>`
@@ -5959,8 +5983,8 @@ function pgnExtras(txt,LN){const out={notes:0,marks:0,flags:0},AC={G:'g',R:'r',Y
       if(t===')'){if(!stack.length)continue;({cur,prev,bad}=stack.pop());if(!bad)load(cur);continue;}
       t=t.replace(/^\d+\.+/,'').replace(/[!?]+$/,'');if(!t||/^(1-0|0-1|1\/2-1\/2|\*|½-½|\$\d+)$/.test(t)||bad)continue;
       try{const m=w.play(t);prev=cur;cur=cur.concat(m.san);}catch(e){bad=true;}}}
-  if(out.flags)try{localStorage.setItem('ot.flags',JSON.stringify(FLAGS));}catch(e){}
-  if(out.notes||out.marks)try{localStorage.setItem('ot.notes',JSON.stringify(NOTES));localStorage.setItem('ot.marks',JSON.stringify(MK));}catch(e){}
+  if(out.flags)try{objSave('ot.flags',FLAGS);}catch(e){}
+  if(out.notes||out.marks)try{objSave('ot.notes',NOTES);objSave('ot.marks',MK);}catch(e){}
   return out;}
 /* A move list copied from a page, as it comes: a pair or a single move per row, no dots, evals, piece symbols, 0-0, a title above.
    Rows that go on with the same game are joined; PGN with [tags], and one line per row, stay as they are. */
@@ -6351,7 +6375,8 @@ function engInit(){
 }
 /* finished searches are kept (ot.engM, the last 1000, about 150 KB, only on this device): coming back to a position, even another day, shows
    the same at once, without thinking again. Per position: [key, then value, 1 if mate, depth and moves of each line] */
-const engKey=fen=>fen.split(' ').slice(0,4).join(' ');
+/* near the 50-move draw the same pieces are worth something else: from 40 half-moves without a capture or a pawn move, the count is part of the key */
+const engKey=fen=>{const f=fen.split(' ');return f.slice(0,4).join(' ')+(+f[4]>=40?' '+f[4]:'');};
 function engMem(){if(!ENG.mem){ENG.mem=new Map();try{for(const [k,...l] of JSON.parse(localStorage.getItem('ot.engM')||'[]')){const a=l.map(x=>({v:x[0],mate:!!x[1],d:x[2],pv:x[3].split(' ')}));if(a.length)ENG.mem.set(k,a);}}catch(e){}}return ENG.mem;}
 function engKeep(fen,lines){const m=engMem(),k=engKey(fen);m.delete(k);m.set(k,lines.filter(Boolean));while(m.size>1000)m.delete(m.keys().next().value);if(!ENG.sv)ENG.sv=setTimeout(engSave,3000);}
 function engSave(){if(!ENG.sv)return;clearTimeout(ENG.sv);ENG.sv=0;try{localStorage.setItem('ot.engM',JSON.stringify([...engMem()].map(([k,a])=>[k,...a.map((l,i)=>[l.v,l.mate?1:0,l.d,l.pv.slice(0,i<2?10:1).join(' ')])])));}catch(e){/* no room: this can be worked out again, the rest cannot */try{localStorage.removeItem('ot.engM');}catch(e){}}}
@@ -6480,7 +6505,7 @@ function blkGap(){const tc=$('#topCol');tc.classList.toggle('none',![...tc.child
 for(const q of [PORTRAIT,LAND])q.addEventListener?q.addEventListener('change',placeBlocks):q.addListener(placeBlocks);
 placeBlocks();
 
-{const [k,d]=dedupe(loadCache());lines=k;if(d.length)saveCache();}
+{const [k,d]=dedupe(loadCache());lines=k;savedAs(CACHE,localStorage.getItem(CACHE),lines.map(l=>[l.id,l]));if(d.length)saveCache();}
 try{
   const p=JSON.parse(localStorage.getItem('ot.pos.v1')||'null');
   if(p&&Array.isArray(p.line)){
@@ -8125,7 +8150,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
      Lichess keeps no such moves for apps, so this app sends them: while the game is open, or when the Play screen or the
      app checks the daily games (every 2 minutes while the app is open). */
   const condAll=()=>{try{return JSON.parse(localStorage.getItem('ot.cond')||'{}')||{};}catch(e){return {};}};
-  const condPut=o=>{for(const k in o)if(!o[k].length)delete o[k];try{Object.keys(o).length?localStorage.setItem('ot.cond',JSON.stringify(o)):localStorage.removeItem('ot.cond');}catch(e){}};
+  const condPut=o=>{for(const k in o)if(!o[k].length)delete o[k];try{if(Object.keys(o).length||localStorage.getItem('ot.cond')!=null)localStorage.setItem('ot.cond',JSON.stringify(o));/* none left: {} is kept, so that the account learns it (a missing key would come back from the cloud) */}catch(e){}};
   const condFull=e=>(e.b?e.b.split(' '):[]).concat(e.l);
   /* the premove server (premove/worker.js) keeps a copy and plays them with the app closed; condCloud[gid] = it has them */
   const PMW=()=>window.__PM_RELAY||'https://openings-premove.towapoman.workers.dev',condCloud={};
@@ -8136,12 +8161,16 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     o[gid]=o[gid].filter(e=>{const f=condFull(e),bl=f.length-e.l.length;if(moves.length>=f.length)return false;if(!moves.every((u,i)=>f[i]===u))return false;
       if(mine&&moves.length>bl&&!play)play=f[moves.length];return true;});
     condPut(o);return play;}
-  /* from the daily list (board and side to move only): send the move a saved line gives */
-  function condSweep(){const o=condAll();if(!Object.keys(o).length||!tok())return;
-    NET.playing().then(a=>{for(const d of a){const L=o[d.gameId];if(!L||!d.isMyTurn||!d.fen||(G&&G.id===d.gameId))continue;const bd0=d.fen.split(' ')[0];
-      for(const e of L){const f=condFull(e),bl=f.length-e.l.length;let g;try{g=new Chess();for(const u of f.slice(0,bl))g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});}catch(err){continue;}
-        let hit=-1;for(let k=bl;k<f.length;k++){try{g.move({from:f[k].slice(0,2),to:f[k].slice(2,4),promotion:f[k][4]});}catch(err){break;}if(k+1>bl+0&&(k+1-bl)%2===1&&g.fen().split(' ')[0]===bd0&&f[k+1]){hit=k+1;break;}}
-        if(hit<0)continue;const u=f[hit],key=d.gameId+' '+bd0;if(condSent.has(key))break;condSent.add(key);NET.move(d.gameId,u).then(()=>{condNext(d.gameId,f.slice(0,hit+1),false);dailyList();}).catch(()=>condSent.delete(key));break;}}}).catch(()=>{});}
+  /* the moves of a game as Lichess has them now (the first message of its stream), or null */
+  const condMoves=id=>new Promise(ok=>{const a=new AbortController(),end=m=>{clearTimeout(t);ok(m);a.abort();},t=setTimeout(()=>end(null),10000);
+    NET.game(id,e=>{if(e.type==='gameFull')end(((e.state||{}).moves||'').split(' ').filter(Boolean));},a.signal).then(()=>end(null),()=>end(null));});
+  /* from the daily list: where it is my turn, send the move a saved line gives. By the game's moves, never by the board alone:
+     the same position can come twice in a line, with another answer each time */
+  function condSweep(){const o=condAll();if(!Object.keys(o).length||!tok())return;const open=id=>G&&G.id===id;
+    NET.playing().then(async a=>{for(const d of a){const id=d.gameId;if(!o[id]||!d.isMyTurn||open(id))continue;
+      const mv=await condMoves(id);if(!mv||open(id)||(mv.length%2===0)!==(d.color==='white'))continue;
+      const key=id+' '+mv.length;if(condSent.has(key))continue;const u=condNext(id,mv,true);if(!u)continue;
+      condSent.add(key);NET.move(id,u).then(()=>{condNext(id,mv.concat(u),false);dailyList();}).catch(()=>condSent.delete(key));}}).catch(()=>{});}
   const condSent=new Set();
   setInterval(()=>{if(Object.keys(condAll()).length&&tok())condSweep();},120000);setTimeout(()=>{if(Object.keys(condAll()).length&&tok())condSweep();},4000);
   function condFire(){if(!G||G.over||G.p2p||G.fd||G.speed!=='correspondence'||G.pend)return;const mine=G.g.turn()===G.col,u=condNext(G.id,G.moves,mine);if(!u||!mine||G.condAt===G.moves.length)return;
@@ -8306,12 +8335,12 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function onCaps(){if(!G)return;const [t,b]=capsHTML((AN?anG().g:G.g).board()/* analysing: what is taken in the analysis; leaving it brings the game's back */,G.col),T=$('#onTop .onCap'),B=$('#onBot .onCap');if(T)T.innerHTML=t;if(B)B.innerHTML=b;}
   async function tryMove(f,t,pp){if(!myTurn()||!live())return false;const ms=G.g.moves({square:f,verbose:true}).filter(m=>m.to===t);if(!ms.length)return false;
     if(ms.some(x=>x.promotion)&&!pp){if(GS.q)pp='q';else{askPromo(bd.parentElement,G.col,p=>{if(p&&myTurn())tryMove(f,t,p);else{sl=null;draw();}});return true;}}
-    const m=ms.find(x=>x.promotion===pp)||ms[0],u=m.from+m.to+(m.promotion||'');const prev=G.g.fen(),pl=G.last;
+    const m=ms.find(x=>x.promotion===pp)||ms[0],u=m.from+m.to+(m.promotion||'');const g0=G,prev=G.g.fen(),pl=G.last;
     const daily=needCf();G.g.move({from:m.from,to:m.to,promotion:m.promotion});G.last=[m.from,m.to];G.moves.push(u);sl=null;if(daily||!G.g.isCheckmate()||!mateArm(m,1))try{sfx(m.captured?'capture':'move');}catch(e){}
     /* with Confirm moves on: the move waits on the board, with No / Yes in the middle of it */
     if(daily){G.pend={u,prev,pl,base:G.moves.slice(0,-1).join(' ')};draw();ui();return true;}
     draw();ui();
-    try{await GN().move(G.id,u);}catch(e){/* rejected: put it back, the stream will resend the real state */G.moves.pop();G.g=new Chess(prev);G.last=pl;draw();say(L('Move not accepted','Jugada no aceptada')+(e.message?': '+e.message:''));}
+    try{await GN().move(G.id,u);}catch(e){/* rejected: put it back, the stream will resend the real state */if(G===g0&&G.moves[G.moves.length-1]===u){G.moves.pop();G.g=new Chess(prev);G.last=pl;}draw();say(L('Move not accepted','Jugada no aceptada')+(e.message?': '+e.message:''));}
     return true;}
   bd.addEventListener('contextmenu',e=>e.preventDefault());
   bd.addEventListener('pointerdown',e=>{if(AN){if(e.button!==0)return;const sq=sqAt(e.clientX,e.clientY);if(!sq)return;const {g}=anG(),p=g.get(sq);
@@ -8348,7 +8377,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const p2Url=()=>location.origin+location.pathname+'?p='+P2.code;
   /* direct/friend games use the app profile only, never the Lichess account */
   const myName=()=>((()=>{try{return localStorage.getItem('ot.handle')||''}catch(e){return ''}})())||prGet().name||(L('Player','Jugador')+' '+((()=>{try{return localStorage.getItem('ot.fid')||''}catch(e){return ''}})()).slice(0,4)).trim();
-  function p2Stop(){frClearOutgoing();try{localStorage.removeItem('ot.p2g')}catch(e){}const conn=P2.conn;P2.conn=null;try{conn?.close();}catch(e){}try{if(P2.peer)P2.peer.destroy();}catch(e){}Object.assign(P2,{peer:null,conn:null,host:false,code:null,set:null,S:null,guest:null,retry:0,opPic:null,rematchReady:false,rematchRank:null,rd:null,here:null,gone:0});}
+  function p2Stop(){frClearOutgoing();try{localStorage.removeItem('ot.p2g')}catch(e){}const conn=P2.conn;P2.conn=null;try{conn?.close();}catch(e){}try{if(P2.peer)P2.peer.destroy();}catch(e){}Object.assign(P2,{peer:null,conn:null,host:false,code:null,set:null,S:null,guest:null,retry:0,opPic:null,rematchReady:false,rematchRank:null,rd:null,here:null,gone:0,op:null,no:0,ask:0,try:0});}
   function p2Send(o){try{if(P2.conn&&P2.conn.open){P2.conn.send(o.t==='st'?{...o,id:P2.set?.id}:o);return true;}}catch(e){}return false;}
   const p2Err=e=>{const t=e&&e.type;say(t==='peer-unavailable'?L('No game with that code.','No hay partida con ese código.'):t==='network'||t==='server-error'||t==='socket-error'?L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'):L('Connection problem','Problema de conexión')+(t?' ('+t+')':''));};
   async function p2Host(ct){p2Stop();try{await loadPeer();}catch(e){say(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'));return;}
@@ -8358,15 +8387,15 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function p2HostPeer(){const pe=P2.peer=new Peer('chesslop-'+P2.code,P2CFG());
     pe.on('open',()=>{if(P2.peer!==pe)return;if(!G)ui();frSendInv();});
     /* code taken: a new game picks another code; a game being resumed waits until the old connection is gone */
-    pe.on('error',e=>{if(P2.peer!==pe)return;if(e.type==='unavailable-id'){if(P2.S){try{pe.destroy();}catch(err){}setTimeout(()=>{if(P2.peer===pe&&G&&G.p2p&&!G.over)p2HostPeer();},3000);}else p2Host(P2.ct);return;}if(e.type==='peer-unavailable')return;if(!(G&&G.p2p))p2Err(e);});
+    pe.on('error',e=>{if(P2.peer!==pe)return;if(e.type==='unavailable-id'){if(P2.S){try{pe.destroy();}catch(err){}setTimeout(()=>{if(P2.peer===pe&&G&&G.p2p&&!G.over)p2HostPeer();},3000);}else p2Host(P2.ct);return;}if(e.type==='peer-unavailable'){p2Miss(e);return;}if(!(G&&G.p2p))p2Err(e);});
     pe.on('disconnected',()=>{try{if(P2.peer===pe&&!pe.destroyed)pe.reconnect();}catch(e){}});
-    pe.on('connection',c=>p2Attach(c));}
+    pe.on('connection',c=>{P2.op=c.peer;P2.no=0;p2Attach(c);});}
   async function p2Join(code){p2Stop();try{await loadPeer();}catch(e){say(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'));return;}
     P2.code=code;p2GuestPeer();say(L('Connecting…','Conectando…'));}
-  function p2GuestPeer(){const pe=P2.peer=new Peer(P2CFG());pe.on('open',()=>p2Connect());
-    pe.on('error',e=>{if(P2.peer!==pe)return;if(G&&G.p2p&&!G.over){say(L('Waiting for friend…','Esperando a tu amigo…'));setTimeout(p2Connect,3000);}else p2Err(e);});
+  function p2GuestPeer(){const pe=P2.peer=new Peer(P2CFG());pe.on('open',()=>{P2.try=0;p2Connect();});
+    pe.on('error',e=>{if(P2.peer!==pe)return;if(e.type==='peer-unavailable')p2Miss(e);if(G&&G.p2p&&!G.over){say(L('Waiting for friend…','Esperando a tu amigo…'));setTimeout(p2Connect,3000);}else p2Err(e);});
     pe.on('disconnected',()=>{try{if(P2.peer===pe&&!pe.destroyed)pe.reconnect();}catch(e){}});}
-  function p2Connect(){if(!P2.peer||P2.host||(P2.conn&&P2.conn.open)||P2.peer.disconnected)return;try{p2Attach(P2.peer.connect('chesslop-'+P2.code,{reliable:true}));}catch(e){}}
+  function p2Connect(){if(!P2.peer||P2.host||(P2.conn&&P2.conn.open)||P2.peer.disconnected||Date.now()-(P2.try||0)<2500)return;P2.try=Date.now();try{p2Attach(P2.peer.connect('chesslop-'+P2.code,{reliable:true}));}catch(e){}}
   function p2Attach(c){c.on('open',()=>{if(P2.host&&P2.conn&&P2.conn.open&&P2.conn!==c){/* a second phone: only the same friend may rejoin */}
       P2.seen=Date.now();if(!P2.host){P2.conn=c;p2Send({t:'hello',name:myName(),gid:P2.gid,id:P2.set?.id,S:P2.S,rt:rAll(),rematch:true});}try{c.send({t:'pf',pic:prGet().pic||''});}catch(e){}});
     c.on('data',d=>p2On(c,d));
@@ -8416,13 +8445,20 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     p2LinkLost();}},2000);
   /* friend gone: the link was alive on this screen and then stayed down for 30 s while we are online and looking.
      Then the game ends: aborted if they had not played a move yet, else they lose by resignation.
-     A phone that was itself closed or offline never counts (it would be the one that left). */
+     A phone that was itself closed or offline never counts (it would be the one that left).
+     The link can also break between two phones that are both still there: each would then give itself the win. So the game only ends
+     when the PeerJS server says that the friend is not connected to it either (P2.no = when it last said so; p2Probe asks). */
+  const p2OpId=()=>P2.host?P2.op:'chesslop-'+P2.code;
+  function p2Miss(e){const id=p2OpId();if(id&&String(e.message||'').includes(id))P2.no=Date.now();}
+  function p2Probe(){if(Date.now()-(P2.ask||0)<6000)return;P2.ask=Date.now();if(!P2.host){p2Connect();return;}
+    if(P2.op)try{const c=P2.peer.connect(P2.op),end=()=>{try{c.close();}catch(e){}};c.on('open',end);setTimeout(end,15000);}catch(e){}}
   const P2GONE=()=>window.__P2GONE||30000;
   function p2Gone(){const g=G,live=g&&g.p2p&&!g.over&&!AWAY&&P2.S&&P2.S.status==='started'&&P2.set&&g.id===P2.set.id;
     if(!live||(P2.conn&&P2.conn.open)||P2.here!==P2.set.id||document.hidden||navigator.onLine===false||!P2.peer||P2.peer.destroyed||P2.peer.disconnected){
       if(P2.gone){P2.gone=0;if(live&&P2.conn&&P2.conn.open)say('');}return;}
-    if(!P2.gone)P2.gone=Date.now();const s=Math.ceil((P2.gone+P2GONE()-Date.now())/1000);
+    if(!P2.gone){P2.gone=Date.now();P2.no=0;P2.ask=0;}p2Probe();const s=Math.ceil((P2.gone+P2GONE()-Date.now())/1000);
     if(s>0){say(L(`Friend disconnected. If they are not back in ${s} s, the game ends.`,`Tu amigo se desconectó. Si no vuelve en ${s} s, la partida termina.`));return;}
+    if(!P2.no||Date.now()-P2.no>10000){say(L('Friend disconnected. Waiting…','Tu amigo se desconectó. Esperando…'));return;}
     P2.gone=0;const op=g.col==='w'?'b':'w',n=P2.S.moves.length,theirs=op==='w'?Math.ceil(n/2):Math.floor(n/2);
     P2.S=Object.assign({},P2.S,theirs?{status:'resign',winner:g.col==='w'?'white':'black'}:{status:'aborted',winner:null},{tk:null});
     p2Apply();say(theirs?L('Your friend left the game: they resigned.','Tu amigo se fue de la partida: abandonó.'):L('Your friend left before moving: game aborted.','Tu amigo se fue sin jugar: partida anulada.'));ui();}
@@ -8657,8 +8693,10 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   addEventListener('ot-acc',()=>window.ACC?.dailyWatch?.(dlTake));
   /* while something is being sent, the list can still hold the game as it was: do not show that (G.wait) */
   async function dlDo(id,fn,k){const g=G;g.wait=1;let x;
-    try{x=await window.ACC.dailyDo(id,fn);}catch(e){throw new Error(dlErr(e));}finally{g.wait=0;}
-    if(G===g&&!g.over)dlShow({...x,t:DL.rows.find(r=>r.id===id&&r.m.length===x.m.length)?.t||(x.t===1?Date.now():x.t)});if(k)void dlTell(x,dlEnd(x)?'end':k);}
+    const row=()=>DL.rows.find(r=>r.id===id&&r.st!=='inv');
+    try{x=await window.ACC.dailyDo(id,fn);}catch(e){/* once the caller has taken its move back: show what came in meanwhile */
+      setTimeout(()=>{const r=row();if(r&&G===g&&!g.over&&!g.wait)dlShow(r);},0);throw new Error(dlErr(e));}finally{g.wait=0;}
+    const r=row();if(G===g&&!g.over)dlShow(r&&(r.m.length>x.m.length||r.m.length===x.m.length&&r.st!=='on')?r:{...x,t:DL.rows.find(r=>r.id===id&&r.m.length===x.m.length)?.t||(x.t===1?Date.now():x.t)});if(k)void dlTell(x,dlEnd(x)?'end':k);}
   const FNET={
     move:async(id,u)=>{const mv=G.moves.slice(),c=G.col,r=p2Result({moves:mv});
       await dlDo(id,x=>x.st==='on'&&x.m.length===mv.length-1&&x.m.every((y,i)=>y===mv[i])?{m:mv,st:r?r.status:'on',win:r&&r.winner?c:'',d:x.d===c?c:'',t:1}:null,'mv');},

@@ -19,7 +19,7 @@ let checking=true,signing=false,accountError='',syncError='',linking=false,keepL
 let profileTimer=0,profileDue=0,profileWrite=null,publishedProfile='';
 /* What the cloud has, so only what differs is written (Firestore's free plan: 20,000 writes and 50,000 reads a day).
    vals = key -> value, from the account's listener and from our own finished writes; known = the server has answered. */
-let cloud={vals:new Map(),known:false,busy:false,again:false},pushFirst=0;
+let cloud={vals:new Map(),was:new Map(),bad:new Map(),tries:0,known:false,busy:false,again:false},pushFirst=0,retryT=0;
 
 function norm(k){k=String(k||'');return k.startsWith('tst.')?k.slice(4):k;}
 function syncable(k){k=norm(k);return k.startsWith('ot.')&&!SKIP.has(k)&&k.length<80&&!k.includes('/');}
@@ -71,6 +71,19 @@ function mergeVal(k,a,b){
   return a;
 }
 
+/* Kept entry by entry: when this device and another one changed the same key, both changes stay. was = what the cloud had before the other's
+   change; an entry changed here wins over the same entry changed there. null = cannot be compared. */
+const BYKEY=new Set(['ot.notes','ot.flags','ot.marks','ot.miss']),BYID=new Set(['ot.lines.v1','ot.merges']);
+function merge3(k,was,loc,rem){
+  const list=BYID.has(k),read=s=>{const o=parse(s);return list?Array.isArray(o)?new Map(o.filter(x=>x&&x.id).map(x=>[x.id,x])):null:o&&typeof o==='object'&&!Array.isArray(o)?new Map(Object.entries(o)):null;};
+  const W=read(was),A=read(loc),B=read(rem);if(!W||!A||!B)return null;
+  const same=(x,y)=>JSON.stringify(x)===JSON.stringify(y);let n=0;
+  for(const i of new Set([...W.keys(),...A.keys()])){if(same(A.get(i),W.get(i)))continue;n++;if(A.has(i))B.set(i,A.get(i));else B.delete(i);}
+  if(!n)return rem;
+  if(A.size===B.size&&[...B].every(([i,v])=>same(v,A.get(i))))return loc;
+  return JSON.stringify(list?[...B.values()]:Object.fromEntries(B));
+}
+
 function googleOn(){return !!(user&&!user.isAnonymous);}
 function ui(){
   const on=googleOn(),mail=on&&(user.email||user.displayName)||'';
@@ -112,6 +125,7 @@ function hook(){
   const flush=()=>{if(pushT)void pushDirty();if(profileTimer)void publishProfile();};
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
   addEventListener('pagehide',flush);
+  addEventListener('online',()=>{if(retryT)void pushDirty();});
 }
 
 function profileParts(app,uid){return fb.collection(db,'publicProfiles',app,'players',uid,'parts');}
@@ -190,18 +204,18 @@ function col(uid){return fb.collection(db,'users',uid,'apps',APP,'kv');}
 let last=null,onCloud=null;
 function openCloud(uid){
   unsub?.();last=null;onCloud=null;
-  const c=cloud={vals:new Map(),known:false,busy:false,again:false};
+  const c=cloud={vals:new Map(),was:new Map(),bad:new Map(),tries:0,known:false,busy:false,again:false};
   return new Promise((ok,no)=>{
     let t=0;
     unsub=fb.onSnapshot(col(uid),{includeMetadataChanges:true},snap=>{
       if(cloud!==c)return;
       const known=!snap.metadata?.fromCache,news=known&&!c.known,ch=snap.docChanges();
-      last=snap;
+      last=snap;c.was=new Map();
       if(known){
         const from=news?snap.docs.map(doc=>({type:'added',doc})):ch;
         for(const x of from){
           if(x.type==='removed')c.vals.delete(x.doc.id);
-          else if(!x.doc.metadata?.hasPendingWrites)c.vals.set(x.doc.id,x.doc.data()?.v);
+          else if(!x.doc.metadata?.hasPendingWrites){const k=x.doc.id;if(c.known)c.was.set(k,c.vals.get(k)??(BYID.has(k)?'[]':'{}'));c.vals.set(k,x.doc.data()?.v);}
         }
         c.known=true;clearTimeout(t);ok(snap);
       }else if(!t)t=setTimeout(()=>ok(last),3000);
@@ -216,11 +230,21 @@ async function pull(uid){
 }
 async function pushOne(uid,k,v,t){
   if(!syncable(k)||v==null)return;
-  const s=String(v);if(s.length>900000)return;
-  await fb.setDoc(fb.doc(db,'users',uid,'apps',APP,'kv',k),{v:s,t:t||Date.now()});
+  const s=String(v);if(s.length>=900000)return;/* the rules say < 900000 */
+  const ref=fb.doc(db,'users',uid,'apps',APP,'kv',k),c=cloud;
+  if(!BYKEY.has(k)&&!BYID.has(k)){await fb.setDoc(ref,{v:s,t:t||Date.now()});c.vals.set(k,s);return;}
+  /* entry by entry: read it first, another device may have changed it (a plain write kept for later without internet would erase that) */
+  const had=c.vals.get(k)??(BYID.has(k)?'[]':'{}');
+  const out=await fb.runTransaction(db,async tx=>{
+    const rem=(await tx.get(ref)).data()?.v;
+    const v=typeof rem==='string'&&rem!==had?merge3(k,had,s,rem)??s:s;
+    if(v!==rem)tx.set(ref,{v,t:v===s?t||Date.now():Date.now()});
+    return v;
+  });
+  if(out===s)c.vals.set(k,s);/* else the listener brings the two together here too */
 }
 async function pushDirty(){
-  clearTimeout(pushT);pushT=0;
+  clearTimeout(pushT);pushT=0;clearTimeout(retryT);retryT=0;
   const c=cloud;
   if(!ready||!user||!db||!c.known)return false;
   /* one at a time: what changes meanwhile goes in another round */
@@ -228,13 +252,23 @@ async function pushDirty(){
   c.busy=true;
   const uid=user.uid;
   const st=stamps();
+  let err=null,later=false;
   try{
     for(const k of new Set(localKeys())){
       if(user?.uid!==uid||cloud!==c)return false;
-      const v=localStorage.getItem(k);if(v==null||v===c.vals.get(k)||v.length>900000)continue;
-      await pushOne(uid,k,v,st[k]||Date.now());c.vals.set(k,v);
+      const v=localStorage.getItem(k);if(v==null||v===c.vals.get(k)||v.length>=900000)continue;
+      if(c.bad.get(k)===v){err=err||{};continue;}
+      /* one that fails does not hold back the others */
+      try{await pushOne(uid,k,v,st[k]||Date.now());}catch(e){
+        if(e?.code!=='unavailable')err=e||{};/* no internet: it just waits */
+        if(e?.code==='invalid-argument'){c.bad.set(k,v);continue;}/* will never fit: not again until it changes */
+        later=true;if(e?.code==='resource-exhausted'||e?.code==='unauthenticated')break;
+      }
     }
-    if(user?.uid!==uid)return false;
+    if(user?.uid!==uid||cloud!==c)return false;
+    if(!later)c.tries=0;
+    if(err)cloudError(err);
+    if(err||later)return false;
     syncError='';ui();
     return true;
   }catch(e){
@@ -242,6 +276,8 @@ async function pushDirty(){
     return false;
   }finally{
     c.busy=false;if(c.again){c.again=false;if(cloud===c&&!pushT)pushT=setTimeout(pushDirty,4000);}
+    /* try again by itself: after 30 s, then 1 min, 2 min… up to 10 min */
+    if(later&&cloud===c){clearTimeout(retryT);retryT=setTimeout(pushDirty,Math.min(600000,30000*2**c.tries++));}
   }
 }
 function cloudError(e){
@@ -263,6 +299,8 @@ async function applyRemote(remote,first){
       if(first)next=mergeVal(k,loc,rem&&rem.v);
       else if(rem&&(!st[k]||rem.t>(st[k]||0)))next=rem.v;
       else if(loc==null&&rem)next=rem.v;
+      /* no premoves left here, and that is newer than the cloud's: do not bring them back */
+      if(first&&k==='ot.cond'&&loc==='{}'&&rem)next=(st[k]||0)>=rem.t?loc:rem.v;
       if(first&&k==='ot.fid'&&/^[A-Z0-9]{6}$/.test(loc||''))next=loc;
       if(first&&(k==='ot.friends'||k==='ot.frPend'))next=mergeVal(k,loc,rem&&rem.v);
       if(next!=null&&next!==loc){localStorage.setItem(k,next);changed=true;}
@@ -329,7 +367,7 @@ function listen(uid){
   gameSeen=false;liSeen=false;
   onCloud=(snap,news)=>{
     if(!ready||applying||user?.uid!==uid)return;
-    let changed=false,live=false,game,li;const st=stamps();applying=true;
+    let changed=false,live=false,mine=false,game,li;const st=stamps();applying=true;
     if(!gameSeen&&!snap.metadata?.fromCache){gameSeen=true;game=null;}
     if(!liSeen&&!snap.metadata?.fromCache){liSeen=true;li=null;}
     try{
@@ -348,10 +386,20 @@ function listen(uid){
           if(next!=null)stamp(k,next===x.v?(+x.t||Date.now()):Math.max(st[k]||0,+x.t||0,Date.now()));
           return;
         }
+        const was=cloud.was.get(k);
+        if(was!==undefined&&loc!=null&&(BYKEY.has(k)||BYID.has(k))&&!ch.doc.metadata?.hasPendingWrites){
+          const next=merge3(k,was,loc,x.v);
+          if(next!=null){
+            if(next!==loc){localStorage.setItem(k,next);changed=true;}
+            if(next===x.v)stamp(k,+x.t||Date.now());else{stamp(k,Date.now());mine=true;}
+            return;
+          }
+        }
         if((st[k]||0)>=(+x.t||0)&&loc===x.v)return;
         if((+x.t||0)>(st[k]||0)||loc==null){localStorage.setItem(k,x.v);stamp(k,+x.t||Date.now());if(LIVE.has(k))live=true;else changed=true;}
       });
     }finally{applying=false;}
+    if(mine&&!pushT){pushFirst=Date.now();pushT=setTimeout(pushDirty,4000);}
     if(live)window.dispatchEvent(new Event('ot-live'));
     if(game!==undefined)window.dispatchEvent(new CustomEvent('ot-livegame',{detail:game}));
     if(li!==undefined&&googleOn())window.dispatchEvent(new CustomEvent('ot-licloud',{detail:li}));
@@ -372,7 +420,8 @@ function updateUser(next){
   if(next?.uid!==user?.uid){
     clearTimeout(pushT);pushT=0;
     clearTimeout(profileTimer);profileTimer=0;
-    last=null;onCloud=null;cloud={vals:new Map(),known:false,busy:false,again:false};
+    clearTimeout(retryT);retryT=0;
+    last=null;onCloud=null;cloud={vals:new Map(),was:new Map(),bad:new Map(),tries:0,known:false,busy:false,again:false};
     publishedProfile='';
     unsub?.();
     unsub=null;
