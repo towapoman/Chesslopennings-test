@@ -4296,7 +4296,9 @@ const ANIM={on:(()=>{try{return localStorage.getItem('ot.anim')!=='0'}catch(e){r
    mateArm is called just before the board is drawn with that move; animBoard starts it. Without a graphics card, with Blind
    pieces or before mate.js is ready, it is the usual mate. While it runs the engine and the game reports wait (EPM.busy). */
 const EPM={on:(()=>{try{return localStorage.getItem('ot.mate')!=='0'}catch(e){return true}})(),arm:null,busy:false};
-function mateArm(m,quiet){EPM.arm=EPM.on&&!document.hidden&&window.MATE?.ready()?{from:m.from,to:m.to,pr:m.promotion,quiet,drag:ANIM.skip==='drag',at:performance.now()}:null;return !!EPM.arm;}
+/* only when the piece that moves gives the check itself: not when it uncovers another's, nor castling */
+function mateGives(m){try{const g=new Chess(m.after),k=g.findPiece({type:'k',color:g.turn()})[0];return g.isCheckmate()&&g.attackers(k,g.turn()==='w'?'b':'w').includes(m.to);}catch(e){return false;}}
+function mateArm(m,quiet){EPM.arm=EPM.on&&!document.hidden&&window.MATE?.ready()&&mateGives(m)?{from:m.from,to:m.to,pr:m.promotion,quiet,drag:ANIM.skip==='drag',at:performance.now()}:null;return !!EPM.arm;}
 function mateGo(el,a,before,after){const ctx=SND.on?actx():null;EPM.busy=window.MATE.play(el,{...a,before,after,ctx,chord:!a.quiet,onEnd(){EPM.busy=false;engPos();}});if(!EPM.busy)sfx('mate');return EPM.busy;}
 /* f after the animation, or after ms without it */
 function mateThen(f,ms){setTimeout(function g(){EPM.busy?setTimeout(g,120):f();},ms);}
@@ -8492,7 +8494,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   /* moves in SAN, with side lines like the main board: AN.mv = the line on the board, AN.at = moves shown, AN.vars = every line played (first = main) */
   function anG(){const g=new Chess(AN.fen0);let m=null;for(const x of AN.mv.slice(0,AN.at))m=g.move(x);return {g,last:m?[m.from,m.to]:null};}
   function anFrom(){let g=G.g;if(!live()){g=new Chess(G.fen0);for(const u of G.moves.slice(0,vp))g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});}return g.fen();}
-  function pendSend(){const p=G&&G.pend;if(!p)return;if(G.moves[G.moves.length-1]!==p.u){G.pend=null;ui();return;}G.pend=null;ui();if(live()&&G.g.isCheckmate()&&mateArm({from:p.u.slice(0,2),to:p.u.slice(2,4),promotion:p.u[4]},1)){const a=EPM.arm;EPM.arm=null;mateGo(bd,{...a,drag:true},null,pcMap(bd));}GN().move(G.id,p.u).catch(e=>{if(G.moves[G.moves.length-1]===p.u){G.moves.pop();G.g=new Chess(p.prev);G.last=p.pl;}draw();ui();say(L('Move not accepted','Jugada no aceptada')+(e.message?': '+e.message:''));});}
+  function pendSend(){const p=G&&G.pend;if(!p)return;if(G.moves[G.moves.length-1]!==p.u){G.pend=null;ui();return;}G.pend=null;ui();if(live()&&G.g.isCheckmate()&&mateArm({from:p.u.slice(0,2),to:p.u.slice(2,4),promotion:p.u[4],after:G.g.fen()},1)){const a=EPM.arm;EPM.arm=null;mateGo(bd,{...a,drag:true},null,pcMap(bd));}GN().move(G.id,p.u).catch(e=>{if(G.moves[G.moves.length-1]===p.u){G.moves.pop();G.g=new Chess(p.prev);G.last=p.pl;}draw();ui();say(L('Move not accepted','Jugada no aceptada')+(e.message?': '+e.message:''));});}
   function pendUndo(){const p=G&&G.pend;if(!p)return;G.pend=null;if(G.moves[G.moves.length-1]===p.u){G.moves.pop();G.g=new Chess(p.prev);G.last=p.pl;}sl=null;draw();ui();}
   function anStart(cond){if(!isDaily())return;pendUndo();AN={fen0:anFrom(),mv:[],at:0,vars:[],cond:cond===true,set:null};sl=null;PM=[];draw();ui();}
   function anStop(){if(!AN)return;AN=null;sl=null;draw();ui();}

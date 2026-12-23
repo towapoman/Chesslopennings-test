@@ -41,5 +41,8 @@ with sync_playwright() as pw:
     # up the board, and the mates that are not its own
     puz('6k1/R5pp/8/8/8/8/8/K5R1 b - -','g8h8 a7a8');go('a7a8');p.wait_for_timeout(300);ok(rook(),'short move: starts');film('short');done('short')
     puz('6k1/P4ppp/8/8/8/8/5PPP/6K1 b - -','g8h8 a7a8r');go('a7a8');p.locator('.pPick .wR').click();p.wait_for_timeout(500);ok(busy() and not rook(),'a pawn that becomes a rook: the leap');p.keyboard.press('Escape')
+    puz('R2B2k1/5ppp/8/8/8/8/5PPP/6K1 b - -','g8h8 d8a5');go('d8a5')
+    for i in range(8):p.wait_for_timeout(100);i==7 or not busy() or ok(False,'uncovered mate: an animation started')
+    ok('\u2713' in p.inner_text('#pzMsg') and not busy(),'the piece that moves only uncovers the check: the usual mate')
     ok(not er,'no errors '+str(er[:3]));b.close()
 print('FAILS',F);sys.exit(F>0)
