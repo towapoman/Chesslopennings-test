@@ -1,4 +1,4 @@
-# Settings inside a "Mistake review" (Learn): only what changes the puzzle board, the place in the session is kept, all as before outside.
+# Settings inside the puzzles (a "Mistake review", free practice, one from History): only what changes the puzzle board, the place in the session is kept, all as before outside.
 # Usage: python t326revset.py <port> phone|pc|phoneH [es]   Expect FAILS 0.
 from playwright.sync_api import sync_playwright
 import gzip, json, os, sys
@@ -25,8 +25,8 @@ rows = [l.split("|") for l in (gzip.decompress(raw) if raw[:2] == b"\x1f\x8b" el
 pz = [f for f in rows if len(f[2].split()) == 4 and all(len(m) == 4 for m in f[2].split())][:3]
 HIST = json.dumps([{"id": f[0], "fen": f[1] + " 0 1", "mv": f[2], "r": int(f[3]), "th": [], "op": "", "res": "no", "t": 1000, "elo": 1500} for f in pz])
 
-ROWS = ["coordOn", "sndOn", "animOn", "mateOn", "thm", "pcs"]
-HIDDEN = ["gTabs", "legalOn", "gmAutoQ", "gmCfL", "gmCfD", "gmZen", "arrOpts", "grfOn", "popSeg", "bImport", "bBackup", "langSeg", "bAcc", "ntfOn"]
+ROWS = ["coordOn", "legalOn", "sndOn", "animOn", "mateOn", "thm", "pcs"]
+HIDDEN = ["gTabs", "gmAutoQ", "gmCfL", "gmCfD", "gmZen", "arrOpts", "grfOn", "popSeg", "bImport", "bBackup", "langSeg", "bAcc", "ntfOn"]
 SNAP = """()=>{const w=document.querySelector('#gearW'),m=document.querySelector('#gearMenu');
   return JSON.stringify([w.className,w.parentNode.className,w.nextElementSibling&&w.nextElementSibling.id,[...m.querySelectorAll('.gP')].map(p=>[...p.querySelectorAll('[id]')].map(e=>e.id))])}"""
 STATE = "()=>[...document.querySelectorAll('#pzBoard .sq')].map(q=>q.dataset.s+':'+((q.querySelector('.pc')||{}).className||'')).join()+'|'+document.querySelector('#pzMsg').textContent+'|'+document.querySelector('#pzR').textContent"
@@ -79,6 +79,10 @@ with sync_playwright() as p:
     sq = lambda: page.evaluate("()=>getComputedStyle(document.querySelector('#pzBoard .sq.d:not(.last)')).backgroundColor")
     pcs = lambda: page.evaluate("()=>getComputedStyle(document.querySelector('#pzBoard .pc')).backgroundImage")
     a = co(); page.click("label:has(#coordOn)"); exp(co() != a, "coordinates"); page.click("label:has(#coordOn)")
+    page.click("#gear"); page.click(f'#pzBoard [data-s="{mv[0][3][:2]}"]'); page.click("#gear")
+    dots = lambda: page.locator("#pzBoard :is(.dot,.cap)").count()
+    a = dots(); page.click("label:has(#legalOn)"); exp(a > 0 and dots() == 0, "legal moves off: no dots", str(a)); page.click("label:has(#legalOn)"); exp(dots() == a, "legal moves on: dots back")
+    page.click("#gear"); page.click(f'#pzBoard [data-s="{mv[0][3][:2]}"]'); page.click("#gear")
     for i, k in (("sndOn", "ot.sound"), ("animOn", "ot.anim"), ("mateOn", "ot.mate")):
         page.click(f"label:has(#{i})"); exp(page.evaluate("k=>localStorage.getItem(k)", k) == "0", i + " saved"); page.click(f"label:has(#{i})")
     a = sq(); page.locator("#thm button:not(.on)").first.click(); page.wait_for_timeout(200); exp(sq() != a, "board colour")
@@ -114,14 +118,21 @@ with sync_playwright() as p:
     page.click("#gear"); page.click("#pzClose"); page.wait_for_timeout(400)
     exp(shut() and page.evaluate(SNAP) == before, "settings back as before", page.evaluate(SNAP))
     exp(page.evaluate("()=>['b:thm','b:legalOn','e:ebarOn','a:sndOn','l:bExport'].every(x=>{const [t,i]=x.split(':'),m=document.querySelector('#gearMenu');m.tab(t);m.hidden=false;const o=document.getElementById(i),ok=(o.closest('label')||o).getClientRects().length>0||!!document.querySelector('#landing[open]');m.hidden=true;m.tab('b');return ok})"), "main settings keep their tabs")
-    # other puzzles: no gear
+    def same(what):
+        a = state(); exp(inrev(), what + ": gear in the top bar")
+        page.click("#gear"); page.wait_for_timeout(200)
+        exp(all(vis(i) for i in ROWS) and not vis("gTabs") and not vis("ebarOn"), what + ": only the board's options")
+        shot(what.split()[0]); page.keyboard.press("Escape"); page.wait_for_timeout(200)
+        exp(shut() and inrev() and state() == a, what + ": same place after closing")
+        page.click("#pzClose"); page.wait_for_timeout(400)
+        exp(page.evaluate(SNAP) == before, what + ": settings back as before")
+    # the other puzzles
     page.click("#learnContent [data-action=free]"); page.wait_for_timeout(900)
     page.click("#learnOptions > button.pri"); page.wait_for_timeout(1500)
-    exp(page.locator("#pzOv").is_visible() and page.evaluate(SNAP) == before, "free practice: no settings, as before")
-    page.click("#pzClose"); page.wait_for_timeout(300)
+    same("free practice")
     page.evaluate("document.querySelector('#pzHistB').click()"); page.wait_for_timeout(300)
     page.locator("#pzHistL button, #pzHistL [data-i]").first.click(); page.wait_for_timeout(1000)
-    exp(page.locator("#pzOv").is_visible() and page.evaluate(SNAP) == before, "one puzzle from History: as before")
+    same("history puzzle")
     exp(not err, "no errors", str(err[:3]))
     b.close()
 print("FAILS", fails)
