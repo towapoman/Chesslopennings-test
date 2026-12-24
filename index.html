@@ -230,7 +230,7 @@ button{-webkit-tap-highlight-color:transparent}button:focus:not(:focus-visible){
 .tn rect{fill:#3c3a37;stroke:#8f8b86;stroke-width:2}.tn text{fill:var(--ink);font:600 13px system-ui,sans-serif}.tn{cursor:pointer}
 .tn .fm{fill:#f2c94c;font-weight:800}.tn.on .fm{fill:#fff;text-decoration:underline}
 .tn.inc rect{fill:#34402a;stroke:var(--acc)}.tn.on rect{fill:var(--acc);stroke:var(--acc)}.tn.on text{fill:#fff}
-.te{fill:none;stroke:#8f8b86;stroke-width:3;stroke-linejoin:round}.tdot{fill:#c9c6c1;stroke:#262421;stroke-width:2}.tdot.pth{fill:#f2c94c}.te.inc{stroke:var(--acc);stroke-width:4}.te.pth{stroke:#f2c94c;stroke-width:4}.tn.pth rect{stroke:#f2c94c;stroke-width:2.5}.te.gh{stroke-dasharray:6 5;opacity:.6}.tn.gh{opacity:.55}.tn.gh rect{stroke-dasharray:5 4;fill:#2f2d2a}.te.cut{stroke:var(--bad);stroke-width:3}.tn.cut rect{fill:#4a2622;stroke:var(--bad)}.tn .cx,.tn.cut text{fill:#ff6b5e;text-decoration:line-through}.tn .fm.cx{fill:#ff6b5e}
+.te{fill:none;stroke:#8f8b86;stroke-width:3;stroke-linejoin:round}.tdot{fill:#c9c6c1;stroke:#262421;stroke-width:2}.tdot.pth{fill:#f2c94c}.te.inc{stroke:var(--acc);stroke-width:4}.te.pth{stroke:#f2c94c;stroke-width:4}.tn.pth rect{stroke:#f2c94c;stroke-width:2.5}.te.gh{stroke-dasharray:6 5;opacity:.6}.te.mr{stroke:#6fc3ee;stroke-width:2.5;stroke-dasharray:6 5;opacity:.75}.tn.mr>rect{fill:#26333b;stroke:#6fc3ee;stroke-dasharray:5 4}.tn.mr .mrT{fill:#6fc3ee}.tn.mr .fm{fill:var(--ink)}.tn.gh{opacity:.55}.tn.gh rect{stroke-dasharray:5 4;fill:#2f2d2a}.te.cut{stroke:var(--bad);stroke-width:3}.tn.cut rect{fill:#4a2622;stroke:var(--bad)}.tn .cx,.tn.cut text{fill:#ff6b5e;text-decoration:line-through}.tn .fm.cx{fill:#ff6b5e}
 #selRow[hidden]{display:none}#selRow{display:flex;justify-content:flex-end;margin:0 0 0 auto;flex:none}#linesSec:not(.open) #selRow{display:none}#selRow button{min-height:30px;font-size:13px;padding:0 10px;background:transparent;border:1px solid #4a4845;color:var(--mut)}
 #lines .ln{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ck{flex:none;width:20px;height:20px;border-radius:5px;border:2px solid #6b6966;display:inline-flex;align-items:center;justify-content:center;margin-right:8px;vertical-align:middle;box-sizing:border-box}
@@ -406,8 +406,8 @@ html,body{overscroll-behavior-y:none}
 .tpMg{vertical-align:-2px;margin-right:6px;color:var(--acc)}.tpC.mg .tpMv{color:#a9c98a}
 #tpBar .tpN2{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700;font-size:13px;color:var(--ink)}#tpBar button{white-space:nowrap;flex:none}#tpBar #tpDelS{background:#d9483e;color:#fff;border-color:#d9483e}#tpBar #tpDelS.sure{background:#a8281f;border-color:#a8281f}
 .tpC{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;background:#2b2926;border:1px solid #3a3733;border-radius:14px;overflow:hidden;text-align:left;color:var(--ink);transition:transform .12s,border-color .12s,box-shadow .12s}.tpC:hover{border-color:var(--acc);transform:translateY(-2px);box-shadow:0 8px 22px #0006}.tpC:active{transform:scale(.98)}.tpB{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;width:100%}.tpB i{display:block;background-color:var(--lt);background-position:center;background-size:100%;background-repeat:no-repeat}.tpB i.d{background-color:var(--dk)}.tpI{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px}.tpN{font-weight:800;font-size:15px;line-height:1.2}.tpM{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--mut);font-weight:700}.tpS{display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 5px;border-radius:99px;background:#3a3733;color:#ddd}.tpS:before{content:"";width:10px;height:10px;border-radius:50%;background:#f4f1ea;box-shadow:0 0 0 1px #0008}.tpS.b:before{background:#1b1a18;box-shadow:0 0 0 1px #aaa8}.tpMv{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tpE{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;color:var(--mut);padding:40px 16px}.tpE svg{color:#5a5752}#trG .tnote rect{fill:#ffd54a;stroke:#1f1d1a;stroke-width:1.5}#trG .tgap{cursor:pointer}#trG .tgap .h{fill:none!important;stroke:none!important;pointer-events:all}#trG .tgap .b{fill:#2f9fd8!important;stroke:#1f1d1a!important;stroke-width:1.5!important}#trG .tgap path{stroke:#fff;stroke-width:2.2;stroke-linecap:round}
-#trGapB,#trGapL{position:absolute;left:10px;bottom:10px;z-index:2}#trGapB:not([hidden]){min-height:40px;padding:0 12px;display:flex;align-items:center;gap:7px;font-weight:700}#trGapB i{width:15px;height:15px;border-radius:4px;background:#2f9fd8;color:#fff;font:800 14px/15px sans-serif;text-align:center}
-/* on a short screen the board takes the left side from top to bottom */@media (max-height:500px){#trGapB,#trGapL{left:auto;right:90px}}
+#trGapB,#trGapL{position:absolute;left:10px;bottom:10px;z-index:2}#trMoreB{position:absolute;left:10px;bottom:58px;z-index:1}#trMoreB:has(+#trGapB[hidden]){bottom:10px}#trMoreB:not([hidden]){min-height:40px;padding:0 12px;display:flex;align-items:center;gap:7px;font-weight:700}#trMoreB i{width:15px;height:15px;border-radius:4px;border:2px dashed #6fc3ee;box-sizing:border-box}#trMoreB.on{box-shadow:inset 0 0 0 2px #6fc3ee}#trGapB:not([hidden]){min-height:40px;padding:0 12px;display:flex;align-items:center;gap:7px;font-weight:700}#trGapB i{width:15px;height:15px;border-radius:4px;background:#2f9fd8;color:#fff;font:800 14px/15px sans-serif;text-align:center}
+/* on a short screen the board takes the left side from top to bottom */@media (max-height:500px){#trGapB,#trGapL,#trMoreB{left:auto;right:90px}#trPrev:not([hidden]){display:grid;grid-template-columns:auto 176px;grid-template-rows:auto 1fr;column-gap:6px;width:max-content}#trPrev #trBoard{grid-row:1/3;grid-column:1;align-self:start}#trPrev #trStep{grid-column:2;grid-row:1;margin:0}#trPrev #trAct{grid-column:2;grid-row:2;align-content:start}#trPrev #trAct>button{min-height:36px!important}#trPrev #trNote{grid-column:3;grid-row:1/3;width:150px;box-sizing:border-box;max-height:120px;margin:0 12px 0 0}#trPrev:has(#trNote[hidden]) #trStep{margin-right:14px}#trPrev:not([hidden])~#trMoreB{display:none!important}}
 #trGapL{z-index:4;width:min(340px,calc(100% - 20px));max-height:min(380px,calc(100% - 20px));flex-direction:column;background:#262421;border:1px solid #4a4845;border-radius:12px;box-shadow:0 8px 24px #0008;overflow:hidden;cursor:default}#trGapL:not([hidden]){display:flex}
 #trGapL .gpH{display:flex;align-items:center;padding:4px 4px 4px 12px;font-size:15px;border-bottom:1px solid var(--line)}#trGapL .gpH b{flex:1}#trGapL .gpH button{min-width:44px;min-height:40px;background:none;box-shadow:none}
 #trGapL .gpR{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}#trGapL .gpR button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 12px;background:none;box-shadow:none;border:0;border-top:1px solid var(--line);border-radius:0;text-align:left;color:var(--ink)}#trGapL .gpR button:first-child{border-top:0}#trGapL .gpR button:hover{background:#ffffff0d}
@@ -621,6 +621,7 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 .lbTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lbTop small{color:var(--mut)}.lbTop .seg button{min-height:38px!important;padding:0 16px;font-size:14px}
 #lbQ{flex:1 1 160px;min-width:0;height:42px;box-sizing:border-box;padding:0 12px;border-radius:8px;border:1px solid #4a4640;background:#1d1b18;color:var(--ink);font-size:16px}
 .lbCat{margin:18px 0 8px;font-size:15px;font-weight:800;color:var(--ink)}#lbCs>.lbCat:first-child{margin-top:2px}#lbOneB .lbCat,#ogBody .lbCat{margin:8px 0 0}
+.lbPk button{flex:1;min-width:0;min-height:44px!important;padding:4px 6px;font-size:14px}.lbPk small{display:block;opacity:.75;font-weight:600}
 .lbOk{color:#a5d474;font-weight:700}
 .lbHead{display:grid;grid-template-columns:min(34%,190px) 1fr;gap:12px 14px;align-items:start}.lbHead .tpB{border-radius:8px;overflow:hidden}.lbHead>div:nth-child(2){display:flex;flex-direction:column;gap:8px;min-width:0}.lbHead .tpMv{white-space:normal;font-size:13px}
 .lbHead p{margin:0;grid-column:1/-1;font-size:14px;line-height:1.45;white-space:pre-line;color:#cfccc6}@media(min-width:640px){.lbHead{grid-template-rows:auto 1fr}.lbHead .tpB{grid-row:1/3}.lbHead p{grid-column:2}}
@@ -785,7 +786,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <ul id="lines"></ul>
       <div id="treeOv" translate="no" class="notranslate" hidden role="dialog" aria-modal="true"><div class="tbar"><button id="trClose" class="pzBack" aria-label="Back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Back</button><b id="trTitle"></b><div id="trSides" hidden><button data-side="w">White</button><button data-side="b">Black</button></div></div>
         <div class="tbody">
-        <div id="trEmpty" hidden></div><div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><div id="trStep"><button id="trPrv" aria-label="Previous move">‹</button><span id="trMv"></span><button id="trNxt" aria-label="Next move">›</button></div><div id="trNote" hidden></div><div id="trAct"><button id="trSave" class="pri" hidden>Save line</button><button id="trCut" title="Delete the moves after this position">Delete moves after this</button><button id="trOpen">Open on board</button></div><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><button id="trGapB" hidden></button><div id="trGapL" hidden></div><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">See all</button></div></div></div>
+        <div id="trEmpty" hidden></div><div id="trView"><div id="trPrev" hidden><button id="trPX" aria-label="Close">✕</button><div id="trBoard"></div><div id="trStep"><button id="trPrv" aria-label="Previous move">‹</button><span id="trMv"></span><button id="trNxt" aria-label="Next move">›</button></div><div id="trNote" hidden></div><div id="trAct"><button id="trSave" class="pri" hidden>Save line</button><button id="trAdd" class="pri" hidden></button><button id="trAddN" hidden></button><button id="trCut" title="Delete the moves after this position">Delete moves after this</button><button id="trOpen">Open on board</button></div><span class="rz" aria-hidden="true"></span></div><svg id="trSvg"><g id="trG"></g></svg><button id="trMoreB" hidden></button><button id="trGapB" hidden></button><div id="trGapL" hidden></div><div class="tzoom"><button id="trIn" aria-label="Zoom in">+</button><button id="trOut" aria-label="Zoom out">−</button><button id="trFit">See all</button></div></div></div>
         <div class="tfoot"><span id="trTip"></span><div class="row"><button id="trGo" class="pri">Practice selected (0)</button><button id="trDel" class="x">Delete</button><button id="trClr">Deselect</button></div></div></div>
       <div id="selDock" hidden><button id="selGo" class="pri">Practice selected (0)</button><button id="selAll">All</button><button id="selX">Cancel</button></div>
       </div>
@@ -5118,20 +5119,43 @@ function trSaved(g){if(g.length===1)return prune(lines.filter(l=>l.side===g));co
   const G=groupsOf();return prune(fs.flatMap(f=>G.get(g[0]+'|'+f)||[]));}
 const trHas=(side,fam)=>!!TR.g&&TR.g[0]===side&&(TR.g.length===1||trFams(TR.g).includes(fam));
 function trColor(side){return LANG==='es'?(side==='w'?'Blancas':'Negras'):(side==='w'?'White':'Black');}
-function trLines(){const ls=trSaved(TR.g);return TR.ghost?ls.concat([{id:GH,moves:TR.ghost,side:TR.g[0]}]):ls;}
-function trRebuild(){const ls=trLines();if(!ls.length){closeTree();return false;}TR.root=trBuild(ls);TR.all=trLayout(TR.root);gapRun();return true;}
+function trLines(){const ls=trSaved(TR.g),M=trMoreFind(ls);return ls.concat(TR.ghost?[{id:GH,moves:TR.ghost,side:TR.g[0]}]:[],M);}
+/* More lines: where a ready-made opening of this tree goes on with a move you have not added, a dotted box with that move and how many lines it has.
+   TR.mr: its moves -> {o: the opening, L: those lines, the one that comes up most first}. ot.trMore: shown or not; if you never chose, not on the full tree */
+const trMoreOn=()=>{const v=ls.get('ot.trMore');return v?v==='1':TR.g.length>1;};
+function trMoreFind(sv){TR.mr=new Map();TR.mrN=0;const side=TR.g[0],ids=LB?[...new Set(sv.map(l=>l.lb))].filter(i=>i&&LB.d.has(i)):[];if(!ids.length)return [];
+  const root=new Map(),H=lbHave(),seen=new Set();for(const l of sv){let n=root;for(const m of l.moves){let x=n.get(m);if(!x)n.set(m,x=new Map());n=x;}}
+  for(const id of ids)LB.d.get(id).L.forEach((l,i)=>{const t=l.m.join(' ');if(seen.has(t)||H.has(side+'|'+t))return;let n=root,k=0;while(k<l.m.length&&n.has(l.m[k]))n=n.get(l.m[k++]);if(!k||k===l.m.length)return;
+    seen.add(t);const a=l.m.slice(0,k+1).join(' ');let x=TR.mr.get(a);if(!x)TR.mr.set(a,x={o:id,L:[]});if(x.o===id){x.L.push(i);TR.mrN++;}});
+  for(const x of TR.mr.values()){const L=LB.d.get(x.o).L;x.L.sort((a,b)=>L[a].alt-L[b].alt||L[b].p-L[a].p||a-b);}
+  return trMoreOn()?[...TR.mr].map(([a,x])=>({id:'',moves:a.split(' '),side,more:x.L.length})):[];}
+/* the tree built again with the same place on screen, the same picked boxes and the same position on its board */
+function trAgain(){const at=TR.cur&&TR.cur.mv.slice(0,TR.k),on=[...TR.on].map(i=>TR.all.find(n=>n.id===i)?.mv).filter(Boolean),ox=TR.root.x;trCutOff();if(!trRebuild())return;TR.x+=(ox-TR.root.x)*TR.s;
+  TR.on=new Set(on.map(trFind).filter(n=>n&&!n.more).map(n=>n.id));const n=at&&trFind(at);TR.cur=null;trDraw();if(n){TR.home=n;trPrev(n,at.length);}else $('#trPrev').hidden=true;}
+function trMoreUI(){const b=$('#trMoreB'),on=trMoreOn();b.hidden=!TR.mrN;b.setAttribute('aria-pressed',on);b.classList.toggle('on',on);b.innerHTML=`<i aria-hidden="true"></i>${LI2('More lines','Más líneas')} (${TR.mrN})`;}
+$('#trMoreB').onclick=()=>{ls.set('ot.trMore',trMoreOn()?'0':'1');$('#trGapL').hidden=true;trAgain();};
+/* the position on the tree's board, if it is one of those moves */
+const trMoreAt=()=>TR.cur&&!TR.ghost&&TR.k?TR.mr?.get(TR.cur.mv.slice(0,TR.k).join(' ')):null;
+/* adds the line that comes up most there, or all of them; the rest stay dotted */
+function trMoreAdd(all){const x=trMoreAt();if(!x)return;const at=TR.cur.mv.slice(0,TR.k),L=all?x.L:x.L.slice(0,1),had=new Set(lines.map(l=>l.id));if(!lbAdd(x.o,L)){boardNote(LI2('No room left on this device','No queda espacio en este dispositivo'));return;}
+  /* a line that goes under another opening's name: that opening joins the tree */
+  const nw=lines.filter(l=>!had.has(l.id)),side=TR.g[0];famFill(nw);if(TR.g.length>1){const F=[...new Set(nw.map(family))].filter(f=>!trHas(side,f));if(F.length){TR.g+='\n'+F.join('\n');$('#trTitle').textContent=trFams(TR.g).join(' + ');}}
+  boardNote(nw.length===1?LI2('Line added ✓','Línea añadida ✓'):LI2(`${nw.length} lines added ✓`,`${nw.length} líneas añadidas ✓`));
+  trAgain();const n=trFind(at);if(n)trSee(n);}
+$('#trAdd').onclick=e=>{e.stopPropagation();if(pvArm==='trAdd'){pvArm=null;trMoreAdd();}};$('#trAddN').onclick=e=>{e.stopPropagation();if(pvArm==='trAddN'){pvArm=null;trMoreAdd(true);}};
+function trRebuild(){const ls=trLines();if(!ls.length){closeTree();return false;}TR.root=trBuild(ls);TR.all=trLayout(TR.root);gapRun();trMoreUI();return true;}
 function trFind(path){const k=path.length;if(!k)return TR.root;return TR.all.filter(x=>x.d<k&&k<=x.p&&path.every((m,i)=>x.mv[i]===m)).sort((a,b)=>b.d-a.d)[0]||null;}
-const isGhost=n=>n.ids.every(i=>i===GH);
+const isGhost=n=>!n.more&&n.ids.every(i=>i===GH);
 function trBuild(ls){
   let id=0;
   const mk=(ls,d)=>{let p=d;while(ls.every(l=>l.moves.length>p&&l.moves[p]===ls[0].moves[p]))p++;
-    const n={id:id++,d,p,mv:ls[0].moves.slice(0,p),ids:ls.map(l=>l.id),kids:[]};const m=new Map();
+    const n={id:id++,d,p,mv:ls[0].moves.slice(0,p),ids:ls.filter(l=>!l.more).map(l=>l.id),kids:[]};if(ls.length===1&&ls[0].more)n.more=ls[0].more;const m=new Map();
     for(const l of ls)if(l.moves.length>p){const k=l.moves[p];if(!m.has(k))m.set(k,[]);m.get(k).push(l);}
-    for(const k of [...m.keys()].sort())n.kids.push(mk(m.get(k),p));for(const c of n.kids)c.up=n;return n;};
+    /* the dotted ones to the right of yours */const dt=k=>m.get(k).every(l=>l.more)?1:0;for(const k of [...m.keys()].sort((a,b)=>dt(a)-dt(b)||(a<b?-1:1)))n.kids.push(mk(m.get(k),p));for(const c of n.kids)c.up=n;return n;};
   return mk(ls.slice(),0);
 }
 function trText(n){const t=[];for(let i=n.d;i<n.p;i++){const m=n.mv[i];if(isAt(m)){t.push(LANG==='es'?'Posición':'Position');continue;}const q=mvN(n.mv,i);t.push(q.w?`${q.n}.${m}`:i===n.d||(i===1&&base0(n.mv))?`${q.n}...${m}`:m);}
-  if(!t.length)return ['Start'];const rows=[];let r='';for(const w of t){if(r&&(r+' '+w).length>16){rows.push(r);r=w;}else r=r?r+' '+w:w;}if(r)rows.push(r);return rows;}
+  if(!t.length)return ['Start'];const rows=[];let r='';for(const w of t){if(r&&(r+' '+w).length>16){rows.push(r);r=w;}else r=r?r+' '+w:w;}if(r)rows.push(r);if(n.more)rows.push('+ '+lbCount(n.more));return rows;}
 function trLayout(root){
   const GX=22,GY=56,LH=17,all=[];
   const size=n=>{n.rows=trText(n);n.w=Math.max(46,...n.rows.map(r=>r.length*7.6))+16;n.h=n.rows.length*LH+12;n.kids.forEach(size);
@@ -5154,7 +5178,7 @@ function trRegions(){const own=TR.g&&TR.g.length>1&&trFams(TR.g).length===1/* in
   if(!TR.root||fs.get(TR.root).size<2)return reg;
   const one=n=>fs.get(n).size===1?[...fs.get(n)][0]:null;
   const walk=n=>{let run=null;const flush=()=>{if(run)reg.push(run);run=null;};
-    for(const c of n.kids){const f=one(c);
+    for(const c of n.kids){if(c.more)continue;const f=one(c);
       if(f){if(run&&run.f===f){run.ks.push(c);}else{flush();run={f,ks:[c]};}}else{flush();walk(c);}}
     flush();};
   walk(TR.root);
@@ -5192,20 +5216,20 @@ function trDraw(){TR.drawing=true;try{trDraw0();}finally{TR.drawing=false;}TR.dr
 function trDraw0(){
   const sel=trPicked();
   let h=trRegSvg();
-  const C=TR.cut,under=new Set();if(C){const w=x=>x.kids.forEach(c=>{under.add(c.id);w(c);});w(C.n);}
-  const D=TR.del&&[...sel].sort().join()===TR.del.sig?TR.del:null;if(TR.del&&!D)TR.del=null;if(D)for(const n of TR.all)if(n.ids.every(i=>D.ids.has(i)))under.add(n.id);
+  const C=TR.cut,under=new Set();if(C){const w=x=>x.kids.forEach(c=>{if(c.more)return;under.add(c.id);w(c);});w(C.n);}
+  const D=TR.del&&[...sel].sort().join()===TR.del.sig?TR.del:null;if(TR.del&&!D)TR.del=null;if(D)for(const n of TR.all)if(!n.more&&n.ids.every(i=>D.ids.has(i)))under.add(n.id);
   const pth=new Set();for(let x=TR.cur;x;x=x.up)pth.add(x.id);
   /* siblings' elbows share their first stretch: the longest are drawn first, so each branch's own colour (and the
      highlighted path or picked lines, drawn last) shows from where it leaves the others */
   const E=[];
   for(const n of TR.all)for(const c of n.kids){const on=c.ids.some(i=>sel.has(i));const y1=n.y+n.h,y2=c.y,my=y2-28,dx=c.x-n.x,r=Math.min(10,Math.abs(dx)/2),sg=Math.sign(dx);
     /* elbow: down from the parent, across, down into the child (rounded corners) */
-    E.push({o:(pth.has(c.id)?2:on||under.has(c.id)?1:0),len:Math.abs(dx),h:`<path data-e="${c.id}" class="te${under.has(c.id)?' cut':on?' inc':''}${isGhost(c)?' gh':''}${pth.has(c.id)?' pth':''}" d="${r<1?`M${n.x} ${y1}V${my}H${c.x}V${y2}`:`M${n.x} ${y1}V${my-r}Q${n.x} ${my} ${n.x+sg*r} ${my}H${c.x-sg*r}Q${c.x} ${my} ${c.x} ${my+r}V${y2}`}"/>`});}
+    E.push({o:(c.more&&!pth.has(c.id)?-1:pth.has(c.id)?2:on||under.has(c.id)?1:0),len:Math.abs(dx),h:`<path data-e="${c.id}" class="te${under.has(c.id)?' cut':on?' inc':''}${isGhost(c)?' gh':c.more?' mr':''}${pth.has(c.id)?' pth':''}" d="${r<1?`M${n.x} ${y1}V${my}H${c.x}V${y2}`:`M${n.x} ${y1}V${my-r}Q${n.x} ${my} ${n.x+sg*r} ${my}H${c.x-sg*r}Q${c.x} ${my} ${c.x} ${my+r}V${y2}`}"/>`});}
   E.sort((a,b)=>a.o-b.o||b.len-a.len);for(const e of E)h+=e.h;
   /* a dot where a line splits into branches */
   for(const n of TR.all)if(n.kids.length>1){const my=n.kids[0].y-28;h+=`<circle data-d="${n.id}" class="tdot${n.kids.some(c=>pth.has(c.id))?' pth':''}" cx="${n.x}" cy="${my}" r="6"/>`;}
-  for(const n of TR.all){const cls=(under.has(n.id)?' cut':TR.on.has(n.id)?' on':n.ids.some(i=>sel.has(i))?' inc':'')+(isGhost(n)?' gh':'')+(pth.has(n.id)?' pth':'');let j=n.d;const fk=i=>!!FLAGS[flKey(TR.g[0],n.mv.slice(0,i+1))];let nf=false;for(let i=n.d;i<n.p;i++)if(fk(i))nf=true;const nk=i=>!!noteAtMv(n.mv.slice(0,i+1));let nn=false;for(let i=n.d;i<n.p;i++)if(nk(i))nn=true;if(!n.up&&note0(n))nn=true;
-    const nfc=TR.fcol.get(n.id);h+=`<g class="tn${cls}${nf?' flg':''}${nfc?' fam':''}"${nfc?` style="--fc:${nfc}"`:''} data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>{
+  for(const n of TR.all){const cls=(under.has(n.id)?' cut':TR.on.has(n.id)?' on':n.ids.some(i=>sel.has(i))?' inc':'')+(isGhost(n)?' gh':n.more?' mr':'')+(pth.has(n.id)?' pth':'');let j=n.d;const fk=i=>!!FLAGS[flKey(TR.g[0],n.mv.slice(0,i+1))];let nf=false;for(let i=n.d;i<n.p;i++)if(fk(i))nf=true;const nk=i=>!!noteAtMv(n.mv.slice(0,i+1));let nn=false;for(let i=n.d;i<n.p;i++)if(nk(i))nn=true;if(!n.up&&note0(n))nn=true;
+    const nfc=TR.fcol.get(n.id);h+=`<g class="tn${cls}${nf?' flg':''}${nfc?' fam':''}"${nfc?` style="--fc:${nfc}"`:''} data-n="${n.id}"><rect x="${n.x-n.w/2}" y="${n.y}" width="${n.w}" height="${n.h}" rx="8"/>${n.rows.map((r,i)=>{if(n.more&&i===n.rows.length-1)return `<text class="mrT" x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${esc(r)}</text>`;
       const t=r.split(' ').map((w,wi)=>{const red=under.has(n.id)||(C&&C.n===n&&j>=C.k);const fm=r!=='Start'&&(TR.cur&&TR.cur.id===n.id&&TR.k!=null?j===TR.k-1:!i&&!wi&&n.up);j++;const c=[fm?'fm':'',red?'cx':'',r!=='Start'&&fk(j-1)?'fl':'',r!=='Start'&&nk(j-1)?'nt':''].filter(Boolean).join(' ');return c?`<tspan class="${c}">${esc(w)}</tspan>`:esc(w);}).join(' ');
       return `<text x="${n.x}" y="${n.y+20+i*17}" text-anchor="middle">${t}</text>`;}).join('')}${nn?`<g class="tnote" transform="translate(${n.x+n.w/2-7} ${n.y-7})"><rect width="15" height="15" rx="4"/><path d="M4 5h7M4 8h7M4 11h4"/></g>`:''}${gapSvg(n)}</g>`;}
   $('#trG').innerHTML=h;
@@ -5233,7 +5257,7 @@ function trPrev(n,k){if(k==null)k=TR.cur===n&&TR.k!=null?TR.k:!n.up&&base0(n.mv)
   {const t=k?noteAtMv(n.mv.slice(0,k)):note0(n),e=$('#trNote');e.hidden=!t;e.textContent=noteTr(t);window.trNoteTr=()=>{if(e.isConnected)e.textContent=noteTr(t);};
     /* the same note mark as on the main board, in the corner */
     if(t)h+='<div class="trTag" aria-hidden="true"><svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M5 3h10l4 4v14H5z" fill="#ffd54a" stroke="#7a5a00" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10h8M8 13.5h8M8 17h5" stroke="#7a5a00" stroke-width="1.6" stroke-linecap="round"/></svg></div>';}
-  $('#trBoard').innerHTML=h;trMk();$('#trSave').hidden=!TR.ghost||lines.some(l=>l.side===TR.g[0]&&l.moves.join(' ')===TR.ghost.join(' '));$('#trCut').hidden=!!TR.ghost;if(window.trKeep&&!$('#trPrev').hidden)trKeep();
+  $('#trBoard').innerHTML=h;trMk();$('#trSave').hidden=!TR.ghost||lines.some(l=>l.side===TR.g[0]&&l.moves.join(' ')===TR.ghost.join(' '));{const x=trMoreAt(),c=x?x.L.length:0;$('#trAdd').hidden=!x;$('#trAddN').hidden=c<2;$('#trAdd').textContent=LI2('Add line','Añadir línea');$('#trAddN').textContent=LI2(`Add all ${c}`,`Añadir las ${c}`);$('#trCut').hidden=!!TR.ghost||!!x;}if(window.trKeep&&!$('#trPrev').hidden)trKeep();
   document.querySelectorAll('#trG .tn').forEach(e=>e.classList.toggle('cur',+e.dataset.n===n.id));trCvLater();}
 /* pan/zoom: a GPU transform, at most once per frame; while moving it stays a layer, then is redrawn sharp */
 let trXfQ=0,trXfT=0;
@@ -5436,8 +5460,8 @@ function gapRun(){const g=TR.g,side=g[0],sig=gapSig(side),m=GAP.mem[side],id=++G
   gapFind(side,()=>id!==GAP.n).then(r=>{if(!r||id!==GAP.n)return;GAP.mem[side]={list:r.list,sig:r.whole?sig:null};if(TR.g!==g||$('#treeOv').hidden)return;gapPut(r.list);gapMarks();}).catch(()=>{});}
 /* the gaps of the tree on screen, each with its box: it is found going down from the top, by the saved moves only */
 function gapPut(all){GAP.list=[];GAP.at=new Map();
-  for(const x of all)for(const mv of x.at){let n=TR.root,ok=!isGhost(n);const fits=()=>{for(let i=n.d;i<Math.min(n.p,mv.length);i++)if(n.mv[i]!==mv[i])return false;return true;};
-    while(ok&&(ok=fits())&&n.p<mv.length){n=n.kids.find(c=>c.mv[c.d]===mv[n.p]);ok=!!n&&!isGhost(n);}
+  for(const x of all)for(const mv of x.at){let n=TR.root,ok=!isGhost(n)&&!n.more;const fits=()=>{for(let i=n.d;i<Math.min(n.p,mv.length);i++)if(n.mv[i]!==mv[i])return false;return true;};
+    while(ok&&(ok=fits())&&n.p<mv.length){n=n.kids.find(c=>c.mv[c.d]===mv[n.p]);ok=!!n&&!isGhost(n)&&!n.more;}
     if(!ok)continue;const i=GAP.list.push({mv,san:x.san,pc:x.pc})-1;if(!GAP.at.has(n.id))GAP.at.set(n.id,i);break;}
   const b=$('#trGapB'),n=GAP.list.length;b.hidden=!n;b.innerHTML=`<i aria-hidden="true">+</i>${LANG==='es'?'Jugadas que faltan':'Missing moves'} (${n})`;if(!n)$('#trGapL').hidden=true;else if(!$('#trGapL').hidden)gapList();}
 const gapSvg=n=>GAP.at.has(n.id)?`<g class="tgap" data-gp="${GAP.at.get(n.id)}" transform="translate(${n.x+n.w/2-8} ${n.y+n.h-9})"><rect class="h" x="-6" y="-6" width="28" height="28"/><rect class="b" width="16" height="16" rx="4"/><path d="M8 4.2v7.6M4.2 8h7.6"/></g>`:'';
@@ -5453,7 +5477,7 @@ function gapGo(x){if(!x)return;const mv=x.mv.concat(x.san);$('#trGapL').hidden=t
   trPlay(mv);const n=trFind(mv);if(n){TR.home=n;trSee(n,true);}if(innerWidth>=760)trBoardFit();}
 $('#trGapB').onclick=()=>{gapList();$('#trGapL').hidden=false;};
 $('#trGapL').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.i==null)$('#trGapL').hidden=true;else gapGo(GAP.list[+b.dataset.i]);};
-for(const q of ['#trGapB','#trGapL'])for(const t of ['pointerdown','wheel'])$(q).addEventListener(t,e=>e.stopPropagation(),{passive:true});
+for(const q of ['#trGapB','#trGapL','#trMoreB'])for(const t of ['pointerdown','wheel'])$(q).addEventListener(t,e=>e.stopPropagation(),{passive:true});
 $('#trSides').onclick=e=>{
   const side=e.target.dataset.side;
   if(side&&side!==TR.g)openTree(side);
@@ -5472,7 +5496,7 @@ function openTree(g,ghost,title){trSrc=null;
   if(empty){
     trCutOff();TR.g=g;TR.ghost=null;TR.cur=null;TR.sel=null;TR.on=new Set();
     $('#trClose').lastChild.textContent=LANG==='es'?'Volver':'Back';
-    $('#trEmpty').textContent=trColor(g)+(LANG==='es'?': sin líneas guardadas.':': no saved lines yet.');
+    $('#trMoreB').hidden=true;$('#trEmpty').textContent=trColor(g)+(LANG==='es'?': sin líneas guardadas.':': no saved lines yet.');
     $('#trPrev').hidden=true;$('#treeOv').hidden=false;document.body.style.overflow='hidden';return;
   }
   trCutOff();$('#trClose').lastChild.textContent=LANG==='es'?'Volver':'Back';TR.g=g;TR.ghost=ghost||null;TR.sel=null;TR.on=new Set();trRebuild();$('#trTitle').textContent=title||(g.length===1?trColor(g):trFams(g).join(' + '));
@@ -5496,7 +5520,7 @@ $('#trClose').onclick=()=>{const back=tpRet,lb=LB.back;closeTree();if(lb){tpOpen
 let pvArm=null;
 $('#trOpen').onclick=e=>{e.stopPropagation();if(pvArm!=='trOpen')return;pvArm=null;if(TR.cut){trCutOff(true);return;}const n=TR.cur;if(!n)return;const l=lines.find(x=>(n.ids||[]).includes(x.id));
   /* an unsaved branch (moves played on this board) has no saved line yet: open its own moves */
-  const mv=l?l.moves:(TR.ghost&&TR.ghost.length>=(n.mv||[]).length?TR.ghost:n.mv);if(!mv||!mv.length)return;
+  const ml=trMoreAt(),mv=l?l.moves:ml?LB.d.get(ml.o).L[ml.L[0]].m:(TR.ghost&&TR.ghost.length>=(n.mv||[]).length?TR.ghost:n.mv);if(!mv||!mv.length)return;
   const k=Math.min(mv.length,TR.k??(n.up?n.d+1:n.p)),sd=l?l.side:TR.g[0],src=trSrc;
   closeTree();stopDrill(false);
   if(!k)setLine((ln0(n)||l)?.moves.slice()||[],0);/* the start with a note: its line, not a bare board */
@@ -5527,7 +5551,7 @@ $('#trCut').onclick=e=>{e.stopPropagation();if(pvArm!=='trCut')return;const b=$(
     const nn=TR.all.filter(x=>x.d<u.k&&u.k<=x.p&&u.path.every((m,i)=>x.mv[i]===m)).sort((a,b)=>b.d-a.d)[0];TR.cur=null;trDraw();if(nn)trPrev(nn,u.k);else $('#trPrev').hidden=true;return;}
   const n=TR.cur,k=TR.k;if(!n||!k)return;
   const path=n.mv.slice(0,k),side=TR.g[0],hit=lines.filter(l=>l.side===side&&l.moves.length>k&&path.every((m,i)=>l.moves[i]===m));if(!hit.length)return;
-  if(!TR.cut){let m=n.p-k,br=0;const w=x=>{if(!x.kids.length)br++;x.kids.forEach(c=>{m+=c.p-c.d;w(c);});};w(n);
+  if(!TR.cut){let m=n.p-k,br=0;const w=x=>{const K=x.kids.filter(c=>!c.more);if(!K.length)br++;K.forEach(c=>{m+=c.p-c.d;w(c);});};w(n);
     TR.cut={n,k,m,br};b.classList.add('sure');b.textContent='Confirm delete';clearTimeout(b.t);$('#trOpen').textContent='Cancel';trDraw();return;}
   trCutOff();
   const before=lines.map(l=>({...l,moves:l.moves.slice()}));
@@ -5551,7 +5575,7 @@ function trTap(sq){const n=TR.cur;if(!n)return;const path=n.mv.slice(0,TR.k),g=n
       const m=ms[0];TR.sel=null;trPlay(path.concat([m.san]));return;}}
   const pc=g.get(sq);TR.sel=pc&&pc.color===g.turn()&&TR.sel!==sq?sq:null;trPrev(n,TR.k);}
 function trPlay(np){const bd=$('#trBoard'),was=pcMap(bd);trPlay0(np);animBoard(bd,was);}
-function trPlay0(np){const real=trSaved(TR.g).some(l=>np.every((m,i)=>l.moves[i]===m));const pre=a=>!!a&&np.every((m,i)=>a[i]===m);
+function trPlay0(np){const real=trSaved(TR.g).some(l=>np.every((m,i)=>l.moves[i]===m))||trMoreOn()&&TR.mr.has(np.join(' '));const pre=a=>!!a&&np.every((m,i)=>a[i]===m);
   const old=TR.ghost;TR.ghost=pre(TR.ghost)?TR.ghost:real?null:np;trCutOff();
   if((old||'')+''!==(TR.ghost||'')+''){const ox=TR.root.x;trRebuild();TR.x+=(ox-TR.root.x)*TR.s;}
   const nn=trFind(np);TR.cur=null;trDraw();if(nn){trPrev(nn,np.length);trSee(nn);}if(SND&&SND.ctx)try{sfx('move')}catch(e){}}
@@ -5578,7 +5602,7 @@ $('#trPX').onclick=e=>{e.stopPropagation();if(pvArm!=='trPX')return;pvArm=null;$
   const maxW=()=>{const v=$('#trView'),exW=pv.offsetWidth-bd.offsetWidth,exH=pv.offsetHeight-bd.offsetWidth;return Math.max(120,Math.min(640,v.clientWidth-exW-M,v.clientHeight-exH-2*M));};
   const setW=w=>{w=Math.round(Math.max(90,Math.min(maxW(),w)));bd.style.width=w+'px';ls.set('ot.trBoardW',String(w));keepIn();};
   /* The board always fills the panel's width: if the buttons need more room than a tiny board, the board grows to match (no empty strip). */
-  const fill=()=>{const inner=pv.clientWidth-6;if(inner>bd.offsetWidth+.5){bd.style.width=inner+'px';}};
+  const fill=()=>{if(matchMedia('(max-height:500px)').matches)return;/* its buttons are beside it */const inner=pv.clientWidth-6;if(inner>bd.offsetWidth+.5){bd.style.width=inner+'px';}};
   const M=14,keepIn=()=>{fill();const v=$('#trView');pv.style.left=Math.max(0,Math.min(v.clientWidth-pv.offsetWidth-M,pv.offsetLeft))+'px';pv.style.top=Math.max(M,Math.min(v.clientHeight-pv.offsetHeight-M,pv.offsetTop))+'px';};
   {const w=+ls.get('ot.trBoardW');if(w>=90)bd.style.width=w+'px';}
   window.trKeep=keepIn;
@@ -5672,7 +5696,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#treeOv').hidde
   const loc=e=>{const r=v.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top];};
   v.addEventListener('wheel',e=>{e.preventDefault();trZoom(Math.exp(-e.deltaY*.0015),...loc(e));},{passive:false});
   let lp=null,lpHit=false;const nodeAt=(x,y)=>{const el=document.elementFromPoint(x,y),t=el&&el.closest('.tn');return t?+t.dataset.n:null;};
-  const pickTog=id=>{TR.on.has(id)?TR.on.delete(id):TR.on.add(id);trDraw();};
+  const pickTog=id=>{const n=TR.all.find(n=>n.id===id);if(n?.more){trShow(n);return;}TR.on.has(id)?TR.on.delete(id):TR.on.add(id);trDraw();};
   let lastTap={id:null,t:0};
   $('#treeOv').addEventListener('contextmenu',e=>e.preventDefault());
   $('#treeOv').addEventListener('selectstart',e=>e.preventDefault());
@@ -5688,7 +5712,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#treeOv').hidde
     clearTimeout(lp);
     if(!pts.size&&moved<8&&e.type==='pointerup'&&!lpHit){const id=nodeAt(e.clientX,e.clientY);if(id===null)return;
       const gp=!TR.on.size&&document.elementFromPoint(e.clientX,e.clientY)?.closest('.tgap');if(gp){lastTap={id:null,t:0};gapGo(GAP.list[+gp.dataset.gp]);return;}
-      if(TR.on.size){lastTap={id:null,t:0};trShow(TR.all.find(n=>n.id===id));pickTog(id);return;}
+      if(TR.on.size&&!TR.all.find(n=>n.id===id)?.more){lastTap={id:null,t:0};trShow(TR.all.find(n=>n.id===id));pickTog(id);return;}
       if(e.pointerType==='mouse'&&(e.ctrlKey||e.metaKey||e.shiftKey)){lastTap={id:null,t:0};pickTog(id);return;}
       /* double tap / double click a box: pick it; once one is picked, single taps pick more */
       if(lastTap.id===id&&e.timeStamp-lastTap.t<400){lastTap={id:null,t:0};pickTog(id);return;}
@@ -6298,10 +6322,10 @@ async function lbLoad(id){if(LB.d.has(id))return LB.d.get(id);const [ix,j]=await
   return d;}
 /* the notes of the lines you added: read when the lines are listed, and again if other lines arrive */
 function lbNeed(){if(!LB||lbNeed.on)return;const ids=[...new Set(lines.map(l=>l.lb))].filter(x=>typeof x==='string'&&/^[\w-]{2,40}$/.test(x)&&!LB.d.has(x));if(!ids.length)return;lbNeed.on=true;
-  Promise.allSettled(ids.map(lbLoad)).then(r=>{lbNeed.on=false;if(r.some(x=>x.status==='fulfilled')){noteUI();renderMoves();}});}
+  Promise.allSettled(ids.map(lbLoad)).then(r=>{lbNeed.on=false;if(r.some(x=>x.status==='fulfilled')){noteUI();renderMoves();if(!$('#treeOv').hidden&&TR.root&&$('#trEmpty').hidden)trAgain();}});}
 /* the library's note for a position (mv = the moves that lead to it; none = the board): only while looking at the library or on a line that came from it */
 function libNote(k,mv){if(!LB||!LB.nt.size||!k||k[0]==='^')return '';const t=LB.nt.get(key(k));if(!t)return '';
-  if(STU?.id?.[0]==='@')return t;const a=mv||line.slice(0,ply);return lines.some(l=>l.lb&&l.moves.length>=a.length&&a.every((m,i)=>l.moves[i]===m))?t:'';}
+  if(STU?.id?.[0]==='@')return t;const a=mv||line.slice(0,ply);if(mv&&!$('#treeOv').hidden&&TR.mr?.has(a.join(' ')))return t;return lines.some(l=>l.lb&&l.moves.length>=a.length&&a.every((m,i)=>l.moves[i]===m))?t:'';}
 /* a small board: the position after some moves, from one side; mk = square -> colour class */
 function lbBoard(mv,side,mk={}){const c=new Chess();for(const m of mv)try{c.move(m);}catch(e){break;}const bd=c.board(),fl=side==='b';let h='';
   for(let r=0;r<8;r++)for(let f=0;f<8;f++){const R=fl?7-r:r,F=fl?7-f:f,p=bd[R][F],q=mk['abcdefgh'[F]+(8-R)];h+=`<i class="${(R+F)%2?'d ':''}${p?p.color+p.type.toUpperCase():''}${q?' mk '+q:''}"></i>`;}
@@ -6323,10 +6347,12 @@ function lbCards(){const q=lbPlain(LB.q.trim()),n={};for(const l of lines)if(l.l
   const card=o=>`<button class="tpC" data-lb="${o.id}">${lbBoard(o.r[0].split(' '),o.s)}<div class="tpI"><span class="tpN">${esc(lbName(o))}</span><span class="tpM">${o.n} ${LI2('lines','líneas')}${n[o.id]?`<span class="lbOk">✓ ${n[o.id]>=o.n?LI2('Added','Añadida'):n[o.id]+' '+LI2('added',n[o.id]===1?'añadida':'añadidas')}</span>`:''}</span><span class="tpMv">${esc(preview(o.r[0].split(' ')))}</span></div></button>`;
   $('#lbCs').innerHTML=LB_CAT.map(c=>{const S=L.filter(o=>cat(o)===c);return S.length?`<h3 class="lbCat">${typeof c[1]==='string'?c[1]:LI2(...c[1])}</h3><div class="tpG">${S.map(card).join('')}</div>`:'';}).join('')||`<div class="tpE">${LI2('No opening with that name.','Ninguna apertura con ese nombre.')}</div>`;}
 $('#lbBody').addEventListener('click',e=>{const c=e.target.closest('[data-lb]');if(c)lbShow(c.dataset.lb);});
+/* what the buttons over the list tick: the recommended ones (those that come up most), the main ones (without your other options) or all of them */
+const LB_TOP=30;function lbPick(d,w){const I=d.L.map((l,i)=>i),M=I.filter(i=>!d.L[i].alt);return w==='all'?I:w==='main'||M.length<=LB_TOP*1.25?M:M.slice().sort((a,b)=>d.L[b].p-d.L[a].p||a-b).slice(0,LB_TOP);}
 /* one opening: its variations, each with its lines; what is ticked is what gets added */
 async function lbShow(id){const b=$('#lbOneB');$('#lbOneT').textContent=lbOp(id)?lbName(lbOp(id)):'';pgOpen('#lbOne');if(LB.id!==id||!LB.d.has(id))b.innerHTML=lbWait();
   try{const d=await lbLoad(id);if($('#lbOne').hidden)return;
-    if(LB.id!==id){LB.id=id;LB.op=new Set();LB.sel=new Set(d.L.map((l,i)=>i).filter(i=>!d.L[i].alt));b.scrollTop=0;}}catch(e){lbFail(b,()=>lbShow(id));return;}
+    if(LB.id!==id){LB.id=id;LB.op=new Set();LB.sel=new Set(lbPick(d,'top'));b.scrollTop=0;}}catch(e){lbFail(b,()=>lbShow(id));return;}
   $('#lbOneT').textContent=lbName(lbOp(id));lbOneUI();}
 /* a variation's name without the opening's own */
 const lbTail=n=>{const t=OP(n||''),i=t.indexOf(':');return i<0?t:t.slice(i+1).trim();};
@@ -6342,7 +6368,9 @@ function lbOneUI(){const d=LB.d.get(LB.id),o=lbOp(LB.id),b=$('#lbOneB'),y=b.scro
     let at=0;while(L.length>1&&L.every(x=>x.l.m[at]&&x.l.m[at]===L[0].l.m[at]))at++;at=Math.max(at,Math.min(root.length,L[0].l.m.length-1));const to=L.length>1?at:g.k,mv=to>root.length?lbFrom(L[0].l.m,root.length,to):'';
     return `<div class="lbG" data-g="${k}"><div class="lbH"><button class="lbK" data-a="g" role="checkbox" aria-checked="${!on?'false':on===L.length?'true':'mixed'}" aria-label="${esc(nm+' '+mv)}"></button><button class="lbN" data-a="op" aria-expanded="${op}"><b>${esc(nm)}</b>${mv?`<span class="lbMv">${esc(mv)}${g.o?' …':''}</span>`:''}<small>${lbCount(L.length)}${g.alt?'':' · '+LI2(`in ${lbPct(g.p)} of games`,`en el ${lbPct(g.p)} de las partidas`)}${h?' · '+lbTick(h,L.length):''}</small></button><button class="lbV sm" data-a="see">${LI2('See','Ver')}</button></div>${op?`<ul class="lbL">${L.map(x=>one(x.l,x.i,at)).join('')}</ul>`:''}</div>`;};
   const main=by.filter(x=>x.L.length&&!x.g.alt),alt=by.filter(x=>x.L.length&&x.g.alt),S=[...LB.sel].map(i=>d.L[i]),nw=S.filter(l=>!had(l)).length,mine=S.length-nw,own=lines.filter(l=>l.lb===LB.id).length;
+  const pk=[['top',LI2('Recommended','Recomendadas')],['main',LI2('Main','Principales')],['all',LI2('All','Todas')]].map(([w,t])=>({w,t,I:lbPick(d,w)})).filter((x,i,A)=>!i||x.I.length!==A[i-1].I.length),is=I=>I.length===LB.sel.size&&I.every(i=>LB.sel.has(i));
   b.innerHTML=`<div class="lbHead">${lbBoard(root,o.s)}<div><span class="tpM"><span class="tpS ${o.s}">${o.s==='w'?LI2('White','Blancas'):LI2('Black','Negras')}</span>${lbCount(d.L.length)}</span><span class="tpMv">${o.r.map(r=>esc(preview(r.split(' ')))).join('<br>')}</span></div>${nt?`<p>${esc(nt)}</p>`:''}</div>`+
+    (pk.length>1?`<div class="seg lbPk">${pk.map(x=>`<button data-a="pick" data-w="${x.w}" class="${is(x.I)?'on':''}" aria-pressed="${is(x.I)}">${x.t} <small>${x.I.length}</small></button>`).join('')}</div>`:'')+
     (main.length?`<h3 class="lbCat">${LI2('Main lines','Líneas principales')}</h3>`+main.map(row).join(''):'')+
     (alt.length?`<h3 class="lbCat">${LI2('Other options for you','Otras opciones para ti')}</h3>`+alt.map(row).join(''):'')+
     `<p class="lbSrc">${LI2('Moves: games between masters since 2010 (Lichess), checked with Stockfish. Notes: ','Jugadas: partidas entre maestros desde 2010 (Lichess), comprobadas con Stockfish. Notas: ')}<a href="https://en.wikibooks.org/wiki/${encodeURI((d.src[0]?.[0]||'Chess Opening Theory').replace(/ /g,'_'))}" target="_blank" rel="noopener">Wikibooks</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>${LI2(', shortened',', acortadas y traducidas')}.</p>`+
@@ -6355,6 +6383,7 @@ function lbAdd(id,ix){const d=LB.d.get(id),o=lbOp(id),H=lbHave(),t=Date.now(),nw
   if(!saveCache()){lines=lines.filter(l=>!ids.has(l.id));saveCache();renderLines();return false;}renderLines();return true;}
 $('#lbOneB').addEventListener('click',e=>{const x=e.target.closest('[data-a]');if(!x)return;const d=LB.d.get(LB.id),o=lbOp(LB.id),a=x.dataset.a,k=+x.closest('.lbG')?.dataset.g,i=+x.dataset.i;
   if(a==='g'){const L=d.L.map((l,i)=>i).filter(i=>d.L[i].g===k),all=L.every(i=>LB.sel.has(i));L.forEach(i=>all?LB.sel.delete(i):LB.sel.add(i));}
+  else if(a==='pick')LB.sel=new Set(lbPick(d,x.dataset.w));
   else if(a==='l')LB.sel.has(i)?LB.sel.delete(i):LB.sel.add(i);
   else if(a==='op')LB.op.has(k)?LB.op.delete(k):LB.op.add(k);
   else if(a==='see'){lbGo(LB.id,k);return;}

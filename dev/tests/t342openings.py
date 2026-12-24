@@ -74,6 +74,8 @@ with sync_playwright() as pw:
     p.click('[data-lb=italian]');p.wait_for_selector('.lbG');p.wait_for_timeout(200);shot(p,'opening');ok(wide(p,'#lbOneB')<=0,'the opening fits')
     if ES:ok(not re.search(r'\b(the|with|White|Black)\b',p.inner_text('.lbHead p')),'its text is in Spanish')
     p.locator('.lbN').first.click();ok(p.locator('.lbL li').count()>0,'a variation opens its lines');shot(p,'lines')
+    # the buttons that tick many at once
+    ok(X(p,"()=>LB.sel.size")==30 and p.locator('.lbPk .on').count()==1,'it starts with the 30 recommended lines');p.click('.lbPk [data-w=all]');ok(X(p,"()=>LB.sel.size===LB.d.get('italian').L.length&&LB.sel.size>=150"),'All: every line');p.click('.lbPk [data-w=main]');ok(X(p,"()=>[...LB.sel].every(i=>!LB.d.get('italian').L[i].alt)"),'Main: without the other options')
     # mix: untick all, then one variation and one line
     X(p,"()=>{LB.sel.clear();lbOneUI()}");ok(p.locator('#lbBar button').count()==0,'nothing ticked: nothing to add');p.locator('.lbH .lbK').nth(1).click();k=X(p,"()=>LB.sel.size");p.locator('.lbL .lbK').first.click();ok(X(p,"()=>LB.sel.size")==k+1 and p.locator('.lbH .lbK').first.get_attribute('aria-checked') in('mixed','true'),'pick a variation and a single line')
     p.click('#lbBar [data-a=add]');p.wait_for_timeout(300);ok(n(p)==k+1,'added only those');ok(X(p,"()=>lines.every(l=>l.lb==='italian')"),'they know their opening')
@@ -97,6 +99,22 @@ with sync_playwright() as pw:
     # no connection
     X(p,"()=>{LB.d.clear();LB.get.clear()}");p.context.route('**/openings/*.json*',lambda r:r.abort());p.keyboard.press('Escape');p.click('[data-lb=ruy-lopez]');p.wait_for_selector('#lbOneB .tpE');ok(p.locator('#lbOneB .tpE button').count()==1,'no connection: says so, with Retry')
     p.context.unroute('**/openings/*.json*');p.click('#lbOneB .tpE button');p.wait_for_selector('.lbG');ok(True,'Retry works')
+    # the tree: the lines you have not added are dotted boxes, added from there
+    p=page(False);tab(p,'tree');p.click('#tpLib');p.wait_for_selector('[data-lb=italian]');p.click('[data-lb=italian]');p.wait_for_selector('.lbG');A=X(p,"()=>LB.d.get('italian').L.length");p.click('#lbBar [data-a=add]');p.wait_for_timeout(400);ok(n(p)==30,'30 lines added');p.click('#lbBar [data-a=tree]');p.wait_for_selector('#trG .tn.mr',state='attached');p.wait_for_timeout(300)
+    more=lambda:X(p,"()=>TR.all.reduce((a,n)=>a+(n.more||0),0)");ok(more()==A-30,f'dotted boxes: every other line is in one of them ({more()} of {A})');ok(str(A-30) in p.inner_text('#trMoreB'),'the button says how many')
+    ok(X(p,"()=>{TR.on.clear();TR.all.forEach(n=>TR.on.add(n.id));const k=trPicked();TR.on.clear();trDraw();return k.size===30&&![...k].some(i=>!i)}"),'picking boxes never picks a dotted one')
+    go=lambda f:X(p,"()=>{const n=TR.all.filter(n=>"+f+")[0];if($('#trPrev').hidden===false)$('#trPrev').hidden=true;TR.home=n;trSee(n,true);window.__n=n.id;window.__mv=n.mv.join(' ')}") or p.wait_for_timeout(300)
+    def tap():
+        q=p.locator(f'#trG .tn[data-n="{p.evaluate("window.__n")}"] text').first.bounding_box();x,y=q['x']+q['width']/2,q['y']+q['height']/2;(p.mouse.click if m=='pc' else p.touchscreen.tap)(x,y);p.wait_for_timeout(500)
+    go('n.more>=4');k=X(p,"()=>TR.all.find(n=>n.id===window.__n).more");tap();ok(p.locator('#trAdd').is_visible() and p.locator('#trAddN').is_visible() and not p.locator('#trCut').is_visible(),'a tap on it: Add line and Add all');ok(str(k) in p.inner_text('#trAddN'),'with its number of lines');shot(p,'more')
+    q=p.locator('#trPrev').bounding_box();v=p.locator('#trView').bounding_box();ok(q['y']+q['height']<=v['y']+v['height']+1,'the board and its buttons fit on the screen')
+    p.click('#trAdd');p.wait_for_timeout(500);ok(n(p)==31 and more()==A-31,'Add line: one line, the rest stay dotted');ok(X(p,"()=>TR.cur&&TR.cur.mv.join(' ').startsWith(window.__mv)&&!TR.cur.more&&!$('#trPrev').hidden"),'the board stays on that move')
+    p.click('#trPX');go('n.more>=2');k=X(p,"()=>TR.all.find(n=>n.id===window.__n).more");tap();p.click('#trAddN');p.wait_for_timeout(500);ok(n(p)==31+k and more()==A-31-k,f'Add all: its {k} lines');p.click('#trPX')
+    ok(X(p,"()=>{const L=LB.d.get('italian').L.map(l=>l.m.join(' '));return lines.every(l=>l.lb==='italian'&&L.includes(l.moves.join(' ')))}"),'what is added is whole lines of the opening')
+    a=n(p);ok(X(p,"()=>{const n=TR.all.find(n=>n.more);trShow(n.up);trPlay(n.mv.slice());return TR.ghost===null&&TR.cur.more>0&&!$('#trAdd').hidden}"),'playing the move on the board reaches the dotted box');go('n.more===1');tap();p.click('#trOpen');p.wait_for_timeout(500);ok(X(p,"()=>line.join(' ').startsWith(window.__mv)&&line.length>=ply&&ply===window.__mv.split(' ').length&&$('#treeOv').hidden") and n(p)==a,'Open on board shows its line without adding it')
+    X(p,"()=>openTree(lines[0].side+'|'+family(lines[0]))");p.wait_for_timeout(300);k=more();p.click('#trMoreB');p.wait_for_timeout(300);ok(k>0 and more()==0 and p.locator('#trMoreB').is_visible(),'the button hides them');X(p,"()=>{closeTree();openTree(lines[0].side+'|'+family(lines[0]))}");ok(more()==0,'and they stay hidden');p.click('#trMoreB');p.wait_for_timeout(200);ok(more()==k,'and come back')
+    X(p,"()=>{closeTree();localStorage.removeItem('ot.trMore');openTree('w')}");ok(more()==0 and p.locator('#trMoreB').is_visible(),'the full tree starts without them');X(p,"()=>closeTree()")
+    X(p,"()=>{const l=lines[0];lines=[{id:'own',name:'x',side:'w',moves:l.moves.slice(),created:1}];openTree('w|'+family(lines[0]))}");ok(more()==0 and not p.locator('#trMoreB').is_visible(),'none in a tree without ready-made lines')
     # every file: its lines are legal here and its notes are at positions of its lines
     bad=[]
     for oid in X(p,"()=>LB.ix.map(o=>o.id)"):

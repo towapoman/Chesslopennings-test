@@ -73,17 +73,18 @@ def book(b):
     with SL:
         if i not in SH:SH[i]=json.load(open(f'{HERE}/../../book/{i:03d}.json',encoding='utf8'))
     return SH[i].get(k) or []
+TH,FEW=.0025,3# a reply is in if it comes up at least once every 400 games of the opening; how many answers after a mistake
 class Tree:
     def __init__(s,op,th):s.op,s.th,s.own,s.seen,s.n=op,th,op['side']=='w',{},0;s.tol=70 if op.get('gambit') else 35
     def node(s,san,b,**kw):return dict(m=san,**kw,c=[])
-    def mine(s,b,ply,reach,dec,top,few=False):
+    def mine(s,b,reach,dec,few=0):
         M=masters(b);tot=sum(sum(x[1:]) for x in M['mv']);C=[(x,sum(x[1:])) for x in M['mv']];out=[]
         need=max(15,tot*.08)
         good=[(x,n) for x,n in C if n>=need and loss(b,x[0])<=s.tol] if not few else []
         if good:
-            best=good[0];pick=[best];k=3 if dec<2 else 2 if dec==2 else 1
+            best=good[0];pick=[best];k=3 if dec<3 else 2 if dec<5 else 1
             for x,n in good[1:]:
-                if len(pick)<k and n>=150 and n/tot>=(.18 if dec<2 else .3) and reach>=.12:pick.append((x,n))
+                if len(pick)<k and n>=100 and n/tot>=(.15 if dec<3 else .25) and reach>=.05:pick.append((x,n))
             for i,(x,n) in enumerate(pick):out.append((x[0],dict(n=n,p=round(n/tot,3),r=x[1:],src='m')))
         else:
             v=evals(b,True)
@@ -91,28 +92,28 @@ class Tree:
             sv=1 if b.turn else -1;near=[m for m,c in v if (v[0][1]-c)*sv<=15];cnt={x[0]:n for x,n in C}
             m=max(near,key=lambda q:cnt.get(q,0));n=cnt.get(m,0);out.append((m,dict(n=n,p=round(n/tot,3) if tot else 0,src='e')))
         return out
-    def go(s,b,ply,reach,dec,few=False):
+    def go(s,b,ply,reach,dec,few=0):
         '''children of the position on the board'''
         if b.is_game_over():return []
         out=[]
         if b.turn==s.own:
-            for i,(san,kw) in enumerate(s.mine(b,ply,reach,dec,s.max,few)):
+            for i,(san,kw) in enumerate(s.mine(b,reach,dec,few)):
                 nd=s.node(san,b,**kw);b.push_san(san);k=key(b)
                 if k in s.seen:nd['tr']=1;s.n+=1
-                else:s.seen[k]=1;nd['c']=s.go(b,ply+1,reach*(1 if i==0 else .6),dec+1,few)
+                else:s.seen[k]=1;nd['c']=s.go(b,ply+1,reach*(1 if i==0 else .6),dec+1,few and few+1)
                 if not nd['c']:
                     nd['ev']=val(b)*(1 if s.own else -1);nd['tg']=masters(b)['tg'][:2]
                     if not nd.get('tr'):s.n+=1
                 b.pop();out.append(nd)
             return out
-        if few or ply>=s.max:return []
+        if few>FEW or ply>=s.max:return []
         M=masters(b);C=[(x,sum(x[1:])) for x in M['mv']];tot=sum(n for _,n in C)
         A=book(b);at=sum(x[1] for x in A);am={x[0]:x[1]/at for x in A} if at>=300 else {}
-        if tot<40 and not am:return []
+        if few or tot<40 and not am:return s.on(b,ply,reach,dec,few,C,tot,A,at)
         P={}
         for x,n in C:
             p=n/tot
-            if tot>=40 and n>=15 and p>=.05 and reach*p>=s.th:P[x[0]]=(x,n,p)
+            if tot>=40 and n>=15 and (p>=.05 or n>=40 and p>=.03) and reach*p>=s.th:P[x[0]]=(x,n,p)
         if tot>=40 and not P and C[0][1]>=15:P[C[0][0][0]]=(C[0][0],C[0][1],C[0][1]/tot)
         for m,q in am.items():
             if m not in P and ply<16 and q>=.08 and reach*q>=s.th*1.6:
@@ -120,29 +121,33 @@ class Tree:
         for m,(x,n,p) in sorted(P.items(),key=lambda t:-t[1][1]):
             nd=s.node(m,b,n=n,p=round(p,3),r=x[1:],a=round(am.get(m,0),3));ls=loss(b,m)
             if ls>=80:nd['bad']=min(ls,999)
-            nd['ls']=min(ls,999);b.push_san(m);nd['c']=s.go(b,ply+1,reach*max(p,am.get(m,0)*.6),dec,n<60 and (p<.05));b.pop()
+            nd['ls']=min(ls,999);b.push_san(m);nd['c']=s.go(b,ply+1,reach*max(p,am.get(m,0)*.6),dec,int(n<60 and p<.05));b.pop()
             if nd['c']:out.append(nd)
-        return out
+        return out or s.on(b,ply,reach,dec,few,C,tot,A,at)
+    def on(s,b,ply,reach,dec,few,C,tot,A,at):
+        '''few games from here, or a mistake to punish: only the most played reply, so that the line does not stop halfway'''
+        if ply>=s.max-(0 if few else 6) or val(b)*(1 if s.own else -1)>=400:return []
+        if tot>=10 and C[0][1]>=5:m,n,r=C[0][0][0],C[0][1],C[0][0][1:]
+        elif at>=30:m,n,r=max(A,key=lambda x:x[1])[0],0,[0,0,0]
+        else:return []
+        am=next((x[1]/at for x in A if x[0]==m),0) if at>=30 else 0
+        nd=s.node(m,b,n=n,p=round(n/tot,3) if tot else 0,r=r,a=round(am,3));ls=loss(b,m);nd['ls']=min(ls,999)
+        if ls>=80:nd['bad']=min(ls,999)
+        b.push_san(m);nd['c']=s.go(b,ply+1,reach*max(n/tot if tot else 0,am),dec,few);b.pop();return [nd] if nd['c'] else []
     def run(s):
         R=[]
         for rt in s.op['roots']:
             b=chess.Board()
             for m in rt:b.push_san(m)
-            s.max=min(30,max(20,len(rt)+12));R.append(dict(root=rt,c=s.go(b,len(rt),1,0)))
+            s.max=min(34,max(28,len(rt)+14));R.append(dict(root=rt,c=s.go(b,len(rt),1,0)))
         return R
 def leaves(c):return sum(leaves(x['c']) if x['c'] else 1 for x in c)
 def do(op):
     f=f"{W}/raw/{op['id']}.json"
     if os.path.exists(f):return
-    t=time.time();best=None;lo,mid,hi=(60,90,130) if op.get('big') else (24,48,75);th=.007 if op.get('big') else .014
-    for _ in range(6):# as many lines as an opening needs, never hundreds
-        T=Tree(op,th);R=T.run();n=sum(leaves(r['c']) for r in R)
-        if best is None or abs(n-mid)<abs(best[0]-mid):best=(n,th,R)
-        if n>hi:th*=1.4
-        elif n<lo and th>.0025:th/=1.5
-        else:break
-    json.dump(dict(op=op,th=best[1],n=best[0],trees=best[2]),open(f,'w'),separators=(',',':'))
-    print(f"{op['id']:22} {best[0]:3} lines th {best[1]:.3f} {time.time()-t:5.0f}s  explorer {EXP.n} {EXP.t/max(1,EXP.n):.2f}s cloud {CLD.n} {CLD.t/max(1,CLD.n):.2f}s engine {NE[0]}",flush=True)
+    t=time.time();th=op.get('th') or TH;T=Tree(op,th);R=T.run();n=sum(leaves(r['c']) for r in R)# no limit on how many
+    json.dump(dict(op=op,th=th,n=n,trees=R),open(f,'w'),separators=(',',':'))
+    print(f"{op['id']:22} {n:4} lines th {th:.4f} {time.time()-t:5.0f}s  explorer {EXP.n} {EXP.t/max(1,EXP.n):.2f}s cloud {CLD.n} {CLD.t/max(1,CLD.n):.2f}s engine {NE[0]}",flush=True)
 if __name__=='__main__':
     L=[x for x in O if not ONLY or x['id'] in ONLY]
     with ThreadPoolExecutor(4) as ex:
