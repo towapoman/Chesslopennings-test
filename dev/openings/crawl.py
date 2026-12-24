@@ -36,13 +36,18 @@ def masters(b):
         v={'mv':[[m['san'],m['white'],m['draws'],m['black']] for m in j['moves']],'tg':[[g['id'],g['white']['name'],g['white']['rating'],g['black']['name'],g['black']['rating'],g['year'],g['winner']] for g in j.get('topGames',[])]};cput(k,v)
     return v
 ENG=None;EL=threading.Lock();NE=[0]
+def ask(e,b,nodes):
+    '''the engine's answer, or TimeoutError: if its process dies in the middle, the library can wait for ever'''
+    o=[];t=threading.Thread(target=lambda:o.append(e.analyse(b,chess.engine.Limit(nodes=nodes),multipv=4)),daemon=True);t.start();t.join(120)
+    if not o:raise TimeoutError('engine')
+    return o[0]
 def local(b,nodes):
     global ENG
     with EL:
         for i in range(8):# a busy computer can take long to start it
             try:
                 if ENG is None:ENG=chess.engine.SimpleEngine.popen_uci(SF,creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS|subprocess.CREATE_NO_WINDOW,timeout=240);ENG.configure({'Threads':2,'Hash':64})
-                r=ENG.analyse(b,chess.engine.Limit(nodes=nodes),multipv=4);NE[0]+=1;break
+                r=ask(ENG,b,nodes);NE[0]+=1;break
             except (TimeoutError,chess.engine.EngineError,asyncio.CancelledError) as e:print('  engine',repr(e),flush=True);ENG=None;time.sleep(5)
     return [[b.san(x['pv'][0]),x['score'].white().score(mate_score=10000)] for x in r if x.get('pv')]
 def evals(b,deep=False):
@@ -155,5 +160,4 @@ if __name__=='__main__':
             try:f.result()
             except Exception as e:
                 import traceback;traceback.print_exc()
-    if ENG:ENG.quit()
-    print('DONE',flush=True)
+    print('DONE',flush=True);os._exit(0)# not waiting for an engine that hangs

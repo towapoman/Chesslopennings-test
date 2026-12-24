@@ -23,7 +23,7 @@ def clean(t):
     t=re.sub(r'\[\[[^\]|]*\|([^\]]*)\]\]',r'\1',t);t=re.sub(r'\[\[([^\]]*)\]\]',lambda m:m.group(1).rstrip('/').split('/')[-1],t)
     t=re.sub(r'\[https?://\S+ ([^\]]*)\]',r'\1',t);t=re.sub(r'\[?https?://\S+\]?','',t)
     t=re.sub(r"'{2,}",'',t);t=re.sub(r'<br\s*/?>','\n',t,flags=re.I);t=re.sub(r'</?[a-z][^>]*>','',t,flags=re.I);t=re.sub(r'__[A-Z]+__','',t)
-    t=re.sub(r' ?\(see [^)]*(?:section|table)[^)]*\)','',t,flags=re.I)
+    t=re.sub(r' ?\(see [^)]*(?:section|table|diagram)[^)]*\)','',t,flags=re.I)
     return html.unescape(t).replace('\u00a0',' ').replace('\u200b','').replace('О-О','O-O')
 SANW=re.compile(r'\d+\.+|[KQRBN]?[a-h]?[1-8]?x?[a-h][1-8](?:=[QRBN])?[+#!?]*|O-O(?:-O)?[+#!?]*')
 def good(x,e):

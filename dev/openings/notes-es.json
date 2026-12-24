@@ -1,4 +1,8 @@
 {
+"Chess Opening Theory/1. Nf3/1...Nf6/2. c4": [
+4685612,
+"2.c4 es una jugada muy común en la Apertura Zukertort y lucha por la casilla d5. También es muy flexible: las blancas pueden pasar a aperturas de peón de dama jugando d4 más adelante, o a varias líneas de la Apertura Inglesa (1.c4).\nA esta posición también se llega a menudo con el orden 1.c4 Nf6 2.Nf3."
+],
 "Chess Opening Theory/1. Nf3/1...d5": [
 4684284,
 "Las negras reclaman su parte del centro. Las blancas tienen ahora muchas opciones y, como tantas veces con 1. Nf3, muchas transposiciones. 2. g3, 2. d4, 2. c4 (Réti), 2. d3, 2. b3, 2. e3 e incluso 2. b4!? son jugadas razonables.\nTambién pueden probar el Gambito Tennison con 2. e4?!, al que se suele llegar con 1. e4 d5 2. Nf3?!, pero se considera dudoso si las negras juegan bien.",
@@ -47,6 +51,10 @@
 4685692,
 "Con esta respuesta, las negras desarrollan una pieza sin comprometer ningún peón.\nLas blancas suelen completar el fianchetto con 2. Bb2, y las negras preparan el mismo esquema con 2...g6 (el caballo protege el peón). Después las blancas pueden sacar el caballo de rey con 3.Nf3 u ocupar el centro con 3.e4 (con el caballo clavado).\nMenos común es 2.Nf3, que deja a las negras preparar su propio fianchetto."
 ],
+"Chess Opening Theory/1. b3/1...c5": [
+4673596,
+"1...c5 es una línea secundaria que las negras eligen cuando creen que las blancas conocen mejor la teoría de 1...e5 o 1...d5.\nComo ya han jugado b3, las blancas siguen siempre con 2. Bb2. Pero 1...c5 no controla e4 ni c4, así que las negras invitan a las blancas a jugar después e4, que lleva a una Siciliana con b3, o c4, que lleva a una Inglesa Simétrica, donde las negras esperan sentirse más cómodas."
+],
 "Chess Opening Theory/1. b3/1...d5": [
 4624328,
 "Las negras controlan el centro y abren paso a su alfil de dama. Así evitan que las blancas jueguen e4 o Nc3, porque capturarían el peón o echarían el caballo.\n2. Bb2 es la jugada principal: el alfil controla la gran diagonal y evita que las negras ganen más espacio con ...e5. Las blancas suelen buscar una colocación con e3 y Nf3, aunque el orden de jugadas es flexible. Una idea es atacar el peón de d5 con e3 y c4, con el apoyo del alfil de rey."
@@ -85,6 +93,22 @@
 4685437,
 "La Variante Simétrica. El juego cambia mucho según cómo se desarrollen las blancas. Por ejemplo, 2. Nf3 indica que intentarán enseguida una ruptura favorable con el peón de d; las negras pueden intentar impedirla y conseguir su propia ruptura con el peón de d.\nEn cambio, 2. Nc3 hace más difícil esa ruptura de las negras e indica que las blancas quieren desarrollarse primero y romper la simetría después."
 ],
+"Chess Opening Theory/1. c4/1...c5/2. Nc3": [
+4685667,
+"2...g6 iguala tras 3. g3 Bg7 4.Bg2 Nc6, o tras 3.e3 Nf6 4. d4 Bg7 o 4...cxd4 5.exd4 Bg7."
+],
+"Chess Opening Theory/1. c4/1...c5/2. Nc3/2...Nc6/3. g3": [
+4685685,
+"Las blancas preparan el fianchetto del alfil de rey."
+],
+"Chess Opening Theory/1. c4/1...c5/2. Nc3/2...Nc6/3. g3/3...g6": [
+4685670,
+"Las negras imitan a las blancas y preparan también el fianchetto de su alfil de rey."
+],
+"Chess Opening Theory/1. c4/1...c5/2. Nc3/2...Nc6/3. g3/3...g6/4. Bg2": [
+4685671,
+"Las blancas completan el fianchetto del alfil de rey."
+],
 "Chess Opening Theory/1. c4/1...c5/2. Nc3/2...Nc6/3. g3/3...g6/4. Bg2/4...Bg7": [
 4685686,
 "Las negras ponen el alfil de rey en fianchetto y vuelven a copiar a las blancas."
@@ -92,6 +116,10 @@
 "Chess Opening Theory/1. c4/1...c5/2. Nc3/2...Nc6/3. g3/3...g6/4. Bg2/4...Bg7/5. Nf3": [
 4685689,
 "Las blancas desarrollan el caballo de rey en f3."
+],
+"Chess Opening Theory/1. c4/1...c5/2. Nc3/2...Nc6/3. g3/3...g6/4. Bg2/4...Bg7/5. Nf3/5...Nf6": [
+4685691,
+"Las negras vuelven a imitar a las blancas y desarrollan el caballo de rey a f6."
 ],
 "Chess Opening Theory/1. c4/1...c5/2. Nc3/2...Nc6/3. g3/3...g6/4. Bg2/4...Bg7/5. Nf3/5...e5": [
 4685675,
@@ -317,6 +345,10 @@
 4687122,
 "Es el punto de partida de la Defensa Benoni, con los típicos peones centrales en d6 y c5 que bloquean el peón blanco de d5.\nLas negras casi siempre quieren poner el alfil de casillas negras en la gran diagonal, así que su plan es bastante sencillo: ...g6, ...Bg7 y ...O-O. Otra maniobra común es ...a6, que amenaza ...b5 y obliga a las blancas a avanzar su peón a a4."
 ],
+"Chess Opening Theory/1. d4/1...Nf6/2. c4/2...c6": [
+4686096,
+"Esta jugada se usa a menudo como otro orden para llegar a la Defensa Eslava o, a veces, a la India Checa. Si las blancas juegan 3. Nf3 o 3. Nc3, lo más probable es que las negras respondan 3...d5.\nSin embargo, esta variante tiene dos líneas propias."
+],
 "Chess Opening Theory/1. d4/1...Nf6/2. c4/2...d6": [
 4685984,
 "Es la llamada «India Antigua». Puede pasar a una Defensa India de Rey o seguir líneas menos populares con una estrategia parecida, como la India Tartakower.",
@@ -399,6 +431,22 @@
 4628662,
 "Las blancas responden a una clavada con otra, y e4 vuelve a ser tierra de nadie. Más sutil es que el caballo negro tampoco controla ya d5. Por eso Van der Sterren dice que el avance d5 es «la idea, pero también la consecuencia necesaria de 4. Bg5». Casi siempre se juega 4...h6 5. Bh4 c5 6. d5 o 4...c5 5. d5 h6 6. Bh4."
 ],
+"Chess Opening Theory/1. d4/1...Nf6/2. c4/2...e6/3. Nc3/3...Bb4/4. Bg5/4...h6": [
+4206380,
+"Las negras echan al alfil para poder jugar ...g5 más adelante y romper la clavada. 5. Bxf6 Bxc3 6. bxc3 Qxf6 entrega la pareja de alfiles y dificulta a las blancas la defensa de los débiles peones de c, sobre todo cuando queden fijados con ...c5, así que la única jugada buena es 5. Bh4."
+],
+"Chess Opening Theory/1. d4/1...Nf6/2. c4/2...e6/3. Nc3/3...Bb4/4. Bg5/4...h6/5. Bh4": [
+4206384,
+"El alfil se retira, porque tomar en f6 no serviría de nada. Ahora las negras tienen la idea de jugar ...g5, pero no deben tener prisa por debilitar su flanco de rey. Por ahora la amenaza de romper la clavada basta para que las blancas no jueguen e4, así que las negras deben ocuparse del centro. Lo más común es 5...c5, que fuerza el avance del peón de d blanco, pero también se puede jugar 5...b6, con el fianchetto tras 6. e3 o con c5 de todos modos tras 6. f3."
+],
+"Chess Opening Theory/1. d4/1...Nf6/2. c4/2...e6/3. Nc3/3...Bb4/4. Bg5/4...h6/5. Bh4/5...c5": [
+4206398,
+"Las negras empiezan a atacar el centro. Tomar en c5 deshace el centro blanco sin motivo, y tras 6. e3 cxd4 7. exd4 d5 la posición blanca no tiene nada malo, pero cuesta ver dónde está su ventaja. Por eso la respuesta más común es 6. d5, que gana espacio."
+],
+"Chess Opening Theory/1. d4/1...Nf6/2. c4/2...e6/3. Nc3/3...Bb4/4. Bg5/4...h6/5. Bh4/5...c5/6. d5": [
+4206744,
+"Las blancas avanzan en el centro. Si después logran jugar e4, a las negras les costará quitarse de encima la falta de espacio. Aun así, jugar ya ...exd5 y dar a las blancas mayoría en el centro sería un paso drástico. Las negras suelen preferir jugar en torno al peón de d blanco, con ...d6 para preparar ...e5, pero hay otra opción: el llamado Gambito Averbakh."
+],
 "Chess Opening Theory/1. d4/1...Nf6/2. c4/2...e6/3. Nc3/3...Bb4/4. Qc2": [
 4639080,
 "La Variante Clásica, 4.Qc2, quiere resolver los dos problemas principales que plantea la Nimzoindia. En c2 la dama protege el caballo de c3, así que las negras ya no podrán doblar los peones blancos al cambiar alfil por caballo. Además, la dama apunta a la importante casilla e4.\nUna nota sobre las reglas generales: a los principiantes se les suele decir que no saquen la dama demasiado pronto en la apertura."
@@ -444,6 +492,14 @@
 "Chess Opening Theory/1. d4/1...Nf6/2. c4/2...e6/3. g3/3...Bb4": [
 4680971,
 "Las negras juegan Bb4+, la misma jugada que en la Defensa Bogoindia, y las blancas tienen que tapar el jaque. Si juegan Nc3?!, se pasa a la Variante Romanishin de la Nimzoindia. La Defensa Bogo-Catalana sigue el mismo orden de jugadas que la Bogoindia, pero contra 3. g3, la jugada de la Catalana, en vez de 3. Nf3."
+],
+"Chess Opening Theory/1. d4/1...Nf6/2. c4/2...g6": [
+4659986,
+"Con 2...g6 las negras quieren llevar el alfil de casillas negras al fianchetto con ...Bg7. Como ...g6 debilita las casillas negras f6 y h6 del flanco de rey, ese alfil es importante para defender al rey después del enroque. Además, desde g7 presiona la gran diagonal y apunta al centro blanco.\n3. Nc3 es la jugada principal y prepara e4. Lo normal es que las blancas se coloquen con Be2, Nf3 y O-O y ataquen en el flanco de dama."
+],
+"Chess Opening Theory/1. d4/1...Nf6/2. c4/2...g6/3. Nc3": [
+4659994,
+"Las blancas desarrollan un caballo y preparan e4. Sacar primero este caballo también deja abiertas varias líneas contra la India de Rey.\nLa línea principal es 3...Bg7. Al completar el fianchetto, las negras aumentan la presión de sus piezas sobre el centro, al estilo hipermoderno. Dejan que las blancas sigan formando su centro (4. e4) mientras preparan sus fuerzas para atacarlo después. También se puede jugar 3...d6 y 4...Bg7, cambiando el orden."
 ],
 "Chess Opening Theory/1. d4/1...Nf6/2. c4/2...g6/3. Nc3/3...Bg7": [
 4683502,
@@ -570,6 +626,10 @@
 "Chess Opening Theory/1. d4/1...Nf6/2. c4/2...g6/3. Nc3/3...d5/4. cxd5/4...Nxd5/5. e4/5...Nxc3/6. bxc3/6...Bg7/7. Nf3/7...c5/8. Bb5": [
 4072615,
 "Este jaque intenta provocar alguna concesión de las negras, que tienen tres opciones. La principal es claramente 8...Nc6, que lleva el caballo a su mejor casilla pero permite complicaciones tras 9.d5.\n8...Bd7 9.Be2 lleva a una posición algo mejor para las blancas, que aprovechan que la presión sobre d4 ha bajado de momento."
+],
+"Chess Opening Theory/1. d4/1...c6/2. c4": [
+4520016,
+"Se pasa a la Defensa Eslava en cuanto las negras jueguen 2...d5."
 ],
 "Chess Opening Theory/1. d4/1...d5/2. Bf4": [
 4682025,
@@ -779,6 +839,10 @@
 4608128,
 "4...a6 da entrada a la Eslava Chebanenko, o Camaleón. Parece una jugada pequeña, pero prepara ...b5 (para atacar el peón de c4 o para sostener el de las negras tras ...dxc4) y facilita la salida del alfil de casillas blancas, porque a Qb3 ya se puede contestar ...Ra7.\nPero debilita b6 e invita a avanzar: 5. c5 es la respuesta más común y gana espacio en el flanco de dama."
 ],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...a6/5. c5": [
+4608131,
+"Las blancas juegan 5. c5 para controlar la débil casilla b6 y evitar las ideas ...dxc4 o ...b5. Si logran que esta ventaja de espacio sea permanente, tendrán una partida muy cómoda, así que las negras deben ir planeando una ruptura de peón en b6 o en e5. Para apoyarla, la jugada principal es 5...Nbd7, que desarrolla el caballo de dama a su mejor casilla disponible y prepara la ruptura que elijan las negras."
+],
 "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4": [
 4612943,
 "Las negras toman por fin el peón con dxc4. Aunque se la llama «Eslava pura», es la mitad de popular que 4...e6, la Semieslava. La idea es amenazar con un avance de peones en el flanco de dama. Las blancas pueden permitirlo y entregar el peón de c, o impedirlo y dar tiempo a las negras para desarrollar su alfil de casillas blancas."
@@ -847,6 +911,18 @@
 4600971,
 "Las blancas desarrollan el alfil de casillas blancas y preparan el enroque corto.\nDesde aquí se han jugado sobre todo dos jugadas: f6 y g5.\n11...f6 es la antigua línea principal y defiende el caballo.\n11...g5 es hoy la más popular y se considera la mejor jugada de las negras."
 ],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. Ne5/6...Nbd7/7. Nxc4/7...Qc7/8. g3/8...e5/9. dxe5/9...Nxe5/10. Bf4/10...Nfd7/11. Bg2/11...f6": [
+4601681,
+"Es la antigua línea principal. Las negras protegen el caballo con un peón. Tras f6 se suele seguir con 12. O-O Nc5 13. Ne3 Bg6 14. b4."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. Ne5/6...Nbd7/7. Nxc4/7...Qc7/8. g3/8...e5/9. dxe5/9...Nxe5/10. Bf4/10...Nfd7/11. Bg2/11...g5": [
+4602858,
+"11...g5 es la línea más popular hoy en día y se considera la mejor jugada de las negras. Como la estructura de peones del flanco de rey queda bastante debilitada, las negras suelen optar por el enroque largo.\n12. Bxg5?? sería un error grave por 12...Nxc4. El alfil no puede quedarse en la misma diagonal que la dama negra, así que hay que cambiar algunas piezas."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. Ne5/6...Nbd7/7. Nxc4/7...Qc7/8. g3/8...e5/9. dxe5/9...Nxe5/10. Bf4/10...Nfd7/11. Bg2/11...g5/12. Ne3": [
+4606169,
+"Las blancas deciden cambiar uno de sus alfiles por uno de los negros. Tras 12...gxf4 13. Nxf5 a cada bando le quedará un alfil.\nNo hay alternativas a 12...gxf4: todas pierden material o dan mucha iniciativa a las blancas."
+],
 "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. Ne5/6...e6": [
 4655105,
 "Las negras preparan la salida del alfil de casillas negras a b4, donde nadie lo molesta gracias a 5. a4.\nSi las blancas intentan recuperar enseguida el peón con 7. Nxc4?!, las negras pueden golpear con 7...c5, presionar el centro y sacar ventaja de desarrollo.\nLa única jugada que mantiene la ventaja blanca es 7. f3, que busca e4 en la siguiente."
@@ -887,6 +963,14 @@
 4614383,
 "Las blancas ponen el rey a salvo, liberan el caballo de la clavada y empiezan a preparar e4.\nLas negras pueden elegir entre 8...Nbd7 y 8...O-O. Es muy probable que se llegue a lo mismo, pero cada orden permite desvíos distintos. La diferencia principal es que tras 8...O-O las negras tienen muchas formas de impedir e4 del todo, y tras 8...Nbd7 intentarlo es más peligroso."
 ],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. e3/6...e6/7. Bxc4/7...Bb4/8. O-O/8...Nbd7/9. Qe2": [
+4614382,
+"Las blancas preparan el avance e4. A diferencia de lo que pasa tras 8...O-O, las negras no tienen forma real de impedirlo. 9...O-O lleva a la línea principal, mientras que 9...Bg6 aún permite a las negras desviarse."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. e3/6...e6/7. Bxc4/7...Bb4/8. O-O/8...Nbd7/9. Qe2/9...Bg6": [
+4614545,
+"Las negras retiran el alfil por prevención, para que 10. e4 no gane un tiempo. Eso les permite ganar un peón a cambio de dar mucha iniciativa a las blancas."
+],
 "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. e3/6...e6/7. Bxc4/7...Bb4/8. O-O/8...O-O": [
 4613834,
 "Las negras ponen pronto el rey a salvo. Así pueden jugar 9...Bg6, que impide 10. e4 y lleva a posiciones en las que las blancas no controlan tanto el centro.\nLa opción principal sigue siendo 9. Qe2, que amenaza 10. e4.\nTambién es posible 9. Nh4, que pasa al Ataque Bled."
@@ -899,9 +983,41 @@
 4614384,
 "Las negras impiden e4 con una táctica. Con el alfil ya retirado, 10. e4? deja de ganar un tiempo, y las negras responden 10...Bxc3! 11. bxc3 Nxe4 −+.\nLas blancas deben perseguir el alfil de casillas blancas con 10. Ne5.\nAlgunos han jugado 10. Rd1?!, porque la torre va ahí de todos modos. Pero es impreciso: 10...Nbd7 impide que el caballo salte a e5 y cambie el alfil."
 ],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. e3/6...e6/7. Bxc4/7...Bb4/8. O-O/8...O-O/9. Qe2/9...Nbd7": [
+4613840,
+"Esta jugada desarrolla el caballo a su casilla más natural, pero también invita a las blancas a jugar 10. e4. Además prepara Nb6, que ataca al alfil de casillas blancas y descubre el ataque de la dama negra sobre el peón de d4. Esta táctica puede costar un peón a las blancas si no tienen cuidado con el avance."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. e3/6...e6/7. Bxc4/7...Bb4/8. O-O/8...O-O/9. Qe2/9...Nbd7/10. e4": [
+4614386,
+"Las blancas llevaban tiempo preparando esta jugada. El avance en el centro ataca al alfil de casillas blancas y gana un tiempo. Las negras tienen dos casillas para retirarlo.\n10...Bg6 mantiene el alfil vigilando el peón de e4, que ahora debe avanzar a e5 o quedar protegido por el alfil blanco.\n10...Bg4 clava de inmediato el caballo blanco de f3, hace posible la ruptura en e5 y permite varias tácticas en torno al peón de d4, si no se vuelve a defender."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. e3/6...e6/7. Bxc4/7...Bb4/8. O-O/8...O-O/9. Qe2/9...Nbd7/10. e4/10...Bg6": [
+4614543,
+"Las negras retiran el alfil sin perder de vista e4. Las blancas deben proteger el peón o avanzarlo.\n11. Bd3 defiende el peón y amenaza con cambiar los alfiles de casillas blancas tras 12. e5.\n11. e5 echa al caballo de inmediato, pero es probable que lleve a las líneas de 11. Bd3."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. e3/6...e6/7. Bxc4/7...Bb4/8. O-O/8...O-O/9. Qe2/9...Nbd7/10. e4/10...Bg6/11. Bd3": [
+4614544,
+"11...Bh5 esquiva el ataque a la descubierta y clava el caballo de f3."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. e3/6...e6/7. Bxc4/7...Bb4/8. O-O/8...O-O/9. Qe2/9...Nbd7/10. e4/10...Bg6/11. Bd3/11...Bh5": [
+4614657,
+"Las blancas por fin pueden seguir con su plan de tomar el centro con 12. e5."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. a4/5...Bf5/6. e3/6...e6/7. Bxc4/7...Bb4/8. O-O/8...O-O/9. Qe2/9...Nbd7/10. e4/10...Bg6/11. Bd3/11...Bh5/12. e5": [
+4614664,
+"Las blancas por fin toman el centro, ganando un tiempo sobre el caballo negro.\nLa respuesta principal de las negras es 12...Nd5, que intenta cambiarlo por el caballo blanco de c3. Casi todas las partidas siguen con 13. Nxd5 cxd5 14. Qe3. Las blancas desclavan el caballo y preparan Ng5 para empezar un ataque en el flanco de rey. Las negras tienen varias respuestas posibles."
+],
 "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Nc3/4...dxc4/5. e4": [
 4655798,
 "Las blancas ocupan el centro con sus peones. A cambio las negras pueden conservar el peón de c4 con b5 y ganar espacio en el flanco de dama.\nLa línea principal sigue 6. e5 Nd5 7. a4 e6 8. axb5 Nxc3 9. bxc3 cxb5, y las negras tienen que resistir el ataque blanco en el flanco de rey. En la práctica esta línea les da buenos resultados, y el ordenador también suele preferir a las negras."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. Qc2": [
+4655089,
+"Una buena línea secundaria de la Defensa Eslava. Las blancas defienden el peón de c4 y a la vez preparan e4. Aunque defienden c4, no impiden su captura: 4...dxc4 es la jugada principal en esta posición.\nTras 4...dxc4 5. Qxc4 las negras pueden desarrollar con seguridad el alfil de casillas blancas antes de jugar ...e6. Las blancas suelen hacer el fianchetto en el flanco de rey. A Qb3 se suele responder con ...Qb6, para recapturar con el peón de a y abrir la columna a si las blancas toman."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. cxd5": [
+4615230,
+"Con esta jugada desaparece la tensión en el centro, lo que a menudo permite a las negras igualar. Por eso esta variante suele acabar en tablas.\nLa única jugada decente de las negras es completar el cambio de peones con 4...cxd5. Después les será difícil ganar, salvo que las blancas sean demasiado ambiciosas."
 ],
 "Chess Opening Theory/1. d4/1...d5/2. c4/2...c6/3. Nf3/3...Nf6/4. e3": [
 4615232,
@@ -1066,6 +1182,10 @@
 "Chess Opening Theory/1. d4/1...d5/2. c4/2...e6/3. Nc3/3...Nf6/4. Bg5/4...Be7/5. e3/5...O-O/6. Nf3/6...h6/7. Bh4/7...b6": [
 4610241,
 "7...b6 entra en la Defensa Tartakower, en la que las negras esperan desarrollar el alfil de casillas blancas. Parece que van a ponerlo en fianchetto, pero no siempre es así. Si las blancas cierran enseguida la diagonal a8-h1 con 8. cxd5, el alfil sale igualmente: 8. cxd5 Nxd5 9. Bxe7 Qxe7 10. Nxd5 exd5 =, y puede colocarse en la diagonal c8-h3 (normalmente en e6)."
+],
+"Chess Opening Theory/1. d4/1...d5/2. c4/2...e6/3. Nc3/3...Nf6/4. Bg5/4...Nbd7": [
+4687128,
+"Con 4...Nbd7 las negras suelen querer jugar la Defensa Cambridge Springs, que sigue con 5. e3 c6 6. Nf3 Qa5.\nAl mismo tiempo, esta jugada prepara la trampa del Elefante, en la que han caído bastantes jugadores. Las blancas pueden seguir con 5. cxd5 exd5, una posición parecida a la Variante del Cambio del Gambito de Dama Rehusado, que está bien mientras no jueguen 6. Nxd5??. A primera vista parece ganar un peón, pero las negras pueden capturar con el caballo: 6...Nxd5!."
 ],
 "Chess Opening Theory/1. d4/1...d5/2. c4/2...e6/3. Nc3/3...Nf6/4. Nf3": [
 4687587,
@@ -1277,6 +1397,10 @@
 4685462,
 "Aquí las blancas pueden apartarse de las líneas típicas del Gambito de Dama Declinado con 4. g3, que pasa a una línea principal de la Catalana. Esta apertura tan rica puede ser muy agresiva, sobre todo si las negras abren la gran diagonal con ...dxc4 en algún momento. El juego de piezas que consiguen entonces las blancas suele ser peligroso.\nLas otras continuaciones principales son 4. Nc3 y 4. Bg5, aunque 4. cxd5 también es posible."
 ],
+"Chess Opening Theory/1. d4/1...d5/2. e4/2...dxe4/3. Nc3/3...f5": [
+4685921,
+"En lugar de la habitual 3...Nf6 o incluso 3...Bf5, las negras defienden el peón de e4 con el de f, en la llamada Variante Holandesa. Es peor que otras formas de defender el peón, porque debilita el flanco de rey y deja un agujero en e5."
+],
 "Chess Opening Theory/1. d4/1...f5": [
 4638164,
 "Es la Defensa Holandesa, la cuarta forma más común de responder a 1. d4. Las negras controlan la casilla central e4 con el peón de f, desde el flanco.\nComo no desarrolla una pieza ni lo prepara (a diferencia de 1...Nf6 y 1...d5), 1...f5 es menos popular que las otras formas de controlar e4. Además, mover tan pronto el peón de f, antes de enrocarse, no es para miedosos, porque debilita el flanco de rey. Un ejemplo es la clásica trampa para principiantes del Ataque Hopton: 2. Bg5 h6 3. Bh4 g5 3. Bg3 f4 (pensando en atrapar el alfil) 4. e3 fxg3?? 5. Qh5#.",
@@ -1290,6 +1414,14 @@
 "Chess Opening Theory/1. d4/1...f5/2. Bg5/2...g6": [
 4630566,
 "Las negras preparan el fianchetto. Así podrán sacar el caballo y, si las blancas lo capturan, recapturar con el alfil sin doblar los peones.\nLas blancas pueden mantener la posición cerrada con ideas como e3, h4 y Nf3. Lo típico es que los dos bandos se enroquen corto y la partida sea larga y posicional.\nTras 2. Nc3 Bg7 las blancas pueden abrir la posición con 3. e4 fxe4 5. Nxe4 o mantenerla cerrada con 3. e3."
+],
+"Chess Opening Theory/1. d4/1...f5/2. Bg5/2...h6": [
+4685537,
+"Las negras echan al alfil blanco. Ahora las blancas pueden jugar Bf4 o Bh4; esta última mantiene la clavada del peón. Como 2... h6 debilita las casillas del flanco de rey negro, algunos jugadores prefieren evitarla, aunque las blancas no tienen una refutación clara."
+],
+"Chess Opening Theory/1. d4/1...f5/2. Bg5/2...h6/3. Bh4": [
+4524673,
+"Esta retirada parece perder el alfil, ¡pero no! Si 3...g5 4.Bg3 f4?!, 5.e3! h5 6.Bd3! da un ataque demoledor."
 ],
 "Chess Opening Theory/1. d4/1...f5/2. Nc3": [
 4686123,
@@ -1311,6 +1443,10 @@
 4670405,
 "3. Nc3 desarrolla una pieza y aumenta el control de e4 y d5.\n3...e6 prepara la salida del alfil de rey a b4 para clavar el caballo. También puede llevar a un Stonewall, con peones en f5, e6, d5 y c6.\n3...d6 defiende el peón de f5.\n3...g6 prepara el fianchetto del alfil de rey.\n3...b6, que prepara el fianchetto del alfil de dama, es poco común."
 ],
+"Chess Opening Theory/1. d4/1...f5/2. e4": [
+4685538,
+"El tipo de planteamiento que uno esperaría que funcionara contra la Holandesa, por la débil diagonal h5-e8. La práctica ha demostrado que las negras tienen recursos suficientes: a las blancas les cuesta sacar gran cosa tras la escaramuza para recuperar el peón sacrificado."
+],
 "Chess Opening Theory/1. d4/1...f5/2. g3": [
 4630738,
 "Se considera la línea principal de la Defensa Holandesa al máximo nivel.\nLas jugadas 2...Nf6 3. Bg2 aparecen en casi todas las partidas, y a partir de ahí las posiciones empiezan a separarse."
@@ -1328,6 +1464,10 @@
 "Las negras han entrado en la Variante Leningrado de la Defensa Holandesa. Esta jugada prepara el fianchetto en el flanco de rey, donde después podrán enrocarse. Sus ideas se parecen mucho a las de la India de Rey: a menudo ...d6 para preparar ...e5 y atacar en el flanco de rey. La gran ventaja sobre la India de Rey es que ...f5 ya está jugado, así que las blancas no han podido formar un gran centro y las negras no tienen que mover el caballo de f6 para jugar ...f5.",
 1,
 10494491
+],
+"Chess Opening Theory/1. d4/1...g6/2. c4": [
+3804753,
+"Es la formación habitual de peón de dama, que controla el centro.\nLas negras aún tienen muchas opciones. Lo más probable es una India de Rey o una Defensa Grünfeld, pero también se puede llegar a la Defensa Holandesa."
 ],
 "Chess Opening Theory/1. e3/1...d5/2. Nf3": [
 4686322,
@@ -1350,6 +1490,10 @@
 "Chess Opening Theory/1. e4/1...Nf6/2. Nc3/2...d5/3. e5": [
 4685976,
 "Las negras tienen aquí 2 opciones principales:\n3... Nfd7 es totalmente correcta y suele pasar a la línea principal de la Variante Steinitz de la Francesa tras 4. f4 e6 5. Nf3 c5 6. d4 Nc6. Es una posición interesante, a veces afilada, y una buena idea si las negras quieren una partida con lucha, que es seguramente lo que buscaban al jugar la Alekhine. Hay otro camino hacia una posición afilada, pero solo si las blancas lo aceptan."
+],
+"Chess Opening Theory/1. e4/1...Nf6/2. Nc3/2...d5/3. e5/3...Nfd7/4. e6": [
+4036476,
+"Las blancas entregan un peón para provocar 4...fxe6, que debilita el flanco de rey negro y encierra a los alfiles de c8 y f8."
 ],
 "Chess Opening Theory/1. e4/1...Nf6/2. e5": [
 4627600,
@@ -1839,6 +1983,22 @@
 1,
 12963376
 ],
+"Chess Opening Theory/1. e4/1...c5/2. Nf3/2...e6/3. d4/3...cxd4/4. Nxd4/4...Nc6/5. Nb5/5...d6": [
+4498429,
+"Las negras impiden que el caballo blanco entre en d6.\nLas blancas pueden seguir con 6. c4 o 6. Bf4.\n6. Bf4 busca provocar 6...e5, que debilita la casilla d5 y lleva la partida a una Siciliana del tipo Kalashnikov, con peones negros en e5 y d6. Tras 6...e5 el alfil se retira con 7. Be3. Entonces las negras suelen echar al caballo mal colocado con 7...a6 o desarrollarse atacando el peón de e4 con 7...Nf6."
+],
+"Chess Opening Theory/1. e4/1...c5/2. Nf3/2...e6/3. d4/3...cxd4/4. Nxd4/4...Nc6/5. Nb5/5...d6/6. c4": [
+4498433,
+"Las blancas montan la estructura Maróczy para controlar d5. Con sus peones de c y e, y tras haber llevado a las negras a jugar d6 y limitar su propio alfil de casillas negras, esperan mantener encogida la posición negra y dificultar su desarrollo, y que eso compense el tiempo perdido al mover varias veces el caballo en la apertura.\nSi las negras juegan 6...a6 enseguida, echan al caballo blanco, que tiene que volver a moverse, normalmente a c3."
+],
+"Chess Opening Theory/1. e4/1...c5/2. Nf3/2...e6/3. d4/3...cxd4/4. Nxd4/4...Nc6/5. Nb5/5...d6/6. c4/6...Nf6": [
+4498431,
+"6...Nf6 desarrolla y amenaza el peón de e4.\nLas blancas pueden defenderlo con 7. N1c3, que desarrolla el segundo caballo con idea de retirar el otro a a3, o con 7. N5c3, que de momento deja el caballo de b1 sin desarrollar."
+],
+"Chess Opening Theory/1. e4/1...c5/2. Nf3/2...e6/3. d4/3...cxd4/4. Nxd4/4...Nc6/5. Nb5/5...d6/6. c4/6...Nf6/7. N1c3/7...a6": [
+4498436,
+"7...a6 echa al caballo blanco.\nLas casillas que tiene son d4 y a3.\nLa jugada más común es 8. Na3. Deja el caballo en el borde, pero al menos refuerza c4 por si las negras quieren aprovechar algún día la columna semiabierta con ...Rc8.\n8. Nd4 reduce el control blanco de d5 y permite a las negras liberarse con 8...d5 9. cxd5 exd5 10. exd5 Nxd5 11. Nxc6 bxc6."
+],
 "Chess Opening Theory/1. e4/1...c5/2. Nf3/2...e6/3. d4/3...cxd4/4. Nxd4/4...Nc6/5. Nc3/5...Nf6": [
 4685487,
 "Las negras llevan el caballo a f6, donde presiona el peón de e4. Una de sus ideas principales aquí es jugar Bb4 para clavar el caballo blanco, amenazar con capturarlo y obligar a las blancas a estropear su estructura de peones."
@@ -1856,6 +2016,10 @@
 "Chess Opening Theory/1. e4/1...c5/2. Nf3/2...g6": [
 4537564,
 "Las negras preparan el fianchetto del alfil de rey, ...Bg7. Es el comienzo del Dragón Hiperacelerado.\nEn el Dragón Acelerado se juega normalmente 2...Nc6 antes de preparar el fianchetto, y eso permite 3. Bb5, el Ataque Rossolimo. Con 2...g6 las negras quieren esquivar esa línea."
+],
+"Chess Opening Theory/1. e4/1...c5/2. Nf3/2...g6/3. c4": [
+4640817,
+"En la Variante Maróczy del Dragón Hiperacelerado, las blancas avanzan c4 antes de jugar Nc3, lo que también ayuda a controlar la casilla d5. Cuando las negras lleven el alfil al fianchetto en g7, las blancas jugarán Nc3 y d4 y formarán un centro grande y estable. Se parece a la Siciliana Staunton-Cochrane, en la que las blancas juegan e4 y c4 y buscan d4."
 ],
 "Chess Opening Theory/1. e4/1...c5/2. Nf3/2...g6/3. d4": [
 4636849,
@@ -1989,6 +2153,14 @@
 4656025,
 "Las blancas no tienen más remedio que recapturar."
 ],
+"Chess Opening Theory/1. e4/1...c6/2. Nc3/2...d5/3. Nf3/3...dxe4/4. Nxe4/4...Nf6/5. Qe2/5...Nxe4/6. Qxe4/6...Nd7/7. d4": [
+4036651,
+"La jugada más natural en esta posición es 7...Nf6, que ataca a la dama blanca."
+],
+"Chess Opening Theory/1. e4/1...c6/2. Nc3/2...d5/3. Qf3": [
+4687638,
+"Esta variante poco habitual se considera una alternativa agresiva a las líneas principales de las blancas y es especialmente popular entre jugadores de club. Se llama Variante Goldman por Warren H. Goldman, que escribió sobre ella en 1958."
+],
 "Chess Opening Theory/1. e4/1...c6/2. Nf3": [
 4529295,
 "Las blancas sacan un caballo. Es una jugada poco habitual que Bobby Fischer jugó algunas veces. Normalmente solo cambia el orden.\nTras 2...d5 (que, como después de 2. d4, es casi siempre la jugada) se suele llegar a:\n• La Variante del Cambio, tras 3. exd5 cxd5 4. d4 Nc6 (normalmente con el orden 2. d4 d5 3. exd5 cxd5 4. Nf3 Nc6).\n• El Ataque de los Dos Caballos, tras 3. Nc3 (normalmente con el orden 2. Nc3 d5 3. Nf3)."
@@ -1997,6 +2169,18 @@
 4607097,
 "Las negras hacen la jugada típica de la Caro-Kann, 2...d5, apoyada por el peón de c6.\nLas blancas pueden seguir con:\n3. exd5, que tras 3...cxd5 4. d4 Nc6 pasa a la Variante del Cambio, normalmente vista con el orden 2. d4 d5 3. exd5 cxd5 4. Nf3 Nc6. La alternativa 4. Ne5!? es el Ataque Apocalipsis.\n3. Nc3, que pasa al Ataque de los Dos Caballos, visto normalmente con 2. Nc3 d5 3. Nf3."
 ],
+"Chess Opening Theory/1. e4/1...c6/2. c4": [
+4602597,
+"Con peones en c4 y e4, las blancas controlan a fondo la casilla d5. Es una línea secundaria poco común y agresiva contra la Caro-Kann. Se llama «acelerada» frente al Panov normal, en el que las blancas juegan c4 solo después de 2. d4 d5 3. exd5 cxd5. Puede llevar a posiciones muy distintas. Una diferencia es que, en el Panov acelerado, las blancas dejan el peón en d2 hasta después de enrocarse, así que pueden poner el caballo en c3 sin que quede clavado."
+],
+"Chess Opening Theory/1. e4/1...c6/2. c4/2...d5/3. exd5/3...cxd5/4. cxd5": [
+4606133,
+"Las negras tienen un peón de menos.\n4...Qxd5!?, que recaptura enseguida, se ha jugado, pero devuelve la iniciativa a las blancas. 5. Nc3 desarrolla ganando un tiempo y la línea sigue con 5...Qd8 6. d4 e6 7. Nf3 Nf6 8. Bd3 Be7 9. O-O O-O±.\n4...Nf6 es la jugada principal y prepara la recaptura del peón de d con el caballo. Las blancas devuelven el peón enseguida, 5. Nc3 Nxd5, o intentan quedárselo con la jugada intermedia 5. Bb5+!?, con idea de 5...Bd7 6. Bc4."
+],
+"Chess Opening Theory/1. e4/1...c6/2. c4/2...d5/3. exd5/3...cxd5/4. cxd5/4...Nf6": [
+4655927,
+"4...Nf6 añade otro atacante sobre el peón de d5.\nAquí la línea principal es 5. Nc3, pero las blancas también pueden jugar las traicioneras 5. Bb5+ o 5. Qa4+, con las que un rival que no esté preparado puede equivocarse muy pronto."
+],
 "Chess Opening Theory/1. e4/1...c6/2. d3/2...d5/3. Nf3": [
 4533259,
 "Esta variante se llama «oferta de final», porque lo más habitual es que se cambien los peones y las damas.\n3...dxe4, que elimina la tensión, es la jugada más común. Tras 4. dxe4 Qxd1+ 5. Kxd1 se llega al final. Las blancas aún pueden evitarlo con 4. Ng5!?, una línea con trampas parecida al Gambito Tennison de la Escandinava."
@@ -2004,6 +2188,14 @@
 "Chess Opening Theory/1. e4/1...c6/2. d3/2...d5/3. Nf3/3...dxe4": [
 4533261,
 "Las negras toman el peón.\n4. dxe4, la jugada más común, lleva al cambio de damas y a una posición igualada tras 4...Qxd1+ 5. Kxd1.\nLa otra opción es 4. Ng5!?, una línea afilada que sacrifica un peón. Tras 4...exd3 5. Bd3 las blancas tienen compensación por su ventaja de desarrollo. Pueden atacar en f7 o h7, y a las negras les resulta fácil equivocarse."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d3/2...d5/3. Nf3/3...dxe4/4. Ng5": [
+4675989,
+"Las blancas entregan su peón de d y apuntan al débil peón de f7.\nLa línea más crítica es aceptar el gambito con 4...exd3: las negras tienen material de más, pero deben tener cuidado con las trampas. Tras 5. Bxd3 las blancas amenazan h7 y f7. Si las negras se descuidan y hacen una jugada natural como 5...Nf6??, están perdidas enseguida: 6. Nxf7! (ataque doble a dama y torre) Kxf7!? 7. Bg6+ hxg6 8. Qxd8 gana la dama negra por dos piezas menores."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d3/2...d5/3. Nf3/3...dxe4/4. Ng5/4...exd3/5. Bxd3": [
+4492857,
+"Las blancas atacan dos veces el peón de h. Aunque lo natural es defenderlo (con 5...h6 o Nf6), las blancas también amenazan un sacrificio de caballo para ganar la dama negra, y eso hay que resolverlo. Por eso las mejores opciones de las negras son apartar la dama con 5...Qa5+ o taparla con 5...Nd7."
 ],
 "Chess Opening Theory/1. e4/1...c6/2. d4": [
 4529821,
@@ -2103,6 +2295,10 @@
 4221296,
 "Las negras se preparan para el enroque corto con 13...O-O. La jugada más popular de las blancas es la profiláctica 13.Kb1; otras opciones son 13.Ne4 y 13.Qe2, que siguen la lucha en el centro."
 ],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. Nc3/3...dxe4/4. Nxe4/4...Bf5/5. Ng3/5...Bg6/6. h4/6...h6/7. Nf3/7...Nd7/8. h5/8...Bh7/9. Bd3/9...Bxd3/10. Qxd3/10...e6/11. Bf4/11...Qa5/12. Bd2/12...Bb4": [
+4641555,
+"Las blancas quieren evitar que la partida se simplifique hasta igualarse, así que pueden jugar c3 o Ne4."
+],
 "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. Nc3/3...dxe4/4. Nxe4/4...Bf5/5. Ng3/5...Bg6/6. h4/6...h6/7. Nf3/7...e6": [
 3229907,
 "7... e6 es menos común porque deja que el caballo llegue a e5, y 8. Ne5 es, de hecho, la respuesta más habitual. También se juegan mucho los temas típicos de la Caro-Kann, atacar el alfil de casillas blancas con 8. h5 o 8. Bd3."
@@ -2164,6 +2360,54 @@
 "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Bd3/4...Bxd3/5. Qxd3/5...e6": [
 3279616,
 "Las blancas pueden jugar 6. Be3 para impedir c5, que abriría el juego de las negras. 6. Nc3 se jugó en la famosa derrota de 1927 de Aron Nimzowitsch (con blancas) contra José Raúl Capablanca en el torneo de Nueva York, por la que la Variante del Avance perdió popularidad durante mucho tiempo."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3": [
+4685526,
+"Más sólida que 4. Bd3 y más ambiciosa que 4. Nf3, 4. Nc3 ha ayudado a revitalizar la Variante del Avance de la Caro-Kann.\nLas blancas suelen planear acosar al alfil negro con g4 y h4-h5, y Nc3 le quita la casilla e4.\nCasi siempre se responde con 4...e6, y las negras buscan acabar jugando c5."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6": [
+4655926,
+"Es una de las continuaciones más jugadas de la Variante del Avance de la Caro-Kann. Lo mejor es seguir con 5. g4, que ataca al alfil negro de f5."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6/5. g4/5...Bg6/6. Nge2": [
+4654885,
+"Las blancas amenazan Nf4 y h4, así que las negras deben reaccionar. Suelen contraatacar en el centro con 6... c5."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6/5. g4/5...Bg6/6. Nge2/6...c5": [
+4655068,
+"Las blancas pueden seguir acosando al alfil negro con 7. h4."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6/5. g4/5...Bg6/6. Nge2/6...c5/7. h4": [
+4655069,
+"Las negras deben salvar el alfil, y su respuesta más activa es 7... h5. A primera vista 7... h6 parece mejor, porque tras 8. Nf4 el alfil puede retirarse y el peón queda a salvo, pero las negras pueden entregar sin miedo el peón de h a cambio de contrajuego en el flanco de dama."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6/5. g4/5...Bg6/6. Nge2/6...c5/7. h4/7...h5": [
+4655070,
+"Las blancas deben seguir acosando al alfil negro o habrán perdido toda la iniciativa. Parece que las negras han perdido el peón de h, pero tienen contrajuego activo en el flanco de dama."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6/5. g4/5...Bg6/6. Nge2/6...c5/7. h4/7...h5/8. Nf4": [
+4655072,
+"El alfil debe retirarse; si no, la estructura de peones negra del flanco de rey queda destrozada."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6/5. g4/5...Bg6/6. Nge2/6...c5/7. h4/7...h5/8. Nf4/8...Bh7": [
+4655073,
+"Las blancas están obligadas a tomar el peón de h. Cualquier otro plan pierde la iniciativa."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6/5. g4/5...Bg6/6. Nge2/6...c5/7. h4/7...h5/8. Nf4/8...Bh7/9. Nxh5": [
+4655074,
+"Las negras han entregado el peón, pero contraatacan en el flanco de dama y presionan el peón de d."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6/5. g4/5...Bg6/6. Nge2/6...c5/7. h4/7...h5/8. Nf4/8...Bh7/9. Nxh5/9...Nc6": [
+4655075,
+"La presión negra sobre el peón de d empieza a ser insoportable, así que las blancas capturan el peón de c."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6/5. g4/5...Bg6/6. Nge2/6...c5/7. h4/7...h5/8. Nf4/8...Bh7/9. Nxh5/9...Nc6/10. dxc5": [
+4655076,
+"Parece que las negras no pueden capturar el peón de c, porque el de g quedaría sin defensa, pero toda su estrategia se basa en el contraataque en el flanco de dama, y pueden hacerlo sin peligro."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nc3/4...e6/5. g4/5...Bg6/6. Nge2/6...c5/7. h4/7...h5/8. Nf4/8...Bh7/9. Nxh5/9...Nc6/10. dxc5/10...Bxc5": [
+4655077,
+"Puede parecer que las blancas deben tomar enseguida el peón de g, pero dejar que las negras capturen el peón indefenso de e5 es muy arriesgado. Las blancas pueden seguir de varias formas, como clavar el caballo con Bb5 o mantener la presión con Bg5."
 ],
 "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...Bf5/4. Nd2": [
 4621784,
@@ -2248,6 +2492,10 @@
 "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...c5/4. c3/4...Nc6/5. Nf3/5...cxd4/6. cxd4/6...Bg4": [
 4655301,
 "Las negras amenazan con eliminar el caballo que defiende d4, y las blancas tendrían que apartar la dama de su defensa o doblar sus peones. Pueden responder con la agresiva 7. Bb5, jugar pasivamente 7. Be2, defender con el alfil de casillas negras, 7. Be3, o contraatacar el peón de d5 con 7. Nc3. 7. Nbd2 también defiende el peón: si las negras caen en la tentación de tomar con 7...Nxd4, las blancas ganan el caballo con 8. Nxd4."
+],
+"Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...c5/4. c3/4...Nc6/5. Nf3/5...cxd4/6. cxd4/6...Bg4/7. Be2": [
+4655300,
+"Es una forma pasiva de jugar para las blancas, y ahora las negras tienen tiempo de desarrollarse con normalidad. Lo más común es 7...e6."
 ],
 "Chess Opening Theory/1. e4/1...c6/2. d4/2...d5/3. e5/3...c5/4. dxc5": [
 4655107,
@@ -2489,6 +2737,18 @@
 4687050,
 "Las blancas hacen una jugada paciente que no las compromete: sacan el caballo a f3 y ganan control sobre d4 y e4."
 ],
+"Chess Opening Theory/1. e4/1...d5/2. exd5/2...Nf6/3. c4": [
+4604010,
+"Como las negras no han recapturado enseguida el peón de d, las blancas lo defienden con la esperanza de conservar el material.\nLas negras tienen dos opciones principales para minar la cadena de peones: 3...c6 o 3...e6.\nTras 3...c6 las blancas podrían cambiar con 4. dxc6?! Nxc6. Sin embargo, aunque tienen un peón de más, eso ayuda a las negras a desarrollarse, y se cree que tienen compensación completa."
+],
+"Chess Opening Theory/1. e4/1...d5/2. exd5/2...Nf6/3. c4/3...e6": [
+4604011,
+"Con 3...e6 las negras ofrecen un peón.\nSi las blancas aceptan con 4. dxe6, las negras pueden recapturar con 4...Bxe6. A cambio del peón de menos tienen dos piezas menores desarrolladas y, sin el peón que vigilaba c6, les será más fácil desarrollar el caballo. Después su juego consiste en aprovechar la ventaja de desarrollo y las líneas abiertas del centro para atacar."
+],
+"Chess Opening Theory/1. e4/1...d5/2. exd5/2...Nf6/3. c4/3...e6/4. dxe6": [
+4592812,
+"Con 4. dxe6 las blancas aceptan el peón. Las negras pueden recapturar desarrollando el alfil y, aunque tendrán un peón de menos, ya tendrán dos piezas menores desarrolladas, mientras que las blancas no tienen ninguna. Esperan convertir esa ventaja de desarrollo y las líneas abiertas del centro en un ataque con éxito.\nTras 4...Bxe6, que desarrolla el alfil, la jugada principal es 5. d4. Las blancas toman el control del centro y preparan el desarrollo de su flanco de dama."
+],
 "Chess Opening Theory/1. e4/1...d5/2. exd5/2...Nf6/3. d4": [
 4585533,
 "Con 3. d4 las blancas se centran en controlar todo el centro que puedan y abren líneas para la dama y su alfil.\nDevuelven el peón, y la continuación principal es tomarlo con 3...Nxd5, la Variante Marshall. Las blancas suelen jugar Nf3 y c4 y asegurarse el centro, y las negras pueden acabar con poco espacio. Si en cambio 3...Qxd5, se puede llegar a la línea principal de la Escandinava tras 4. Nc3 Qa5."
@@ -2571,6 +2831,10 @@
 4670030,
 "4. Bg7 es la respuesta más común y natural: protege la estructura de peones y lleva el alfil a su casilla. Las blancas tienen muchas respuestas; la más común es 5. Qd2, y también se juega 5. f4. 5. e5 es una línea correcta que además invita a las negras a una posible trampa."
 ],
+"Chess Opening Theory/1. e4/1...d6/2. d4/2...Nf6/3. Nc3/3...g6/4. Bg5/4...Bg7/5. e5": [
+4670032,
+"5. e5 puede parecer prematura, pero a las negras no les resulta fácil responder con precisión ante el tablero, y jugar por intuición puede llevar al desastre."
+],
 "Chess Opening Theory/1. e4/1...d6/2. d4/2...Nf6/3. Nc3/3...g6/4. f4": [
 4685512,
 "Es la variante más agresiva contra la Pirc. Las blancas amenazan enseguida e5, aunque la amenaza no es tan peligrosa. Como no hay una buena forma de impedir e5, el plan habitual de las negras es seguir desarrollándose con normalidad."
@@ -2598,6 +2862,10 @@
 "Chess Opening Theory/1. e4/1...d6/2. d4/2...Nf6/3. Nc3/3...g6/4. f4/4...Bg7/5. Nf3/5...c5/6. dxc5/6...Qa5": [
 4682305,
 "Con esta jugada las negras recuperan el peón. Algunas variantes de ejemplo:\n7.cxd6 Nxe4 8.Bd2 (8.dxe7 Nxc3) Nxd6, con mejor posición para las negras.\n7.Bd3 Qxc5, y las blancas están algo mejor, porque pueden jugar 8.Qe2 con la idea de 9.Be3 y además tienen más espacio.\nNo es la única posición en la que aparece esta táctica: hay muchas otras variantes con este truco de las negras para igualar."
+],
+"Chess Opening Theory/1. e4/1...d6/2. d4/2...Nf6/3. Nf3": [
+4620440,
+"El Gambito Roscher es un gambito incorrecto de la Pirc. Las blancas permiten a las negras tomar en e4.\nTras 3...Nxe4 4. Bd3 Nf6 y, por ejemplo, 5. c4, las blancas esperan que el desarrollo compense la pérdida del peón central, pero se cree que no es suficiente.\nLas negras pueden rechazarlo con 3...g6, y las blancas no tienen nada mejor que pasar a la Pirc Clásica con 4. Nc3."
 ],
 "Chess Opening Theory/1. e4/1...e5/2. Bc4": [
 4631065,
@@ -2997,6 +3265,10 @@
 4685546,
 "Las blancas no quieren atacar enseguida con O-O, c3 y d4. Prefieren hacerlo tras construir una fortaleza que no deje contrajuego. Parece una jugada pasiva e inofensiva, pero defiende el peón de e4 y hace real la amenaza Bxc6 seguido de Nxe5. Las negras tienen que defender e5 o echar el alfil de a4. Lo más simple es 5...b5, que elimina la amenaza de Bxc6 pero debilita los peones del flanco de dama e invita a un a4 posterior."
 ],
+"Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bb5/3...a6/4. Ba4/4...Nf6/5. d3/5...b5/6. Bb3": [
+4003357,
+"El alfil se retira a la única casilla buena, desde donde controla la diagonal a2-g8."
+],
 "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bb5/3...a6/4. Ba4/4...b5": [
 4603980,
 "Las negras echan el alfil blanco. Acaban con la presión sobre el caballo y, por tanto, con la posibilidad de Bxc6, y su peón de e5 queda más seguro.\nAunque ...b5 es habitual en algún momento de la Española, es raro jugarla ya en la cuarta jugada, porque el peón de e5 seguía defendido tácticamente (Bxc6 dxc6 Nxe5 Qd4! ataca a la vez el caballo y el peón de e4)."
@@ -3040,6 +3312,10 @@
 "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bb5/3...a6/4. Bxc6/4...dxc6/5. O-O/5...Bg4/6. h3/6...h5": [
 4654919,
 "Con h5 las negras ofrecen el alfil para mejorar su posición. 7. hxg4? es mala porque, tras 7. ...hxg4!, el caballo de f3 queda atacado, y moverlo es todavía peor. Por ejemplo, con 8. Nxe5?? las blancas se llevan el peón, pero tras 8. ...Qh4! el mate en cuatro jugadas es inevitable."
+],
+"Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bb5/3...a6/4. Bxc6/4...dxc6/5. O-O/5...f6/6. d4": [
+4536255,
+"Con esta jugada las blancas abren el centro y atacan el peón de e5.\nLas negras tienen dos jugadas principales: tomar el peón de d4 con 6...exd4 o clavar el caballo con 6...Bg4."
 ],
 "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bb5/3...a6/4. Bxc6/4...dxc6/5. d4": [
 4686251,
@@ -3266,6 +3542,18 @@
 "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Nf6/4. Ng5/4...d5/5. exd5/5...Na5/6. Bb5/6...c6/7. dxc6/7...bxc6/8. Be2/8...h6": [
 3230036,
 "Las blancas pueden elegir entre dos casillas para el caballo: h3, donde queda de momento fuera de juego, o la más normal, f3, donde las negras pueden atacarlo otra vez con 8 ... e4."
+],
+"Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Nf6/4. Ng5/4...d5/5. exd5/5...Na5/6. Bb5/6...c6/7. dxc6/7...bxc6/8. Be2/8...h6/9. Nf3": [
+3230037,
+"El caballo se retira, pero le siguen persiguiendo y no tiene buenas casillas."
+],
+"Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Nf6/4. Ng5/4...d5/5. exd5/5...Na5/6. Bb5/6...c6/7. dxc6/7...bxc6/8. Be2/8...h6/9. Nf3/9...e4": [
+3230038,
+"Con el peón atacado, volver a hostigar al caballo blanco es claramente útil, porque gana un tiempo."
+],
+"Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Nf6/4. Ng5/4...d5/5. exd5/5...Na5/6. Bb5/6...c6/7. dxc6/7...bxc6/8. Be2/8...h6/9. Nf3/9...e4/10. Ne5": [
+3230039,
+"El caballo va al centro del tablero. Ahí las negras pueden volver a atacarlo con facilidad, pero ahora las blancas pueden defenderlo con d4 o f4, o incluso pensar en retirarlo a g4 o c4."
 ],
 "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nc6/3. Bc4/3...Nf6/4. Ng5/4...d5/5. exd5/5...Na5/6. Bb5/6...c6/7. dxc6/7...bxc6/8. Be2/8...h6/9. Nh3": [
 3230042,
@@ -3546,6 +3834,10 @@
 "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nf6/3. Nc3": [
 4639374,
 "La respuesta más común es 3...Nc6, que pasa a los Cuatro Caballos.\nLas negras también pueden jugar 3...Bb4."
+],
+"Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nf6/3. Nc3/3...Bb4": [
+4629032,
+"3...Bb4 desarrolla una pieza y amenaza con tomar o clavar el caballo (si las blancas mueven el peón de d), lo que presiona el control blanco del centro."
 ],
 "Chess Opening Theory/1. e4/1...e5/2. Nf3/2...Nf6/3. Nxe5": [
 4678649,
@@ -3889,6 +4181,18 @@
 4626709,
 "Las negras aceptan el gambito.\nLas blancas suelen seguir enseguida con 5. a3, con la esperanza de que las negras tomen el peón y les abran líneas. Pero no hace falta tomar: pueden desarrollarse con 5...Nc6, con la idea de recapturar en b4 con el alfil de casillas negras."
 ],
+"Chess Opening Theory/1. e4/1...e6/2. d3": [
+4686243,
+"Es una forma de evitar la Defensa Francesa «clásica». Aunque el juego blanco parece menos activo (tendrán que llevar el alfil de rey al fianchetto, lo que da tiempo a las negras para desarrollarse), es posible un ataque potente avanzando el peón de rey a e5 para crear un puesto avanzado fuerte. Como en una Defensa Siciliana, las blancas lanzarán un ataque en el flanco de rey y las negras pueden contraatacar en el de dama."
+],
+"Chess Opening Theory/1. e4/1...e6/2. d3/2...d5": [
+4686241,
+"Las negras siguen con las jugadas principales de la Francesa, mientras que las blancas se preparan para entrar en un Ataque Indio de Rey con Nd2. Las blancas también pueden pasar a otras aperturas."
+],
+"Chess Opening Theory/1. e4/1...e6/2. d3/2...d5/3. Nd2": [
+4437775,
+"Con Nd2 las blancas pasan al Ataque Indio de Rey. Sus siguientes jugadas suelen ser Ngf3, g3, Bg2, O-O y Re1, para luchar por el centro sin perder de vista el plan a largo plazo de atacar directamente al rey. Es una respuesta excelente para quien quiera evitar las líneas complicadas de la Defensa Francesa y salirse de las aperturas habituales."
+],
 "Chess Opening Theory/1. e4/1...e6/2. d4": [
 4611132,
 "Las blancas aprovechan para poner un segundo peón en el centro y abrir paso a los alfiles y la dama.\nComo prepararon con 1...e6, las negras responden 2...d5, que disputa el centro y amenaza dxe4. La forma en que las blancas contesten a esa amenaza decide el rumbo de la partida."
@@ -3916,6 +4220,10 @@
 "Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. Nc3/3...Bb4/4. Nge2/4...dxe4": [
 2282678,
 "Una de las ideas centrales de este gambito es conseguir el alfil «bueno» de las negras sin pagar el precio de unos peones doblados en c2/c3.\nLo típico es preguntar a las negras qué piensan hacer con ese alfil de b4: 5.a3."
+],
+"Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. Nc3/3...Bb4/4. a3/4...Bxc3/5. bxc3/5...dxe4/6. f3": [
+4428597,
+"Las blancas ofrecen un cambio de peones. En lugar de aceptar el gambito con 6...exf3 y dejar que las blancas se desarrollen, las negras deberían contraatacar con 6...c5, que da a las blancas la opción de quedarse con peones triplicados en la columna c.\nTambién se puede jugar 6...b6, 6...Bd7 y 6...e5."
 ],
 "Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. Nc3/3...Bb4/4. e5": [
 4687146,
@@ -3968,6 +4276,10 @@
 "Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. Nc3/3...Bb4/4. e5/4...c5/5. a3/5...Bxc3/6. bxc3/6...Ne7/7. Qg4/7...O-O": [
 4618181,
 "Enrocarse justo hacia donde quieren atacar las blancas parece peligroso, pero no hay amenazas de mate inmediatas, al menos mientras la dama blanca ataque sola, sin apoyo de otras piezas.\nPor eso las blancas suelen desarrollar más piezas que ayuden en el ataque al flanco de rey. Lo típico es 8. Nf3 u 8. Bd3; alguna vez se ha probado también 8. h4."
+],
+"Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. Nc3/3...Bb4/4. e5/4...c5/5. a3/5...Bxc3/6. bxc3/6...Ne7/7. Qg4/7...O-O/8. Nf3": [
+4002465,
+"Con 8.Nf3 las blancas desarrollan otra pieza que puede apoyar el ataque al rey negro. Sin embargo, todavía no hay una amenaza inmediata, así que las negras no tienen motivo para medidas desesperadas, como debilitar sus peones del flanco de rey. Por eso suelen desarrollar más piezas con 8....Nbc6."
 ],
 "Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. Nc3/3...Bb4/4. e5/4...c5/5. a3/5...Bxc3/6. bxc3/6...Ne7/7. Qg4/7...O-O/8. Nf3/8...Nbc6/9. Bd3": [
 4002469,
@@ -4205,6 +4517,10 @@
 4319468,
 "Las negras cambian el peón de c5 por el de d4. Parece que pueden ganar el peón, pero 7.cxd4 Nxd4? 8.Nxd4 Qxd4?? 9.Bb5+ perdería la dama, así que 7...Bd7! es la jugada principal tras 7.cxd4. 7.O-O es un gambito moderno que sacrifica un peón a cambio de desarrollo rápido y ataque."
 ],
+"Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. e5/3...c5/4. c3/4...Nc6/5. Nf3/5...Qb6/6. Bd3/6...cxd4/7. cxd4": [
+4207608,
+"Es la recaptura evidente, ¡y además prepara una trampa muy astuta! Si las negras siguen con 7... Nxd4? 8. Nxd4 Qxd4??, 9. Bb5+ gana la dama."
+],
 "Chess Opening Theory/1. e4/1...e6/2. d4/2...d5/3. e5/3...c5/4. c3/4...Nc6/5. Nf3/5...Qb6/6. a3": [
 4622097,
 "Con 6. a3 las blancas evitan cualquier entrada en b4 y preparan b2-b4 para imponerse en el flanco de dama. Además, b2-b4 libera al alfil de c1 de cuidar el peón de b2.\nLas negras tienen tres opciones principales.\n6...c4 es la línea principal: quita tensión al centro e impide b4."
@@ -4310,6 +4626,26 @@
 "Chess Opening Theory/1. f4/1...e5/2. fxe5": [
 4685967,
 "Gana un peón, pero crea más debilidades en el flanco de rey. Las blancas tienen que tener cuidado para que no las tumben en plena apertura tras d6 exd6 Bxd6. Por ejemplo, 4.Nc3?? Qh4+ g3 Qxg3+!! hxg3 Bxg3# es un final espectacular.\nEn la práctica, tomar el peón es lo mejor: los gambitos de las negras rara vez son correctos, porque las blancas salen primero y la compensación es menor que en los gambitos blancos."
+],
+"Chess Opening Theory/1. f4/1...e5/2. fxe5/2...Nc6": [
+4685974,
+"Esta jugada es una línea secundaria; la principal de las negras es 2...d6. También ataca el peón e intenta recuperarlo."
+],
+"Chess Opening Theory/1. f4/1...e5/2. fxe5/2...Nc6/3. Nf3": [
+4685970,
+"Una jugada de desarrollo sólida que evita con buen criterio d4? Qh4+ g3 Qxd4."
+],
+"Chess Opening Theory/1. f4/1...e5/2. fxe5/2...Nc6/3. Nf3/3...g5": [
+4017981,
+"Una jugada muy comprometida y con aspecto de locura, pero es habitual en el Gambito From. La idea de 3...g5 es jugar ...g4 para echar al caballo de f3 y quitar a las blancas las ganas de hacer el enroque corto. Eso sí, tiene sus consecuencias."
+],
+"Chess Opening Theory/1. f4/1...e5/2. fxe5/2...Nc6/3. Nf3/3...g5/4. d4": [
+4685971,
+"Es una jugada común de las blancas en el Gambito From: defiende e5 y ataca g5 a la vez. 4.h3 debilitaba la posición, aunque también se podía jugar; pero no iba con el espíritu del Gambito From.\nAhora las negras pueden seguir su plan con 4...g4."
+],
+"Chess Opening Theory/1. f4/1...e5/2. fxe5/2...Nc6/3. Nf3/3...g5/4. d4/4...g4/5. Ng5": [
+4685972,
+"Esta jugada es buena y prepara un montón de trampas. Se han jugado d6, d5 y Bh6."
 ],
 "Chess Opening Theory/1. f4/1...e5/2. fxe5/2...d6": [
 4622708,
