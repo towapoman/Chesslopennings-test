@@ -675,7 +675,7 @@ function topOf(a){const b=a-.63;return[TOPX(a),a<.63?TOPY(a):.22+Math.max(0,1.0*
 /* The sound is one recording (score.js, make_sound.py). It starts with a tick nobody hears: what comes after it goes with the first instant of the film,
    whatever silence each browser adds in front. The blow goes to the right; if in the picture it goes to the left, the two sides are swapped. */
 let AC=null,bus=null,sound=true,tape=null;
-const loadTape=()=>tape||(tape=(async()=>{const s=atob(TAPE),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const b=await new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,48000).decodeAudioData(u.buffer),x=b.getChannelData(0);let m=0,at=0;for(let i=0;i<b.sampleRate*.16;i++)if(Math.abs(x[i])>m){m=Math.abs(x[i]);at=i;}return{b,at:at/b.sampleRate+.045};})());
+const loadTape=()=>tape||(tape=(async()=>{const s=atob(TAPE),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);const b=await new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(2,1,48000).decodeAudioData(u.buffer),x=b.getChannelData(0);let m=0,at=0;for(let i=0;i<b.sampleRate*.16;i++)if(Math.abs(x[i])>m){m=Math.abs(x[i]);at=i;}return{b,at:at/b.sampleRate+.045};})().catch(e=>{tape=null;throw e;}));
 function stopSnd(){if(bus){const b=bus;bus=null;b.g.gain.setTargetAtTime(0,b.c.currentTime,.03);b.n.stop(b.c.currentTime+.25);}}
 const wakeSnd=()=>{if(!AC)AC=new(window.AudioContext||window.webkitAudioContext)();return AC.resume();};
 /* returns how many ms until it is heard, so that the film starts with it. Slow: like a tape that turns slowly */
@@ -714,7 +714,7 @@ const rgb=(()=>{const x=document.createElement('canvas').getContext('2d',{willRe
 function setup(o,cols,cols0,n){S={me:o.me,f:o.f,g:o.g,k:o.k,kp:(o.me[0]==='w'?'b':'w')+'K',cap:o.cap,pos:o.pos};plan();E3.sq=cols0.flat();const plain=cols.map((c,i)=>cols0[((i%8)+(i>>3))%2]);
   PT.paint(E3.board('start',n),n,o.drag?cols:plain,[...o.pos,...(o.cap?[o.cap]:[]),[o.me,o.drag?o.g:o.f]]);PT.paint(E3.board('end',n),n,cols,[...o.pos,[o.me,o.g]],o.k);}
 /* a bishop that gives the check itself, along a free diagonal. Not a pawn that has just become one */
-function can(o){if(!OK||slowPC||A||o.pr||o.from===o.to||E3.gl.isContextLost())return false;const me=o.after[o.to];if(me?.[1]!=='B')return false;const K=Object.keys(o.after).find(s=>o.after[s]===(me[0]==='w'?'b':'w')+'K');if(!K)return false;
+function can(o){if(!OK||slowPC||A||o.ctx&&!REC/* its sound is not ready yet */||o.pr||o.from===o.to||E3.gl.isContextLost())return false;const me=o.after[o.to];if(me?.[1]!=='B')return false;const K=Object.keys(o.after).find(s=>o.after[s]===(me[0]==='w'?'b':'w')+'K');if(!K)return false;
   const x=o.to.charCodeAt(0),y=+o.to[1],dx=K.charCodeAt(0)-x,dy=K[1]-y,n=Math.abs(dx);if(!n||n!==Math.abs(dy))return false;for(let i=1;i<n;i++)if(o.after[String.fromCharCode(x+dx/n*i)+(y+dy/n*i)])return false;return true;}
 function end(){if(!A)return;const a=A;A=null;cancelAnimationFrame(raf);a.el.style.visibility='';a.el.classList.add('km');cvs.style.pointerEvents='none';
   const hide=()=>{if(A)return;cvs.style.display='none';/* the memory goes back until the next one */cvs.width=cvs.height=1;E3.free();};
@@ -738,7 +738,7 @@ function play(el,o){try{if(!stage(el,o))return false;draw(E3,.001);}catch(e){con
     if(!t0){const calm=last&&now-last<HZ*1.5;last=now;if(!calm&&wait-->0&&now<at+280)return;t0=now;last=0;if(o.ctx)t0+=playRec(AX?.state==='running'?AX:o.ctx);}
     /* a screen of 120 Hz or more: one picture for every two (or more) of its beats, always the same, instead of as many as it can */
     if(STEP>1&&last&&now-last<step-HZ*.5)return;
-    const gap=last?now-last:0;last=now;if(gap){n++;worst=Math.max(worst,gap);const L=gap>step*1.5;if(L){late++;gaps.push([+a.t.toFixed(2),Math.round(gap)]);}run++;bad+=L;/* one hiccup is not the graphics; many are: fewer pixels from now on */if(run===18){if(bad>3&&cut<2){/* what is slow, the processor or the graphics? */if(jr/15>step*.45)THIN=Math.max(.45,THIN*.7);else if(PX>LIM.min){cut++;TOP=PX;PX=Math.max(LIM.min,PX*.75);fit();}}run=bad=jr=0;}}
+    const gap=last?now-last:0;last=now;if(gap){n++;worst=Math.max(worst,gap);const L=gap>step*1.5;if(L){late++;gaps.push([+a.t.toFixed(2),Math.round(gap)]);}run++;bad+=L;/* one hiccup is not the graphics; many are: fewer pixels from now on */if(run===18){if(bad>3&&cut<2){/* what is slow, the processor or the graphics? */if(jr/18>step*.45)THIN=Math.max(.45,THIN*.7);else if(PX>LIM.min){cut++;TOP=PX;PX=Math.max(LIM.min,PX*.75);fit();}}run=bad=jr=0;}}
     const t=a.t=Math.max(.001,(now-t0)/1000);if(t>TL.hit&&!buzz){buzz=1;try{navigator.vibrate?.([50,60,30,60,140,620,60]);}catch(e){}}
     if(t<TL.end){const b=performance.now();draw(E3,t);const d=performance.now()-b;js+=d;jr+=d;}
     else{window.__mateStat={bishop:1,cnt:n,slow:late,Q:+(PX/1e6).toFixed(2),js:+(js/n).toFixed(1),worst:Math.round(worst),cut,STEP,THIN,gaps};/* still late with the fewest pixels: from now on the short one */if(late>n*.25&&PX<=LIM.min)slowPC=true;if(cut)keep();/* it went well with fewer pixels than it could draw: some come back next time */else if(late<n*.01&&PX<TOP){PX=Math.min(TOP,PX*1.15);keep();}end();}});
@@ -756,7 +756,7 @@ const calm=()=>!A&&!document.hidden&&!E3.gl.isContextLost();
 /* waits for the graphics card without stopping the app */
 const fence=()=>new Promise(r=>{const g=E3.gl,s=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();const f=()=>{if(g.isContextLost()||g.clientWaitSync(s,0,0)!==g.TIMEOUT_EXPIRED){g.deleteSync(s);r();}else setTimeout(f,1);};f();});
 async function init(IMG,set,idle){if(busy)return busy;return busy=(async()=>{try{
-  if(A)return;if(!E3||E3.gl.isContextLost()){OK=false;setNow=null;cvs?.remove();cvs=document.createElement('canvas');cvs.id='mateBp';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();});document.body.append(cvs);
+  if(A)return;if(!E3||E3.gl.isContextLost()){OK=false;setNow=null;cvs?.remove();cvs=document.createElement('canvas');cvs.id='mateBp';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();dispatchEvent(new Event('mate-lost'));});document.body.append(cvs);
     await idle();E3=await Engine(cvs,HORSE,idle);PT=Painter(E3.gl);await idle();}
   if(setNow!==set){OK=false;PT.atlas(IMG);setNow=set;await idle();}
   if(!OK){    const k=(()=>{try{return localStorage.getItem(KEY)||'';}catch(e){return'';}})();
@@ -775,4 +775,4 @@ async function init(IMG,set,idle){if(busy)return busy;return busy=(async()=>{try
  }catch(e){console.warn('mate-bishop',e);}finally{busy=null;}})();}
 /* draws one moment of a mate, for the tests */
 const seek=(el,o,t)=>{cancelAnimationFrame(raf);if(!S||S.el!==el||S.key!==o.from+o.to){if(!stage(el,o))return false;S.el=el;S.key=o.from+o.to;}document.body.append(cvs);cvs.style.display='block';el.style.visibility='hidden';draw(E3,t);E3.gl.finish();return true;};
-export const BISHOP={init,can,play,end,seek,busy:()=>!!A,get ok(){return OK&&!slowPC;},TL,info:()=>({PX,smp:E3?.smp,HZ,STEP,slowPC,tuned,THIN,snd:!!REC,out:AX&&{state:AX.state,late:AX.outputLatency,ax:AX}})};
+export const BISHOP={init,can,play,end,seek,busy:()=>!!A,get ok(){return OK&&!slowPC;},/* nothing left to get ready */get done(){return OK&&!!REC;},TL,info:()=>({PX,smp:E3?.smp,HZ,STEP,slowPC,tuned,THIN,snd:!!REC,out:AX&&{state:AX.state,late:AX.outputLatency,ax:AX}})};

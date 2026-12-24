@@ -695,7 +695,7 @@ function Painter(gl){const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource
 /* ---- size and quality. PX = pixels of the 3D (what flies past uses fewer). Measured once on each device, in idle time, and corrected if the
    film runs late; if the device cannot do it smoothly the queen just leaps (mate.js) ---- */
 const TOUCH=matchMedia('(pointer:coarse) and (hover:none)').matches,LIM=TOUCH?{out:2.2e6,max:1.5e6,min:.55e6}:{out:3.2e6,max:3.0e6,min:.8e6};
-let PX=0,TOP=TOUCH?1e6:1.8e6,E3=null,PT=null,cvs=null,OK=false,slowPC=false,setNow=null,raf=0,A=null,STEP=1,HZ=16.7,busy=null;const KEY='mateQ',tuned=[];let poor=0;
+let PX=0,TOP=TOUCH?1e6:1.8e6,E3=null,PT=null,cvs=null,OK=false,slowPC=false,setNow=null,raf=0,A=null,STEP=1,HZ=16.7,busy=null;const KEY='mateQn',tuned=[];let poor=0;
 const keep=()=>{try{localStorage.setItem(KEY,Math.round(PX)+(E3.smp===2?'m':''));}catch(e){}};
 function size(r){W=innerWidth;H=innerHeight;q=r.width/8;OX=r.x+r.width/2-W/2;OY=r.y+r.height/2-H/2;fit();}
 function fit(){const d=Math.min(2.5,Math.max(1,devicePixelRatio||1)),a=Math.min(d,Math.sqrt(LIM.out/(W*H))),w=Math.round(W*a/2)*2,h=Math.round(H*a/2)*2;if(cvs.width!==w)cvs.width=w;if(cvs.height!==h)cvs.height=h;const b=Math.min(1,Math.sqrt(PX/(w*h))),v=k=>[Math.max(16,Math.round(w*b*k/2)*2),Math.max(16,Math.round(h*b*k/2)*2)];/* what is fast is drawn smaller: it is blurred anyway */E3.size(v(1),v(.82));E3.PR=w*b/W;}
@@ -704,7 +704,7 @@ const rgb=(()=>{const x=document.createElement('canvas').getContext('2d',{willRe
 function setup(o,cols,cols0,n){S={me:o.me,f:o.f,g:o.g,k:o.k,kp:(o.me[0]==='w'?'b':'w')+'K',cap:o.cap,pos:o.pos,wUp:o.wUp!==false};plan();E3.sq=cols0.flat();const plain=cols.map((c,i)=>cols0[((i%8)+(i>>3))%2]);
   PT.paint(E3.board('start',n),n,o.drag?cols:plain,[...o.pos,...(o.cap?[o.cap]:[]),[o.me,o.drag?o.g:o.f]]);PT.paint(E3.board('end',n),n,cols,[...o.pos,[o.me,o.g]],o.k);}
 /* a queen that gives the check itself: in line with the king and nothing in between. Not a pawn that has just become one */
-function canPlay(o){if(!OK||slowPC||A||o.pr||o.from===o.to||E3.gl.isContextLost())return false;const me=o.after[o.to],B=o.before&&o.before[o.from];if(me?.[1]!=='Q'||B&&B!==me)return false;const K=Object.keys(o.after).find(s=>o.after[s]===(me[0]==='w'?'b':'w')+'K');if(!K)return false;
+function canPlay(o){if(!OK||slowPC||A||o.ctx&&!REC/* its sound is not ready yet */||o.pr||o.from===o.to||E3.gl.isContextLost())return false;const me=o.after[o.to],B=o.before&&o.before[o.from];if(me?.[1]!=='Q'||B&&B!==me)return false;const K=Object.keys(o.after).find(s=>o.after[s]===(me[0]==='w'?'b':'w')+'K');if(!K)return false;
   const X=s=>[s.charCodeAt(0)-97,+s[1]],a=X(o.to),k=X(K),dx=k[0]-a[0],dy=k[1]-a[1],n=Math.max(Math.abs(dx),Math.abs(dy));if(!n||dx&&dy&&Math.abs(dx)!==Math.abs(dy))return false;for(let i=1;i<n;i++)if(o.after['abcdefgh'[a[0]+dx/n*i]+(a[1]+dy/n*i)])return false;return true;}
 function end(){if(!A)return;const a=A;A=null;cancelAnimationFrame(raf);a.el.style.visibility='';a.el.classList.add('km');cvs.style.pointerEvents='none';
   const hide=()=>{if(A)return;cvs.style.display='none';/* the memory goes back until the next one */cvs.width=cvs.height=1;E3.free();};
@@ -738,7 +738,7 @@ const calm=()=>!A&&!document.hidden&&!E3.gl.isContextLost();
 /* waits for the graphics card without stopping the app */
 const fence=()=>new Promise(r=>{const g=E3.gl,s=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();const f=()=>{if(g.isContextLost()||g.clientWaitSync(s,0,0)!==g.TIMEOUT_EXPIRED){g.deleteSync(s);r();}else setTimeout(f,1);};f();});
 async function init(IMG,set,idle){if(busy)return busy;return busy=(async()=>{try{
-  if(A)return;if(!E3||E3.gl.isContextLost()){OK=false;setNow=null;cvs?.remove();cvs=document.createElement('canvas');cvs.id='mateQn';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();});document.body.append(cvs);
+  if(A)return;if(!E3||E3.gl.isContextLost()){OK=false;setNow=null;cvs?.remove();cvs=document.createElement('canvas');cvs.id='mateQn';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();dispatchEvent(new Event('mate-lost'));});document.body.append(cvs);
     await idle();E3=await Engine(cvs,HORSE,idle);PT=Painter(E3.gl);await idle();}
   if(setNow!==set){OK=false;PT.atlas(IMG);setNow=set;await idle();}
   if(!OK){    const k=(()=>{try{return localStorage.getItem(KEY)||'';}catch(e){return'';}})();
@@ -757,4 +757,4 @@ async function init(IMG,set,idle){if(busy)return busy;return busy=(async()=>{try
  }catch(e){console.warn('mate-queen',e);}finally{busy=null;}})();}
 /* draws one moment of a mate, for the tests */
 const seek=(el,o,t)=>{cancelAnimationFrame(raf);if(!S||S.el!==el||S.key!==o.from+o.to){if(!stage(el,o))return false;S.el=el;S.key=o.from+o.to;}document.body.append(cvs);cvs.style.display='block';el.style.visibility='hidden';draw(E3,t);E3.gl.finish();return true;};
-export const QUEEN={init,can:canPlay,play,end,seek,busy:()=>!!A,get ok(){return OK&&!slowPC;},TL,info:()=>({PX,smp:E3?.smp,HZ,STEP,slowPC,tuned,THIN,snd:!!REC})};
+export const QUEEN={init,can:canPlay,play,end,seek,busy:()=>!!A,get ok(){return OK&&!slowPC;},/* nothing left to get ready */get done(){return OK&&!!REC;},TL,info:()=>({PX,smp:E3?.smp,HZ,STEP,slowPC,tuned,THIN,snd:!!REC})};

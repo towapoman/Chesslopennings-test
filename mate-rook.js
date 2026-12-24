@@ -703,7 +703,7 @@ function Painter(gl){const sh=(k,s)=>{const x=gl.createShader(k);gl.shaderSource
 /* ---- size and quality. PX = pixels of the 3D in the slow shots (the fast ones use two thirds). Measured once on each device, in idle time, and
    corrected if the film runs late; 0 = this device cannot do it smoothly, so the piece just leaps (mate.js) ---- */
 const TOUCH=matchMedia('(pointer:coarse) and (hover:none)').matches,LIM=TOUCH?{out:2.2e6,max:1.5e6,min:.5e6}:{out:2.1e6,max:3.0e6,min:.62e6};
-let PX=0,E3=null,PT=null,cvs=null,OK=false,slowPC=false,setNow=null,raf=0,A=null,STEP=1,HZ=16.7,busy=null,bad2=0;const KEY='mateR';/* pixels, and how many films in a row ran late with the fewest */
+let PX=0,TOP=TOUCH?1e6:1.8e6,E3=null,PT=null,cvs=null,OK=false,slowPC=false,setNow=null,raf=0,A=null,STEP=1,HZ=16.7,busy=null,bad2=0;const KEY='mateR';/* pixels, and how many films in a row ran late with the fewest */
 const keep=()=>{try{localStorage.setItem(KEY,Math.round(PX)+(bad2?','+bad2:''));}catch(e){}};
 function size(r){W=innerWidth;H=innerHeight;q=r.width/8;OX=r.x+r.width/2-W/2;OY=r.y+r.height/2-H/2;fit();}
 function fit(){const d=Math.min(2.5,Math.max(1,devicePixelRatio||1)),a=Math.min(d,Math.sqrt(LIM.out/(W*H))),b=Math.min(a,Math.sqrt(PX/(W*H))),v=k=>[Math.round(W*b*k/2)*2,Math.round(H*b*k/2)*2],w=Math.round(W*a),h=Math.round(H*a);if(cvs.width!==w)cvs.width=w;if(cvs.height!==h)cvs.height=h;E3.size(v(1),v(.82));E3.PR=b;}
@@ -712,7 +712,7 @@ const rgb=(()=>{const x=document.createElement('canvas').getContext('2d',{willRe
 function scene(o,cols,cols0,n){S={me:o.me,f:o.f,g:o.g,k:o.k,cap:o.cap,pos:o.pos,drag:o.drag,f0:o.drag?o.g:o.f};plan();E3.sq=cols0.flat();
   PT.paint(E3.board('start',n),n,o.drag?cols:cols.map((c,i)=>cols0[((i%8)+(i>>3))%2]),[...o.pos,...(o.cap?[o.cap]:[]),[o.me,S.f0]]);PT.paint(E3.board('end',n),n,cols,[...o.pos,[o.me,o.g]],o.k);}
 /* only a rook that gives the check itself, in a straight line and with nothing between */
-function can(o){if(!OK||slowPC||A||o.pr||o.after[o.to]?.[1]!=='R'||o.from===o.to||E3.gl.isContextLost())return false;const n=s=>[s.charCodeAt(0),+s[1]],K=Object.keys(o.after).find(s=>o.after[s]===(o.after[o.to][0]==='w'?'b':'w')+'K');if(!K||o.before?.[o.from]?.[1]==='P'||o.before?.[o.from]?.[1]==='K')return false;
+function can(o){if(!OK||slowPC||A||o.ctx&&!SB/* its sound is not ready yet */||o.pr||o.after[o.to]?.[1]!=='R'||o.from===o.to||E3.gl.isContextLost())return false;const n=s=>[s.charCodeAt(0),+s[1]],K=Object.keys(o.after).find(s=>o.after[s]===(o.after[o.to][0]==='w'?'b':'w')+'K');if(!K||o.before?.[o.from]?.[1]==='P'||o.before?.[o.from]?.[1]==='K')return false;
   const[a,b,c]=[n(o.from),n(o.to),n(K)];if(a[0]!==b[0]&&a[1]!==b[1]||b[0]!==c[0]&&b[1]!==c[1])return false;const d=[Math.sign(c[0]-b[0]),Math.sign(c[1]-b[1])];for(let x=b[0]+d[0],y=b[1]+d[1];x!==c[0]||y!==c[1];x+=d[0],y+=d[1])if(o.after[String.fromCharCode(x)+y])return false;return true;}
 function end(){if(!A)return;const a=A;A=null;cancelAnimationFrame(raf);a.el.style.visibility='';a.el.classList.add('km');cvs.style.pointerEvents='none';
   const hide=()=>{if(A)return;cvs.style.display='none';/* the memory goes back until the next one */cvs.width=cvs.height=1;E3.free();};
@@ -736,25 +736,25 @@ function play(el,o){try{if(!stage(el,o))return false;draw(E3,.001);}catch(e){con
     if(!t0){const calm=last&&now-last<HZ*1.5;last=now;if(!calm&&wait-->0&&now<at+280)return;t0=now;last=0;if(o.ctx)t0+=playSnd(o.ctx,o.chord);}
     /* a screen of 120 Hz or more: one picture for every two (or more) of its beats, always the same, instead of as many as it can */
     if(STEP>1&&last&&now-last<step-HZ*.5)return;
-    const gap=last?now-last:0;last=now;if(gap){n++;worst=Math.max(worst,gap);const L=gap>step*1.5;if(L)late++;run++;bad+=L;/* one hiccup is not the graphics; many are: fewer pixels from the next cut on */if(run===15){if(bad>5&&cut<3){cut++;PX=Math.max(LIM.min*.7,PX*.72);fit();}run=bad=0;}}
+    const gap=last?now-last:0;last=now;if(gap){n++;worst=Math.max(worst,gap);const L=gap>step*1.5;if(L)late++;run++;bad+=L;/* one hiccup is not the graphics; many are: fewer pixels from the next cut on */if(run===15){if(bad>5&&cut<3){if(!cut++)TOP=Math.max(PX,LIM.min);PX=Math.max(LIM.min*.7,PX*.72);fit();}run=bad=0;}}
     const t=a.t=Math.max(.001,(now-t0)/1000);if(t>TL.hit&&!buzz){buzz=1;try{navigator.vibrate?.([50,60,30,60,140,620,60]);}catch(e){}}
     if(t<TL.end){const b=performance.now();draw(E3,t);js+=performance.now()-b;}
-    else{window.__mateStat={rook:1,cnt:n,slow:late,Q:+(PX/1e6).toFixed(2),PR:+E3.PR.toFixed(2),js:+(js/n).toFixed(1),worst:Math.round(worst),cut,STEP};/* still late with the fewest pixels: from now on the short one */const B=late>n*.25&&PX<=LIM.min?bad2+1:0;if(B)slowPC=true;if(cut||B!==bad2){bad2=B;PX=Math.max(PX,LIM.min);keep();}end();}});
+    else{window.__mateStat={rook:1,cnt:n,slow:late,Q:+(PX/1e6).toFixed(2),PR:+E3.PR.toFixed(2),js:+(js/n).toFixed(1),worst:Math.round(worst),cut,STEP};/* still late with the fewest pixels: from now on the short one */const B=late>n*.25&&PX<=LIM.min?bad2+1:0;if(B)slowPC=true;if(cut||B!==bad2){bad2=B;PX=Math.max(PX,LIM.min);keep();}/* it went well with fewer pixels than it could draw: some come back next time */else if(late<n*.02&&PX<TOP){PX=Math.min(TOP,PX*1.15);keep();}end();}});
   return true;}
 /* ---- made ready in idle time, a bit at a time: programs, shapes, sound, and how many pixels this device can draw ---- */
 async function init(IMG,set,idle){if(busy)return busy;return busy=(async()=>{try{
-  if(A)return;if(!E3||E3.gl.isContextLost()){OK=false;cvs?.remove();cvs=document.createElement('canvas');cvs.id='mateRk';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();});document.body.append(cvs);
+  if(A)return;if(!E3||E3.gl.isContextLost()){OK=false;cvs?.remove();cvs=document.createElement('canvas');cvs.id='mateRk';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();dispatchEvent(new Event('mate-lost'));});document.body.append(cvs);
     E3=await Engine(cvs,HORSE,idle);PT=Painter(E3.gl);setNow=null;await idle();}
   if(setNow!==set){OK=false;PT.atlas(IMG);setNow=set;await idle();}
   if(!OK){if(!PX){/* the beat of the screen */const g=[];let l=0;await new Promise(r=>{const f=n=>{if(l)g.push(n-l);l=n;g.length<24&&!document.hidden?requestAnimationFrame(f):r();};requestAnimationFrame(f);setTimeout(r,1500);});g.sort((a,b)=>a-b);HZ=clamp(g[g.length>>1]||16.7,4,17);STEP=Math.max(1,Math.floor(17.5/HZ));
       const k=(()=>{try{return localStorage.getItem(KEY)||'';}catch(e){return'';}})();bad2=+k.split(',')[1]||0;/* two late ones in a row: measured again instead of trusted */const known=parseFloat(k)>0&&bad2<2;PX=clamp(known?parseFloat(k):TOUCH?.9e6:1.4e6,LIM.min,LIM.max);
       const warm=()=>{W=innerWidth;H=innerHeight;q=Math.min(W,H*.8)/8;OX=OY=0;fit();};warm();PT.labels([]);const c=[[.9,.9,.8],[.5,.6,.35]];scene({me:'wR',f:[-.5,3.5],g:[-.5,-3.5],k:[2.5,-3.5],cap:null,pos:[['bK',[2.5,-3.5]],['bP',[1.5,-2.5]],['bP',[2.5,-2.5]],['bP',[3.5,-2.5]],['wN',[1.5,1.5]],['bQ',[-3.5,2.5]],['bB',[-2.5,-2.5]],['wK',[2.5,3.5]]]},Array(64).fill(c[0]),c,1024);
       /* every kind of moment is drawn once unseen, so none stutters the first time */
-      for(const t of[.3,.6,1.3,1.8,TL.cut+.1,TL.hit+.02,TL.hit+.08,TL.hit+.15,TL.hit+.22,TL.ink+.1,TL.back+.3,TL.back+.7]){if(!calm())return;draw(E3,t);await fence();await idle();}
+      for(const t of[.3,.6,1.3,1.8,TL.cut+.1,TL.hit+.02,TL.hit+.08,TL.hit+.15,TL.hit+.22,TL.ink+.1,TL.back+.3,TL.back+.7]){if(!calm()){PX=0;return;}draw(E3,t);await fence();await idle();}
       /* how long a picture takes when several are asked for in a row, as in the film */
       if(!known){const beat=HZ*STEP,goal=beat*.82;for(let i=0;i<4;i++){let m=0;for(const t of[1.95,TL.ink+.3,TL.thud+.1]){let b=99;for(let j=0;j<3;j++){if(!calm())return;await fence();const s=performance.now();for(let n=0;n<4;n++)draw(E3,t+n*.004);await fence();b=Math.min(b,(performance.now()-s)/4);await idle();}m=Math.max(m,b);}
           tuned.push([+m.toFixed(1),Math.round(PX)]);const p=clamp(PX*clamp(goal/m,.45,2),LIM.min,LIM.max);if(Math.abs(p/PX-1)>.1){PX=p;warm();continue;}
-          if(PX<=LIM.min&&m>beat*.95){if(m>beat*1.25)slowPC=true;}break;}/* a busy moment also looks slow: that verdict is only for today */if(!slowPC){bad2=0;keep();}}
+          if(PX<=LIM.min&&m>beat*.95){if(m>beat*1.25)slowPC=true;}break;}/* a busy moment also looks slow: that verdict is only for today */if(!slowPC){bad2=0;TOP=Math.min(TOP,PX*1.25);keep();}}
       cvs.width=cvs.height=1;E3.free();S=null;await idle();}
     OK=true;}
   await makeSnd(idle);
@@ -764,4 +764,4 @@ const fence=()=>new Promise(r=>{const g=E3.gl,s=g.fenceSync(g.SYNC_GPU_COMMANDS_
 const tuned=[];const calm=()=>!A&&!document.hidden&&!E3.gl.isContextLost();
 /* draws one moment of a mate, for the tests */
 const seek=(el,o,t)=>{cancelAnimationFrame(raf);if(!S||S.el!==el||S.key!==o.from+o.to){if(!stage(el,o))return false;S.el=el;S.key=o.from+o.to;}document.body.append(cvs);cvs.style.display='block';el.style.visibility='hidden';draw(E3,t);E3.gl.finish();return true;};
-export const ROOK={init,can,play,end,seek,busy:()=>!!A,get ok(){return OK&&!slowPC;},TL,info:()=>({PX,smp:E3?.smp,HZ,STEP,slowPC,tuned,snd:!!SB}),score:()=>SB};
+export const ROOK={init,can,play,end,seek,busy:()=>!!A,get ok(){return OK&&!slowPC;},/* nothing left to get ready */get done(){return OK&&!!SB;},TL,info:()=>({PX,smp:E3?.smp,HZ,STEP,slowPC,tuned,snd:!!SB}),score:()=>SB};

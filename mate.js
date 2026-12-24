@@ -107,7 +107,7 @@ async function loadSet(){const my=setOf(),im={};if(my==='ps-blind'){SET=null;ret
   for(const k in urls){/* a size of its own, or some browsers draw nothing */
     let s=await (await fetch(urls[k].replace(/\\"/g,'"'))).text();if(!/<svg[^>]*\swidth=/.test(s))s=s.replace('<svg','<svg width="512" height="512"');
     const i=new Image();i.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s);await i.decode();const[c,x]=cv(512),m=512*(1-pad)/2;x.drawImage(i,m,m,512*pad,512*pad);im[k]=c;await idle();}
-  if(my!==setOf())return loadSet();if(S0?.on)return;
+  while(S0?.on)await new Promise(r=>setTimeout(r,150));if(my!==setOf())return loadSet();
   for(const k in T)if(/^[cs][wb][A-Z]$/.test(k)){gl.deleteTexture(T[k]);delete T[k];}
   IMG=im;const[c,x]=cv(2048,1024);for(const k in IMG){const u=pcUV(k);x.drawImage(IMG[k],Math.round(u[0]*2048-1)+1,Math.round(u[1]*1024-1)+1,254,254);}
   let g=x.createRadialGradient(128,640,0,128,640,126);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.5)');g.addColorStop(.6,'rgba(255,255,255,.11)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,512,256,256);x.fillStyle='#fff';x.fillRect(256,512,256,256);upload('atlas',c);await idle();
@@ -192,7 +192,7 @@ function sound(c,part,T,chord){if(!NB||NB.c!==c){const b=c.createBuffer(1,c.samp
     tock(h+.13,1.25,.28);tock(h+.17,1.1,.2);tock(h+.6,.85,.75);tock(h+.74,.95,.3);
     if(chord){[392,494,587,784].forEach((f,i)=>{const b=h+.2+i*.11;osc([[b,0],[b+.01,.17],[b+(i===3?1.5:.6),0]],[[b,f]],'triangle');});osc([[h+.53,0],[h+.56,.14],[h+1.8,0]],[[h+.53,196]]);}}}
 /* ---- size and quality: a limit of pixels for each kind of device, and less if it cannot keep up (remembered on this device) ---- */
-let Q=1;try{Q=clamp(+localStorage.getItem('mateQ')||1,.45,1);}catch(e){}
+let Q=1;try{const v=localStorage.getItem('mateQ');/* the queen's film kept its pixels under this same name for a while */if(parseFloat(v)>1){if(!localStorage.getItem('mateQn'))localStorage.setItem('mateQn',v);localStorage.removeItem('mateQ');}else Q=clamp(+v||1,.45,1);}catch(e){}
 const keepQ=()=>{try{Q<1?localStorage.setItem('mateQ',Q.toFixed(2)):localStorage.removeItem('mateQ');}catch(e){}};
 function size(r){W=innerWidth;H=innerHeight;q=r.width/8;d=q*21;SW=q*8.9;OX=r.x+r.width/2-W/2;OY=r.y+r.height/2-H/2;fit();}
 function fit(){const max=matchMedia('(pointer:coarse)').matches?1.1e6:2.2e6;PR=Math.min(Math.max(1.5,Math.min(2,devicePixelRatio||1)),Math.sqrt(max/(W*H)))*Q;cvs.width=Math.round(W*PR);cvs.height=Math.round(H*PR);}
@@ -232,12 +232,12 @@ function play(el,o){if(!ready())return false;stop();if(RK?.can(o)&&RK.play(el,o)
     s.t=t;if(t<V.end){render(t);raf=requestAnimationFrame(f);}
     else{window.__mateStat={cnt,slow,Q,PR};if(slow<cnt*.03&&Q<1)Q=Math.min(1,Q*1.15);keepQ();end();}});
   return true;}
-let OK=false,busy=null;
+let OK=false,busy=null,NOGL=false;
 const ready=()=>OK&&SET!==null&&SET===setOf()&&!!gl&&!gl.isContextLost();
-async function init(){if(busy)return busy;return busy=(async()=>{try{
-  if(!gl||gl.isContextLost()){OK=false;T={};cvs?.remove();cvs=document.createElement('canvas');cvs.id='mateCv';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();});document.body.append(cvs);
+async function init(){if(NOGL)return;if(busy)return busy;return busy=(async()=>{try{
+  if(!gl||gl.isContextLost()){OK=false;T={};cvs?.remove();cvs=document.createElement('canvas');cvs.id='mateCv';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();again(3000,1);});document.body.append(cvs);SET=null;/* its pictures went with the old one */
     /* no graphics card: the usual mate, instead of a slow animation */
-    gl=cvs.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,depth:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!window.__MATE_SW});if(!gl)return;
+    gl=cvs.getContext('webgl2',{alpha:true,premultipliedAlpha:true,antialias:true,depth:false,powerPreference:'high-performance',failIfMajorPerformanceCaveat:!window.__MATE_SW});if(gl&&!window.__MATE_SW){/* some browsers draw with the processor and do not say so: getting ready would keep it busy for minutes */const x=gl.getExtension('WEBGL_debug_renderer_info');if(/swiftshader|llvmpipe|softpipe|basic render/i.test(gl.getParameter(x?x.UNMASKED_RENDERER_WEBGL:gl.RENDERER))){gl.getExtension('WEBGL_lose_context')?.loseContext();gl=null;}}if(!gl){NOGL=true;return;}
     const ps=[FSPR,FBRD,FPC].map(prog),ext=gl.getExtension('KHR_parallel_shader_compile');if(ext)while(!ps.every(p=>gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR)))await new Promise(r=>setTimeout(r,40));else await idle();
     [PS,PB,PP]=ps.map(uni);vbo=gl.createBuffer();gl.bindVertexArray(gl.createVertexArray());gl.bindBuffer(gl.ARRAY_BUFFER,vbo);gl.bufferData(gl.ARRAY_BUFFER,VB.byteLength,gl.DYNAMIC_DRAW);
     [[0,3,0],[1,2,12],[2,4,20]].forEach(([i,n,o])=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,36,o);});gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);}
@@ -247,16 +247,22 @@ async function init(){if(busy)return busy;return busy=(async()=>{try{
  }catch(e){console.warn('mate',e);}finally{busy=null;}queen();})();}
 const quiet=async()=>{await idle();while(MATE.busy())await new Promise(r=>setTimeout(r,150));/* never while another film plays */};
 /* the queen's film is made ready first: most checkmates are hers */
-async function queen(){if(!OK||SET===null)return;try{QN=QN||(await import('./mate-queen.js')).QUEEN;await QN.init(IMG,SET,quiet);}catch(e){console.warn('mate-queen',e);}rook();}
+async function queen(){if(!OK||SET===null)return;if(SET!==setOf()&&setOf()!=='ps-blind')return init();/* other pieces were chosen meanwhile */try{QN=QN||(await import('./mate-queen.js')).QUEEN;await QN.init(IMG,SET,quiet);}catch(e){console.warn('mate-queen',e);}rook();}
 /* the rook's film is made ready afterwards, without hurry */
 async function rook(){if(!OK||SET===null)return;try{RK=RK||(await import('./mate-rook.js')).ROOK;await RK.init(IMG,SET,quiet);}catch(e){console.warn('mate-rook',e);}knight();}
 /* and then the knight's, in the style chosen in the settings (ot.mateN) */
-async function knight(){if(!OK||SET===null)return;try{KN=KN||(await import('./mate-knight.js')).KNIGHT;await KN.init(IMG,SET,quiet);}catch(e){console.warn('mate-knight',e);}pawn();}
+async function knight(){if(!OK||SET===null)return;try{KN=KN||(await import('./mate-knight.js')).KNIGHT;await KN.init(IMG,SET,quiet);/* the style was changed while it was getting ready */if(!KN.fits())await KN.init(IMG,SET,quiet);}catch(e){console.warn('mate-knight',e);}pawn();}
 /* and the pawn's */
 async function pawn(){if(!OK||SET===null)return;try{PW=PW||(await import('./mate-pawn.js')).PAWN;await PW.init(IMG,SET,quiet);}catch(e){console.warn('mate-pawn',e);}bishop();}
 /* and the bishop's */
 async function bishop(){if(!OK||SET===null)return;try{BI=BI||(await import('./mate-bishop.js')).BISHOP;await BI.init(IMG,SET,quiet);}catch(e){console.warn('mate-bishop',e);}}
 const stop=()=>{end();BI?.end();RK?.end();KN?.end();PW?.end();QN?.end();};
-new MutationObserver(()=>{if(OK&&SET!==setOf())setTimeout(init,300);}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+new MutationObserver(()=>{if(gl&&SET!==setOf()&&setOf()!=='ps-blind')setTimeout(init,300);}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+/* what was left half ready (the app went to the background, the graphics card dropped it) is finished later: without this there was no animation until the app was opened again */
+const wanted=()=>{try{return localStorage.getItem('ot.mate')!=='0';}catch(e){return true;}},half=()=>!ready()||[QN,RK,KN,PW,BI].some(m=>!m||!m.done);
+let agT=0,lost=0;function again(ms,l){if(l&&++lost>4)return;/* a card that keeps dropping it: leave it alone */clearTimeout(agT);agT=setTimeout(()=>{if(gl&&!document.hidden&&wanted()&&setOf()!=='ps-blind'&&half())init();},ms);}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)again(1500);});addEventListener('mate-lost',()=>again(3000,1));
+/* the tap that skips a film must not also press the button under it */
+let eat=false;addEventListener('pointerdown',e=>{eat=/^mate(Cv|Qn|Rk|Kn|Pw|Bp)$/.test(e.target.id);},true);addEventListener('click',e=>{if(!eat||!e.detail)return;eat=false;e.preventDefault();e.stopImmediatePropagation();},true);
 window.__mateSeek=(el,o,t)=>{cancelAnimationFrame(raf);if(!stage(el,o))return false;S0.on=false;document.body.append(cvs);cvs.style.display='block';el.style.visibility='hidden';render(t);gl.finish();return true;};
 window.MATE={init,ready,play,end:stop,busy:()=>!!S0?.on||!!BI?.busy()||!!RK?.busy()||!!KN?.busy()||!!PW?.busy()||!!QN?.busy(),get bishop(){return BI;},get rook(){return RK;},get knight(){return KN;},get pawn(){return PW;},get queen(){return QN;}};

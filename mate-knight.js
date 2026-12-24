@@ -690,7 +690,7 @@ const rgb=(()=>{const x=document.createElement('canvas').getContext('2d',{willRe
 function scene(o,cols,cols0,n){S={me:o.me,f:o.f,g:o.g,k:o.k,cap:o.cap,pos:o.pos,drag:o.drag};plan();const plain=cols.map((c,i)=>cols0[((i%8)+(i>>3))%2]);
   PT.paint(E3.board('start',n),n,o.drag?cols:plain,[...o.pos,...(o.cap?[o.cap]:[]),[o.me,o.drag?o.g:o.f]]);PT.paint(E3.board('empty',n),n,plain,[],null,1);PT.paint(E3.board('end',n),n,cols,[...o.pos,[o.me,o.g]],o.k);}
 /* any mate with a knight move */
-function can(o){return OK&&!slowPC&&!A&&!o.pr&&o.after[o.to]?.[1]==='N'&&o.from!==o.to&&o.before?.[o.from]?.[1]!=='P'&&!E3.gl.isContextLost()&&(MODE===styleNow());}
+function can(o){return OK&&!slowPC&&!A&&(!o.ctx||!!REC&&recM===MODE)/* its sound is ready too */&&!o.pr&&o.after[o.to]?.[1]==='N'&&o.from!==o.to&&o.before?.[o.from]?.[1]!=='P'&&!E3.gl.isContextLost()&&(MODE===styleNow());}
 /* the subtitles of the manga version */
 function sub(t){const d=TL.hit+INKS[1][0]+INKS[1][1],es=document.documentElement.lang==='es',s=MODE!==1?'':t>1.50&&t<2.16?(es?'Se acabó…':'It’s over…'):t>d&&t<d+1.15?(es?'¡JAQUE MATE!':'CHECKMATE!'):'';if(subEl.textContent!==s){subEl.textContent=s;subEl.style.display=s?'block':'none';}}
 function end(){if(!A)return;const a=A;A=null;cancelAnimationFrame(raf);sub(0);a.el.style.visibility='';a.el.classList.add('km');cvs.style.pointerEvents='none';
@@ -735,7 +735,7 @@ const calm=()=>!A&&!document.hidden&&!E3.gl.isContextLost();
 const fence=()=>new Promise(r=>{const g=E3.gl,s=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();const f=()=>{if(g.isContextLost()||g.clientWaitSync(s,0,0)!==g.TIMEOUT_EXPIRED){g.deleteSync(s);r();}else setTimeout(f,1);};f();});
 let warmed=[0,0],inkOK=false;
 async function init(IMG,set,idle){if(busy)return busy;return busy=(async()=>{try{
-  if(A)return;if(!E3||E3.gl.isContextLost()){OK=false;setNow=null;inkOK=false;warmed=[0,0];cvs?.remove();cvs=document.createElement('canvas');cvs.id='mateKn';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();});document.body.append(cvs);
+  if(A)return;if(!E3||E3.gl.isContextLost()){OK=false;setNow=null;inkOK=false;warmed=[0,0];cvs?.remove();cvs=document.createElement('canvas');cvs.id='mateKn';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();dispatchEvent(new Event('mate-lost'));});document.body.append(cvs);
     if(!subEl){subEl=document.createElement('div');subEl.setAttribute('aria-hidden','true');subEl.style.cssText="position:fixed;left:0;right:0;bottom:9%;z-index:2147483001;text-align:center;font:italic 800 clamp(22px,4.2vmin,40px)/1.15 system-ui,'Segoe UI',sans-serif;color:#fff;-webkit-text-stroke:.24em #000;paint-order:stroke fill;pointer-events:none;display:none";document.body.append(subEl);}
     LITE=TOUCH;if(typeof HORSE.hi==='string')for(const k in HORSE)HORSE[k]=await unpack(HORSE[k]);await idle();E3=await Engine(cvs,HORSE,LITE);PT=Painter(E3.gl);await idle();}
   if(setNow!==set){OK=false;PT.atlas(IMG);setNow=set;await idle();}
@@ -757,4 +757,4 @@ async function init(IMG,set,idle){if(busy)return busy;return busy=(async()=>{try
  }catch(e){console.warn('mate-knight',e);}finally{still=false;busy=null;}})();}
 /* draws one moment of a mate, for the tests */
 const seek=(el,o,t)=>{cancelAnimationFrame(raf);if(!S||S.el!==el||S.key!==o.from+o.to){if(!stage(el,o))return false;S.el=el;S.key=o.from+o.to;}document.body.append(cvs);cvs.style.display='block';el.style.visibility='hidden';still=true;S.snap=0;draw(E3,t);still=false;E3.gl.finish();return true;};
-export const KNIGHT={init,can,play,end,seek,busy:()=>!!A,get ok(){return OK&&!slowPC;},TL,info:()=>({PX,smp:E3?.smp,HZ,STEP,slowPC,tuned,MODE,snd:recM})};
+export const KNIGHT={init,can,play,end,seek,busy:()=>!!A,get ok(){return OK&&!slowPC;},/* nothing left to get ready */get done(){return OK&&recM===styleNow();},fits:()=>MODE===styleNow(),TL,info:()=>({PX,smp:E3?.smp,HZ,STEP,slowPC,tuned,MODE,snd:recM})};

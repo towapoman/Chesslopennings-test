@@ -84,7 +84,7 @@ h1 svg{flex:none}
 #promo div button:hover:not(:disabled),.pPick>div button:hover:not(:disabled){background:#e4e2df}#promo .no,.pPick .no{aspect-ratio:2;background:#f1f1f1;color:#8b8987;font-size:15px;font-weight:800;line-height:1}
 .nav{display:flex;gap:6px;margin:10px 0 0;flex-wrap:nowrap}
 .nav button{display:flex;align-items:center;justify-content:center;flex:1;min-width:44px;padding:0 8px}
-.nav .sp{flex:0 0 8px;min-width:0}#bSave.saved .ai path{fill:#81b64c}#acts #bSave.delL{background:#d9483e!important;color:#fff}#bSave.delL .ai{stroke:#fff}#acts #bSave.delL.sure{background:#a8281f!important}#nav #bFlag.on{color:#f0883e}#nav #bFlag.on path:last-child{fill:#f0883e}#moves button.fl{color:#f0883e}.lnFl{display:inline-flex;vertical-align:-2px;margin-left:5px}.tn.fam rect{fill:color-mix(in srgb,var(--fc) 14%,#3c3a37);stroke:color-mix(in srgb,var(--fc) 40%,#8f8b86)}.tn.flg rect{stroke:#f0883e;stroke-width:2.5}.tn .fl{fill:#f0883e;font-weight:800}.dgone{display:none!important}#acts .dm:has(>.dgone){display:none!important}#nav.drilling>button{flex:0 1 64px}#nav.empty{display:none!important}
+.nav .sp{flex:0 0 8px;min-width:0}#bSave.saved .ai path{fill:#81b64c}#acts #bSave.delL{background:#d9483e!important;color:#fff}#bSave.delL .ai{stroke:#fff}#acts #bSave.delL.sure{background:#a8281f!important}#nav #bReset{min-width:max-content;padding-inline:6px}#nav #bFlag.on{color:#f0883e}#nav #bFlag.on path:last-child{fill:#f0883e}#moves button.fl{color:#f0883e}.lnFl{display:inline-flex;vertical-align:-2px;margin-left:5px}.tn.fam rect{fill:color-mix(in srgb,var(--fc) 14%,#3c3a37);stroke:color-mix(in srgb,var(--fc) 40%,#8f8b86)}.tn.flg rect{stroke:#f0883e;stroke-width:2.5}.tn .fl{fill:#f0883e;font-weight:800}.dgone{display:none!important}#acts .dm:has(>.dgone){display:none!important}#nav.drilling>button{flex:0 1 64px}#nav.empty{display:none!important}
 #acts>button,#acts .dm>button,#acts>button.pri,#acts .dm>button.pri{background:#3c3a37!important;color:#e8e6e3!important;box-shadow:none!important;display:flex;align-items:center;justify-content:center;gap:6px}
 #acts>button:hover:not(:disabled),#acts .dm>button:hover:not(:disabled){background:#4a4845!important}
 #acts button .ai{flex:none}#acts button:disabled{opacity:.45}
@@ -684,7 +684,7 @@ body.grv :is(#acts,#exSec,#nav #bFlag,#nav #bReset,#nav #bFs,#nav #bInst,#nav .s
 body.grv #moves,body.grv #moves.branched:not(.one){max-height:min(232px,40dvh);overflow-y:auto;overscroll-behavior:contain;margin-top:4px}body.grv #moves:not(.branched){display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);align-items:center;white-space:normal}body.grv #moves :is(.moveTurn button,button:not(.variation button)){justify-self:stretch;display:flex;align-items:center;text-align:left}body.grv #moves .mvS{flex:none;min-width:58px}#moves .mvT{flex:1;min-width:0;height:9px;margin-right:8px}#moves .mvT i{display:block;box-sizing:border-box;height:100%;min-width:4px;border-radius:4px;background:#f0f0f0}/* black on a dark page: a thin edge so it can be seen */#moves .blackMove .mvT i{background:#000;border:1px solid #77736e}#moves .variation:not(:has(>.moveTurn)) .mvT{display:none}body.grv #moves .n{text-align:right}body.grv #moves .n[style]{grid-column:1/-1;text-align:left}
 body.grv #eng.noted #elines{visibility:visible}body.grv #movesSec{border-top:0;margin-top:0;padding-top:0}
 .grvGo{display:inline-flex;align-items:center;gap:3px;height:26px;min-height:0;margin-left:auto;padding:0 6px 0 10px;border:1px solid rgba(129,182,76,.5);border-radius:6px;background:rgba(129,182,76,.13);box-shadow:none;color:#a9d673;font-size:12px;line-height:1}.capr:has(.grvGo):not(.hasPl){height:28px}.op2 .grvGo{margin-right:44px}
-@media(orientation:landscape) and (min-height:501px) and (min-width:561px){#grvB{grid-column:2;grid-row:3;align-self:start}}
+/* a narrow column beside the board (a tablet on its side, a small window): the buttons go in two rows instead of on top of each other */@media(orientation:landscape) and (min-height:501px) and (min-width:561px){.wrap>#nav{flex-wrap:wrap}#nav>button{min-width:36px}.wrap>#acts>button,.wrap>#acts>.dm{min-width:92px}#grvB{grid-column:2;grid-row:3;align-self:start}}
 @media(max-height:500px) and (orientation:landscape){body.grv .wrap{grid-template-rows:minmax(0,1fr) auto auto}body.grv .left{grid-row:1/4}#grvB{grid-column:2;grid-row:3;margin-bottom:6px}#grvB button{min-height:36px;font-size:13.5px}}
 @media(orientation:portrait),(max-width:560px){#grvB{position:fixed;left:0;right:0;bottom:0;z-index:250;padding:8px 11px calc(8px + env(safe-area-inset-bottom));background:#211f1c;border-top:1px solid #34312d}body.grv .wrap{padding-bottom:calc(74px + env(safe-area-inset-bottom))}}
 @media(orientation:portrait) and (max-height:780px){body.grv #elines>:nth-child(n+2){display:none}body.grv #elines{min-height:0}}
@@ -4758,7 +4758,7 @@ const D={
 'Source: Lichess, all rated games, live.':'Fuente: Lichess, todas las partidas puntuables, en vivo.',
 'Source: built-in book, 16M Lichess games rated 1600+ plus 2.2M master and elite games. Moves played 14+ times.':'Fuente: libro integrado, 16M partidas de Lichess de 1600+ y 2,2M partidas de maestros y élite. Jugadas hechas 14+ veces.',
 'For full screen: tap':'Para pantalla completa: toca','then':'y luego','Share':'Compartir','Add to Home Screen':'Añadir a pantalla de inicio','Full screen':'Pantalla completa','Exit full screen':'Salir de pantalla completa',
-'Back one move':'Atrás una jugada','Forward one move':'Adelante una jugada','Go to start':'Ir al inicio','Go to last move':'Ir a la última jugada','Flip board':'Girar tablero','Install app':'Instalar app','Settings':'Ajustes','Dismiss':'Cerrar','Chess board':'Tablero',
+'Back one move':'Atrás una jugada','Forward one move':'Adelante una jugada','Go to start':'Ir al inicio','Go to last move':'Ir a la última jugada','Flip board':'Girar tablero','Flag this position':'Poner una bandera en esta posición','Change picture':'Cambiar foto','Install app':'Instalar app','Settings':'Ajustes','Dismiss':'Cerrar','Chess board':'Tablero',
 'Back (←)':'Atrás (←)','Forward (→)':'Adelante (→)','Start (Home)':'Inicio (Inicio)','End (End)':'Final (Fin)','Flip board (F)':'Girar tablero (F)','Clear the board and start over':'Limpiar el tablero y empezar de nuevo','Counts as a miss':'Cuenta como fallo',
 'Load this line':'Cargar esta línea','Resize the note':'Cambiar el tamaño de la nota','Connect your Lichess account to get much more opening line data: live moves from millions of Lichess games once the built-in book runs out.':'Conecta tu cuenta de Lichess para tener muchos más datos de aperturas: jugadas en vivo de millones de partidas de Lichess cuando se acaba el libro integrado.','Popular moves from 8.2 billion Lichess games instead of the built-in 18M, plus Elo and game mode filters.':'Jugadas populares de 8.200 millones de partidas de Lichess en vez de los 18M del libro, más filtros de Elo y modo de juego.','Show more':'Ver más','Show less':'Ver menos','Free and read-only. You can disconnect anytime.':'Gratis y solo de lectura. Puedes desconectarlo cuando quieras.','Continue to Lichess':'Continuar a Lichess','Cancel':'Cancelar','Import':'Importar','Paste lines here':'Pega las líneas aquí','Paste lines, a PGN or a Lichess study link':'Pega líneas, un PGN o un enlace de estudio de Lichess','Select all and copy this text.':'Selecciona todo y copia este texto.','Nothing to import.':'Nada que importar.','Paste lines or a PGN first.':'Primero pega líneas o un PGN.','Imported line':'Línea importada','Practice all lines of this opening':'Practicar todas las líneas de esta apertura','Live moves from Lichess once the built-in book runs out':'Jugadas en vivo de Lichess cuando se acaba el libro integrado'};
 Object.assign(D,{'Move marks':'Marcas de las jugadas','Appearance':'Apariencia','Lines & backup':'Líneas y copia','General':'General','Board colour':'Color del tablero','Green':'Verde','Brown':'Marrón','Blue':'Azul','Gray':'Gris','Purple':'Violeta','Classic':'Clásicas','Cubist':'Cubistas','Art Deco':'Art déco','Cathedral':'Catedral','Glass':'Cristal','Zombie':'Zombi','Christmas':'Navidad','Meat':'Carne','Words':'Palabras','Blindfold':'A ciegas','Letters and numbers on the edge':'Letras y números en el borde','Pieces slide when they move':'Las piezas se deslizan al mover','Epic checkmate animation':'Animación épica de jaque mate','When a game ends in checkmate':'Cuando una partida acaba en jaque mate','Knight checkmate':'Mate de caballo','Legal moves':'Movimientos legales','Tap a piece to see where it can go':'Al tocar una pieza, dónde puede ir','While playing':'Al jugar','Before each move is sent':'Antes de enviar cada jugada','Hides chat, captured pieces and Elo':'Oculta chat, capturas y Elo','Arrows on your turn':'Flechas en tu turno',"Arrows on the opponent's turn":'Flechas en el turno del rival','Evaluation bar':'Barra de evaluación','Who is winning, according to the engine':'Quién va ganando, según el motor','The best moves, above the board':'Las mejores jugadas, encima del tablero','Evaluation graph':'Gráfica de evaluación','Popular moves from':'Jugadas populares de','This app':'Esta app','Only Lichess':'Solo Lichess','18 million games included. With Lichess you get 8.2 billion and choose which ones to use.':'18 millones de partidas incluidas. Con Lichess tienes 8.200 millones y eliges cuáles usar.',"Only Lichess games are used, not the app's.":'Solo se usan partidas de Lichess, no las de la app.',"Lichess is not answering. These are the app's games.":'Lichess no responde. Estas son las partidas de la app.','Type of games':'Tipo de partidas','Elo of the players':'Elo de los jugadores','On your turn':'En tu turno',"On the opponent's turn":'En el turno del rival','Any':'Cualquiera','Add lines':'Añadir líneas','Text, PGN or a Lichess study':'Texto, PGN o estudio de Lichess','Copies them as text':'Las copia como texto','Export':'Exportar','One file with everything: lines, notes, games, puzzles, practices, progress and settings':'Un archivo con todo: líneas, notas, partidas, puzles, prácticas, progreso y ajustes','Restore a backup':'Recuperar una copia','Adds what is missing and brings its settings. Deletes nothing':'Añade lo que falte y pone sus ajustes. No borra nada','Open':'Abrir','To play online and use its popular moves':'Para jugar online y usar sus jugadas populares','Connect':'Conectar','Disconnect':'Desconectar','Popular moves from 8.2 billion Lichess games instead of the built-in 18M, and you choose the type of games and the Elo.':'Jugadas populares de 8.200 millones de partidas de Lichess en vez de los 18 millones de la app, y eliges el tipo de partidas y el Elo.','Free. You can disconnect anytime.':'Gratis. Puedes desconectarlo cuando quieras.','Game challenges':'Desafíos','Friend requests':'Solicitudes de amistad','Notifies you even with the app closed':'Aviso aunque la app esté cerrada','See':'Ver','Popular moves now come from Lichess':'Las jugadas populares ahora salen de Lichess'});
@@ -6540,7 +6540,7 @@ function completeRun(l){
   const errs=[...new Set([...d.mistakes,...d.peek])];
   d.cleanRun=!errs.length;dlog(l);if(!errs.length){clearMiss(l);round.clean++;}else errs.forEach(p=>{if(p<l.moves.length)addMiss(l,p);});
   d.roundOver=!poolLines().some(x=>!round.done.has(x.id));
-  setTimeout(()=>sfx(errs.length?'done':'good'),180);updDrillBtn();render();
+  mateThen(()=>sfx(errs.length?'done':'good'),180);/* not on top of a checkmate animation */updDrillBtn();render();
 }
 function drillStep(){
   const d=drill;if(!d||!round)return;
@@ -7557,7 +7557,9 @@ const unhide=()=>{};
   }catch{}
   /* a refresh keeps you where you were; the menu comes back with the phone's or browser's Back (see popstate below) */
   const reload=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type==='reload';
-  if(!window.__imp&&!['p','f','fr','state','code'].some(k=>q.has(k))&&!['u','profile'].some(k=>/^[A-Za-z0-9_]{3,20}$/.test(q.get(k)||''))){
+  /* opened by a link (invitation, profile, back from the Lichess login, something shared): no menu at first, but Back works as always */
+  const link=!!window.__imp||['p','f','fr','state','code'].some(k=>q.has(k))||['u','profile'].some(k=>/^[A-Za-z0-9_]{3,20}$/.test(q.get(k)||''));
+  {
     const es=LANG==='es',board=$('#landBoard'),links=$('#landLinks');
     $('#landTitle span').textContent=es?'Aperturas':'Opening Trainer';
     board.setAttribute('aria-label',es?'Abrir tablero':'Open board');
@@ -7707,7 +7709,8 @@ const unhide=()=>{};
       if(!menu.open){window.closeAllTabs&&window.closeAllTabs();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu(1);}}
     addEventListener('pageshow',e=>{if(!e.persisted)return;if(rootFlag())rootArrive();else exitStart();});
     const navType=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
-    if(reload){if(!(history.state&&history.state.lb))lbPush(1);unhide();}else if(navType==='back_forward'&&rootFlag()){unhide();showMenu(1);}
+    if(link){unhide();setTimeout(()=>{if(!(history.state&&history.state.lb))lbPush(1);},0);}/* later: the link is first taken out of the address */
+    else if(reload){if(!(history.state&&history.state.lb))lbPush(1);unhide();}else if(navType==='back_forward'&&rootFlag()){unhide();showMenu(1);}
     else if(navType==='back_forward'&&APP){unhide();exitStart();}
     else if(APP&&navigation.currentEntry.index>0&&rootGo()){unhide();}
     else if(resume){if(!(history.state&&history.state.lb))lbPush(1);unhide();}/* straight into the game you left */
@@ -7747,6 +7750,7 @@ const unhide=()=>{};
       if(window.gmWatching&&window.gmWatching())return tap('#onClose');
       if(PG.length>1||(PG.length&&v('#onOv'))){pgBack();return stay();}
       if(v('#onOv')&&window.onDailyBack&&window.onDailyBack())return stay();
+      if(window.onOverBack&&window.onOverBack())return stay();/* a finished game: out of it, like Esc */
       if(v('#onOv')&&$('#onOv').classList.contains('inGame'))return stay();
       if(v('#onOv')&&window.onPlayBack&&window.onPlayBack())return stay();
       if(window.drillOn&&window.drillOn()&&(window.navCur?window.navCur():'home')==='home'&&!PG.length){window.drillExitAsk();return stay();}/* a game is running: Back does not leave it */
@@ -7819,6 +7823,8 @@ function botEnd(){BOT.on=false;BOT.id=null;BOT.ask++;BOT.f=null;BOT.go=false;BOT
 const shown=q=>{const x=$(q);return !!x&&!x.hidden;},onBoard=()=>!PG.length&&!['#treeOv','#viOv','#pzOv','#onOv','#learn'].some(shown);
 /* for Esc and for the phone's Back (popstate): closes what lies on top, alone. false = nothing there */
 function topBack(){
+  if(EPM.busy){window.MATE.end();return true;}
+  {const e=document.querySelector('.epic:not(.out)');if(e){e.click();return true;}}/* VICTORY / DEFEAT / DRAW */
   if(engShut())return true;
   if(shown('#cropOv')){$('#cropNo').click();return true;}
   if(shown('#dxOv')){$('#dxNo').click();return true;}
@@ -7832,7 +7838,7 @@ function topBack(){
   if(shown('#anaBar')){$('#anaGo').click();return true;}
   if(!drill&&!GRV.on&&lbBack())return true;
   return false;}
-addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||$('#landing')?.open||window.MATE?.busy()||document.querySelector('.epic'))return;
+addEventListener('keydown',e=>{if(e.key!=='Escape'||e.isComposing||$('#landing')?.open||window.MATE?.busy())return;
   const did=()=>{e.preventDefault();e.stopImmediatePropagation();};
   if(e.repeat||topBack())return did();
   if(['#noteOv','#pzHist','#repOv'].some(shown)||!onBoard()||e.target.closest?.('textarea,input:not([type=checkbox]):not([type=range])'))return;
@@ -8029,7 +8035,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function apply(u){const m=PZ.g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});PZ.last=[m.from,m.to];snd(m);return m;}
   function rate(win){if(!win&&PZ.p.my)PZ.p.miss=true;if(PZ.rated)return;PZ.rated=true;const K=pzN<20?40:20,e=1/(1+Math.pow(10,(PZ.p.r-pzR)/400)),d=K*((win?1:0)-e);pzR=Math.max(100,pzR+d);pzN++;
     ls.set('ot.pzR',String(Math.round(pzR)));ls.set('ot.pzN',String(pzN));logP(win?'ok':'no',Math.round(pzR));showR(d);}
-  function info(){const p=PZ.p;if(p.my){myInfo();return;}$('#pzInfo').innerHTML=`${L('Puzzle Elo','Elo de puzles')} <b>${p.r}</b> · ${p.th.map(nice).map(esc).join(', ')}${p.op?`<br>${esc(p.op)}`:''}<br><a href="https://lichess.org/training/${esc(p.id)}" target="_blank" rel="noopener">lichess.org/training/${esc(p.id)}</a>`;}
+  function info(){const p=PZ.p;if(p.my){myInfo();return;}$('#pzInfo').innerHTML=`${L('Puzzle Elo','Elo de puzles')} <b>${p.r}</b> · ${(p.th||[]).map(nice).map(esc).join(', ')}${p.op?`<br>${esc(p.op)}`:''}<br><a href="https://lichess.org/training/${esc(p.id)}" target="_blank" rel="noopener">lichess.org/training/${esc(p.id)}</a>`;}
   /* Before the puzzle is done: ‹ › step back through the moves played so far (view only); a tap on the board returns to the live position. */
   function vwUI(){if(PZ.an)return;const a=$('#pzAPrv'),n=$('#pzANxt'),on=!!PZ.p&&!PZ.done;a.hidden=n.hidden=!on;if(!on)return;
     const v=PZ.vw==null?PZ.step:PZ.vw;a.disabled=v<=0;n.disabled=PZ.vw==null;}
@@ -9672,7 +9678,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       <div class="frL">${a.length?a.map(f=>`<button class="frI" data-fid="${f.id}">${av(f,frOn.has(f.id))}<span class="nm"><b>${esc(f.name||'?')}</b><small>${['bullet','blitz','rapid'].map(k=>RN[k]+' '+(f.rt&&f.rt[k]?f.rt[k].r:1200)).join(' · ')}</small></span></button>`).join(''):(inn.length||out.length?'':`<div class="frE">${L('No friends yet. Add someone by username.','Aún no tienes amigos. Añade a alguien por su usuario.')}</div>`)}</div>
       ${sug.length?`<div class="frH">${L('From Lichess','De Lichess')}</div>`+sug.map(f=>`<div class="frP">${av({name:f.user},false)}<span class="nm"><b>${esc(f.user)}</b><small>${L('On Lichess: ','En Lichess: ')}${esc(f.li)}</small></span><button class="pri" data-sug="${esc(f.fid)}">${L('Add','Añadir')}</button></div>`).join(''):''}`;
     $('#frIn').value=keep;$('#frMsg').textContent=msg;
-    const cp=(t,b)=>{try{navigator.clipboard.writeText(t);const o=b.textContent;b.textContent=L('Copied','Copiado');setTimeout(()=>b.textContent=o,1200);}catch(e){}};
+    const cp=async(t,b)=>{if(b.dataset.w)return;const ok=await copyText(t),o=b.textContent;b.dataset.w=1;b.textContent=ok===false?L('Could not copy','No se pudo copiar'):L('Copied','Copiado');setTimeout(()=>{b.textContent=o;delete b.dataset.w;},1200);};
     if($('#frCc'))$('#frCc').onclick=e=>cp(frId,e.currentTarget);$('#frCl').onclick=e=>cp(mine||frUrl(),e.currentTarget);
     if($('#frCodeLink'))$('#frCodeLink').onclick=e=>cp(frUrl(),e.currentTarget);
     if($('#frSh'))$('#frSh').onclick=()=>{navigator.share({title:'Chess',text:L('Add me as a friend','Añádeme como amigo'),url:frUrl()}).catch(()=>{});};
@@ -10166,6 +10172,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function close(){AN=null;if(G?.watch)G=null;ov.classList.remove('watch','watchNoClk');ov.querySelector('.tbar b').textContent=L('Play','Jugar');if(G?.bot&&G.over)G=null;if(G?.p2p&&G.over){p2Stop();G=null;}else if(P2.host&&!P2.S){p2Stop();frInv=null;}ov.hidden=true;document.body.style.overflow='';if(evCtl){evCtl.abort();evCtl=null;}if(seekCtl){seekCtl.abort();seekCtl=null;seekC=null;}chDrop();frLi=null;liAll=false;stopGame(false);view='lobby';
     scrollTo(0,0);document.querySelectorAll('.side-col,.wrap').forEach(e=>e.scrollTop=0);}
   window.onDailyBack=()=>{if(ov.hidden||!isDaily())return false;if(AN&&AN.cond&&(AN.mv.length||AN.set!=null))anList();else if(AN)anStop();else if(G.pend)pendUndo();else leaveDaily();return true;};
+  window.onOverBack=()=>{if(ov.hidden||!G||!G.over||AWAY)return false;close();return true;};
   window.onPlayBack=()=>{if(ov.hidden||(G&&!G.over))return false;if(view==='tc'){view=sc.back||'lobby';ui();return true;}if(view==='direct'){p2Stop();frInv=null;view='lobby';ui();return true;}if(view==='bot'){view='lobby';ui();return true;}if(view==='li'){liLeave();ui();return true;}return false;};
   $('#bOnline').onclick=open;$('#onClose').onclick=()=>{/* daily game: Back goes analysis → game → Play screen, like the phone's Back */if(p2Home())return;if(window.onDailyBack&&window.onDailyBack())return;if(G&&!G.over){say(L('Game in progress: resign or finish it first.','Partida en curso: ríndete o termínala primero.'));return;}close();G=null;};
   /* Esc: one step back, like the Back button; in a live game, nothing */

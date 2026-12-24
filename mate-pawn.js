@@ -702,7 +702,7 @@ const rgb=(()=>{const x=document.createElement('canvas').getContext('2d',{willRe
 function setup(o,cols,cols0,n){S={me:o.me,f:o.f,g:o.g,k:o.k,kp:(o.me[0]==='w'?'b':'w')+'K',cap:o.cap,pos:o.pos};plan();E3.sq=cols0.flat();const plain=cols.map((c,i)=>cols0[((i%8)+(i>>3))%2]);
   PT.paint(E3.board('start',n),n,o.drag?cols:plain,[...o.pos,...(o.cap?[o.cap]:[]),[o.me,o.drag?o.g:o.f]]);PT.paint(E3.board('end',n),n,cols,[...o.pos,[o.me,o.g]],o.k);}
 /* a pawn that gives the check itself: the king is one step away on its diagonal. Not one that becomes another piece */
-function can(o){if(!OK||slowPC||A||o.pr||o.from===o.to||E3.gl.isContextLost())return false;const me=o.after[o.to];if(me?.[1]!=='P')return false;const w=me[0]==='w',K=Object.keys(o.after).find(s=>o.after[s]===(w?'b':'w')+'K');return !!K&&Math.abs(K.charCodeAt(0)-o.to.charCodeAt(0))===1&&K[1]-o.to[1]===(w?1:-1);}
+function can(o){if(!OK||slowPC||A||o.ctx&&!REC/* its sound is not ready yet */||o.pr||o.from===o.to||E3.gl.isContextLost())return false;const me=o.after[o.to];if(me?.[1]!=='P')return false;const w=me[0]==='w',K=Object.keys(o.after).find(s=>o.after[s]===(w?'b':'w')+'K');return !!K&&Math.abs(K.charCodeAt(0)-o.to.charCodeAt(0))===1&&K[1]-o.to[1]===(w?1:-1);}
 function end(){if(!A)return;const a=A;A=null;cancelAnimationFrame(raf);a.el.style.visibility='';a.el.classList.add('km');cvs.style.pointerEvents='none';
   const hide=()=>{if(A)return;cvs.style.display='none';/* the memory goes back until the next one */cvs.width=cvs.height=1;E3.free();};
   /* the real board is already as the last frame: a short fade hides what little changes */
@@ -714,7 +714,7 @@ function stage(el,o){const r=el.getBoundingClientRect(),sq=[...el.querySelectorA
   const m=sq[0].dataset.s==='h1'?-1:1,xy=s=>[(s.charCodeAt(0)-97-3.5)*m,(8-s[1]-3.5)*m],me=o.after[o.to],B=o.before||{},K=Object.keys(o.after).find(s=>o.after[s]===(me[0]==='w'?'b':'w')+'K');if(!K)return false;
   const cs=getComputedStyle(document.documentElement),V=n=>rgb(cs.getPropertyValue(n).trim()),c0=[V('--lt'),V('--dk')],cl=[V('--lastl'),V('--lastd')],cols=sq.map(e=>(e.classList.contains('last')?cl:c0)[+e.classList.contains('d')]);
   const co=[...el.querySelectorAll('.co')].filter(e=>e.offsetParent).map(e=>{const b=e.getBoundingClientRect(),s=getComputedStyle(e);return[e.textContent,+((b.x+b.width/2-r.x)/r.width).toFixed(4),+((b.y+b.height/2-r.y)/r.height).toFixed(4),+(parseFloat(s.fontSize)/r.width).toFixed(4),s.fontWeight,s.fontFamily,s.color];});PT.labels(co);
-  size(r);setup({me,f:xy(o.from),g:xy(o.to),k:xy(K),pos:Object.entries(o.after).filter(([s])=>s!==o.to).map(([s,p])=>[p,xy(s)]),cap:!o.drag&&B[o.to]&&B[o.to][0]!==me[0]?[B[o.to],xy(o.to)]:null,drag:!!o.drag},cols,c0,r.width*(devicePixelRatio||1)>1150?2048:1024);return true;}
+  size(r);setup({me,f:xy(o.from),g:xy(o.to),k:xy(K),pos:Object.entries(o.after).filter(([s])=>s!==o.to).map(([s,p])=>[p,xy(s)]),cap:o.drag?null:B[o.to]&&B[o.to][0]!==me[0]?[B[o.to],xy(o.to)]:/* in passing */o.from[0]!==o.to[0]&&B[o.to[0]+o.from[1]]?[B[o.to[0]+o.from[1]],xy(o.to[0]+o.from[1])]:null,drag:!!o.drag},cols,c0,r.width*(devicePixelRatio||1)>1150?2048:1024);return true;}
 /* same call as MATE.play: el = the board, already redrawn; o = {from,to,before,after,drag,pr,ctx,chord,onEnd} */
 function play(el,o){try{if(!stage(el,o))return false;draw(E3,.001);}catch(e){console.warn('mate-pawn',e);return false;}
   if(o.ctx)way();A={el,onEnd:o.onEnd,t:0};const a=A;cvs.getAnimations().forEach(x=>x.cancel());const host=el.closest('dialog[open]')||document.body;if(cvs.parentNode!==host)host.append(cvs);cvs.style.display='block';cvs.style.pointerEvents='auto';el.style.visibility='hidden';
@@ -747,7 +747,7 @@ const calm=()=>!A&&!document.hidden&&!E3.gl.isContextLost();
 /* waits for the graphics card without stopping the app */
 const fence=()=>new Promise(r=>{const g=E3.gl,s=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();const f=()=>{if(g.isContextLost()||g.clientWaitSync(s,0,0)!==g.TIMEOUT_EXPIRED){g.deleteSync(s);r();}else setTimeout(f,1);};f();});
 async function init(IMG,set,idle){if(busy)return busy;return busy=(async()=>{try{
-  if(A)return;if(!E3||E3.gl.isContextLost()){OK=false;setNow=null;cvs?.remove();cvs=document.createElement('canvas');cvs.id='matePw';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();});document.body.append(cvs);
+  if(A)return;if(!E3||E3.gl.isContextLost()){OK=false;setNow=null;cvs?.remove();cvs=document.createElement('canvas');cvs.id='matePw';cvs.width=cvs.height=1;cvs.style.cssText='position:fixed;left:0;top:0;width:100%;height:100%;z-index:2147483000;display:none;touch-action:none';cvs.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();end();});cvs.addEventListener('webglcontextlost',()=>{OK=false;end();dispatchEvent(new Event('mate-lost'));});document.body.append(cvs);
     await idle();E3=await Engine(cvs,HORSE,idle);PT=Painter(E3.gl);await idle();}
   if(setNow!==set){OK=false;PT.atlas(IMG);setNow=set;await idle();}
   if(!OK){    const k=(()=>{try{return localStorage.getItem(KEY)||'';}catch(e){return'';}})();
@@ -766,4 +766,4 @@ async function init(IMG,set,idle){if(busy)return busy;return busy=(async()=>{try
  }catch(e){console.warn('mate-pawn',e);}finally{busy=null;}})();}
 /* draws one moment of a mate, for the tests */
 const seek=(el,o,t)=>{cancelAnimationFrame(raf);if(!S||S.el!==el||S.key!==o.from+o.to){if(!stage(el,o))return false;S.el=el;S.key=o.from+o.to;}document.body.append(cvs);cvs.style.display='block';el.style.visibility='hidden';draw(E3,t);E3.gl.finish();return true;};
-export const PAWN={init,can,play,end,seek,busy:()=>!!A,get ok(){return OK&&!slowPC;},TL,info:()=>({PX,smp:E3?.smp,HZ,STEP,slowPC,tuned,THIN,snd:!!REC,out:AX&&{state:AX.state,late:AX.outputLatency,ax:AX}})};
+export const PAWN={init,can,play,end,seek,busy:()=>!!A,get ok(){return OK&&!slowPC;},/* nothing left to get ready */get done(){return OK&&!!REC;},TL,info:()=>({PX,smp:E3?.smp,HZ,STEP,slowPC,tuned,THIN,snd:!!REC,out:AX&&{state:AX.state,late:AX.outputLatency,ax:AX}})};
