@@ -4286,7 +4286,7 @@ function sqName(br,bc){return 'abcdefgh'[bc]+(8-br);}
 const boardEl=$('#board');
 function canMove(g){
   if(drill) return !drill.done&&!drill.busy&&g.turn()===drill.side&&drill.status!=='wrong';
-  return !endAt(ply);
+  return !g.isCheckmate()&&!g.isStalemate();/* a draw by repetition, 50 moves or material is only said, not enforced: analysis goes on, as on Lichess */
 }
 let premoves=[]; // queued premoves, no limit
 function vBoard(g){ // board with the queued premoves applied (geometry only)
