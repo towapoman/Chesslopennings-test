@@ -17,6 +17,23 @@
 <script>if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!had||done)return;done=true;/* Never reload under the user's hands: offer a Refresh pill, and reload on its own only while the app is in the background. */const go=()=>location.reload();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')go();});const t=document.createElement('div');t.id='updPill';t.innerHTML='<span>New version ready</span><button>Refresh</button>';t.querySelector('button').onclick=go;(document.body?Promise.resolve():new Promise(r=>addEventListener('DOMContentLoaded',r))).then(()=>document.body.appendChild(t));});addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{r.update();const up=()=>{if(document.visibilityState==='visible')r.update().catch(()=>{});};document.addEventListener('visibilitychange',up);addEventListener('focus',up);setInterval(up,60000);}).catch(()=>{}));}</script>
 <title>Opening trainer</title>
 <script>(function(){if(!/\/Chesslopennings-test(\/|$)/i.test(location.pathname))return;var m=document.querySelector('link[rel="manifest"]');if(m)m.href='manifest-test.webmanifest';var a=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(a)a.content='Test';var c=document.querySelector('meta[name="theme-color"]');if(c)c.content='#1d4e89';document.title='Opening trainer test';var P='tst.',g=Storage.prototype.getItem,s=Storage.prototype.setItem,r=Storage.prototype.removeItem;Storage.prototype.getItem=function(k){return g.call(this,P+k)};Storage.prototype.setItem=function(k,v){return s.call(this,P+k,v)};Storage.prototype.removeItem=function(k){return r.call(this,P+k)};})();</script>
+<script>/* Installed app: the phone can stack a new copy on older ones, and the phone's Back can land on an older copy. Then go straight to the
+   first one, in ONE jump and before the rest of the page is read. Never step back entry by entry: once the phone has closed the app, each entry is a
+   whole page load, up to 20 in a row, with the loading bar starting over each time. ot.root = "this load is that jump arriving". */
+(function(){var N=window.navigation,K='ot.root',go=window.APPNAV={app:false,arrived:false,jumped:false,jump:function(){
+    var c=N.currentEntry,f=N.entries()[0];if(!c||!f||c.index<1||f.sameDocument)return false;
+    try{sessionStorage.setItem(K,'1');}catch(e){return false;}
+    var h=document.documentElement.style,back=function(){go.flag();go.jumped=false;h.visibility='';};go.jumped=true;h.visibility='hidden';
+    try{N.traverseTo(f.key).finished.catch(back);}catch(e){back();return false;}
+    setTimeout(function(){if(go.jumped)back();},5000);return true;},
+  flag:function(){try{var f=sessionStorage.getItem(K);sessionStorage.removeItem(K);return !!f;}catch(e){return false;}}};
+  if(!N||!N.currentEntry||!['standalone','fullscreen','minimal-ui'].some(function(m){return matchMedia('(display-mode: '+m+')').matches;}))return;
+  go.app=true;
+  var t=(performance.getEntriesByType('navigation')[0]||{}).type,flag=go.flag();
+  if(t==='back_forward'){if(flag){go.arrived=true;return;}
+    /* reopened by the phone, nothing was open before: stay on this entry */if(!(N.activation&&N.activation.from))return;}
+  else if(t!=='navigate')return;
+  if(!/[?&](p|f|fr|state|code|u|profile|imp|dly)=/.test(location.search))go.jump();})();</script>
 <meta name="claude:search" content="A plain chess opening trainer. Play moves on a board with full chess rules, see the most popular replies from strong players' games with win, draw and loss rates, save your lines and drill them from either side. Dark charcoal page with a green and cream board and coordinates inside the edge squares, like an opening explorer or repertoire builder.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -7713,35 +7730,18 @@ const unhide=()=>{};
       });
     }
     }
-    /* Android can open the installed app as a new copy on top of an older one in the same window. Back from the
-       menu would then land on the old copy (its board). An old copy shown by Back hides itself and keeps going back
-       until the app closes; if there is nothing before it, it shows its menu. Installed app only, never in a browser tab. */
-    const APP=['standalone','fullscreen','minimal-ui'].some(m=>matchMedia('(display-mode: '+m+')').matches)&&!!window.navigation;
-    let exiting=false;const exitOn=()=>exiting;
-    function exitStep(){
-      if(navigation.canGoBack){history.back();return;}
-      /* nothing before this copy: try to close the app; if the phone does not allow it, show the menu (Back then quits) */
-      try{window.close();}catch(e){}
-      setTimeout(()=>{exiting=false;document.documentElement.style.visibility='';
-        if(!menu.open){const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu(1);}},250);
-    }
-    function exitStart(){if(!APP)return;exiting=true;document.documentElement.style.visibility='hidden';exitStep();}
-    /* Opening from the icon can add a new copy after older ones. The new copy moves the app to the first entry
-       (the older ones are left ahead and dropped on the next step), so Back from the menu quits the app at once. */
-    const RK='ot.root',rootFlag=()=>{try{const f=sessionStorage.getItem(RK);sessionStorage.removeItem(RK);return !!f;}catch(e){return false;}};
-    function rootGo(){const first=navigation.entries()[0];if(!first||first.key===navigation.currentEntry.key)return false;
-      try{sessionStorage.setItem(RK,'1');}catch(e){return false;}
-      document.documentElement.style.visibility='hidden';
-      const t=navigation.traverseTo(first.key);(t&&t.finished||Promise.resolve()).catch(()=>{rootFlag();document.documentElement.style.visibility='';showMenu(1);});
-      return true;}
-    function rootArrive(){document.documentElement.style.visibility='';exiting=false;
+    /* Older copies of the installed app in the same window: see APPNAV at the top of the page */
+    const AN0=window.APPNAV;
+    function rootArrive(){AN0.jumped=false;document.documentElement.style.visibility='';curN=history.state&&history.state.lb?(history.state.n||1):0;toMenuEntry();
       if(!menu.open){window.closeAllTabs&&window.closeAllTabs();const h=$('#appNav [data-tab=home]');if(h&&!h.classList.contains('on'))h.click();showMenu(1);}}
-    addEventListener('pageshow',e=>{if(!e.persisted)return;if(rootFlag())rootArrive();else exitStart();});
+    addEventListener('pageshow',e=>{if(e.persisted&&AN0.app&&(AN0.flag()||!AN0.jump()))rootArrive();});
     const navType=(performance.getEntriesByType&&performance.getEntriesByType('navigation')[0]||{}).type;
     if(link){unhide();setTimeout(()=>{if(!(history.state&&history.state.lb))lbPush(1);},0);}/* later: the link is first taken out of the address */
-    else if(reload){if(!(history.state&&history.state.lb))lbPush(1);unhide();}else if(navType==='back_forward'&&rootFlag()){unhide();showMenu(1);}
-    else if(navType==='back_forward'&&APP){unhide();exitStart();}
-    else if(APP&&navigation.currentEntry.index>0&&rootGo()){unhide();}
+    else if(reload){if(!(history.state&&history.state.lb))lbPush(1);unhide();}
+    else if(AN0.jumped){showMenu(1);document.documentElement.style.visibility='hidden';}/* this copy is going away */
+    /* reopened by the phone, or the first copy: this entry becomes the menu's, with nothing loaded again */
+    else if(AN0.app&&navType==='back_forward'){if(curN){try{history.replaceState(null,'');}catch(e){}curN=0;}
+      if(resume&&!AN0.arrived){lbPush(1);unhide();}else showMenu(1);}
     else if(resume){if(!(history.state&&history.state.lb))lbPush(1);unhide();}/* straight into the game you left */
     else showMenu(1);
     /* the menu fades back in over a tab that was opened from it, then the board is put back underneath */
@@ -7757,7 +7757,7 @@ const unhide=()=>{};
     /* The phone's or browser's Back. In the app there is one history entry ({lb:1}) above the menu's; each Back
        lands on the menu's entry and this decides: close what is open on top, or go back to where the tab was
        opened from (board or menu), or from the board to the menu. Staying in the app puts the entry back. */
-    addEventListener('popstate',()=>{if(exitOn()){exitStep();return;}
+    addEventListener('popstate',()=>{
       const st=history.state,k=st&&st.lb?(st.n||1):0;
       if(skipPop){skipPop--;curN=k;return;}
       /* Forward: nothing to do */
