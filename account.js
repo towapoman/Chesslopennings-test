@@ -8,7 +8,9 @@ const CFG={
   messagingSenderId:'282436514220',
   appId:'1:282436514220:web:89629e28c0096ebd9cca09'
 };
-const APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
+/* The test app uses the main app's account data, name and public profile (owner's choice: everything the same in both). Only notifications
+   are apart, because each installed app has its own. The old apps/test data stays in the cloud, unused; 'test' is still looked up for others. */
+const APP='main',PUSH_APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
 const SKIP=new Set(['ot.liGm','ot.engM','ot.lvEnd','ot.anPart','ot.anOp','ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liCl','ot.liOff','ot.liFr','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
 const PROFILE_KEYS=new Set(['ot.prof','ot.games','ot.rating','ot.pzR','ot.pzHist','ot.fid','ot.handle']);
 const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch(e){return en;}};
@@ -21,7 +23,7 @@ let profileTimer=0,profileDue=0,profileWrite=null,publishedProfile='';
    vals = key -> value, from the account's listener and from our own finished writes; known = the server has answered. */
 let cloud={vals:new Map(),was:new Map(),bad:new Map(),tries:0,known:false,busy:false,again:false},pushFirst=0,retryT=0;
 
-function norm(k){k=String(k||'');return k.startsWith('tst.')?k.slice(4):k;}
+function norm(k){return String(k||'');}
 function syncable(k){k=norm(k);return k.startsWith('ot.')&&!SKIP.has(k)&&k.length<80&&!k.includes('/');}
 function stamps(){try{const o=JSON.parse(localStorage.getItem('ot.accT')||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
 function stamp(k,t){const o=stamps();o[k]=t;try{localStorage.setItem('ot.accT',JSON.stringify(o));}catch(e){}}
@@ -757,10 +759,10 @@ async function cancelReq(toUid){
 function pushCol(app,uid){return fb.collection(db,'push',app,'u',uid,'d');}
 async function pushSave(id,sub){
   if(!user||!db)return false;
-  await fb.setDoc(fb.doc(pushCol(APP,user.uid),id),{...sub,t:Date.now()});
+  await fb.setDoc(fb.doc(pushCol(PUSH_APP,user.uid),id),{...sub,t:Date.now()});
   return true;
 }
-async function pushDrop(id){if(user&&db)await fb.deleteDoc(fb.doc(pushCol(APP,user.uid),id));}
+async function pushDrop(id){if(user&&db)await fb.deleteDoc(fb.doc(pushCol(PUSH_APP,user.uid),id));}
 async function pushDevices(uid,kind){
   if(!user||!await waitDb())return [];
   /* one app is enough: someone who uses both would get the invite twice */
