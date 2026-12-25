@@ -656,7 +656,8 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 .ogC{display:flex;gap:12px;padding:10px;background:#2b2926;border:1px solid #3a3733;border-radius:12px}.ogC .tpB{width:118px;flex:none;align-self:flex-start;border-radius:6px;overflow:hidden}
 .ogI{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:14px}.ogI b{line-height:1.25;overflow-wrap:anywhere}.ogI em{font-style:normal;font-weight:800;white-space:nowrap}.ogI em.r{color:#ff9b90}.ogI em.g{color:#a5d474}.ogI small{color:var(--mut)}.ogA{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}.ogA button{margin:0}
 .ogCc{align-self:center;margin:0;min-height:44px}
-.ogP{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700}.ogP div{flex:1;height:10px;border-radius:5px;background:#3a3733;overflow:hidden}.ogP i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .3s}
+#ogBody .ogW1{padding:12px 14px;border-radius:12px;background:#23211e;border-left:4px solid var(--acc)}.ogW1 b{font-size:16px}.ogW1 p{margin:4px 0 0;font-size:15px;line-height:1.45}.ogW1 em{font-style:normal;font-weight:800}.ogW1 em.r{color:#ff9b90}.ogW1 em.g{color:#a5d474}
+.ogL{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}.ogL .ogC{margin:0;align-items:center;text-align:left;font-weight:500;color:var(--ink);box-shadow:none;position:relative;padding-right:30px}.ogL .ogC:hover{border-color:var(--acc)}.ogL .ogC .tpB{width:92px;align-self:center}.ogL .ogC::after{content:'';position:absolute;right:14px;top:50%;width:8px;height:8px;margin-top:-5px;border:solid #8b8987;border-width:2px 2px 0 0;transform:rotate(45deg)}
 .ogT{display:flex;flex-direction:column;gap:12px}.ogB{position:relative;flex:none;border-radius:8px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;width:min(100%,calc(100dvh - 430px));min-width:min(100%,270px);align-self:center;justify-self:center}
 .ogB i{position:relative;cursor:pointer}.ogB i.lit{background-color:var(--lastl)}.ogB i.d.lit{background-color:var(--lastd)}.ogB i.no{background-color:#e0685c!important}.ogB i.up{background-image:none!important}.ogB i.dot{background-image:radial-gradient(circle,#0003 24%,#0000 26%)}.ogB i.cap{box-shadow:inset 0 0 0 4px #0003}
 .ogB i::before,.ogB i::after{position:absolute;font:700 10px/1 system-ui;color:var(--dk);pointer-events:none}.ogB i.d::before,.ogB i.d::after{color:var(--lt)}.ogB i[data-r]::before{content:attr(data-r);left:3px;top:3px}.ogB i[data-f]::after{content:attr(data-f);right:3px;bottom:2px}
@@ -6443,8 +6444,8 @@ async function lbGame(x){const t=x.textContent;x.disabled=true;x.textContent=LI2
 /* ---------- your openings in your games: where you left your saved lines, what your rivals play that you have no line for, and how each opening
    goes for you. Games: the app's (not against the computer), the imported ones, chess.com's list and, with Lichess connected, your last 200
    there (ot.liGm, this device only). ---------- */
-/* The page is one task at a time: a position of a real game where you did not play your saved move, and you play it on the board there.
-   r = the round (at most 5): q the places left, n how many it began with, ok how many are fixed, st = ask | show (the move is shown) | right, touched.
+/* The page explains itself in a few words and lists the places of your real games where you did not play your saved move. You pick one, and play that
+   move on its board. r = the one picked (null = the list): x the place, st = ask | show (the move is shown) | right. y = where the list was.
    A place fixed without help is kept in ot.ogFix (position -> when) and only comes back if a later game goes wrong there again. */
 var OG={n:0,li:null,on:false,bad:[],gap:[],G:[],fam:[],r:null,op:new Set(),sel:null};
 const ogFixed=()=>{try{const o=JSON.parse(localStorage.getItem('ot.ogFix')||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}};
@@ -6471,7 +6472,7 @@ async function ogLi(){if(!LI.tok||OG.on||OG.li&&OG.li.tk===LI.tok.slice(-6)&&Dat
       const w=g.players?.white?.user?.name||'?',c=w.toLowerCase()===u.toLowerCase()?'w':'b';list.push({i:g.id,t:g.createdAt,c,r:g.winner==='white'?'1-0':g.winner==='black'?'0-1':'1/2-1/2',m:g.moves.split(' ').slice(0,OG_PLY).join(' ')});}
     if(LI.tok!==tok)return false;OG.li={u,tk:tok.slice(-6),at:Date.now(),list};try{localStorage.setItem('ot.liGm',JSON.stringify(OG.li));}catch(e){}return true;}
   catch(e){return false;}finally{OG.on=false;}}
-async function ogOpen(){$('#ogT').textContent=LI2('Fix my opening mistakes','Corregir mis errores');OG.r=null;OG.op.clear();pgOpen('#ogOv');ogRun();
+async function ogOpen(){$('#ogT').textContent=LI2('Fix my opening mistakes','Corregir mis errores');OG.r=null;OG.all=false;OG.op.clear();pgOpen('#ogOv');ogRun();
   if(!LB.ix)lbFile('index').then(ix=>{LB.ix=ix;if(!$('#ogOv').hidden)ogRun(true);}).catch(()=>{});
   const n=CC.t,more=await Promise.all([ogLi(),ccUser()?ccLoad().then(()=>CC.t!==n,()=>false):false]);if(more.some(Boolean)&&!$('#ogOv').hidden)ogRun(true);}
 /* works in slices: hundreds of games on a slow phone never stop the app */
@@ -6501,9 +6502,7 @@ async function ogRun(quiet){const me=++OG.n,b=$('#ogBody');if(!quiet)b.innerHTML
   /* played right in a later game, or fixed here after it: not shown */
   OG.bad=BAD.map(([x,g])=>[last(x),g]).filter(([x,g])=>!(g>x.t)&&!((fx[x.k]||0)>x.t)).map(x=>x[0]).sort(byN);
   OG.gap=GAP.map(last).sort(byN).slice(0,6);OG.G=all;OG.fam=FAM.sort((a,b)=>b.n-a.n).slice(0,14);
-  /* a round already begun is not changed under your fingers */
-  if(!OG.r||!OG.r.touched)ogRound();ogUI();}
-function ogRound(){OG.sel=null;const q=OG.bad.slice(0,5);OG.r={q,n:q.length,ok:0,st:'ask',touched:false,msg:''};}
+  ogUI();}
 /* a move in words: "Knight to f6", "Pawn takes d5" */
 function ogSay(p,san){let m=null;try{m=new Chess(mkWalk().to(p).fen()).move(san);}catch(e){}if(!m)return san;if(/^O-O/.test(san))return LI2('Castle','Enroque');
   const n={p:['Pawn','Peón'],n:['Knight','Caballo'],b:['Bishop','Alfil'],r:['Rook','Torre'],q:['Queen','Dama'],k:['King','Rey']}[m.piece];return LI2(n[0]+(m.captured?' takes ':' to '),n[1]+(m.captured?' captura en ':' a '))+m.to;}
@@ -6516,18 +6515,22 @@ function ogBoard(p,side,ar,lit=[]){const g=new Chess(mkWalk().to(p).fen()),bd=g.
   return `<div class="tpB ogB" id="ogB" role="img" aria-label="${LI2('Board','Tablero')}">${h}<svg viewBox="0 0 8 8" aria-hidden="true">${a}</svg></div>`;}
 const ogMvs=(p,L)=>{const f=mkWalk().to(p).fen();return L.map(s=>{try{return new Chess(f).move(s);}catch(e){return null;}}).filter(Boolean);};
 /* the task: one position, one question, one button */
-function ogTask(){const L=LI2,r=OG.r,x=r.q[0];
-  if(!x)return `<div class="ogEnd"><i>✓</i><b>${r.n?L(r.n===1?'Mistake fixed!':`${r.n} mistakes fixed!`,r.n===1?'¡Error corregido!':`¡${r.n} errores corregidos!`):L('No mistakes to fix','No hay errores que corregir')}</b><span>${OG.bad.length?L(`You have ${OG.bad.length} more.`,`Te quedan ${OG.bad.length} más.`):r.n?L('That is all of them. Play more games and come back.','No queda ninguno. Juega más partidas y vuelve.'):L('In your games you played the moves you saved. Play more games and come back.','En tus partidas hiciste las jugadas que guardaste. Juega más partidas y vuelve.')}</span>${OG.bad.length?`<button class="pri" data-o="more">${L('Keep going','Seguir')}</button>`:''}</div>`;
-  const p=x.e.p,ex=[...x.e.n.keys()],was=[...new Set(x.G.map(q=>q.g.mv[q.n]))],bad=ogMvs(p,was.slice(0,1)),good=ogMvs(p,ex.slice(0,1)),n=x.G.length,right=r.st==='right',W=x.s==='w'?L('White','blancas'):L('Black','negras');
-  const m=right&&r.mv,bd=right?ogBoard(p.concat(m.san),x.s,[],[m.from,m.to]):ogBoard(p,x.s,r.st==='show'?good.map(m=>[m,'g']):bad.map(m=>[m,'r']));
-  const say=right?`<b class="g">${L('That\'s it!','¡Eso es!')}</b><p>${L('Your saved move here is ','Aquí tu jugada guardada es ')}<em class="g">${esc(ogSay(p,m.san))}</em>.${r.help?' '+L('You\'ll get this one again, without help.','Te saldrá otra vez, sin ayuda.'):''}</p>`:
-    r.st==='show'?`<b>${L('Now play it','Ahora juégala')}</b><p>${L('Your saved move is the green arrow: ','Tu jugada guardada es la flecha verde: ')}<em class="g">${esc(ogSay(p,ex[0]))}</em>.</p>`:
-    `<b>${L('Play your saved move','Haz tu jugada guardada')}</b><p>${L('This is a real game of yours. You played the red arrow, ','Esta es una partida tuya. Jugaste la flecha roja, ')}<em class="r">${esc(ogSay(p,was[0]))}</em>${L(', but you had saved a different move here. Do you remember it?',', pero aquí tenías guardada otra jugada. ¿Te acuerdas?')}${n>1?L(` You got this wrong ${n} times.`,` Has fallado aquí ${n} veces.`):''}</p>`;
-  return `<div class="ogP"><span>${L(`${r.ok} of ${r.n} fixed`,`${r.ok} de ${r.n} corregidos`)}</span><div><i style="width:${r.ok/r.n*100}%"></i></div></div>
-    <div class="ogT"><div class="ogS" aria-live="polite">${say}<small>${L(`You are ${W}`,`Llevas ${W}`)}${x.nm?' · '+esc(x.nm):''}</small></div>${bd}<div class="ogZ"><p class="ogM" aria-live="polite">${esc(r.msg)}</p><div class="ogA">${right?`<button class="pri" data-o="next">${L('Next','Siguiente')}</button><button data-o="line">${L('Practice the whole line','Practicar la línea entera')}</button>`:`${r.st==='ask'?`<button data-o="show">${L('Show me the move','Enséñame la jugada')}</button>`:''}<button data-o="see">${L('See that game','Ver esa partida')}</button>`}</div></div></div>`;}
+function ogList(){const L=LI2,A=OG.bad,n=A.length;
+  const why=`<div class="ogW1"><b>${L('What is this?','¿Qué es esto?')}</b><p>${L('You saved the moves you want to play. We checked your real games and found where you played <em class="r">something else</em>. Pick one and play <em class="g">your saved move</em>. That\'s it.','Guardaste las jugadas que quieres hacer. Miramos tus partidas y encontramos dónde hiciste <em class="r">otra cosa</em>. Elige una y haz <em class="g">tu jugada guardada</em>. Ya está.')}</p></div>`;
+  if(!n)return why+`<div class="ogEnd"><i>✓</i><b>${L('No mistakes to fix','No hay errores que corregir')}</b><span>${L('Play more games and come back.','Juega más partidas y vuelve.')}</span></div>`;
+  return why+`<h3 class="lbCat">${L('Pick one to fix','Elige uno para corregir')} (${n})</h3><div class="ogL">${(OG.all?A:A.slice(0,6)).map((x,i)=>{const p=x.e.p,s=x.G[0].g.mv[x.G[0].n],k=x.G.length,mk={};for(const m of ogMvs(p,[s]))mk[m.from]=mk[m.to]='r';
+    return `<button class="ogC" data-o="pick" data-i="${i}">${lbBoard(p.concat(s),x.s,mk)}<span class="ogI"><b>${esc(x.nm)}</b><span>${L('You played ','Jugaste ')}<em class="r">${esc(ogSay(p,s))}</em></span><small>${[k>1?L(k+' times',k+' veces'):'',x.t?dayTx(x.t):''].filter(Boolean).join(' · ')}</small></span></button>`;}).join('')}</div>${n>6&&!OG.all?`<button class="ogCc" data-o="all">${L(`Show all ${n}`,`Ver los ${n}`)}</button>`:''}`;}
+/* the one picked: one position, one thing to do */
+function ogTask(){const L=LI2,r=OG.r,x=r.x,p=x.e.p,ex=[...x.e.n.keys()],was=x.G[0].g.mv[x.G[0].n],right=r.st==='right',m=r.mv;
+  const bd=right?ogBoard(p.concat(m.san),x.s,[],[m.from,m.to]):r.st==='show'?ogBoard(p,x.s,ogMvs(p,ex.slice(0,1)).map(m=>[m,'g'])):ogBoard(p,x.s,ogMvs(p,[was]).map(m=>[m,'r']));
+  const say=right?`<b class="g">${r.help?L('Right!','¡Bien!'):L('Fixed!','¡Corregido!')}</b><p>${r.help?L('It stays on your list until you get it without help.','Sigue en tu lista hasta que la aciertes sin ayuda.'):L('Your move here is ','Tu jugada aquí es ')+`<em class="g">${esc(ogSay(p,m.san))}</em>.`}</p>`:
+    r.st==='show'?`<b>${L('Play the green arrow','Haz la flecha verde')}</b><p>${L('Your saved move: ','Tu jugada guardada: ')}<em class="g">${esc(ogSay(p,ex[0]))}</em></p>`:
+    `<b>${L('Play your saved move','Haz tu jugada guardada')}</b><p>${L('In the game you played ','En la partida jugaste ')}<em class="r">${esc(ogSay(p,was))}</em> ${L('(red arrow).','(flecha roja).')}</p>`;
+  return `<div class="ogT"><div class="ogS" aria-live="polite">${say}<small>${x.s==='w'?L('You are White','Llevas blancas'):L('You are Black','Llevas negras')} · ${esc(x.nm)}</small></div>${bd}<div class="ogZ"><p class="ogM" aria-live="polite">${esc(r.msg)}</p><div class="ogA">${right?(r.help?`<button class="pri" data-o="again">${L('Try without help','Probar sin ayuda')}</button><button data-o="list">${L('Pick another','Elegir otro')}</button>`:`<button class="pri" data-o="list">${OG.bad.length?L('Pick another','Elegir otro'):L('Done','Listo')}</button><button data-o="line">${L('Practice the whole line','Practicar la línea entera')}</button>`):`${r.st==='ask'?`<button data-o="show">${L('Show me the move','Enséñame la jugada')}</button>`:''}<button data-o="see">${L('See that game','Ver esa partida')}</button>`}</div></div></div>`;}
 function ogUI(){const b=$('#ogBody'),y=b.scrollTop,L=LI2,w=mkWalk(),G=OG.G,has=lines.some(l=>!base0(l.moves));
   const nameAt=mv=>{for(let i=mv.length;i;i--){const h=names[key(w.to(mv.slice(0,i)).fen())];if(h)return OP(h[1]);}return '';},col=s=>s==='w'?L('White','Blancas'):L('Black','Negras');
-  if(OG.r)for(const x of OG.r.q)if(x.nm==null)x.nm=nameAt(x.e.p);
+  if(OG.r){b.innerHTML=ogTask();b.scrollTop=y;return;}
+  for(const x of OG.all?OG.bad:OG.bad.slice(0,6))if(x.nm==null)x.nm=nameAt(x.e.p)||L('Opening','Apertura');
   /* the ready-made opening this position belongs to, the most exact one */
   const lib=(mv,s)=>{const j=mv.join(' ')+' ';let o=null,n=0;for(const x of LB.ix||[])if(x.s===s)for(const r of x.r)if(j.startsWith(r+' ')&&r.length>n){o=x;n=r.length;}return o;};
   const cG=OG.gap.map((x,i)=>{const mv=x.e.p.concat(x.m),o=lib(mv,x.s),mk={},n=x.G.length;for(const m of ogMvs(x.e.p,[x.m]))mk[m.from]=mk[m.to]='y';x.lib=o?.id;
@@ -6540,31 +6543,34 @@ function ogUI(){const b=$('#ogBody'),y=b.scrollTop,L=LI2,w=mkWalk(),G=OG.G,has=l
   const none=(t,d,h)=>`<div class="ogEnd"><b>${t}</b><span>${d}</span>${h}</div>`;
   b.innerHTML=!has?none(L('First, save some moves','Primero, guarda jugadas'),L('Pick an opening you want to play. Then this page checks your games and shows where you forgot it.','Elige una apertura que quieras jugar. Después, esta página mira tus partidas y te enseña dónde la olvidaste.'),`<button class="pri" data-o="libs">${L('Pick an opening','Elegir una apertura')}</button>`):
     !G.length?none(L('No games yet','Aún no hay partidas'),L('Play some games. Then this page shows where you forgot your saved moves.','Juega unas partidas. Después, esta página te enseña dónde olvidaste tus jugadas guardadas.'),cc):
-    ogTask()+more('gap',L('Moves you have no answer for','Jugadas sin respuesta'),L('Your opponents played them and you have nothing saved.','Tus rivales las jugaron y no tienes nada guardado.'),cG)+more('res',L('How your openings are going','Cómo te van tus aperturas'),L('Games won, drawn and lost with each one.','Partidas ganadas, tablas y perdidas con cada una.'),cF)+cc;
+    ogList()+more('gap',L('Moves you have no answer for','Jugadas sin respuesta'),L('Your opponents played them and you have nothing saved.','Tus rivales las jugaron y no tienes nada guardado.'),cG)+more('res',L('How your openings are going','Cómo te van tus aperturas'),L('Games won, drawn and lost with each one.','Partidas ganadas, tablas y perdidas con cada una.'),cF)+cc;
   b.scrollTop=y;}
+/* Back from the one picked: the list, where it was */
+function ogToList(){OG.r=null;OG.sel=null;ogUI();$('#ogBody').scrollTop=OG.y||0;}
 /* a move made on the board of the task */
-function ogTry(from,to){const r=OG.r,x=r?.q[0];if(!x||r.st==='right')return;const p=x.e.p;let m=null;OG.sel=null;try{m=new Chess(mkWalk().to(p).fen()).move({from,to,promotion:'q'});}catch(e){}
-  if(!m){ogUI();return;}r.touched=true;const hit=ogMvs(p,[...x.e.n.keys()]).find(o=>o.from===from&&o.to===to);
-  if(hit){r.mv=hit;r.help=r.st==='show';r.st='right';r.msg='';if(!r.help){r.ok++;ogFix(x.k);OG.bad=OG.bad.filter(y=>y.k!==x.k);}sfx('good');ogUI();return;}
+function ogTry(from,to){const r=OG.r,x=r?.x;if(!x||r.st==='right')return;const p=x.e.p;let m=null;OG.sel=null;try{m=new Chess(mkWalk().to(p).fen()).move({from,to,promotion:'q'});}catch(e){}
+  if(!m){ogUI();return;}const hit=ogMvs(p,[...x.e.n.keys()]).find(o=>o.from===from&&o.to===to);
+  if(hit){r.mv=hit;r.help=r.st==='show';r.st='right';r.msg='';if(!r.help){ogFix(x.k);OG.bad=OG.bad.filter(y=>y.k!==x.k);}sfx('good');ogUI();return;}
   r.msg=x.G.some(q=>{const o=ogMvs(p,[q.g.mv[q.n]])[0];return o&&o.from===from&&o.to===to;})?LI2('That is what you played in the game. Try another move.','Esa es la que jugaste en la partida. Prueba otra.'):LI2('Not that one. Try again.','Esa no es. Prueba otra vez.');
   sfx('illegal');ogUI();const e=$(`#ogB [data-q=${to}]`);e?.classList.add('no');}
 /* tap the piece and then the square, or drag it */
 {let D=null;const sq=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#ogB [data-q]')?.dataset.q,end=()=>{D?.g?.remove();D=null;};
-  $('#ogBody').addEventListener('pointerdown',e=>{const q=e.target.closest('#ogB [data-q]');if(!q||e.button>0||!OG.r||OG.r.st==='right')return;e.preventDefault();const k=q.dataset.q,s=OG.r.q[0].s,own=new RegExp('(^| )'+s+'[A-Z]').test(q.className);
+  $('#ogBody').addEventListener('pointerdown',e=>{const q=e.target.closest('#ogB [data-q]');if(!q||e.button>0||!OG.r||OG.r.st==='right')return;e.preventDefault();const k=q.dataset.q,s=OG.r.x.s,own=new RegExp('(^| )'+s+'[A-Z]').test(q.className);
     if(!own){if(OG.sel)ogTry(OG.sel,k);return;}const again=OG.sel===k;OG.sel=k;ogUI();D={k,again,x:e.clientX,y:e.clientY,id:e.pointerId,g:null};});
   addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;if(!D.g){if(Math.hypot(e.clientX-D.x,e.clientY-D.y)<6)return;const o=$(`#ogB [data-q=${D.k}]`);if(!o){D=null;return;}const w=o.offsetWidth,g=o.cloneNode();g.removeAttribute('data-q');g.removeAttribute('data-r');g.removeAttribute('data-f');g.className=o.className.match(/[wb][A-Z]/)[0]+' ogD';g.style.width=g.style.height=w+'px';$('#ogB').append(g);o.classList.add('up');D.g=g;D.w=w;}
     const b=$('#ogB').getBoundingClientRect();D.g.style.transform=`translate(${e.clientX-b.left-D.w/2}px,${e.clientY-b.top-D.w/2}px)`;});
   addEventListener('pointerup',e=>{if(!D||e.pointerId!==D.id)return;const {k,again,g}=D,q=sq(e);end();if(g){if(q&&q!==k)ogTry(k,q);else ogUI();}else if(again){OG.sel=null;ogUI();}});
   addEventListener('pointercancel',()=>{if(D){end();OG.sel=null;ogUI();}});}
-$('#ogBody').addEventListener('click',e=>{const x=e.target.closest('[data-o]');if(!x)return;const o=x.dataset.o,r=OG.r,B=r?.q[0],P=OG.gap[x.closest('.ogC')?.dataset.j];
+$('#ogBody').addEventListener('click',e=>{const x=e.target.closest('[data-o]');if(!x)return;const o=x.dataset.o,r=OG.r,B=r?.x,P=OG.gap[x.closest('.ogC')?.dataset.j];
   if(o==='cc'){gmT='c';$('#prGm').click();}
   else if(o==='libs'){LB.s=orient;lbOpen();}
   else if(o==='lib')lbShow(P.lib);
   else if(o==='op'){const k=x.dataset.k;OG.op.has(k)?OG.op.delete(k):OG.op.add(k);ogUI();}
-  else if(o==='show'){r.touched=true;r.st='show';r.msg='';OG.sel=null;ogUI();}
-  /* one that needed help goes to the end of the round, to be done without it */
-  else if(o==='next'){r.q.shift();if(r.help)r.q.push(B);r.st='ask';r.help=false;r.msg='';OG.sel=null;ogUI();$('#ogBody').scrollTop=0;}
-  else if(o==='more'){ogRound();ogUI();$('#ogBody').scrollTop=0;}
+  else if(o==='show'){r.st='show';r.msg='';OG.sel=null;ogUI();}
+  else if(o==='pick'){OG.y=$('#ogBody').scrollTop;OG.sel=null;OG.r={x:OG.bad[x.dataset.i],st:'ask',msg:''};ogUI();$('#ogBody').scrollTop=0;}
+  else if(o==='again'){r.st='ask';r.msg='';OG.sel=null;ogUI();}
+  else if(o==='list')ogToList();
+  else if(o==='all'){OG.all=true;ogUI();}
   else if(o==='see'){const q=B.G[0];q.g.open(q.n+1,x);}
   else if(o==='line'){const p=B.e.p.concat(r.mv.san),l=lines.find(l=>l.side===B.s&&p.every((m,j)=>l.moves[j]===m))||lines.find(l=>B.e.n.get(r.mv.san)?.includes(l.id));if(!l)return;$('#appNav [data-tab=home]').click();window.dsetDrill([l.id],'single',null);}
   else if(o==='board'){lbClear();setLine(P.e.p.concat(P.m));orient=P.s;render();boardNote(LI2('Play your answer,<br>then press Save line','Haz tu respuesta<br>y pulsa Guardar línea'));}});
@@ -7633,7 +7639,7 @@ function prOpenMode(k,data,keepSide){
 /* full pages (Profile, Friends, a friend's profile) stack up; Back, the phone's back button or Esc closes the top one */
 const PG=[];
 function pgOpen(id){const e=$(id);if(PG.includes(id)){while(PG[PG.length-1]!==id)$(PG.pop()).hidden=true;return;}e.hidden=false;e.style.zIndex=300+PG.length;PG.push(id);const b=e.querySelector('.prBody');if(b)b.scrollTop=0;}
-function pgBack(){if(PG.length){const id=PG.pop(),page=$(id);page.hidden=true;
+function pgBack(){if(PG.at(-1)==='#ogOv'&&OG.r){ogToList();return;}if(PG.length){const id=PG.pop(),page=$(id);page.hidden=true;
   if((id==='#lbOv'||id==='#stOv')&&PG.at(-1)==='#tpOv')tpAgain(false);if(id==='#lbOne'&&PG.at(-1)==='#lbOv'&&LB.ix)lbCards();if(PG.at(-1)==='#ogOv')ogRun(true);
   if(id==='#prMode')$(`${PG.at(-1)} [data-mode="${page.dataset.mode}"]`)?.focus();}}
 function pgCloseAll(){while(PG.length)$(PG.pop()).hidden=true;}

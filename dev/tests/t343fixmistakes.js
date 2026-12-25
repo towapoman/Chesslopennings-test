@@ -1,4 +1,4 @@
-/* Fix my opening mistakes (#ogOv): one mistake at a time, played on its board. Made-up games.
+/* Fix my opening mistakes (#ogOv): a short explanation, the list to pick from, and the picked one played on its board. Made-up games.
    node t343fixmistakes.js <port> pc|phone|land|small es|en [folder for screenshots]   Expect FAILS 0. */
 const {chromium,devices}=require('playwright');
 const [port,m,lang,OUT]=process.argv.slice(2),ES=lang==='es',T=(e,x)=>ES?x:e;let F=0;
@@ -18,34 +18,37 @@ const GM=[G('g1','e4 e5 Nf3 Nc6 Bc4 Bc5 b4 Bxb4 c3 Ba5 d4 exd4','w','0-1',3),G('
     const p=await c.newPage();p.setDefaultTimeout(30000);p.on('pageerror',e=>er.push(String(e)));await p.goto(`http://127.0.0.1:${port}/`,{waitUntil:'commit'});await p.waitForFunction("window.APP_OK&&!document.querySelector('#boot')");await p.waitForTimeout(800);
     await p.evaluate(()=>{const l=document.querySelector('#landing');if(l&&l.open)l.close();});return p;};
   const X=(p,s)=>p.evaluate(s=>window.__x(s),s),shot=(p,n)=>OUT&&p.screenshot({path:`${OUT}/${m}_${lang}_${n}.png`}),txt=p=>p.innerText('#ogBody');
-  const open=async p=>{await p.evaluate(()=>document.querySelector('#appNav [data-tab=tree]').click());await p.click('#tpGames');await p.waitForSelector('#ogB,.ogEnd');await p.waitForTimeout(300);};
+  const open=async p=>{await p.evaluate(()=>document.querySelector('#appNav [data-tab=tree]').click());await p.click('#tpGames');await p.waitForSelector('.ogL,.ogEnd');await p.waitForTimeout(300);};
   const sq=async(p,q)=>{const r=await p.locator(`#ogB [data-q=${q}]`).boundingBox();return [r.x+r.width/2,r.y+r.height/2];};
   const tap=async(p,...qs)=>{for(const q of qs){await p.locator('#ogB').scrollIntoViewIfNeeded();await p.mouse.click(...await sq(p,q));}await p.waitForTimeout(80);};
-  let p=await page(LN,GM);await open(p);let t=await txt(p);await shot(p,'1ask');
-  ok(await p.locator('#ogB').count()===1,'one board only');ok(t.includes(T('0 of 2 fixed','0 de 2 corregidos')),'both colours together, 2 mistakes; learned and computer games out');
-  ok(t.includes(T('Pawn to b4','Peón a b4'))&&!t.includes('4.b4'),'the move in words');ok(!t.includes(T('Pawn to c3','Peón a c3')),'the answer is not given away');
+  const list=p=>p.locator('.ogL .ogC'),pk=async(p,t)=>{await p.locator('.ogL .ogC',{hasText:t}).click();await p.waitForSelector('#ogB');};
+  let p=await page(LN,GM);await open(p);let t=await txt(p);await shot(p,'1list');
+  ok(await p.locator('#ogB').count()===0&&await list(p).count()===2,'opens on the list: 2 mistakes, both colours; learned and computer games out');
+  ok(t.includes(T('What is this?','¿Qué es esto?')),'says what it is');ok(t.includes(T('Pawn to b4','Peón a b4'))&&!t.includes('4.b4'),'moves in words');ok(!t.includes(T('Pawn to c3','Peón a c3')),'the answer is not given away');
   ok(await p.evaluate(()=>{const e=document.querySelector('#ogBody');return e.scrollWidth<=e.clientWidth;}),'nothing sticks out');
+  await pk(p,T('Bishop to d7','Alfil a d7'));ok((await txt(p)).includes(T('You are Black','Llevas negras')),'you pick: the second one opens');
+  await p.click('#ogOv .pgX');ok(await p.isVisible('#ogOv')&&await list(p).count()===2,'Back: the list');await pk(p,T('Pawn to b4','Peón a b4'));await p.keyboard.press('Escape');ok(await list(p).count()===2,'Esc: the list');
+  await pk(p,T('Pawn to b4','Peón a b4'));await shot(p,'2ask');
   ok(await p.evaluate(()=>{const e=document.querySelector('#ogB').getBoundingClientRect();return Math.abs(e.width-e.height)<2&&e.width>=200;}),'the board is square and big enough');
-  ok(await p.evaluate(()=>{const n=document.querySelector('#appNav').getBoundingClientRect(),z=document.querySelector('.ogZ button').getBoundingClientRect();return innerHeight<600||z.bottom<=(n.width>n.height?n.top:innerHeight);}),'text, board and buttons on one screen');
-  await tap(p,'b2');await shot(p,'2pick');ok(await p.locator('#ogB .dot').count()===2,'a picked piece shows where it can go');
+  ok(await p.evaluate(()=>{const n=document.querySelector('#appNav').getBoundingClientRect(),z=document.querySelector('.ogZ button').getBoundingClientRect();return innerHeight<560||z.bottom<=(n.width>n.height?n.top:innerHeight);}),'text, board and buttons on one screen');
+  await tap(p,'b2');ok(await p.locator('#ogB .dot').count()===2,'a picked piece shows where it can go');
   await tap(p,'b4');ok((await txt(p)).includes(T('what you played in the game','la que jugaste en la partida')),'the same mistake again: says so');await shot(p,'3wrong');
-  await tap(p,'d2','d3');ok((await txt(p)).includes(T('Not that one','Esa no es')),'another wrong move');
-  await tap(p,'d2','h8');ok((await txt(p)).includes(T('0 of 2','0 de 2')),'an impossible move does nothing');
+  await tap(p,'d2','d3');ok((await txt(p)).includes(T('Not that one','Esa no es')),'another wrong move');await tap(p,'d2','h8');ok(await p.locator('[data-o=show]').count()===1,'an impossible move does nothing');
+  await p.click('[data-o=see]');await p.waitForTimeout(900);ok(await X(p,"ply===7&&line[6]==='b4'"),'See that game: opens at the move');await p.keyboard.press('Escape');await p.waitForTimeout(600);ok(await p.isVisible('#ogB'),'back from the game: the same one');
   await p.click('[data-o=show]');ok((await txt(p)).includes(T('Pawn to c3','Peón a c3')),'Show me: the saved move');await shot(p,'4show');
-  await tap(p,'c2','c3');t=await txt(p);ok(t.includes(T('0 of 2','0 de 2'))&&t.includes(T('again, without help','otra vez, sin ayuda')),'with help it does not count yet');await p.click('[data-o=next]');
-  t=await txt(p);ok(t.includes(T('You are Black','Llevas negras'))&&t.includes(T('Bishop to d7','Alfil a d7')),'next: the one with Black');
-  {const a=await sq(p,'d8'),z=await sq(p,'b6');await p.mouse.move(...a);await p.mouse.down();await p.mouse.move((a[0]+z[0])/2,(a[1]+z[1])/2,{steps:3});await shot(p,'5drag');await p.mouse.move(...z,{steps:3});await p.mouse.up();}
-  await p.waitForTimeout(400);t=await txt(p);ok(t.includes(T('1 of 2','1 de 2'))&&t.includes(T('Queen to b6','Dama a b6')),'dragged: right, one fixed');await shot(p,'6right');
-  await p.click('[data-o=next]');ok((await txt(p)).includes(T('Pawn to b4','Peón a b4')),'the one that needed help is back');
-  await p.click('[data-o=see]');await p.waitForTimeout(900);ok(await X(p,"ply===7&&line[6]==='b4'"),'See that game: opens at the move');await p.keyboard.press('Escape');await p.waitForTimeout(600);
-  ok(await p.isVisible('#ogOv')&&(await txt(p)).includes(T('1 of 2','1 de 2')),'back from the game: the round goes on');
-  await tap(p,'c2','c3');await p.click('[data-o=next]');t=await txt(p);ok(t.includes(T('2 mistakes fixed','2 errores corregidos')),'the end');await shot(p,'7end');
+  await tap(p,'c2','c3');ok((await txt(p)).includes(T('stays on your list','Sigue en tu lista')),'with help it stays on the list');await p.click('[data-o=again]');await tap(p,'c2','c3');ok((await txt(p)).includes(T('Fixed!','¡Corregido!')),'without help: fixed');await shot(p,'5right');
+  await p.click('[data-o=list]');ok(await list(p).count()===1,'gone from the list');await pk(p,T('Bishop to d7','Alfil a d7'));
+  {const a=await sq(p,'d8'),z=await sq(p,'b6');await p.mouse.move(...a);await p.mouse.down();await p.mouse.move((a[0]+z[0])/2,(a[1]+z[1])/2,{steps:3});await p.mouse.move(...z,{steps:3});await p.mouse.up();}
+  await p.waitForTimeout(400);ok((await txt(p)).includes(T('Queen to b6','Dama a b6')),'dragged: right');await p.click('[data-o=list]');ok((await txt(p)).includes(T('No mistakes to fix','No hay errores que corregir')),'none left');await shot(p,'7end');
   await p.click('[data-k=gap]');await p.click('[data-k=res]');await p.waitForTimeout(300);await p.locator('[data-k=gap]').scrollIntoViewIfNeeded();ok(await p.locator('.ogC').count()>=1&&await p.locator('.ogF').count()>=2,'the two other lists unfold');await p.evaluate(()=>{document.querySelector('#ogBody').scrollTop=250;});await shot(p,'8more');
   await p.locator('.ogC [data-o=board]').first().click();await p.waitForTimeout(400);ok(await X(p,"ply===6&&line[5]==='h6'")&&!await p.isVisible('#ogOv'),'Choose my answer: on the board');await shot(p,'9answer');
   await open(p);ok((await txt(p)).includes(T('No mistakes to fix','No hay errores que corregir')),'fixed ones stay fixed');
   await X(p,"(()=>{const a=JSON.parse(localStorage.getItem('ot.games'));a.unshift({...a[0],id:'new',t:Date.now()+1000,san:'e4 e5 Nf3 Nc6 Bc4 Bc5 d4 exd4'.split(' ')});localStorage.setItem('ot.games',JSON.stringify(a));})()");
-  await p.keyboard.press('Escape');await open(p);ok((await txt(p)).includes(T('0 of 1','0 de 1')),'wrong again in a later game: it comes back');
+  await p.keyboard.press('Escape');await open(p);ok(await list(p).count()===1,'wrong again in a later game: it comes back');await pk(p,T('Pawn to d4','Peón a d4'));
   await tap(p,'c2','c3');await p.click('[data-o=line]');await p.waitForTimeout(1200);ok(await X(p,"!!drill&&round.total===1&&drill.target.id==='mine1'"),'Practice the whole line: that one line');await p.context().close();
+  {const many=['a3','a4','h3','h4','d4','Nc3','b3','Qe2','d3'].map((m,i)=>G('m'+i,'e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 '+m,'w','1-0',i+1)),L2=['e4 e5 Nf3 Nc6 Bc4 Bc5 c3 Nf6 d3','e4 c5 c3','e4 e6 d4','e4 c6 d4','e4 d5 exd5','e4 d6 d4','e4 g6 d4','e4 Nf6 e5'].map((q,i)=>({id:'k'+i,name:'x',side:'w',moves:q.split(' '),created:i+1}));
+   for(const [i,q] of ['e4 c5 Nf3 d6','e4 e6 Nf3 d5','e4 c6 Nf3 d5','e4 d5 e5 c5','e4 d6 Nf3 g6','e4 g6 Nf3 d6','e4 Nf6 Nc3 d5'].entries())many.push(G('q'+i,q,'w','0-1',i+1));
+   p=await page(L2,many);await open(p);ok(await list(p).count()===6,'many: the first 6');await shot(p,'8many');await p.click('[data-o=all]');ok(await list(p).count()===8,'Show all: the rest');await p.context().close();}
   p=await page([],[]);await open(p);ok((await txt(p)).includes(T('First, save some moves','Primero, guarda jugadas')),'nothing saved: says what to do');await shot(p,'0empty');await p.click('[data-o=libs]');await p.waitForSelector('#lbCs .tpC');await p.context().close();
   p=await page(LN,[]);await open(p);ok((await txt(p)).includes(T('No games yet','Aún no hay partidas')),'no games: says so');await p.context().close();
   ok(!er.length,'no errors '+er.slice(0,3));console.log('FAILS',F);await b.close();process.exit(F?1:0);})();
