@@ -265,4 +265,4 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)again(1500
 /* the tap that skips a film must not also press the button under it */
 let eat=false;addEventListener('pointerdown',e=>{eat=/^mate(Cv|Qn|Rk|Kn|Pw|Bp)$/.test(e.target.id);},true);addEventListener('click',e=>{if(!eat||!e.detail)return;eat=false;e.preventDefault();e.stopImmediatePropagation();},true);
 window.__mateSeek=(el,o,t)=>{cancelAnimationFrame(raf);if(!stage(el,o))return false;S0.on=false;document.body.append(cvs);cvs.style.display='block';el.style.visibility='hidden';render(t);gl.finish();return true;};
-window.MATE={init,ready,play,end:stop,busy:()=>!!S0?.on||!!BI?.busy()||!!RK?.busy()||!!KN?.busy()||!!PW?.busy()||!!QN?.busy(),get bishop(){return BI;},get rook(){return RK;},get knight(){return KN;},get pawn(){return PW;},get queen(){return QN;}};
+window.MATE={init,ready,get off(){return NOGL;}/* no graphics card: there will be no animation */,play,end:stop,busy:()=>!!S0?.on||!!BI?.busy()||!!RK?.busy()||!!KN?.busy()||!!PW?.busy()||!!QN?.busy(),get bishop(){return BI;},get rook(){return RK;},get knight(){return KN;},get pawn(){return PW;},get queen(){return QN;}};

@@ -4342,7 +4342,7 @@ const EPM={on:(()=>{try{return localStorage.getItem('ot.mate')!=='0'}catch(e){re
 /* only when the piece that moves gives the check itself: not when it uncovers another's, nor castling */
 function mateGives(m){try{const g=new Chess(m.after),k=g.findPiece({type:'k',color:g.turn()})[0];return g.isCheckmate()&&g.attackers(k,g.turn()==='w'?'b':'w').includes(m.to);}catch(e){return false;}}
 function mateArm(m,quiet){EPM.arm=EPM.on&&!document.hidden&&window.MATE?.ready()&&mateGives(m)?{from:m.from,to:m.to,pr:m.promotion,quiet,drag:ANIM.skip==='drag',at:performance.now()}:null;return !!EPM.arm;}
-function mateGo(el,a,before,after){const ctx=SND.on?actx():null;EPM.busy=window.MATE.play(el,{...a,before,after,ctx,chord:!a.quiet,onEnd(){EPM.busy=false;engPos();}});if(!EPM.busy)sfx('mate');return EPM.busy;}
+function mateGo(el,a,before,after){const ctx=SND.on?actx():null;EPM.busy=window.MATE.play(el,{...a,before,after,ctx,chord:!a.quiet,onEnd(){EPM.busy=false;engPos();}});if(!EPM.busy)sfx('mate');else{EPM.seen=JSON.stringify(after);EPM.at=Date.now();}return EPM.busy;}
 /* f after the animation, or after ms without it */
 function mateThen(f,ms){setTimeout(function g(){EPM.busy?setTimeout(g,120):f();},ms);}
 function mateLoad(){if(window.MATE)window.MATE.init();else import('./mate.js').then(()=>window.MATE.init()).catch(()=>{});}
@@ -9846,6 +9846,19 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(G.clock.initial!=null)return {t0:[G.clock.initial,G.clock.initial],inc:[G.clock.increment||0,G.clock.increment||0]};return {t0:null,inc:[0,0]};}
   /* a mate that arrives (the rival's, the computer's, or mine from another device) while the game is on screen: whoever loses sees the animation too */
   const mateSeen=m=>!ov.hidden&&live()&&!AN&&G.g.isCheckmate()&&mateArm(m,1);
+  /* the end of a game: the result (and its sound) only comes after the animation of the mate. If it could not be shown when the move arrived (looking at
+     an earlier move, the app in the background, a daily game that ended while you were away, mate.js still getting ready), it is shown now */
+  function mateEnd(gg){let t0=0;setTimeout(function w(){if(G!==gg)return;if(EPM.busy){gg.mtd=1;setTimeout(w,120);return;}
+    if(!gg.mtd&&gg.status==='mate'&&EPM.on&&!AN){
+      if(document.hidden){t0=0;setTimeout(w,300);return;}
+      if(!t0)t0=Date.now();
+      if(!window.MATE?.ready()&&!window.MATE?.off&&Date.now()-t0<6000){setTimeout(w,150);return;}
+      gg.mtd=1;if(!ov.hidden&&mateAgain(gg)){setTimeout(w,120);return;}}
+    epic(gg);},350);}
+  function mateAgain(g){try{const c=new Chess(g.fen0);let m=null;for(const u of g.moves)m=c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
+      if(!m||!mateArm(m,1))return false;const a=EPM.arm,was={};EPM.arm=null;for(const r of new Chess(m.before).board())for(const p of r)if(p)was[p.square]=p.color+p.type.toUpperCase();
+      vp=null;sl=null;PM=[];draw();clockUI();const now=pcMap(bd);if(EPM.seen===JSON.stringify(now)&&Date.now()-EPM.at<30000)return false;/* seen already, and skipped at once */
+      return mateGo(bd,{...a,drag:false},was,now);}catch(e){console.warn('mate',e);return false;}}
   function applyState(s){const mv=(s.moves||'').split(' ').filter(Boolean);const g=new Chess(G.fen0);let m=null;for(const u of mv)m=g.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});
     const n=mv.length>G.moves.length&&G.moves.length===mv.length-1&&mv.slice(0,-1).join()===G.moves.join();
     G.g=g;G.moves=mv;G.last=m?[m.from,m.to]:null;
@@ -9858,7 +9871,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     /* the extra start time was refused before the clocks ran: try again once both sides have moved */
     fixStart();clkTake();
     if(s.status==='started')G.live=1;
-    if(s.status&&s.status!=='started'&&s.status!=='created'){if(!G.over&&G.live&&s.status!=='aborted'&&s.status!=='noStart'){const gg=G;mateThen(()=>epic(gg),350);}else if(!G.over)G.rp=1;G.over=true;PM=[];stopGame(false);onSaveGame();if(!G.p2p&&!G.bot)try{localStorage.removeItem('ot.onLive')}catch(e){}}draw();ui();
+    if(s.status&&s.status!=='started'&&s.status!=='created'){if(!G.over&&G.live&&s.status!=='aborted'&&s.status!=='noStart')mateEnd(G);else if(!G.over)G.rp=1;G.over=true;PM=[];stopGame(false);onSaveGame();if(!G.p2p&&!G.bot)try{localStorage.removeItem('ot.onLive')}catch(e){}}draw();ui();
     if(n&&m&&m.color!==G.col&&PM.length)setTimeout(runPre,0);
     if(G.speed==='correspondence'&&!G.over)setTimeout(condFire,0);}
   /* ---- separate clocks on Lichess: base clock = the smaller time and bonus; each app adds the extras to ITS opponent:
