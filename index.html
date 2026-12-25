@@ -653,10 +653,20 @@ button.pri:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px var(
 .lbSrc{margin:4px 0 0;font-size:12px;line-height:1.4;color:var(--mut)}.lbSrc a{color:inherit}
 #lbBar{position:sticky;bottom:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px;background:#262421;border:1px solid #3a3733;border-radius:12px;box-shadow:0 8px 24px #0008}#lbBar button{flex:1 1 auto;margin:0;min-height:44px}#lbBar span{color:var(--mut)}#lbBar .lbDel{flex:0 1 auto;color:#ff9b90}#lbBar .lbDel.sure{background:#a8281f;color:#fff}
 .tpB i.mk{box-shadow:inset 0 0 0 99px #0000}.tpB i.mk.r{background-color:#d9635a}.tpB i.mk.g{background-color:#6fae45}.tpB i.mk.y{background-color:#d8b448}
-.ogG{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:10px}.ogC{display:flex;gap:12px;padding:10px;background:#2b2926;border:1px solid #3a3733;border-radius:12px}.ogC .tpB{width:118px;flex:none;align-self:flex-start;border-radius:6px;overflow:hidden}
+.ogC{display:flex;gap:12px;padding:10px;background:#2b2926;border:1px solid #3a3733;border-radius:12px}.ogC .tpB{width:118px;flex:none;align-self:flex-start;border-radius:6px;overflow:hidden}
 .ogI{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:14px}.ogI b{line-height:1.25;overflow-wrap:anywhere}.ogI em{font-style:normal;font-weight:800;white-space:nowrap}.ogI em.r{color:#ff9b90}.ogI em.g{color:#a5d474}.ogI small{color:var(--mut)}.ogA{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:4px}.ogA button{margin:0}
-.ogN{margin:0;color:var(--mut)}.ogCc{align-self:flex-start;margin:0}
-.ogR{display:flex;flex-direction:column;gap:12px}.ogF{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}.ogF b{min-width:0;overflow-wrap:anywhere}.ogF small{color:var(--mut);text-align:right}.ogW{grid-column:1/-1;display:flex;height:18px;border-radius:5px;overflow:hidden;background:#3a3733}.ogW i{font:700 11px/18px system-ui;text-align:center;color:#fff;overflow:hidden}.ogW .w{background:#5d8f3a}.ogW .d{background:#77736c}.ogW .l{background:#b4483f}
+.ogCc{align-self:center;margin:0;min-height:44px}
+.ogP{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:700}.ogP div{flex:1;height:10px;border-radius:5px;background:#3a3733;overflow:hidden}.ogP i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .3s}
+.ogT{display:flex;flex-direction:column;gap:12px}.ogB{position:relative;flex:none;border-radius:8px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;width:min(100%,calc(100dvh - 430px));min-width:min(100%,270px);align-self:center;justify-self:center}
+.ogB i{position:relative;cursor:pointer}.ogB i.lit{background-color:var(--lastl)}.ogB i.d.lit{background-color:var(--lastd)}.ogB i.no{background-color:#e0685c!important}.ogB i.up{background-image:none!important}.ogB i.dot{background-image:radial-gradient(circle,#0003 24%,#0000 26%)}.ogB i.cap{box-shadow:inset 0 0 0 4px #0003}
+.ogB i::before,.ogB i::after{position:absolute;font:700 10px/1 system-ui;color:var(--dk);pointer-events:none}.ogB i.d::before,.ogB i.d::after{color:var(--lt)}.ogB i[data-r]::before{content:attr(data-r);left:3px;top:3px}.ogB i[data-f]::after{content:attr(data-f);right:3px;bottom:2px}
+.ogB .ogD{position:absolute;left:0;top:0;z-index:3;background-color:#0000!important;pointer-events:none}.ogB svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.85}.ogB svg path{fill:none;stroke-width:.18}.ogB svg .r{stroke:#d9443a;fill:#d9443a}.ogB svg .g{stroke:#4f9a2b;fill:#4f9a2b}.ogB svg polygon{stroke:none}
+.ogS{min-width:0;display:flex;flex-direction:column;gap:5px}.ogZ{min-width:0}.ogS small{color:var(--mut);font-weight:600}.ogS b{font-size:21px;line-height:1.2}.ogS b.g{color:#a5d474}.ogS p{margin:0;font-size:15px;line-height:1.4}.ogS em{font-style:normal;font-weight:800}.ogS em.r{color:#ff9b90}.ogS em.g{color:#a5d474}.ogM{margin:0 0 8px;font-size:15px;line-height:1.35;color:#ffc16b;font-weight:700}.ogM:empty{display:none}.ogZ .ogA{margin:0;padding:0;gap:8px}.ogZ .ogA button{flex:1 1 auto;min-height:46px}
+.ogEnd{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 16px;text-align:center}.ogEnd i{font:900 34px/64px system-ui;width:64px;height:64px;border-radius:50%;background:var(--acc);color:#fff}.ogEnd b{font-size:21px}.ogEnd span{max-width:380px;line-height:1.4;color:#cfccc6}.ogEnd button{margin:8px 0 0;min-height:46px;padding:0 24px}
+.ogX{background:#2b2926;border:1px solid #3a3733;border-radius:12px;overflow:hidden}.ogX>button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;position:relative;width:100%;margin:0;padding:12px 34px 12px 14px;text-align:left;background:none;box-shadow:none;border:0}.ogX>button small{color:var(--mut);font-weight:500}.ogX>button::after{content:'';position:absolute;right:16px;top:50%;width:7px;height:7px;margin-top:-6px;border:solid #8b8987;border-width:0 2px 2px 0;transform:rotate(45deg)}.ogX>button[aria-expanded=true]::after{transform:rotate(225deg);margin-top:-1px}
+.ogXb{padding:4px 12px 14px;display:flex;flex-direction:column;gap:12px}.ogXb.gap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}.ogXb .ogC{background:#23211e}
+@media(min-width:700px),(orientation:landscape){.ogT{display:grid;grid-template-columns:auto 1fr;grid-template-rows:1fr auto 1fr;gap:14px 20px}.ogB{grid-area:1/1/4/2;width:min(46vw,440px,calc(100dvh - 150px));min-width:200px}.ogS{grid-area:1/2;align-self:end}.ogZ{grid-area:2/2/4/3}}
+.ogF{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:baseline}.ogF b{min-width:0;overflow-wrap:anywhere}.ogF small{color:var(--mut);font-weight:500}.ogW{grid-column:1/-1;display:flex;height:10px;border-radius:5px;overflow:hidden;background:#3a3733}.ogW .w{background:#5d8f3a}.ogW .d{background:#77736c}.ogW .l{background:#b4483f}
 #trSides:not([hidden]){display:flex;gap:4px;margin-left:auto}
 #trSides button{padding:0 12px;color:var(--secondary-text)}
 #trSides button[aria-pressed=true]{background:var(--acc);color:white}
@@ -5345,7 +5355,7 @@ function tpOpen(again,st){const G0=new Map([...groupsOf().entries()].map(([g,ls]
   full.id='tpFull';full.className='pri';full.textContent=L2('Full tree','Árbol completo');
   full.onclick=()=>{pgCloseAll();tpRet=true;openTree(orient);};
   const hasSt=[...G0.values()].some(ls=>ls.some(l=>l.st));if(st&&!hasSt){if(!$('#stOv').hidden)pgBack();return;}
-  const more=document.createElement('div');more.className='tpMore notranslate';more.translate=false;more.innerHTML=`<button id="tpLib">${L2('Ready-made openings','Aperturas ya hechas')}</button><button id="tpGames">${L2('Openings in my games','Aperturas en mis partidas')}</button>${hasSt?`<button id="tpStu">${L2('Lichess studies','Estudios de Lichess')}</button>`:''}`;if(hasSt)more.querySelector('#tpStu').onclick=()=>stOpen();more.querySelector('#tpLib').onclick=lbOpen;more.querySelector('#tpGames').onclick=ogOpen;
+  const more=document.createElement('div');more.className='tpMore notranslate';more.translate=false;more.innerHTML=`<button id="tpLib">${L2('Ready-made openings','Aperturas ya hechas')}</button><button id="tpGames">${L2('Fix my opening mistakes','Corregir mis errores de apertura')}</button>${hasSt?`<button id="tpStu">${L2('Lichess studies','Estudios de Lichess')}</button>`:''}`;if(hasSt)more.querySelector('#tpStu').onclick=()=>stOpen();more.querySelector('#tpLib').onclick=lbOpen;more.querySelector('#tpGames').onclick=ogOpen;
   const body=$(st?'#stBody':'#tpBody');$(st?'#stT':'#tpT').textContent=st?L2('Lichess studies','Estudios de Lichess'):L2('Opening trees','Árboles de aperturas');$('#tpBar')?.remove();/* one bar, on the page in front */
   const none=`<div class="tpE"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="2.6"/><path d="M12 7v4M4.5 11h15M4.5 11v5M12 11v5M19.5 11v5"/><circle cx="4.5" cy="19" r="2.6"/><circle cx="12" cy="19" r="2.6"/><circle cx="19.5" cy="19" r="2.6"/></svg><b style="color:var(--ink);font-size:16px">${L2('No saved lines yet','Aún no hay líneas')}</b><span>${L2('Play a line on the board and press Save line. Its tree shows up here.','Juega una línea en el tablero y pulsa Guardar línea. Su árbol aparece aquí.')}</span></div>`;
   /* merges first (their openings are shown inside them, not on their own), then the other openings, biggest first */
@@ -6433,7 +6443,12 @@ async function lbGame(x){const t=x.textContent;x.disabled=true;x.textContent=LI2
 /* ---------- your openings in your games: where you left your saved lines, what your rivals play that you have no line for, and how each opening
    goes for you. Games: the app's (not against the computer), the imported ones, chess.com's list and, with Lichess connected, your last 200
    there (ot.liGm, this device only). ---------- */
-var OG={s:'',n:0,li:null,on:false,bad:[],gap:[]};
+/* The page is one task at a time: a position of a real game where you did not play your saved move, and you play it on the board there.
+   r = the round (at most 5): q the places left, n how many it began with, ok how many are fixed, st = ask | show (the move is shown) | right, touched.
+   A place fixed without help is kept in ot.ogFix (position -> when) and only comes back if a later game goes wrong there again. */
+var OG={n:0,li:null,on:false,bad:[],gap:[],G:[],fam:[],r:null,op:new Set(),sel:null};
+const ogFixed=()=>{try{const o=JSON.parse(localStorage.getItem('ot.ogFix')||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}};
+function ogFix(k){const o=ogFixed();o[k]=Date.now();const a=Object.entries(o).sort((x,y)=>y[1]-x[1]).slice(0,400);try{localStorage.setItem('ot.ogFix',JSON.stringify(Object.fromEntries(a)));}catch(e){}}
 try{OG.li=JSON.parse(localStorage.getItem('ot.liGm')||'null');}catch(e){}
 const OG_PLY=30;/* the opening: the first 15 moves of each side */
 const ogMv=t=>String(t).replace(/\{[^}]*\}|\[[^\]]*\]/g,' ').split(/\s+/).map(x=>x.replace(/^\d+\.+/,'').replace(/[!?]+$/,'')).filter(x=>SAN1.test(x)).slice(0,OG_PLY);
@@ -6456,61 +6471,103 @@ async function ogLi(){if(!LI.tok||OG.on||OG.li&&OG.li.tk===LI.tok.slice(-6)&&Dat
       const w=g.players?.white?.user?.name||'?',c=w.toLowerCase()===u.toLowerCase()?'w':'b';list.push({i:g.id,t:g.createdAt,c,r:g.winner==='white'?'1-0':g.winner==='black'?'0-1':'1/2-1/2',m:g.moves.split(' ').slice(0,OG_PLY).join(' ')});}
     if(LI.tok!==tok)return false;OG.li={u,tk:tok.slice(-6),at:Date.now(),list};try{localStorage.setItem('ot.liGm',JSON.stringify(OG.li));}catch(e){}return true;}
   catch(e){return false;}finally{OG.on=false;}}
-async function ogOpen(){$('#ogT').textContent=LI2('Openings in my games','Aperturas en mis partidas');if(!OG.s)OG.s=orient;pgOpen('#ogOv');ogRun();
+async function ogOpen(){$('#ogT').textContent=LI2('Fix my opening mistakes','Corregir mis errores');OG.r=null;OG.op.clear();pgOpen('#ogOv');ogRun();
   if(!LB.ix)lbFile('index').then(ix=>{LB.ix=ix;if(!$('#ogOv').hidden)ogRun(true);}).catch(()=>{});
   const n=CC.t,more=await Promise.all([ogLi(),ccUser()?ccLoad().then(()=>CC.t!==n,()=>false):false]);if(more.some(Boolean)&&!$('#ogOv').hidden)ogRun(true);}
 /* works in slices: hundreds of games on a slow phone never stop the app */
-async function ogRun(quiet){const me=++OG.n,side=OG.s,b=$('#ogBody');if(!quiet)b.innerHTML=lbWait();
+async function ogRun(quiet){const me=++OG.n,b=$('#ogBody');if(!quiet)b.innerHTML=lbWait();
   let t=performance.now();const rest=async()=>{if(performance.now()-t>14){await new Promise(r=>setTimeout(r));t=performance.now();}return me===OG.n;};
   /* f(i, position) for each position of a list of moves. Lists go in order, so the moves that two of them share are played once */
   const wk=mkWalk(),k0=key(FEN0),ord=(a,f)=>a.map(x=>[f(x),x]).sort((x,y)=>x[0]<y[0]?-1:x[0]>y[0]?1:0).map(x=>x[1]);
   const each=(mv,f)=>{f(0,k0);for(let i=1;i<=mv.length;i++){try{wk.to(mv.slice(0,i));}catch(e){return;}f(i,wk.ks[i-1]||(wk.ks[i-1]=key(wk.g.fen())));}};
+  const all=ogGames(),fx=ogFixed(),BAD=[],GAP=[],FAM=[];
+  for(const side of ['w','b']){
   /* M: every position of your lines -> the moves that follow in them (with those lines) and one way to get there */
   const M=new Map();
   for(const l of ord(lines.filter(l=>l.side===side&&!base0(l.moves)),l=>l.moves.join(' '))){each(l.moves,(i,k)=>{let e=M.get(k);if(!e)M.set(k,e={n:new Map(),p:l.moves.slice(0,i)});const m=l.moves[i];if(m){if(!e.n.has(m))e.n.set(m,[]);e.n.get(m).push(l.id);}});if(!await rest())return;}
-  const G=ogGames().filter(g=>g.c===side),bad=new Map(),gap=new Map(),fam=new Map(),good=new Map();
+  const G=all.filter(g=>g.c===side),bad=new Map(),gap=new Map(),fam=new Map(),good=new Map();
   const put=(X,k,x,g,n)=>{if(!X.has(k))X.set(k,{...x,G:[]});X.get(k).G.push({g,n});};
   for(const g of ord(G,g=>g.mv.join(' '))){
     /* the last position of the game that is in your lines: another order of moves that comes back to them is not leaving them */
     const at=[];let n=-1,nm='';each(g.mv,(i,k)=>{at.push(k);if(M.has(k))n=i;const h=names[k];if(h)nm=h[1];});if(!await rest())return;
     const f=(nm||LI2('Other openings','Otras aperturas')).split(':')[0].trim(),m=g.mv[n],e=M.get(at[n]),own=(n%2===0)===(side==='w'),mine=side==='w'?n+1>>1:n>>1;
-    if(!fam.has(f))fam.set(f,{f,n:0,win:0,draw:0,loss:0,me:0});const F=fam.get(f);F.n++;if(g.k!=='n')F[g.k]++;
+    if(!fam.has(f))fam.set(f,{f,s:side,n:0,win:0,draw:0,loss:0,me:0});const F=fam.get(f);F.n++;if(g.k!=='n')F[g.k]++;
     for(let i=side==='w'?0:1;i<n;i+=2)if(M.has(at[i])&&M.get(at[i]).n.has(g.mv[i]))good.set(at[i],Math.max(good.get(at[i])||0,g.t));
     if(!e||!m||!e.n.size)continue;/* no lines, or the line was followed to its end */
-    if(!own)put(gap,at[n]+'|'+m,{e,m,at:n},g,n);else if(mine){F.me++;put(bad,at[n],{e,k:at[n],at:n},g,n);}}/* your first move not being the one of your lines is another opening, not a mistake */
+    if(!own)put(gap,at[n]+'|'+m,{e,m,s:side},g,n);else if(mine){F.me++;put(bad,at[n],{e,k:at[n],s:side},g,n);}}/* your first move not being the one of your lines is another opening, not a mistake */
+  for(const x of bad.values())BAD.push([x,good.get(x.k)||0]);GAP.push(...gap.values());FAM.push(...fam.values());}
   if(me!==OG.n)return;
   const byN=(a,b)=>b.G.length-a.G.length||b.t-a.t,last=x=>{x.G.sort((a,b)=>b.g.t-a.g.t);x.t=x.G[0].g.t;return x;};
-  /* played right in a later game: learned, not shown */
-  OG.bad=[...bad.values()].map(last).filter(x=>!((good.get(x.k)||0)>x.t)).sort(byN).slice(0,12);
-  OG.gap=[...gap.values()].map(last).sort(byN).slice(0,10);ogUI(G,[...fam.values()].sort((a,b)=>b.n-a.n).slice(0,14));}
-function ogUI(G,fam){const b=$('#ogBody'),y=b.scrollTop,L=LI2,side=OG.s,w=mkWalk(),times=n=>n===1?L('Once','Una vez'):n+' '+L('times','veces');
-  const nameAt=mv=>{for(let i=mv.length;i;i--){const h=names[key(w.to(mv.slice(0,i)).fen())];if(h)return OP(h[1]);}return '';},mvAt=(p,m)=>{const q=mvN(p.concat(m),p.length);return q.n+(q.w?'.':'...')+m;};
-  const sq=(p,m,c,o)=>{try{const z=new Chess(w.to(p).fen()).move(m);o[z.from]=c;o[z.to]=c;}catch(e){}return o;};
-  const res=n=>[n.win&&n.win+' '+L('won',n.win===1?'ganada':'ganadas'),n.draw&&n.draw+' '+L(n.draw===1?'draw':'draws','tablas'),n.loss&&n.loss+' '+L('lost',n.loss===1?'perdida':'perdidas')].filter(Boolean).map(x=>x.replace(' ','\u00a0')).join(' · ');
-  const sum=X=>{const n={win:0,draw:0,loss:0};for(const x of X)if(x.g.k!=='n')n[x.g.k]++;return res(n);},when=x=>`<small>${[times(x.G.length),x.t?dayTx(x.t):'',sum(x.G)].filter(Boolean).join(' · ')}</small>`;
-  const cB=OG.bad.map((x,i)=>{const p=x.e.p,ex=[...x.e.n.keys()],pl=[...new Set(x.G.map(q=>q.g.mv[q.n]))],mk=sq(p,pl[0],'r',{});ex.slice(0,2).forEach(m=>sq(p,m,'g',mk));
-    return `<div class="ogC" data-i="${i}">${lbBoard(p,side,mk)}<div class="ogI"><b>${esc(nameAt(p))}</b><span>${L('You played','Jugaste')} <em class="r">${esc(pl.map(m=>mvAt(p,m)).join(', '))}</em></span><span>${L('Your line','Tu línea')} <em class="g">${esc(ex.map(m=>mvAt(p,m)).join(', '))}</em></span>${when(x)}<div class="ogA"><button class="pri sm" data-o="drill">${L('Practice','Practicar')}</button><button class="sm" data-o="see">${L('See game','Ver partida')}</button></div></div></div>`;}).join('');
+  /* played right in a later game, or fixed here after it: not shown */
+  OG.bad=BAD.map(([x,g])=>[last(x),g]).filter(([x,g])=>!(g>x.t)&&!((fx[x.k]||0)>x.t)).map(x=>x[0]).sort(byN);
+  OG.gap=GAP.map(last).sort(byN).slice(0,6);OG.G=all;OG.fam=FAM.sort((a,b)=>b.n-a.n).slice(0,14);
+  /* a round already begun is not changed under your fingers */
+  if(!OG.r||!OG.r.touched)ogRound();ogUI();}
+function ogRound(){OG.sel=null;const q=OG.bad.slice(0,5);OG.r={q,n:q.length,ok:0,st:'ask',touched:false,msg:''};}
+/* a move in words: "Knight to f6", "Pawn takes d5" */
+function ogSay(p,san){let m=null;try{m=new Chess(mkWalk().to(p).fen()).move(san);}catch(e){}if(!m)return san;if(/^O-O/.test(san))return LI2('Castle','Enroque');
+  const n={p:['Pawn','Peón'],n:['Knight','Caballo'],b:['Bishop','Alfil'],r:['Rook','Torre'],q:['Queen','Dama'],k:['King','Rey']}[m.piece];return LI2(n[0]+(m.captured?' takes ':' to '),n[1]+(m.captured?' captura en ':' a '))+m.to;}
+/* the board you play on. ar = arrows [move, colour]; lit = squares of the move just made */
+function ogBoard(p,side,ar,lit=[]){const g=new Chess(mkWalk().to(p).fen()),bd=g.board(),fl=side==='b',to=OG.sel?g.moves({square:OG.sel,verbose:true}).map(m=>m.to):[];let h='',a='';
+  for(let r=0;r<8;r++)for(let f=0;f<8;f++){const R=fl?7-r:r,F=fl?7-f:f,x=bd[R][F],q='abcdefgh'[F]+(8-R);h+=`<i data-q="${q}" class="${(R+F)%2?'d ':''}${x?x.color+x.type.toUpperCase():''}${lit.includes(q)||q===OG.sel?' lit':''}${to.includes(q)?x?' cap':' dot':''}"${f?'':` data-r="${8-R}"`}${r<7?'':` data-f="${'abcdefgh'[F]}"`}></i>`;}
+  const at=q=>{const F=q.charCodeAt(0)-97,R=8-q[1];return [(fl?7-F:F)+.5,(fl?7-R:R)+.5];};
+  for(const [m,c] of ar){const [x,y]=at(m.from),[u,v]=at(m.to),d=Math.hypot(u-x,v-y),i=(u-x)/d,j=(v-y)/d,e=d-.42;
+    a+=`<g class="${c}"><path d="M${x+i*.3} ${y+j*.3}L${x+i*e} ${y+j*e}"/><polygon points="${x+i*(d-.02)},${y+j*(d-.02)} ${x+i*e-j*.27},${y+j*e+i*.27} ${x+i*e+j*.27},${y+j*e-i*.27}"/></g>`;}
+  return `<div class="tpB ogB" id="ogB" role="img" aria-label="${LI2('Board','Tablero')}">${h}<svg viewBox="0 0 8 8" aria-hidden="true">${a}</svg></div>`;}
+const ogMvs=(p,L)=>{const f=mkWalk().to(p).fen();return L.map(s=>{try{return new Chess(f).move(s);}catch(e){return null;}}).filter(Boolean);};
+/* the task: one position, one question, one button */
+function ogTask(){const L=LI2,r=OG.r,x=r.q[0];
+  if(!x)return `<div class="ogEnd"><i>✓</i><b>${r.n?L(r.n===1?'Mistake fixed!':`${r.n} mistakes fixed!`,r.n===1?'¡Error corregido!':`¡${r.n} errores corregidos!`):L('No mistakes to fix','No hay errores que corregir')}</b><span>${OG.bad.length?L(`You have ${OG.bad.length} more.`,`Te quedan ${OG.bad.length} más.`):r.n?L('That is all of them. Play more games and come back.','No queda ninguno. Juega más partidas y vuelve.'):L('In your games you played the moves you saved. Play more games and come back.','En tus partidas hiciste las jugadas que guardaste. Juega más partidas y vuelve.')}</span>${OG.bad.length?`<button class="pri" data-o="more">${L('Keep going','Seguir')}</button>`:''}</div>`;
+  const p=x.e.p,ex=[...x.e.n.keys()],was=[...new Set(x.G.map(q=>q.g.mv[q.n]))],bad=ogMvs(p,was.slice(0,1)),good=ogMvs(p,ex.slice(0,1)),n=x.G.length,right=r.st==='right',W=x.s==='w'?L('White','blancas'):L('Black','negras');
+  const m=right&&r.mv,bd=right?ogBoard(p.concat(m.san),x.s,[],[m.from,m.to]):ogBoard(p,x.s,r.st==='show'?good.map(m=>[m,'g']):bad.map(m=>[m,'r']));
+  const say=right?`<b class="g">${L('That\'s it!','¡Eso es!')}</b><p>${L('Your saved move here is ','Aquí tu jugada guardada es ')}<em class="g">${esc(ogSay(p,m.san))}</em>.${r.help?' '+L('You\'ll get this one again, without help.','Te saldrá otra vez, sin ayuda.'):''}</p>`:
+    r.st==='show'?`<b>${L('Now play it','Ahora juégala')}</b><p>${L('Your saved move is the green arrow: ','Tu jugada guardada es la flecha verde: ')}<em class="g">${esc(ogSay(p,ex[0]))}</em>.</p>`:
+    `<b>${L('Play your saved move','Haz tu jugada guardada')}</b><p>${L('This is a real game of yours. You played the red arrow, ','Esta es una partida tuya. Jugaste la flecha roja, ')}<em class="r">${esc(ogSay(p,was[0]))}</em>${L(', but you had saved a different move here. Do you remember it?',', pero aquí tenías guardada otra jugada. ¿Te acuerdas?')}${n>1?L(` You got this wrong ${n} times.`,` Has fallado aquí ${n} veces.`):''}</p>`;
+  return `<div class="ogP"><span>${L(`${r.ok} of ${r.n} fixed`,`${r.ok} de ${r.n} corregidos`)}</span><div><i style="width:${r.ok/r.n*100}%"></i></div></div>
+    <div class="ogT"><div class="ogS" aria-live="polite">${say}<small>${L(`You are ${W}`,`Llevas ${W}`)}${x.nm?' · '+esc(x.nm):''}</small></div>${bd}<div class="ogZ"><p class="ogM" aria-live="polite">${esc(r.msg)}</p><div class="ogA">${right?`<button class="pri" data-o="next">${L('Next','Siguiente')}</button><button data-o="line">${L('Practice the whole line','Practicar la línea entera')}</button>`:`${r.st==='ask'?`<button data-o="show">${L('Show me the move','Enséñame la jugada')}</button>`:''}<button data-o="see">${L('See that game','Ver esa partida')}</button>`}</div></div></div>`;}
+function ogUI(){const b=$('#ogBody'),y=b.scrollTop,L=LI2,w=mkWalk(),G=OG.G,has=lines.some(l=>!base0(l.moves));
+  const nameAt=mv=>{for(let i=mv.length;i;i--){const h=names[key(w.to(mv.slice(0,i)).fen())];if(h)return OP(h[1]);}return '';},col=s=>s==='w'?L('White','Blancas'):L('Black','Negras');
+  if(OG.r)for(const x of OG.r.q)if(x.nm==null)x.nm=nameAt(x.e.p);
   /* the ready-made opening this position belongs to, the most exact one */
-  const lib=mv=>{const j=mv.join(' ')+' ';let o=null,n=0;for(const x of LB.ix||[])if(x.s===side)for(const r of x.r)if(j.startsWith(r+' ')&&r.length>n){o=x;n=r.length;}return o;};
-  const cG=OG.gap.map((x,i)=>{const mv=x.e.p.concat(x.m),o=lib(mv);x.lib=o?.id;return `<div class="ogC" data-j="${i}">${lbBoard(mv,side,sq(x.e.p,x.m,'y',{}))}<div class="ogI"><b>${esc(nameAt(mv))}</b><span><em>${esc(mvAt(x.e.p,x.m))}</em></span>${when(x)}<div class="ogA"><button class="sm" data-o="board">${L('Open on board','Abrir en el tablero')}</button>${o?`<button class="sm" data-o="lib">${L('Ready-made lines','Líneas ya hechas')}</button>`:''}</div></div></div>`;}).join('');
-  const cF=fam.map(f=>{const n=f.win+f.draw+f.loss,bar=(c,v)=>{const p=n?v/n*100:0;return `<i class="${c}" style="width:${p}%">${p>=14?Math.round(p)+'%':''}</i>`;};
-    return `<div class="ogF"><b>${esc(OP(f.f))}</b><small>${f.n} ${L(f.n===1?'game':'games',f.n===1?'partida':'partidas')}${f.me?' · '+L(`you left your line in ${f.me}`,`te saliste de tu línea en ${f.me}`):''}</small><div class="ogW" role="img" aria-label="${res(f)}">${bar('w',f.win)}${bar('d',f.draw)}${bar('l',f.loss)}</div></div>`;}).join('');
-  const n=k=>G.filter(g=>g.src===k).length,from=[[n('app'),L('in the app','en la app')],[n('cc'),L('from chess.com','de chess.com')],[n('li'),L('from Lichess','de Lichess')]].filter(x=>x[0]).map(x=>x.join(' ')).join(' · ');
-  b.innerHTML=`<div class="lbTop">${lbSides(side)}<small>${G.length?from:''}</small></div>`+(ccUser()?'':`<button class="sm ogCc" data-o="cc">${L('Add my chess.com games','Añadir mis partidas de chess.com')}</button>`)+
-    (!G.length?`<div class="tpE"><b>${L('No games yet.','Aún no hay partidas.')}</b></div>`:
-      (!lines.some(l=>l.side===side)?`<div class="tpE"><b>${L('You have no saved lines with this colour.','No tienes líneas guardadas con este color.')}</b><button class="pri" data-o="libs">${L('Ready-made openings','Aperturas ya hechas')}</button></div>`:
-        `<h3 class="lbCat">${L('To practice','Para practicar')}</h3>`+(cB?`<div class="ogG">${cB}</div>`:`<p class="ogN">${L('Nothing: you followed your lines.','Nada: seguiste tus líneas.')}</p>`)+
-        (cG?`<h3 class="lbCat">${L('Your opponents play this and you have no line','Tus rivales juegan esto y no tienes línea')}</h3><div class="ogG">${cG}</div>`:''))+
-      `<h3 class="lbCat">${L('Results','Resultados')}</h3><div class="ogR">${cF}</div>`);
+  const lib=(mv,s)=>{const j=mv.join(' ')+' ';let o=null,n=0;for(const x of LB.ix||[])if(x.s===s)for(const r of x.r)if(j.startsWith(r+' ')&&r.length>n){o=x;n=r.length;}return o;};
+  const cG=OG.gap.map((x,i)=>{const mv=x.e.p.concat(x.m),o=lib(mv,x.s),mk={},n=x.G.length;for(const m of ogMvs(x.e.p,[x.m]))mk[m.from]=mk[m.to]='y';x.lib=o?.id;
+    return `<div class="ogC" data-j="${i}">${lbBoard(mv,x.s,mk)}<div class="ogI"><b>${esc(nameAt(mv))}</b><span>${L('Your opponent played ','Tu rival jugó ')}<em>${esc(ogSay(x.e.p,x.m))}</em>${n>1?L(`, ${n} times`,`, ${n} veces`):''}</span><div class="ogA"><button class="pri sm" data-o="board">${L('Choose my answer','Elegir mi respuesta')}</button>${o?`<button class="sm" data-o="lib">${L('See ready-made answers','Ver respuestas ya hechas')}</button>`:''}</div></div></div>`;}).join('');
+  const res=f=>[[f.win,L('won',f.win===1?'ganada':'ganadas')],[f.draw,L(f.draw===1?'draw':'draws','tablas')],[f.loss,L('lost',f.loss===1?'perdida':'perdidas')]].filter(x=>x[0]).map(x=>x[0]+'\u00a0'+x[1]).join(', ');
+  const cF=OG.fam.map(f=>{const n=f.win+f.draw+f.loss,bar=(c,v)=>`<i class="${c}" style="width:${n?v/n*100:0}%"></i>`;
+    return `<div class="ogF"><b>${esc(OP(f.f))} <small>${col(f.s)}</small></b><small>${res(f)}</small><div class="ogW" aria-hidden="true">${bar('w',f.win)}${bar('d',f.draw)}${bar('l',f.loss)}</div></div>`;}).join('');
+  const more=(k,t,d,h)=>h?`<div class="ogX"><button data-o="op" data-k="${k}" aria-expanded="${OG.op.has(k)}"><b>${t}</b><small>${d}</small></button>${OG.op.has(k)?`<div class="ogXb ${k}">${h}</div>`:''}</div>`:'';
+  const cc=ccUser()?'':`<button class="ogCc" data-o="cc">${L('Add my chess.com games','Añadir mis partidas de chess.com')}</button>`;
+  const none=(t,d,h)=>`<div class="ogEnd"><b>${t}</b><span>${d}</span>${h}</div>`;
+  b.innerHTML=!has?none(L('First, save some moves','Primero, guarda jugadas'),L('Pick an opening you want to play. Then this page checks your games and shows where you forgot it.','Elige una apertura que quieras jugar. Después, esta página mira tus partidas y te enseña dónde la olvidaste.'),`<button class="pri" data-o="libs">${L('Pick an opening','Elegir una apertura')}</button>`):
+    !G.length?none(L('No games yet','Aún no hay partidas'),L('Play some games. Then this page shows where you forgot your saved moves.','Juega unas partidas. Después, esta página te enseña dónde olvidaste tus jugadas guardadas.'),cc):
+    ogTask()+more('gap',L('Moves you have no answer for','Jugadas sin respuesta'),L('Your opponents played them and you have nothing saved.','Tus rivales las jugaron y no tienes nada guardado.'),cG)+more('res',L('How your openings are going','Cómo te van tus aperturas'),L('Games won, drawn and lost with each one.','Partidas ganadas, tablas y perdidas con cada una.'),cF)+cc;
   b.scrollTop=y;}
-$('#ogBody').addEventListener('click',e=>{const s=e.target.closest('[data-s]');if(s){OG.s=s.dataset.s;$('#ogBody').scrollTop=0;ogRun();return;}const x=e.target.closest('[data-o]');if(!x)return;const o=x.dataset.o,c=x.closest('.ogC'),B=c&&OG.bad[c.dataset.i],P=c&&OG.gap[c.dataset.j];
+/* a move made on the board of the task */
+function ogTry(from,to){const r=OG.r,x=r?.q[0];if(!x||r.st==='right')return;const p=x.e.p;let m=null;OG.sel=null;try{m=new Chess(mkWalk().to(p).fen()).move({from,to,promotion:'q'});}catch(e){}
+  if(!m){ogUI();return;}r.touched=true;const hit=ogMvs(p,[...x.e.n.keys()]).find(o=>o.from===from&&o.to===to);
+  if(hit){r.mv=hit;r.help=r.st==='show';r.st='right';r.msg='';if(!r.help){r.ok++;ogFix(x.k);OG.bad=OG.bad.filter(y=>y.k!==x.k);}sfx('good');ogUI();return;}
+  r.msg=x.G.some(q=>{const o=ogMvs(p,[q.g.mv[q.n]])[0];return o&&o.from===from&&o.to===to;})?LI2('That is what you played in the game. Try another move.','Esa es la que jugaste en la partida. Prueba otra.'):LI2('Not that one. Try again.','Esa no es. Prueba otra vez.');
+  sfx('illegal');ogUI();const e=$(`#ogB [data-q=${to}]`);e?.classList.add('no');}
+/* tap the piece and then the square, or drag it */
+{let D=null;const sq=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest?.('#ogB [data-q]')?.dataset.q,end=()=>{D?.g?.remove();D=null;};
+  $('#ogBody').addEventListener('pointerdown',e=>{const q=e.target.closest('#ogB [data-q]');if(!q||e.button>0||!OG.r||OG.r.st==='right')return;e.preventDefault();const k=q.dataset.q,s=OG.r.q[0].s,own=new RegExp('(^| )'+s+'[A-Z]').test(q.className);
+    if(!own){if(OG.sel)ogTry(OG.sel,k);return;}const again=OG.sel===k;OG.sel=k;ogUI();D={k,again,x:e.clientX,y:e.clientY,id:e.pointerId,g:null};});
+  addEventListener('pointermove',e=>{if(!D||e.pointerId!==D.id)return;if(!D.g){if(Math.hypot(e.clientX-D.x,e.clientY-D.y)<6)return;const o=$(`#ogB [data-q=${D.k}]`);if(!o){D=null;return;}const w=o.offsetWidth,g=o.cloneNode();g.removeAttribute('data-q');g.removeAttribute('data-r');g.removeAttribute('data-f');g.className=o.className.match(/[wb][A-Z]/)[0]+' ogD';g.style.width=g.style.height=w+'px';$('#ogB').append(g);o.classList.add('up');D.g=g;D.w=w;}
+    const b=$('#ogB').getBoundingClientRect();D.g.style.transform=`translate(${e.clientX-b.left-D.w/2}px,${e.clientY-b.top-D.w/2}px)`;});
+  addEventListener('pointerup',e=>{if(!D||e.pointerId!==D.id)return;const {k,again,g}=D,q=sq(e);end();if(g){if(q&&q!==k)ogTry(k,q);else ogUI();}else if(again){OG.sel=null;ogUI();}});
+  addEventListener('pointercancel',()=>{if(D){end();OG.sel=null;ogUI();}});}
+$('#ogBody').addEventListener('click',e=>{const x=e.target.closest('[data-o]');if(!x)return;const o=x.dataset.o,r=OG.r,B=r?.q[0],P=OG.gap[x.closest('.ogC')?.dataset.j];
   if(o==='cc'){gmT='c';$('#prGm').click();}
-  else if(o==='libs'){LB.s=OG.s;lbOpen();}
+  else if(o==='libs'){LB.s=orient;lbOpen();}
   else if(o==='lib')lbShow(P.lib);
+  else if(o==='op'){const k=x.dataset.k;OG.op.has(k)?OG.op.delete(k):OG.op.add(k);ogUI();}
+  else if(o==='show'){r.touched=true;r.st='show';r.msg='';OG.sel=null;ogUI();}
+  /* one that needed help goes to the end of the round, to be done without it */
+  else if(o==='next'){r.q.shift();if(r.help)r.q.push(B);r.st='ask';r.help=false;r.msg='';OG.sel=null;ogUI();$('#ogBody').scrollTop=0;}
+  else if(o==='more'){ogRound();ogUI();$('#ogBody').scrollTop=0;}
   else if(o==='see'){const q=B.G[0];q.g.open(q.n+1,x);}
-  /* the rival repeats the moves of the game, and then it is your turn to find the move of your line */
-  else if(o==='drill'){const p=B.e.p,ids=lines.filter(l=>l.side===OG.s&&l.moves.length>p.length&&p.every((m,j)=>l.moves[j]===m)).map(l=>l.id).slice(0,8);if(!ids.length)return;$('#appNav [data-tab=home]').click();window.dsetDrill(ids,'all',null);}
-  else if(o==='board'){lbClear();setLine(P.e.p.concat(P.m));orient=OG.s;render();}});
+  else if(o==='line'){const p=B.e.p.concat(r.mv.san),l=lines.find(l=>l.side===B.s&&p.every((m,j)=>l.moves[j]===m))||lines.find(l=>B.e.n.get(r.mv.san)?.includes(l.id));if(!l)return;$('#appNav [data-tab=home]').click();window.dsetDrill([l.id],'single',null);}
+  else if(o==='board'){lbClear();setLine(P.e.p.concat(P.m));orient=P.s;render();boardNote(LI2('Play your answer,<br>then press Save line','Haz tu respuesta<br>y pulsa Guardar línea'));}});
 
 /* ---------- drill ---------- */
 /* A round drills every line in the set once, in random order. Each run starts from the

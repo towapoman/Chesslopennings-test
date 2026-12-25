@@ -1,4 +1,4 @@
-"""Ready-made openings and Openings in my games. Lichess and chess.com are simulated.
+"""Ready-made openings (the page with the mistakes of your games: t343fixmistakes.js). Lichess and chess.com are simulated.
 python t342openings.py <port> pc|phone|land es|en [folder for screenshots]   Expect FAILS 0."""
 import sys,json,time,re
 from playwright.sync_api import sync_playwright
@@ -49,25 +49,8 @@ with sync_playwright() as pw:
     wide=lambda p,q:p.evaluate("q=>{const e=document.querySelector(q);return e.scrollWidth-e.clientWidth}",q)
     n=lambda p:X(p,"()=>lines.length")
     tab=lambda p,t:p.evaluate("t=>document.querySelector('#appNav [data-tab='+t+']').click()",t)# on its side the phone has no bar of sections
-    # ---- the openings of my games
-    p=page(True);tab(p,'tree');p.click('#tpGames');p.wait_for_selector('.ogC');p.wait_for_timeout(400);t=p.inner_text('#ogBody');shot(p,'games')
-    C=p.locator('#ogBody .ogC[data-i]');ok(C.count()==1,'one place to practice with White: '+str(C.count()));c0=C.first.inner_text();print(repr(c0))
-    ok('4.b4' in c0 and '4.O-O' in c0 and '4.c3' in c0,'says what was played and what the line says');ok(T('2 times','2 veces') in c0,'twice: the game against the computer is out, the other order of moves too')
-    ok('Alapin' not in ' '.join(C.all_inner_texts()),'a place played right later is not shown')
-    J=p.locator('#ogBody .ogC[data-j]');jt=J.all_inner_texts();print(jt);ok(J.count()>=1 and '3...h6' in jt[0] and T('2 times','2 veces') in jt[0],'the reply without a line, most common first')
-    ok(wide(p,'#ogBody')<=0,'nothing sticks out to the side');ok(p.locator('.ogF').count()>=2 and '7 '+T('in the app','en la app') in t.replace('\n',' ') or '6 '+T('in the app','en la app') in t.replace('\n',' '),'results by opening, games counted')
-    p.locator('#ogBody [data-s=b]').click();p.wait_for_selector('.ogC[data-i]');ct=p.locator('.ogC[data-i]').first.inner_text();ok('5...Bd7' in ct and '5...Qb6' in ct,'Black: 5...Bd7 instead of 5...Qb6');p.locator('#ogBody [data-s=w]').click();p.wait_for_function("()=>document.querySelector('.ogC[data-i]')?.innerText.includes('4.b4')")
-    p.locator('.ogC[data-i] [data-o=see]').first.click();p.wait_for_timeout(900);ok(X(p,"()=>ply===7&&line[6]==='b4'||line[6]==='O-O'"),'See game: opens at the move');shot(p,'game')
-    p.keyboard.press('Escape');p.wait_for_timeout(500);ok(p.is_visible('#ogOv'),'Esc from the game: back at the list')
-    p.wait_for_selector('.ogC[data-i]');p.locator('.ogC[data-i] [data-o=drill]').first.click();p.wait_for_timeout(1500);ok(X(p,"()=>!!drill&&drill.side==='w'||!!drill"),'Practice: a round starts');shot(p,'drill')
-    X(p,"()=>stopDrill(false)");tab(p,'tree');p.click('#tpGames');p.wait_for_selector('.ogC[data-j]');p.locator('.ogC[data-j] [data-o=board]').first.click();p.wait_for_timeout(500);ok(X(p,"()=>ply===6&&line[5]==='h6'&&document.querySelector('#ogOv').hidden"),'Open on board: the reply is on the board')
-    tab(p,'tree');p.click('#tpGames');p.wait_for_selector('.ogC[data-j]');p.locator('.ogC[data-j] [data-o=lib]').first.click();p.wait_for_selector('.lbG');ok(T('Italian','Italiana') in p.inner_text('#lbOneT'),'Ready-made lines: the opening of that position');p.keyboard.press('Escape');p.wait_for_timeout(300);ok(p.is_visible('#ogOv') and not p.is_visible('#lbOne'),'Esc goes back to my games')
-    p.context.close()
-    # ---- Lichess
-    p=page(True,True);tab(p,'tree');p.click('#tpGames');p.wait_for_function("()=>/Lichess/.test(document.querySelector('#ogBody small')?.textContent)",timeout=90000);c0=p.locator('.ogC[data-i]').first.inner_text();ok(T('3 times','3 veces') in c0,'a Lichess game counts too, the one against its computer does not')
-    p.locator('.ogC[data-i] [data-o=see]').first.click();p.wait_for_timeout(1200);ok(X(p,"()=>line[6]==='b4'&&!document.querySelector('#gmOv')?.hidden===false||line[6]==='b4'"),'See game: reads it from Lichess');ok(X(p,"()=>BK_SKIP.has('ot.liGm')&&!!localStorage.getItem('ot.liGm')"),'the backup leaves the Lichess games out');p.context.close()
     # ---- the list, with nothing saved
-    p=page(False);tab(p,'tree');shot(p,'tree');p.click('#tpGames');p.wait_for_selector('#ogBody .tpE');ok(T('No games yet','Aún no hay partidas') in p.inner_text('#ogBody'),'no games: says so');shot(p,'nogames');p.keyboard.press('Escape')
+    p=page(False);tab(p,'tree');shot(p,'tree');p.click('#tpGames');p.wait_for_selector('#ogBody .tpE');ok(T('First, save some moves','Primero, guarda jugadas') in p.inner_text('#ogBody'),'nothing saved: says so');shot(p,'nogames');p.keyboard.press('Escape')
     p.click('#tpLib');p.wait_for_selector('#lbCs .tpC');p.wait_for_timeout(300);shot(p,'list');ok(wide(p,'#lbBody')<=0,'the list fits')
     p.fill('#lbQ','itali');ok(p.locator('#lbCs .tpC').count()>=1,'search by name');p.fill('#lbQ','zzzz');ok(T('No opening with that name','Ninguna apertura con ese nombre') in p.inner_text('#lbCs'),'search without results says so');p.fill('#lbQ','')
     p.click('#lbBody [data-s=b]');ok(p.locator('#lbCs .tpC').count()==X(p,"()=>LB.ix.filter(o=>o.s==='b').length"),'Black: all its openings');p.click('#lbBody [data-s=w]')
