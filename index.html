@@ -6678,9 +6678,12 @@ function drillUser(san){
   render();
   setTimeout(()=>{if(drill!==d)return;d.badSq=null;if(d.status==='wrong')d.status='retry';render();},700);
 }
-$('#dPiece').onclick=()=>{if(!drill||drill.done)return;let c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;if(c.includes(drill.target))c=[drill.target];const g=new Chess(cur().fen()),sq=new Set();for(const l of c){try{sq.add(g.move(l.moves[ply]).from);g.undo();}catch(e){}}drill.pieceSq=[...sq];drill.status='phint';drill.peek.push(ply);render();};
+/* Hint and Show move wait for your turn: pressed while the opponent moves, they would take the opponent's move as yours, and the next press would play it as a mistake.
+   With the move already on show, Hint leaves it there, so pressing one after the other goes on. Test: t348hintspam.js */
+const hintOk=()=>!!drill&&!drill.done&&!drill.busy&&cur().turn()===drill.side;
+$('#dPiece').onclick=()=>{if(!hintOk()||(drill.status==='hint'&&drill.hint))return;let c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;if(c.includes(drill.target))c=[drill.target];const g=new Chess(cur().fen()),sq=new Set();for(const l of c){try{sq.add(g.move(l.moves[ply]).from);g.undo();}catch(e){}}drill.pieceSq=[...sq];drill.status='phint';drill.peek.push(ply);render();};
 /* 2nd press, once the move is shown: play it */
-$('#dHint').onclick=()=>{if(!drill||drill.done)return;if(drill.status==='hint'&&drill.hint&&!drill.busy){play(drill.hint);return;}const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;drill.hint=(c.includes(drill.target)?drill.target:pick(c)).moves[ply];drill.status='hint';drill.peek.push(ply);render();};
+$('#dHint').onclick=()=>{if(!hintOk())return;if(drill.status==='hint'&&drill.hint){play(drill.hint);return;}const c=cands().filter(l=>l.moves.length>ply);if(!c.length)return;drill.hint=(c.includes(drill.target)?drill.target:pick(c)).moves[ply];drill.status='hint';drill.peek.push(ply);render();};
 $('#dAgain').onclick=()=>{if(round)startRound(round.ids,round.mode==='missed'?'all':round.mode,round.from);};
 $('#dNext').onclick=()=>nextRun();
 /* Skip the line in progress: mistakes made in it so far are kept (as missed), then on to the next line */
