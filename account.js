@@ -1,4 +1,5 @@
 /* Google account + cloud sync. Same account = same lines, notes, profile and progress on every device. */
+await window.BIG?.ready;/* the big lists, see BIG in index.html; the app starts first */
 const FB='https://www.gstatic.com/firebasejs/13.5.1/';
 const CFG={
   apiKey:'AIzaSyBslvwrCa_VXnIwN1ZDSViBIS3h8ltvFps',
@@ -24,10 +25,10 @@ let profileTimer=0,profileDue=0,profileWrite=null,publishedProfile='';
 let cloud={vals:new Map(),was:new Map(),bad:new Map(),tries:0,known:false,busy:false,again:false},pushFirst=0,retryT=0;
 
 function norm(k){return String(k||'');}
-function syncable(k){k=norm(k);return k.startsWith('ot.')&&!SKIP.has(k)&&k.length<80&&!k.includes('/');}
+function syncable(k){k=norm(k);return k.startsWith('ot.')&&!SKIP.has(k)&&k.length<80&&!k.includes('/')&&!window.BIG?.held(k);}
 function stamps(){try{const o=JSON.parse(localStorage.getItem('ot.accT')||'{}');return o&&typeof o==='object'?o:{};}catch(e){return {};}}
 function stamp(k,t){const o=stamps();o[k]=t;try{localStorage.setItem('ot.accT',JSON.stringify(o));}catch(e){}}
-function localKeys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=norm(localStorage.key(i));if(syncable(k))a.push(k);}}catch(e){}return a;}
+function localKeys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=norm(localStorage.key(i));if(syncable(k))a.push(k);}}catch(e){}return [...new Set([...a,...(window.BIG?.keys()||[]).filter(syncable)])];}
 /* Keys the app reads fresh each time: a change from another device just updates them, no reload. */
 const LIVE=new Set(['ot.friends','ot.frPend']);
 /* Never reload under the user's hands (another device changed something): reload when the app goes to the background,
@@ -161,7 +162,7 @@ async function publishProfile(){
   if(profileWrite){await profileWrite;return publishProfile();}
   const uid=user?.uid,name=savedHandle();
   const fid=myFid();
-  if(!ready||!uid||!fid||!validName(name))return;
+  if(!ready||!uid||!fid||!validName(name)||window.BIG?.hold)return;
   const data=JSON.stringify(profileData(name));
   if(data===publishedProfile)return;
   try{
@@ -302,7 +303,7 @@ async function applyRemote(remote,first){
       if(!syncable(k))continue;
       const loc=localStorage.getItem(k),rem=remote[k];
       let next=loc;
-      if(first)next=mergeVal(k,loc,rem&&rem.v);
+      if(first||window.BIG?.joined.has(k))next=mergeVal(k,loc,rem&&rem.v);
       else if(rem&&(!st[k]||rem.t>(st[k]||0)))next=rem.v;
       else if(loc==null&&rem)next=rem.v;
       /* no premoves left here, and that is newer than the cloud's: do not bring them back */
