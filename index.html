@@ -133,7 +133,7 @@ h2{font-size:13px;font-weight:800;margin:0 0 8px;color:var(--mut)}
 #repMv{position:absolute;z-index:8;transform:translate(-50%,-30%);pointer-events:none;padding:0 5px;border-radius:5px;font-weight:800;font-size:clamp(11px,3.3cqw,17px);line-height:1.45;color:#fff;background:#d5473d;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.5)}#repMv.own{display:grid;place-items:center;box-sizing:border-box;width:max(20px,5.6cqw);height:max(20px,5.6cqw);padding:0;border-radius:50%;font-size:max(11px,2.9cqw);line-height:1}#repMv.own[hidden]{display:none}#repMv.own{background:var(--jm,#6b6864)}#repMv.jm-b{width:max(23px,6.200cqw);height:max(23px,6.200cqw)}
 /* the marks of the moves (JM): colour --jm, and --rk for the squares */.jm{--jm:#6b6864;display:inline-grid;place-items:center;flex:none;box-sizing:border-box;width:18px;height:18px;border-radius:50%;background:var(--jm);color:#fff;font-style:normal;font-weight:800;font-size:11px;line-height:1;letter-spacing:-.3px}.jm svg{width:74%;height:74%;fill:none;stroke:#fff;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}.jm svg .f{fill:#fff;stroke:none}
 .jm-o,.rk-o{--jm:#7c5ce0;--rk:124,92,224}.jm-s,.rk-s{--jm:#3f8a2b;--rk:63,138,43}.jm-g,.rk-g{--jm:#5f9e34;--rk:97,176,62}.jm-i,.rk-i{--jm:#2f86c9;--rk:47,134,201}.jm-m,.rk-m{--jm:#cf7a14;--rk:225,135,30}.jm-b,.rk-b{--jm:#d5342a;--rk:224,50,40}
-/* provisional image, see JM */.jm-b{background:var(--jm) url(img/blunder.png) center/auto 77% no-repeat!important}
+.jm-b{background:var(--jm) url(img/blunder.png) center/auto 77% no-repeat!important}
 .sq.rk{--ra:.72;background:linear-gradient(rgba(var(--rk),var(--ra)),rgba(var(--rk),var(--ra))),var(--lt)}.sq.d.rk{background:linear-gradient(rgba(var(--rk),var(--ra)),rgba(var(--rk),var(--ra))),var(--dk)}.sq.rk.rkf{--ra:.45}
 .repT hr{grid-column:1/-1;width:100%;height:1px;margin:5px 0;border:0;background:var(--line)}.repT .jl{justify-self:start;display:flex;align-items:center;gap:8px;line-height:22px;color:var(--ink)}
 #gmClk{margin:0 0 8px}#gmClk[hidden]{display:none!important}#movesSec #gmClk{margin:8px 0 0}
@@ -778,7 +778,7 @@ document.addEventListener('DOMContentLoaded',function(){
       <span class="sp"></span>
       <button id="bReset" title="Clear the board and start over">Reset</button>
     </div>
-    <div id="grvB" hidden><div id="repNav" class="rT" hidden></div><div class="rT"><button id="grvS" data-r="s" class="pri"></button><button id="grvP"></button><button id="grvO"></button><button id="grvZ" hidden></button></div></div>
+    <div id="grvB" hidden><div id="repNav" class="rT" hidden></div><div class="rT"><button id="grvS" data-r="s" class="pri"></button><button id="grvG" hidden></button><button id="grvP"></button><button id="grvO"></button><button id="grvZ" hidden></button></div></div>
   <div class="side-col">
     <div id="stuB" hidden translate="no" class="notranslate"><button id="stuP"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button id="stuT" aria-haspopup="dialog"></button><button id="stuN2"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button><button id="stuX">✕</button></div>
     <div id="op2" class="op2"></div>
@@ -6010,7 +6010,7 @@ const BK_SKIP=new Set(['ot.liGm','ot.engM','ot.lvEnd','ot.liFr','ot.botG','ot.no
 /* both apps share these keys; the tst.ot.* ones are the test app's from when it had its own data: left out */
 function bkKeys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ot.')&&!BK_SKIP.has(k)&&k.length<80)a.push(k);}}catch(e){}return a;}
 /* choices, not progress: the ones in the backup win (a new device already has its own from the first start) */
-const BK_SET=new Set('theme pieces lang sound anim mate legal coords eln ebar grf arrMe arrThem rvArrMe rvArrThem elo eloT spd popSrc autoQ zen cfmL cfmD exOpen movesOpen movesOne rvMoves linesOpen onCol onRated onTc2 onTcMore liTc botLv pz trBoardW'.split(' ').map(k=>'ot.'+k));
+const BK_SET=new Set('theme pieces lang sound anim mate legal coords eln ebar grf arrMe arrThem rvArrMe rvArrThem elo eloT spd popSrc autoQ zen cfmL cfmD exOpen movesOpen movesOne rvMoves linesOpen onCol onRated p2Rated onTc2 onTcMore liTc botLv pz trBoardW'.split(' ').map(k=>'ot.'+k));
 const BK_CAP={'ot.anOp':4000,'ot.pzHist':1000,'ot.games':300,'ot.drills':600,'ot.pzSeen':800,'ot.myPz':1000,'ot.ratedG':50};
 /* backup value + this device's value -> merged value (null = keep this device's). Lists: union (same entry once: the newer one, or completed with what
    only the backup knows, such as a game's analysis), kept in their order and size; squares records: the higher;
@@ -7117,7 +7117,7 @@ function gmClkPlace(){const box=$('#gmClk'),eng=$('#eng'),acts=$('#acts');if(!bo
 function gmClkSeek(svg,e){if(!gmRev)return;const r=svg.getBoundingClientRect();if(!r.width)return;const n=gmRev.san.length,x=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));let v=Math.round(x*n);
   /* a tap near an error's dot goes to that move */
   if(e.type==='pointerdown'){let d=11;[...(repGet(gmRev.san)?.j||'')].forEach((t,i)=>{const z=t==='.'?99:Math.abs((i+1)/n-x)*r.width;if(z<d){d=z;v=i+1;}});}
-  if(!gmOnMain()){line=variations.find(p=>p.length>=n&&gmRev.san.every((m,i)=>m===p[i]))||gmRev.san.slice();go(v);}else if(v!==ply)go(v);}
+  if(!gmOnMain()){line=gmMainLine();go(v);}else if(v!==ply)go(v);}
 function gmClkBind(svg){if(svg.dataset.drag)return;svg.dataset.drag='1';let pid=null;
   const stop=()=>{if(pid==null)return;pid=null;window.gmDrag=0;engPos();};
   svg.addEventListener('pointerdown',e=>{if(e.button>0)return;e.preventDefault();pid=e.pointerId;window.gmDrag=1;try{svg.setPointerCapture(e.pointerId)}catch(_){}gmClkSeek(svg,e);});
@@ -7167,8 +7167,7 @@ const repN=v=>Math.round((Math.max(-1000,Math.min(1000,v))+1000)*1295/2000).toSt
 const repA=(j,jb)=>[...j].map((x,k)=>/[mb]/.test(x)?jb.u[k]&&jb.u[k][0]===jb.m[k]?repN(jb.u[k][1]):'  ':'').join('');
 const repKinds=(j,jb)=>[...j].map((x,k)=>{if(x!=='.')return x;const s=jb.s,m=jb.m[k],u=jb.u[k];if(jb.san[k].endsWith('#'))return 's';if(!m||m!==jb.mv[k])return 'g';
   if(!u||u[0]!==m)return 's';const w=v=>k%2?100-accW(v):accW(v);return Math.min(w(s[k]),w(s[k+1]))-w(u[1])>=10?'o':'s';}).join('');
-/* ---- the marks of the moves: colour, name (one, many) and drawing. b: PROVISIONAL IMAGE. img/blunder.png is taken from an emoji that looks like Apple's (copyright).
-   To change it, replace that file with a free one (see CREDITS.md and TODO.md); nothing else has to change ---- */
+/* ---- the marks of the moves: colour, name (one, many) and drawing. b is a picture, img/blunder.png (Google's Noto Emoji, see CREDITS.md) ---- */
 const JM={o:['Only move','Only moves','Jugada única','Jugadas únicas','<path d="M12 21V4.500M5.500 10.500L12 4l6.500 6.500"/>'],
   s:['Best move','Best moves','Mejor jugada','Mejores jugadas','<path class="f" d="M12 1.800l3.100 6.600 7.200.9-5.300 5 1.400 7.100L12 17.900l-6.400 3.500L7 14.300l-5.300-5 7.200-.9z"/>'],
   g:['Good move','Good moves','Buena jugada','Buenas jugadas','<path d="M5 13l4.500 4.500L19 7.500"/>'],
@@ -7310,6 +7309,10 @@ function repOff(){REP.bm=null;REP.k=-1;REP.res={};REP.list=[];jmOff();engUI();}
 function jmOff(){$('#repMv').hidden=true;boardEl.querySelectorAll('.rk').forEach(e=>e.classList.remove('rk','rkf','rk-o','rk-s','rk-g','rk-i','rk-m','rk-b'));}
 function repAt(n){REP.bm=null;setLine(gmRev.san.slice(),n);sel=null;$('#bnote').classList.remove('on');render();}
 function repGo(d){if(!gmRev)return;const m=repM(),k=d>0?REP.list.find(x=>x>m):REP.list.filter(x=>x<m).pop();if(k==null)return;REP.k=-1;repAt(k+1);}
+/* the line of the game again, with your side lines kept */
+const gmMainLine=()=>variations.find(p=>p.length>=gmRev.san.length&&gmRev.san.every((m,i)=>m===p[i]))||gmRev.san.slice();
+/* Back to game: from a side line, to the position of the game where it began */
+function repHome(){if(!gmRev||gmOnMain())return;const n=Math.min(repM(),gmRev.san.length);REP.bm=null;REP.k=-1;$('#bnote').classList.remove('on');line=gmMainLine();go(n);}
 function repRetry(){const k=repBack();if(k<0)return;REP.k=k;repAt(k);}
 /* Best move: takes back the last move made, by whichever side, and plays the best one there, with a green arrow from where the piece was (owner's choice).
    REP.bm = {line, ply: the position it was asked for in, to go back to; k: the move replaced; fen: the position it leaves, '' while the engine looks for it} */
@@ -7388,7 +7391,7 @@ function grvGo(){return `<button class="grvGo">${prText('Review','Análisis')}<s
 function grvTop(){const x=GRV.x||=$('#grvX')/* #op2 is emptied on every drawing, with the button in it */,o=$('#op2'),l=LAND.matches;x.hidden=!GRV.on;x.setAttribute('aria-label',prText('Back','Atrás'));if(l)o.prepend(x);else $('.left .top').prepend(x);
   o.querySelector('.grvGo')?.remove();if(l&&!GRV.on&&gmRev&&!drill&&(gmOnMain()||document.body.classList.contains('gmPl')))o.insertAdjacentHTML('beforeend',grvGo());}
 function grvBtn(){$('#grvB').hidden=!GRV.on;if(!GRV.on)return;
-  $('#grvP').textContent=prText('Game report','Informe de la partida');$('#grvP').hidden=gmRev.san.length<4;$('#grvO').textContent=prText('Open on board','Abrir en el tablero');$('#grvZ').hidden=!GRV.from?.pz;$('#grvZ').textContent=prText('Back to puzzle','Volver al puzle');}
+  $('#grvP').textContent=prText('Game report','Informe de la partida');/* in a side line, Back to game takes the place of the report */const off=!gmOnMain();$('#grvG').textContent=prText('Back to game','Volver a la partida');$('#grvG').hidden=!off;$('#grvP').hidden=off||gmRev.san.length<4;$('#grvO').textContent=prText('Open on board','Abrir en el tablero');$('#grvZ').hidden=!GRV.from?.pz;$('#grvZ').textContent=prText('Back to puzzle','Volver al puzle');}
 function grvSet(on){GRV.on=on;if(!on)repOff();document.body.classList.toggle('grv',on);mvShow();arrUI();try{if(on)sessionStorage.setItem('ot.rv','1');else sessionStorage.removeItem('ot.rv');}catch(e){}window.navSync?.();grvBtn();if(on)scrollTo(0,0);}
 function grvOn(from){if(!gmRev||GRV.on)return;GRV.from=from||null;GRV.back=false;grvSet(true);render();}
 function grvOff(back){if(!GRV.on)return;$('#repOv').hidden=true;GRV.back=!!back&&!GRV.from?.board;grvSet(false);render();}
@@ -7400,7 +7403,7 @@ function grvBack(){
   if(f.gm)$('#gmOv').hidden=false;return true;}
 window.grvBack=grvBack;window.grvOff=grvOff;
 $('#grvX').onclick=()=>{if(!grvBack())history.back();};
-$('#grvO').onclick=()=>grvOff(true);$('#grvZ').onclick=()=>grvBack();
+$('#grvG').onclick=repHome;$('#grvO').onclick=()=>grvOff(true);$('#grvZ').onclick=()=>grvBack();
 document.addEventListener('click',e=>{if(e.target.closest('.grvGo'))grvOn(GRV.back?GRV.from:{board:1});});
 function gmOpen(r,play){const from={pg:PG.slice(),y:PG.map(id=>$(id).querySelector('.prBody')?.scrollTop||0),gm:!$('#gmOv').hidden,play:!!play||!$('#onOv').hidden};if(GRV.on)grvSet(false);prClose();$('#gmOv').hidden=true;try{for(const o of ['#onOv','#pzOv','#viOv'])if(!$(o).hidden)$(o).querySelector('[id$=Close]')?.click();}catch(e){}
   stopDrill(false);const me=r.src==='import'?gmSide(r)||null:r.col||null;gmRevSet({...r,me});setLine(r.san.slice());orient=me||r.col||'w';sel=null;msg('');grvOn(from.pg.length||from.gm||from.play?from:null);ccPic(r);}
@@ -8805,7 +8808,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   function condTxt(lines){const f=G.g.fen().split(' '),san=uciSan(G.g.fen(),lines[0]);let n=+f[5]||1,w=f[1]==='w',h='';
     san.forEach((m,i)=>{h+=(w?n+'. ':i===0?n+'… ':'')+`<b class="${i%2?'me':''}">${esc(m)}</b> `;if(!w)n++;w=!w;});return h+(lines.length>1?`<small>+${lines.length-1}</small>`:'');}
   function leaveDaily(){AN=null;stopGame(true);msgT='';view='lobby';draw();ui();lay();loadDaily();}
-  const sc={rated:ls.get('ot.onRated')==='1',tc:ls.get('ot.onTc2')||'10+5',liTc:ls.get('ot.liTc')||'10+5',more:ls.get('ot.onTcMore')==='1',col:['white','black'].includes(ls.get('ot.onCol'))?ls.get('ot.onCol'):'random'};let view='lobby';
+  const sc={rated:ls.get('ot.onRated')==='1',p2r:ls.get('ot.p2Rated')!=='0',tc:ls.get('ot.onTc2')||'10+5',liTc:ls.get('ot.liTc')||'10+5',more:ls.get('ot.onTcMore')==='1',col:['white','black'].includes(ls.get('ot.onCol'))?ls.get('ot.onCol'):'random'};let view='lobby';
   const colPkH=()=>'<div class="colPk">'+[['white','<i class="wK"></i>',L('White','Blancas')],['random','<i class="wK h1"></i><i class="bK h2"></i>',L('Random','Al azar')],['black','<i class="bK"></i>',L('Black','Negras')]].map(([k,h,n])=>`<button data-col="${k}" class="${sc.col===k?'on':''}" aria-label="${n}" title="${n}">${h}</button>`).join('')+'</div>';
   /* daily games: days and hours, then hours:minutes under a day, then minutes:seconds under an hour */
   const dayFmt=sec=>{sec=Math.max(0,Math.ceil(sec));if(sec>=86400){const d=Math.floor(sec/86400),h=Math.floor(sec/3600)%24;return d+'d'+(h?' '+h+'h':'');}
@@ -8975,7 +8978,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   async function p2Host(ct){p2Stop();try{await loadPeer();}catch(e){say(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'));return;}
     const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789',code=Array.from({length:6},()=>A[Math.floor(Math.random()*A.length)]).join('');
     const x=ct.x||{me:{t:ct[0],i:ct[1],d:0},op:{t:ct[0],i:ct[1],d:0}},hc=sc.col==='white'?'w':sc.col==='black'?'b':(Math.random()<.5?'w':'b');
-    P2.host=true;P2.code=code;P2.hc=hc;P2.x=x;P2.ct=ct;p2HostPeer();view='direct';ui();}
+    P2.host=true;P2.un=!sc.p2r;P2.code=code;P2.hc=hc;P2.x=x;P2.ct=ct;p2HostPeer();view='direct';ui();}
   function p2HostPeer(){const pe=P2.peer=new Peer('chesslop-'+P2.code,P2CFG());
     pe.on('open',()=>{if(P2.peer!==pe)return;if(!G)ui();frSendInv();});
     /* code taken: a new game picks another code; a game being resumed waits until the old connection is gone */
@@ -9010,7 +9013,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const old=P2.set,hc=old.hc==='w'?'b':'w';
     const set={...old,id:'p2'+P2.code+'-'+crypto.randomUUID(),previous:old.id,hc,t0:Date.now(),
       names:{w:old.names.b,b:old.names.w},clk:{w:old.clk.b,b:old.clk.w},
-      rat:{[hc]:rAll()[old.cat],[old.hc]:P2.rematchRank}};
+      [old.rat?'rat':'elo']:{[hc]:rAll()[old.cat],[old.hc]:P2.rematchRank}};
     const S={moves:[],wtime:set.clk.w.t,btime:set.clk.b.t,status:'started',winner:null,wdraw:false,bdraw:false};
     if(p2Send({t:'sync',set,S})){
       P2.set=set;P2.S=S;P2.hc=hc;say('');p2Begin();
@@ -9018,7 +9021,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   }
   const p2Sec=v=>Math.round(v*60000);
   /* ---- our own rating (Elo), kept on each device, one per speed like chess.com: bullet under 3 min, blitz under 10, rapid.
-     Speed = average of both clocks (minutes + 40 moves of bonus). After each finished game:
+     Speed = average of both clocks (minutes + 40 moves of bonus). After each finished game, unless it is unrated (P2.set.elo, only to show it, instead of P2.set.rat):
      new = old + K x (score - expected), expected = 1 / (1 + 10^((their - yours) / 400)), K = 40 for your first 30 games, then 20. Start 1200. ---- */
   const RT0=1200,rAll=()=>{let o={};try{o=JSON.parse(localStorage.getItem('ot.rating')||'{}')||{};}catch(e){}for(const k of ['bullet','blitz','rapid'])if(!o[k]||typeof o[k].r!=='number')o[k]={r:RT0,n:0};return o;};
   const rCat=clk=>{const e=(clk.w.t+clk.b.t)/2000+20*(clk.w.i+clk.b.i);return e<180?'bullet':e<600?'blitz':'rapid';};
@@ -9062,7 +9065,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       if(!P2.S){const x=P2.x,gc=P2.hc==='w'?'b':'w',T={[P2.hc]:x.me,[gc]:x.op};
         P2.set={id:'p2'+P2.code,hc:P2.hc,names:{[P2.hc]:myName(),[gc]:String(d.name||'').slice(0,30)},clk:{w:{t:p2Sec(T.w.t),i:T.w.i,d:T.w.d||0},b:{t:p2Sec(T.b.t),i:T.b.i,d:T.b.d||0}}};
         const cat=rCat(P2.set.clk),gr=(d.rt&&d.rt[cat]&&typeof d.rt[cat].r==='number')?{r:Math.round(d.rt[cat].r),n:+d.rt[cat].n||0}:{r:RT0,n:0};
-        Object.assign(P2.set,{cat,t0:Date.now(),rat:{[P2.hc]:rAll()[cat],[gc]:gr}});
+        Object.assign(P2.set,{cat,t0:Date.now(),[P2.un?'elo':'rat']:{[P2.hc]:rAll()[cat],[gc]:gr}});
         P2.S={moves:[],wtime:P2.set.clk.w.t,btime:P2.set.clk.b.t,status:'started',winner:null,wdraw:false,bdraw:false};}
       else if((d.id===P2.set.id||!d.id&&!P2.set.previous)&&d.S?.moves&&p2Newer(d.S,P2.S,1))P2.S=d.S;
       P2.set.rematch=d.rematch===true;p2Send({t:'sync',set:P2.set,S:P2.S});say('');p2Begin();return;}
@@ -9103,8 +9106,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     if(!(G&&G.p2p&&G.id===P2.set.id)){stopGame(true);PM=[];sl=null;vp=null;OMK={a:[],s:[]};
       P2.rematchReady=false;P2.rematchRank=null;P2.rd=null;
       document.querySelectorAll('.epic').forEach(e=>e.remove());
-      const nm=c=>P2.set.names[c]||(c===col?L('You','Tú'):L('Friend','Amigo'));P2.n=-1;lvClaim();
-      G={id:P2.set.id,p2p:true,col,g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,w:{name:nm('w'),rating:P2.set.rat&&P2.set.rat.w.r},b:{name:nm('b'),rating:P2.set.rat&&P2.set.rat.b.r},clock:P2.set.clk};try{const h=JSON.parse(localStorage.getItem('ot.clkH')||'null');if(h&&h.id===G.id&&Array.isArray(h.h))G.clkH=h.h;}catch(e){}
+      const nm=c=>P2.set.names[c]||(c===col?L('You','Tú'):L('Friend','Amigo'));P2.n=-1;lvClaim();const rt=P2.set.rat||P2.set.elo;if(!P2.set.rat&&P2.set.elo)say(L('Unrated','Sin puntuación'));
+      G={id:P2.set.id,p2p:true,col,g:new Chess(),fen0:new Chess().fen(),moves:[],last:null,over:false,w:{name:nm('w'),rating:rt&&rt.w.r},b:{name:nm('b'),rating:rt&&rt.b.r},clock:P2.set.clk};try{const h=JSON.parse(localStorage.getItem('ot.clkH')||'null');if(h&&h.id===G.id&&Array.isArray(h.h))G.clkH=h.h;}catch(e){}
       clearInterval(tick);tick=setInterval(()=>{clockUI();p2Flag();},250);view='lobby';}
     p2Apply();ui();lay();}
   function p2Apply(){if(AWAY&&P2.S){const n=(P2.S.tb|0)+':'+P2.S.moves.length;if(n!==AWAY.seen){AWAY.seen=n;AWAY.at=Date.now();try{sfx('move');}catch(e){}}if(P2.S.status!=='started')p2Home();return;}
@@ -9421,7 +9424,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
     const name=f?.name||(typeof d.name==='string'?d.name.trim().slice(0,30):'')||d.id;
     const code=f||name===d.id?'':` (${d.id})`;
     const finish=t=>{frIncoming=null;answer(t);void window.PUSH?.clear();};
-    const close=toast(`<div class="t" role="status">${esc(name+code)}<small>${L('challenges you to play','te desafía a jugar')}${d.tc?' · '+esc(String(d.tc).slice(0,32)):''}</small></div>`,
+    const close=toast(`<div class="t" role="status">${esc(name+code)}<small>${L('challenges you to play','te desafía a jugar')}${d.tc?' · '+esc(String(d.tc).slice(0,32)):''}${d.un===true?' · '+L('Unrated','Sin puntuación'):''}</small></div>`,
       f?L('Accept','Aceptar'):L('Add and play','Añadir y jugar'),L('Decline','Rechazar'),()=>{
         if(G&&!G.over&&!G.bot){frIncoming=null;busy('game');return;}
         if(!frGet(d.id)){frUpd({id:d.id,name},true);frPendDel(d.id);frOn.add(d.id);}
@@ -9457,7 +9460,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       const uid=frGet(out.id)?.uid||await window.ACC.codeUid(out.id);
       const devices=uid?await window.ACC.pushDevices(uid):[];
       if(frOutgoing!==out||!devices.length)return;
-      out.pushed=await window.PUSH.send(devices,{id:frId,name:myName(),code:out.code,tc});
+      out.pushed=await window.PUSH.send(devices,{id:frId,name:myName(),code:out.code,tc,un:P2.un});
     }catch(e){console.warn('Invite notification',e);}
   }
   function frSendInv(){
@@ -9494,7 +9497,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
         }[d.t];
         if(status){p2Stop();say(status);ui();}
       });
-      try{c.send({t:'inv',id:frId,name:myName(),code:out.code,tc,notice:true});}catch(e){c.close();return;}
+      try{c.send({t:'inv',id:frId,name:myName(),code:out.code,tc,un:P2.un,notice:true});}catch(e){c.close();return;}
       say(L('Challenge sent.','Desafío enviado.'));
     }
     say(L('Sending challenge…','Enviando desafío…'));
@@ -10175,14 +10178,15 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       side.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{sc.col=b.dataset.col;ls.set('ot.onCol',sc.col);side.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));});
       if(k)$('#botGo').onclick=()=>botOpen(botKept());$('#botNew').onclick=botNew;return;}
     if(view==='direct'){const wait=P2.peer&&P2.host&&!P2.S;
-      side.innerHTML=back(L('Play a friend','Jugar con un amigo'))+(wait&&frInv&&frGet(frInv)?(f=>`<div class="onBox p2Wait p2FrW">${av(f,frOn.has(f.id))}<div class="onH">${L('Challenge','Desafío')} <b>${esc(f.name||'?')}</b></div><div class="p2Row"><button id="p2X">${L('Cancel','Cancelar')}</button></div></div>`)(frGet(frInv)):wait?
-        `<div class="onBox p2Wait"><div class="onH">${L('Send this code to your friend','Manda este código a tu amigo')}</div><div class="p2Code">${P2.code||'…'}</div>
+      side.innerHTML=back(L('Play a friend','Jugar con un amigo'))+(wait&&frInv&&frGet(frInv)?(f=>`<div class="onBox p2Wait p2FrW">${av(f,frOn.has(f.id))}<div class="onH">${L('Challenge','Desafío')} <b>${esc(f.name||'?')}</b></div>${P2.un?`<div class="e">${L('Unrated','Sin puntuación')}</div>`:''}<div class="p2Row"><button id="p2X">${L('Cancel','Cancelar')}</button></div></div>`)(frGet(frInv)):wait?
+        `<div class="onBox p2Wait"><div class="onH">${L('Send this code to your friend','Manda este código a tu amigo')}</div><div class="p2Code">${P2.code||'…'}</div>${P2.un?`<div class="e">${L('Unrated','Sin puntuación')}</div>`:''}
           ${P2.code?`<div class="p2Row"><button id="p2CopyC">${L('Copy code','Copiar código')}</button><button id="p2Copy">${L('Copy link','Copiar enlace')}</button>${navigator.share?`<button id="p2Share" class="pri">${L('Share','Compartir')}</button>`:''}</div>`:''}<div class="p2Row"><button id="p2X">${L('Cancel','Cancelar')}</button></div><div class="e">${L('Waiting for friend…','Esperando a tu amigo…')}</div></div>`:
-        tcBtn+`<div class="onOpt p2Col">${colPkH()}</div>${ct.days&&dlNoAcc()?dlGate():`<button id="p2New" class="onBig pri">${ct.days?L('Choose a friend','Elige un amigo'):L('Create game','Crear partida')}</button>`}
+        tcBtn+`<div class="onOpt${ct.days?' p2Col':''}">${ct.days?'':`<label class="chk"><input type="checkbox" id="p2Rt"${sc.p2r?' checked':''}> ${L('Rated','Puntuada')}</label>`}${colPkH()}</div>${ct.days&&dlNoAcc()?dlGate():`<button id="p2New" class="onBig pri">${ct.days?L('Choose a friend','Elige un amigo'):L('Create game','Crear partida')}</button>`}
         <form id="p2Join" class="p2Join"><input id="p2In" placeholder="${L('Friend\'s code','Código del amigo')}" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12"><button class="pri">${L('Join','Unirse')}</button></form>`)+`<div id="onMsg">${esc(msgT)}</div>`;
       side.querySelector('.onBkB').onclick=()=>{p2Stop();frInv=null;view='lobby';ui();};
       side.querySelectorAll('[data-col]').forEach(b=>b.onclick=()=>{sc.col=b.dataset.col;ls.set('ot.onCol',sc.col);side.querySelectorAll('[data-col]').forEach(x=>x.classList.toggle('on',x===b));});
       if($('#onTcB'))$('#onTcB').onclick=()=>{sc.back='direct';view='tc';ui();};
+      if($('#p2Rt'))$('#p2Rt').onchange=e=>{sc.p2r=e.target.checked;ls.set('ot.p2Rated',sc.p2r?'1':'0');};
       if($('#p2New'))$('#p2New').onclick=()=>{say('');if(ct.days)void dlInvite(ct.days);else p2Host(ct);};dlGateOn();
       if(!wait){const a=frAll().sort((x,y)=>(frOn.has(y.id)-frOn.has(x.id))||String(x.name).localeCompare(String(y.name)));
         side.querySelector('.onBk').insertAdjacentHTML('afterend',`<div class="p2Fr">${a.map(f=>`<button data-pf="${f.id}"${frInv===f.id?' class="on"':''}>${av(f,frOn.has(f.id))}<span>${esc(f.name||'?')}</span></button>`).join('')}<button id="p2AddF">+ ${L('Add friends','Añadir amigos')}</button></div>`);

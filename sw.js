@@ -1,6 +1,6 @@
 // Network first (skipping the browser's HTTP cache) so updates show on a normal refresh.
 // The cache is only used when offline.
-const C='ot-t245';
+const C='ot-t246';
 const FILES=['./','index.html','account.js','push.js','mate.js','mate-rook.js','mate-knight.js','mate-pawn.js','mate-bishop.js','mate-queen.js','lib/peerjs.min.js','snd/womp.wav','img/blunder.png','manifest.webmanifest','manifest-test.webmanifest','icon-192-k.png','icon-512-k.png','icon-maskable-192-k.png','icon-maskable-512-k.png','favicon-32-k.png','apple-touch-icon-k.png','engine/stockfish-19-lite-single.js','engine/stockfish-19-lite-single.wasm'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).catch(()=>{}));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C&&k!=='ot-push'&&k!=='ot-tr1').map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
@@ -32,7 +32,7 @@ async function onPush(e){
       end:[me.es?'Partida diaria terminada':'Daily game finished',(me.es?'Contra ':'Against ')+name],mv:[name+(me.es?' ha movido':' moved'),me.es?'Te toca en la partida diaria':'Your turn in the daily game']},t=T[v.k]||T.mv;
     return self.registration.showNotification(t[0],{body:t[1],icon:'icon-192-k.png',tag:'ot-dly-'+v.gid,renotify:true,data:{gid:v.gid}});}
   return self.registration.showNotification(name+(me.es?' te desafía a jugar':' challenges you to play'),
-    {body:(tc?tc+' · ':'')+(me.es?'Toca para entrar':'Tap to join'),icon:'icon-192-k.png',tag:'ot-inv',renotify:true,requireInteraction:true,vibrate:[200,100,200],
+    {body:(tc?tc+' · ':'')+(v.un===true?(me.es?'Sin puntuación · ':'Unrated · '):'')+(me.es?'Toca para entrar':'Tap to join'),icon:'icon-192-k.png',tag:'ot-inv',renotify:true,requireInteraction:true,vibrate:[200,100,200],
     /* same as tapping the notification; iPhone shows no buttons */
     actions:[{action:'join',title:me.es?'Aceptar':'Accept'}],data:{code:v.code,at:Date.now()}});
 }
