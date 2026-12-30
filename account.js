@@ -11,7 +11,7 @@ const CFG={
 /* The test app uses the main app's account data, name and public profile (owner's choice: everything the same in both). Only notifications
    are apart, because each installed app has its own. The old apps/test data stays in the cloud, unused; 'test' is still looked up for others. */
 const APP='main',PUSH_APP=/\/Chesslopennings-test(\/|$)/i.test(location.pathname)?'test':'main';
-const SKIP=new Set(['ot.liGm','ot.engM','ot.lvEnd','ot.anPart','ot.anOp','ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liCl','ot.liOff','ot.liFr','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
+const SKIP=new Set(['ot.liGm','ot.engM','ot.lvEnd','ot.anPart','ot.anOp','ot.live','ot.botG','ot.ccGames','ot.noteTr','ot.noteTr2','ot.bsnap','ot.noteH','ot.liTok','ot.liCl','ot.liOff','ot.liFr','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.onLive','ot.accUid','ot.accG','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId']);
 const PROFILE_KEYS=new Set(['ot.prof','ot.games','ot.rating','ot.pzR','ot.pzHist','ot.fid','ot.handle']);
 const L=(en,es)=>{try{return localStorage.getItem('ot.lang')==='es'?es:en;}catch(e){return en;}};
 const $=s=>document.querySelector(s);
@@ -87,11 +87,15 @@ function merge3(k,was,loc,rem){
 }
 
 function googleOn(){return !!(user&&!user.isAnonymous);}
+/* The Google account this device was in (ot.accG = its email), kept until Google itself says it is no longer in. While that is not known (starting,
+   or no internet to load Google's code) the app says signed in, and never offers to sign in. */
+function wasGoogle(){try{return localStorage.getItem('ot.accG')||'';}catch(e){return '';}}
+function unsure(){return checking||(!auth&&!!wasGoogle());}
 function ui(){
-  const on=googleOn(),mail=on&&(user.email||user.displayName)||'';
+  const real=googleOn(),on=real||(unsure()&&!!wasGoogle()),mail=real?user.email||user.displayName||'':on?wasGoogle().trim():'';
   const setB=$('#bAcc'),t=$('#prAccT'),p=$('#prAccP'),status=$('#prAccStatus'),inB=$('#prAccB'),outB=$('#prAccOut');
   if(setB){
-    setB.hidden=checking;
+    setB.hidden=checking&&!on;
     setB.disabled=signing;
     setB.textContent=on?L('See','Ver'):L('Create account','Crear cuenta');
     setB.classList.toggle('pri',!on);
@@ -103,12 +107,12 @@ function ui(){
   t.textContent=on?L('Signed in through Google','Sesión iniciada con Google'):L('Account','Cuenta');
   p.textContent=mail;
   p.hidden=!mail;
-  status.textContent=accountError||syncError||(checking?L('Checking Google session…','Comprobando sesión de Google…'):'');
+  status.textContent=accountError||syncError||(checking&&!on?L('Checking Google session…','Comprobando sesión de Google…'):'');
   status.hidden=!status.textContent;
   inB.hidden=on||checking;
   inB.disabled=signing||!auth;
   inB.textContent=signing?L('Signing in…','Iniciando sesión…'):L('Sign in with Google','Entrar con Google');
-  outB.hidden=!on;
+  outB.hidden=!real;
   outB.textContent=L('Sign out','Cerrar sesión');
 }
 
@@ -437,7 +441,9 @@ function updateUser(next){
   }
   user=next;
   checking=false;
+  try{if(googleOn())localStorage.setItem('ot.accG',user.email||user.displayName||' ');else localStorage.removeItem('ot.accG');}catch(e){}
   ui();
+  window.dispatchEvent(new Event('ot-auth'));
   if(startSync)void syncNow(next.uid);
 }
 async function signIn(){
@@ -839,6 +845,7 @@ async function dailySeen(id){
 }
 window.ACC={
   checking:()=>checking,
+  unsure,
   signIn:async()=>{await signIn();return accountError;},
   dailyWatch,dailyNew,dailyDo,dailyDel,dailySeen,
   signedIn:()=>!!user,
@@ -886,7 +893,7 @@ function bind(){
     $('#gearMenu').hidden=true;
     $('#gear').setAttribute('aria-expanded','false');
     $('#bProf').click();
-    if(!googleOn())signIn();
+    if(!googleOn()&&!unsure())signIn();
   };
   if($('#prAccB'))$('#prAccB').onclick=()=>signIn();
   if($('#prAccOut'))$('#prAccOut').onclick=()=>signOut();
@@ -894,8 +901,10 @@ function bind(){
   $('#gear')?.addEventListener('click',()=>setTimeout(ui,0));
 }
 
-async function boot(){
-  hook();bind();ui();
+let bootN=0,bootT=0,booting=false;
+async function load(){
+  if(auth||booting)return;
+  booting=true;clearTimeout(bootT);
   try{
     const [appM,authM,fsM]=await Promise.all([
       import(FB+'firebase-app.js'),
@@ -905,14 +914,19 @@ async function boot(){
     fb={...authM,...fsM};
     const app=appM.initializeApp(CFG);
     auth=authM.getAuth(app);db=fsM.getFirestore(app);
+    checking=true;accountError='';ui();
     /* no setPersistence here: getAuth already keeps the session (IndexedDB). Asking for localStorage moved it on every start, deleting it
        first and writing it after, so a reload at that moment, or a full localStorage, signed the user out. */
     authM.onAuthStateChanged(auth,updateUser);
   }catch(e){
     checking=false;
-    accountError=L('Google sign-in is unavailable.','El inicio de sesión con Google no está disponible.');
+    accountError=L('No connection. Check your internet.','Sin conexión. Revisa tu internet.');
     ui();
-  }
+    window.dispatchEvent(new Event('ot-auth'));
+    /* Google's code did not arrive: again by itself, slower each time, and as soon as there is internet */
+    if(!auth)bootT=setTimeout(load,Math.min(60000,3000*2**bootN++));
+  }finally{booting=false;}
 }
+function boot(){hook();bind();ui();addEventListener('online',()=>void load());void load();}
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();

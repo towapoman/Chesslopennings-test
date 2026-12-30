@@ -6006,7 +6006,7 @@ $('#impNo').onclick=()=>{$('#impBox').hidden=true;};
    plus (v2, in "ls") every other ot.* key: puzzle rating, trainings and history, games, drill history, ratings, profile, vision, settings…
    Restoring adds what is missing and deletes nothing: lines, notes and marks you already have are kept. Only the settings (BK_SET) are the backup's. */
 /* keys that belong to this device or session (tokens, snapshots, live games) or that the fields above already carry */
-const BK_SKIP=new Set(['ot.liGm','ot.engM','ot.lvEnd','ot.liFr','ot.botG','ot.noteTr','ot.noteTr2','ot.cond','ot.lines.v1','ot.marks','ot.notes','ot.flags','ot.miss','ot.merges','ot.bsnap','ot.liTok','ot.liCl','ot.liOff','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.p2gid','ot.onLive','ot.accUid','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId','ot.bootTry','ot.root','ot.pos.v1']);
+const BK_SKIP=new Set(['ot.liGm','ot.engM','ot.lvEnd','ot.liFr','ot.botG','ot.noteTr','ot.noteTr2','ot.cond','ot.lines.v1','ot.marks','ot.notes','ot.flags','ot.miss','ot.merges','ot.bsnap','ot.liTok','ot.liCl','ot.liOff','ot.liPkce','ot.liAfter','ot.liScope','ot.p2g','ot.p2gid','ot.onLive','ot.accUid','ot.accG','ot.accT','ot.frIn','ot.frOut','ot.gmRev','ot.clkH','ot.push','ot.pushFr','ot.pushAsk','ot.pushId','ot.bootTry','ot.root','ot.pos.v1']);
 /* both apps share these keys; the tst.ot.* ones are the test app's from when it had its own data: left out */
 function bkKeys(){const a=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('ot.')&&!BK_SKIP.has(k)&&k.length<80)a.push(k);}}catch(e){}return a;}
 /* choices, not progress: the ones in the backup win (a new device already has its own from the first start) */
@@ -9225,7 +9225,12 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   const dlDays=n=>n+' '+(n>1?L('days per move','días por jugada'):L('day per move','día por jugada'));
   const dlErr=e=>e?.message==='signin'?L('Sign in with Google first.','Primero entra con Google.'):e?.message==='stale'?L('The game changed. Try again.','La partida ha cambiado. Inténtalo otra vez.'):e?.code==='permission-denied'?L('Not allowed any more. Try again.','Ya no se puede. Inténtalo otra vez.'):L('No connection. Check your internet.','Sin conexión. Revisa tu internet.');
   /* no Google account: say why it is needed, with the button to sign in */
-  const dlNoAcc=()=>!window.ACC?.google?.()&&(DL.gate||!window.ACC?.checking?.());
+  const dlNoAcc=()=>!!window.ACC&&!window.ACC.google()&&!window.ACC.unsure();
+  /* signed in? At the start it is not known yet: wait for the answer instead of asking to sign in */
+  async function dlAcc(){for(let i=0;i<60&&(!window.ACC||window.ACC.checking());i++)await new Promise(r=>setTimeout(r,100));
+    if(window.ACC?.google())return true;if(!window.ACC||window.ACC.unsure()){say(L('No connection. Check your internet.','Sin conexión. Revisa tu internet.'));return false;}DL.gate=true;return false;}
+  /* the answer came: the button to sign in goes, or comes, on the screen that is open */
+  addEventListener('ot-auth',()=>{if(window.ACC.google())DL.gate=false;if(!G&&!ov.hidden&&(view==='direct'||view==='lobby')&&!!$('#dlSign')!==(dlNoAcc()&&(view==='direct'?!!tcFind(sc.tc)[1].days&&!P2.peer:DL.gate))&&document.activeElement?.id!=='p2In')ui();});
   const dlGate=()=>`<div class="onBox dlGate"><p>${L('Daily games need a Google account: the game is saved there, so you and your friend can each move whenever you want.','Las partidas diarias necesitan una cuenta de Google: la partida se guarda ahí, y tú y tu amigo podéis mover cuando queráis.')}</p><button id="dlSign" class="pri">${L('Sign in with Google','Entrar con Google')}</button></div>`;
   /* Lichess not connected, or its login expired: say so, with the button to connect */
   const liGate=()=>`<div class="onBox"><p>${LI.dead?L('Your Lichess login has expired. Connect again to see your games and play.','Tu sesión de Lichess ha caducado. Conéctate otra vez para ver tus partidas y jugar.'):tok()?L('Your Lichess login is from before online play. Approve it once more on Lichess to play.','Tu sesión de Lichess es de antes del juego online. Apruébala una vez más en Lichess para jugar.'):L('Play online with your Lichess account.','Juega online con tu cuenta de Lichess.')}</p><button id="onCon" class="pri">${tok()?L('Reconnect Lichess','Reconectar Lichess'):L('Connect Lichess','Conectar Lichess')}</button></div>`;
@@ -9234,7 +9239,7 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
   async function dlTell(r,k){try{const d=await window.ACC.pushDevices(dlOpp(r).uid);if(d.length)await window.PUSH.send(d,{t:'dly',k,id:frId,name:myName(),gid:r.id,days:r.days});}catch(e){console.warn('Daily notification',e);}}
   async function dlInvite(days){
     if(DL.sending)return;
-    if(!window.ACC?.google?.()){DL.gate=true;ui();return;}
+    if(!window.ACC?.google?.()){DL.sending=true;const yes=await dlAcc().finally(()=>{DL.sending=false;});if(!yes){if(DL.gate&&!G&&!ov.hidden)ui();return;}}
     const f=frInv&&frGet(frInv);if(!f){say(L('First choose a friend above.','Primero elige un amigo arriba.'));return;}
     if(DL.rows.some(r=>r.st==='inv'&&r.by===dlMe()&&dlOpp(r).id===f.id)){say(L('You already challenged them. Waiting for the answer.','Ya le has desafiado. Falta que responda.'));return;}
     DL.sending=true;say(L('Sending challenge…','Enviando desafío…'));
@@ -9247,8 +9252,8 @@ function ovLay(ov){scrollTo(0,0);const land=LAND.matches,pc=!PORTRAIT.matches&&!
       frInv=null;if(view==='direct'){view='lobby';if(!G)ui();}say(L('Challenge sent to ','Desafío enviado a ')+b.n+'.');
     }catch(e){say(e?.code==='permission-denied'?L('They must accept your friend request first.','Primero tiene que aceptar tu solicitud de amistad.'):dlErr(e));}
     finally{DL.sending=false;}}
-  function dlAccept(r){
-    if(!window.ACC?.google?.()){DL.gate=true;dlLobby();return;}
+  async function dlAccept(r){
+    if(!window.ACC?.google?.()&&!await dlAcc()){if(DL.gate)dlLobby();return;}
     window.ACC.dailyDo(r.id,x=>x.st==='inv'?{st:'on',t:1}:null).then(x=>{void dlTell(x,'ok');dlOpen(r.id,{...x,t:Date.now()});}).catch(e=>say(dlErr(e)));}
   function dlDrop(r){DL.gone.add(r.id);window.ACC.dailyDel(r.id).catch(e=>{DL.gone.delete(r.id);say(dlErr(e));});}
   /* to the list of daily games on the Play screen */
