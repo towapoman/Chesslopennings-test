@@ -5680,7 +5680,7 @@ function trPlay(np){const bd=$('#trBoard'),was=pcMap(bd);trPlay0(np);animBoard(b
 function trPlay0(np){const real=trSaved(TR.g).some(l=>np.every((m,i)=>l.moves[i]===m))||trMoreOn()&&TR.mr.has(np.join(' '));const pre=a=>!!a&&np.every((m,i)=>a[i]===m);
   const old=TR.ghost;TR.ghost=pre(TR.ghost)?TR.ghost:real?null:np;trCutOff();
   if((old||'')+''!==(TR.ghost||'')+''){const ox=TR.root.x;trRebuild();TR.x+=(ox-TR.root.x)*TR.s;}
-  const nn=trFind(np);TR.cur=null;trDraw();if(nn){trPrev(nn,np.length);trSee(nn);}if(SND&&SND.ctx)try{sfx('move')}catch(e){}}
+  const nn=trFind(np);TR.cur=null;trDraw();if(nn){trPrev(nn,np.length);trSee(nn);}if(SND.used)try{sfx('move')}catch(e){}}
 /* Keep a node comfortably on screen, beside the preview board if possible. */
 function trSee(n,force){const v=$('#trView'),vw=v.clientWidth,vh=v.clientHeight,pv=$('#trPrev');
   if(TR.s<.6||force)TR.s=Math.max(TR.s,.85);
@@ -6846,12 +6846,16 @@ function render(){
 
 /* ---------- sound (synthesised, no files) ---------- */
 const SND={ctx:null,on:(()=>{try{return localStorage.getItem('ot.sound')!=='0'}catch(e){return true}})(),noise:null};
+/* The phone's audio is opened only when there is something to play, never on a mere touch and never with the sound off: opening it can stop the music of another app (Spotify in the car).
+   On iPhone and Safari it still has to be opened by a touch, or later sounds stay mute; there 'ambient' lets it mix with the music. */
+const SNDLAZY=/Chrome\/|Android/.test(navigator.userAgent);try{if(navigator.audioSession)navigator.audioSession.type='ambient';}catch(e){}
+function sndClose(){const c=SND.ctx;SND.ctx=null;SND.unlocked=false;try{c?.close()?.catch?.(()=>{});}catch(e){}}
 function actx(){
   if(!SND.ctx){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;SND.ctx=new C();
     const n=SND.ctx.sampleRate*0.5,b=SND.ctx.createBuffer(1,n,SND.ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;SND.noise=b;}
   if(SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx;
 }
-function unlockAudio(){const c=actx();if(!c||SND.unlocked)return;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(e){}if(c.state==='running')SND.unlocked=true;}
+function unlockAudio(){SND.used=true;if(!SND.on||SNDLAZY||SND.unlocked)return;const c=actx();if(!c)return;try{const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(e){}if(c.state==='running')SND.unlocked=true;}
 ['pointerdown','pointerup','touchstart','touchend','click','keydown'].forEach(ev=>addEventListener(ev,unlockAudio,{passive:true,capture:true}));
 function tock(t,{modes=[[520,1],[690,.8],[745,.6],[1120,.35]],tau=.0028,vol=.95,click=.6,lp=3200}={}){
   // short wooden "tock": a few damped resonances plus a tiny click, ~40ms
@@ -6954,8 +6958,8 @@ let lastSnd={ply:0,key:''},navMove=false;
 function soundStep(){
   const k=line.slice(0,ply).join(' ');
   const nav=navMove;navMove=false;
-  if(SND.ctx&&ply===lastSnd.ply+1&&k.startsWith(lastSnd.key)&&ply>0){const gs=games().games;moveSound(gs[ply-1],line[ply-1]);}
-  else if(SND.ctx&&nav&&ply!==lastSnd.ply)sfx('nav');
+  if(SND.used&&ply===lastSnd.ply+1&&k.startsWith(lastSnd.key)&&ply>0){const gs=games().games;moveSound(gs[ply-1],line[ply-1]);}
+  else if(SND.used&&nav&&ply!==lastSnd.ply)sfx('nav');
   lastSnd={ply,key:k};
 }
 
@@ -8096,7 +8100,7 @@ $('#gmImp').onclick=async()=>{const L=(e,x)=>LANG==='es'?x:e,tx=$('#gmTx').value
  /* how the mate of the knight looks: ot.mateN = normal | manga */
  const mnShow=()=>{let v='normal';try{if(localStorage.getItem('ot.mateN')==='manga')v='manga';}catch(e){}$('#mateNF').hidden=!EPM.on;$('#mateN').querySelectorAll('button').forEach(b=>{const on=b.dataset.v===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});};mnShow();
  $('#mateN').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('ot.mateN',b.dataset.v);}catch(e){}mnShow();mateLoad();};
- $('#sndOn').onchange=e=>{SND.on=e.target.checked;put('ot.sound',SND.on);if(SND.on)sfx('move');};
+ $('#sndOn').onchange=e=>{SND.on=e.target.checked;put('ot.sound',SND.on);if(SND.on)sfx('move');else sndClose();};
  $('#legalOn').onchange=e=>{legalOn=e.target.checked;put('ot.legal',legalOn);render();};
  $('#coordOn').onchange=e=>{coordOn=e.target.checked;put('ot.coords',coordOn);document.body.classList.toggle('nocoord',!coordOn);};}
 {const ua=navigator.userAgent,ios=/iPhone|iPod/.test(ua)||(/iPad|Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
